@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\CollectionController;
 use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MediaController;
+use App\Http\Controllers\Admin\PlayerController;
 use App\Http\Controllers\Admin\PortalSettingsController;
 use App\Http\Controllers\Admin\ProductionGuideAdminController;
 use App\Http\Controllers\Admin\PublicationController;
@@ -21,7 +22,7 @@ use App\Http\Controllers\Admin\TermsVersionController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'verified', 'active', 'can:access-admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'active', 'players-out-of-admin', 'verified', 'can:access-admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
     Route::get('submissions', [StorySubmissionController::class, 'index'])->name('submissions.index');
     Route::get('submissions/{submission}', [StorySubmissionController::class, 'show'])->name('submissions.show');
@@ -84,6 +85,10 @@ Route::middleware(['auth', 'verified', 'active', 'can:access-admin'])->prefix('a
     Route::delete('media/{media}', [MediaController::class, 'destroy'])->name('media.destroy');
 
     Route::middleware('can:manage-users')->group(function () {
+        Route::get('jogadores', [PlayerController::class, 'index'])->name('players.index');
+        Route::get('jogadores/{player}', [PlayerController::class, 'show'])->name('players.show');
+        Route::post('jogadores/{player}/suspender', [PlayerController::class, 'suspend'])->middleware('throttle:30,1')->name('players.suspend');
+        Route::post('jogadores/{player}/reativar', [PlayerController::class, 'reactivate'])->middleware('throttle:30,1')->name('players.reactivate');
         Route::resource('users', UserController::class)->except(['show', 'destroy']);
         Route::post('users/{user}/password-reset', [UserController::class, 'sendPasswordReset'])->middleware('throttle:3,60')->name('users.password-reset');
     });

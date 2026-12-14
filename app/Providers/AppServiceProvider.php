@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 use App\Http\Middleware\AddRobotsHeaders;
+use App\Models\PlayerProfile;
 use App\Models\User;
+use App\Policies\PlayerProfilePolicy;
 use App\Policies\UserPolicy;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
@@ -31,6 +33,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('access-admin', fn (User $user): bool => $user->canAccessAdmin());
         Gate::define('manage-users', fn (User $user): bool => $user->canManageUsers());
         Gate::policy(User::class, UserPolicy::class);
+        Gate::policy(PlayerProfile::class, PlayerProfilePolicy::class);
 
         $this->configureDefaults();
         $this->configureServerSideRendering();

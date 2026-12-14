@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Enums\UserRole;
+use App\Models\PlayerProfile;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -39,6 +40,17 @@ class UserFactory extends Factory
             'two_factor_confirmed_at' => null,
             /* @end-chisel-2fa */
         ];
+    }
+
+    /**
+     * A games club account with its player profile.
+     *
+     * @param  array<string, mixed>  $profile
+     */
+    public function player(array $profile = []): static
+    {
+        return $this->state(fn (array $attributes) => ['role' => UserRole::Player])
+            ->has(PlayerProfile::factory()->state($profile), 'playerProfile');
     }
 
     /**

@@ -14,11 +14,11 @@ export default function AuthSimpleLayout({ children, title, description }: AuthL
                     <span><strong className="block font-serif text-xl">Desgarrados</strong><span className="text-sm text-[#e5d4bd]">Nossa terra, nossas histórias</span></span>
                 </Link>
                 <div className="relative z-10 max-w-xl pb-10">
-                    <p className="text-xs font-bold uppercase tracking-[.22em] text-[#e6b887]">Redação</p>
-                    <p className="mt-4 font-serif text-4xl font-semibold leading-tight xl:text-5xl">Histórias da nossa gente, cuidadas por quem conhece o lugar.</p>
-                    <p className="mt-5 max-w-lg text-base leading-7 text-[#e7e9e2]">Acesse as ferramentas editoriais para organizar relatos, publicações e memória regional.</p>
+                    <p className="text-xs font-bold uppercase tracking-[.22em] text-[#e6b887]">Clube Desgarrados e redação</p>
+                    <p className="mt-4 font-serif text-4xl font-semibold leading-tight xl:text-5xl">Histórias, prosa e jogo de mesa da nossa gente.</p>
+                    <p className="mt-5 max-w-lg text-base leading-7 text-[#e7e9e2]">A conta do Clube guarda o seu apelido para as mesas online que vêm por aí. A equipe da redação entra pelo mesmo lugar.</p>
                 </div>
-                <p className="relative z-10 text-xs text-[#dbe0d8]">Acesso reservado à equipe autorizada.</p>
+                <p className="relative z-10 text-xs text-[#dbe0d8]">Jogar contra o computador continua livre, sem conta.</p>
             </aside>
 
             <section className="flex min-h-svh items-center justify-center px-5 py-10 sm:px-8 lg:px-12">

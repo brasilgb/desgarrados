@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import { Calculator, Gamepad2, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import ClubAccess from '@/components/club/club-access';
 import AdSlot from '@/components/features/ad-slot';
 import PortalBreadcrumb from '@/components/portal-breadcrumb';
 import PortalSeo from '@/components/portal-seo';
@@ -35,6 +36,7 @@ export default function FeatureDirectory() {
         </header>
         <PortalBreadcrumb items={[{ label: 'Portal', href: '/' }, { label: section.title }]} />
         <section className="mx-auto max-w-5xl px-5 pb-12 pt-4">
+            {area === 'jogos' && <div className="mb-6"><ClubAccess playHref="/jogos/truco-gaucho" /></div>}
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div role="group" aria-label="Filtrar por categoria" className="flex flex-wrap gap-2">{['Todas', ...categories].map(name => <button type="button" key={name} aria-pressed={category === name} onClick={() => setCategory(name)} className={`min-h-11 rounded-full border px-4 py-2 text-sm font-semibold ${category === name ? 'border-[#31453b] bg-[#31453b] text-white' : 'border-[#cfc4b2] bg-white hover:border-[#31453b]'}`}>{name}</button>)}</div>
                 <label className="relative w-full sm:max-w-xs"><span className="sr-only">Buscar em {section.title.toLocaleLowerCase('pt-BR')}</span><Search aria-hidden="true" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-600" /><Input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Buscar" className="h-11 border-[#cfc4b2] bg-white pl-9" /></label>

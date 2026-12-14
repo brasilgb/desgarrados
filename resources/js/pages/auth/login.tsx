@@ -20,17 +20,17 @@ type Props = {
 export default function Login({ status, canResetPassword }: Props) {
     return (
         <>
-            <Head title="Entrar na redação" />
+            <Head title="Entrar" />
             <div className="mb-6 flex items-center gap-3 rounded-xl border border-[#ded5c5] bg-white/80 p-4 lg:hidden">
                 <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#31453b] text-[#f4e9d6]"><AppLogoIcon className="size-8 fill-current" /></span>
-                <span><strong className="block font-serif text-lg text-[#31453b]">Desgarrados</strong><span className="text-sm text-stone-600">Acesso da redação</span></span>
+                <span><strong className="block font-serif text-lg text-[#31453b]">Desgarrados</strong><span className="text-sm text-stone-600">Clube Desgarrados e redação</span></span>
             </div>
 
             <div className="space-y-6">
                 <div>
-                    <p className="text-xs font-bold uppercase tracking-[.18em] text-[#9a4a2a]">Área administrativa</p>
+                    <p className="text-xs font-bold uppercase tracking-[.18em] text-[#9a4a2a]">Entrar</p>
                     <h1 className="mt-2 font-serif text-3xl font-bold text-[#31453b]">Que bom ter você de volta.</h1>
-                    <p className="mt-2 text-sm leading-6 text-stone-600">Entre com sua conta para continuar o trabalho da redação.</p>
+                    <p className="mt-2 text-sm leading-6 text-stone-600">Use o e-mail e a senha da sua conta do Clube Desgarrados ou da redação.</p>
                 </div>
 
                 {status && <div role="status" aria-live="polite" className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900">{status}</div>}
@@ -60,11 +60,13 @@ export default function Login({ status, canResetPassword }: Props) {
 
                             <Button type="submit" className="min-h-12 w-full bg-[#31453b] text-base font-semibold text-white hover:bg-[#26382f]" disabled={processing} data-test="login-button">
                                 {processing && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
-                                {processing ? 'Verificando acesso…' : 'Entrar na redação'}
+                                {processing ? 'Verificando…' : 'Entrar'}
                             </Button>
                         </>
                     )}
                 </Form>
+
+                <p className="rounded-lg bg-[#f4f0e7] px-4 py-3 text-sm leading-6 text-stone-700">Ainda não tem conta? <TextLink href="/clube/cadastro" className="font-semibold text-[#31453b]">Criar conta no Clube Desgarrados</TextLink></p>
 
                 <TextLink href={home()} className="inline-flex items-center gap-2 text-sm text-stone-600"><ArrowLeft className="size-4" aria-hidden="true" /> Voltar ao portal</TextLink>
             </div>
@@ -74,5 +76,5 @@ export default function Login({ status, canResetPassword }: Props) {
 
 Login.layout = {
     title: 'Acesso administrativo',
-    description: 'Entre com sua conta da redação Desgarrados.',
+    description: 'Entre com sua conta do Desgarrados.',
 };

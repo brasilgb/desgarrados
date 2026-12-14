@@ -11,9 +11,10 @@ class UserPolicy
         return $user->canManageUsers();
     }
 
+    /** Player accounts are handled in the "Jogadores" section, never through the staff screen. */
     public function view(User $user, User $target): bool
     {
-        return $user->canManageUsers();
+        return $user->canManageUsers() && ! $target->isPlayer();
     }
 
     public function create(User $user): bool
@@ -23,6 +24,6 @@ class UserPolicy
 
     public function update(User $user, User $target): bool
     {
-        return $user->canManageUsers();
+        return $user->canManageUsers() && ! $target->isPlayer();
     }
 }

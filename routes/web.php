@@ -53,11 +53,15 @@ Route::get('/termos-de-uso', [LegalDocumentController::class, 'terms'])->name('l
 Route::get('/politica-de-privacidade', [LegalDocumentController::class, 'privacy'])->name('legal.privacy');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('dashboard', fn (Request $request) => $request->user()?->canAccessAdmin()
-        ? to_route('admin.dashboard')
-        : to_route('home'))->name('dashboard');
+    // Fortify's "home": each account goes to its own area after login or e-mail verification.
+    Route::get('dashboard', fn (Request $request) => match (true) {
+        (bool) $request->user()?->canAccessAdmin() => to_route('admin.dashboard'),
+        (bool) $request->user()?->isPlayer() => to_route('club.profile.edit'),
+        default => to_route('home'),
+    })->name('dashboard');
 });
 
+require __DIR__.'/club.php';
 require __DIR__.'/admin.php';
 require __DIR__.'/settings.php';
 

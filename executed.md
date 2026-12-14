@@ -1,3 +1,192 @@
+# DESG-08 — Cadastro de jogadores e fundação da comunidade de jogos
+
+Data: 14/12/2026. Origem: o novo `correio.md` (DESG-08), diferente do anterior. O trabalho foi todo local: sem push, sem deploy, sem acesso à VPS e sem alteração nos arquivos Docker.
+
+## 1. Consolidação
+
+- A DESG-07.1 já estava commitada localmente (`03408ab`, "DESG-07.1: regras do MTG no motor do Truco Gaúcho"), sem o `correio.md`, o `README.md` e os arquivos Docker. Não houve commit novo nesta etapa.
+- **A DESG-08 ainda não foi commitada**: aguarda a aprovação deste relatório. O commit vai deixar de fora o `correio.md`, o `README.md`, o `Dockerfile.dev`, os `compose*.yaml` e o `setup-docker.sh`.
+- Antes de começar, a suíte PHP passava com 197 testes e 2 ignorados.
+
+## 2. Arquitetura implementada
+
+**Ponto de partida.** O projeto já usava Laravel 13 com Fortify (login, recuperação de senha, verificação de e-mail, 2FA e passkeys), um `users` com `role` (`admin`, `editor`, `user`) e `is_active`, e as gates `access-admin` e `manage-users`. O cadastro público estava desligado. Tudo isso foi aproveitado: não há um segundo sistema de autenticação.
+
+| Tema | Decisão |
+|---|---|
+| Jogador × equipe | Papel novo `player` em `UserRole`. `canAccessAdmin()` continua restrito a `admin` e `editor`. Um middleware (`players-out-of-admin`) roda antes do `can:access-admin`: um GET de jogador em `/admin*` volta para `/clube/perfil` (por exemplo, o redirecionamento padrão do Fortify), e os demais métodos recebem **403**. As páginas `/settings/*`, que usam o layout do painel, levam o jogador para `/clube/conta`. A tela "Usuários e permissões" não lista nem edita jogadores e não aceita o papel `player` (política, Form Request e filtro). |
+| Perfil | Tabela `player_profiles`, ligada à conta (1:1) e sem nada específico do Truco. O apelido é único por **chave** (minúsculas, sem `. _ -`), então "Joao.Silva" e "joaosilva" colidem. Formato: de 3 a 20 caracteres ASCII, com separadores só entre letras ou números. Há uma lista de reservados (admin, moderador, suporte, desgarrados, computador, bot, convidado…), incluindo fragmentos como "superadmin". |
+| Cadastro | `/clube/cadastro` usa um controller próprio (`RegistrationController` com `RegisterPlayerRequest` e a action `RegisterPlayer`) sobre o mesmo guard `web`. O `/register` do Fortify continua respondendo 404. |
+| Enumeração de contas | **Cadastro:** a resposta é idêntica para um e-mail novo e para um já cadastrado ("Confira seu e-mail"), e ninguém fica logado. Uma conta nova recebe o link de verificação; o dono de um e-mail já cadastrado recebe um aviso de tentativa de cadastro, limitado a 3 por dia. **Recuperação de senha:** uma mensagem genérica sempre, mesmo quando o e-mail não existe ou o broker limita os envios (respostas do Fortify sobrescritas). **Login:** a mesma mensagem para e-mail inexistente, senha errada e conta suspensa. |
+| Rate limiting | Cadastro: 20 por hora por IP. Esse limite conta todas as tentativas, inclusive as com erro de digitação, por isso é só por IP. "Esqueci a senha": 5 a cada 15 minutos por IP e 3 por hora por e-mail. A rota do Fortify não tinha limite, e o throttle foi adicionado ao `password.email`. Login: 5 por minuto (já existia). Verificação de e-mail: 6 por minuto (Fortify). Perfil, conta e senha também têm throttle. |
+| Verificação de e-mail | A área `/clube/perfil` e `/clube/conta` exige e-mail verificado. Uma resposta própria de verificação leva o jogador ao perfil e mantém o comportamento da equipe. Se o link for aberto sem sessão, o fluxo segue depois do login. Trocar o e-mail anula a verificação e envia um link novo. |
+| Login | Uma `LoginResponse` própria leva o jogador ao perfil e ignora um endereço "pretendido" do `/admin`. A equipe continua indo para `/admin`. |
+| Suspensão | Usa o `is_active` existente. A ação `ChangePlayerStatus` suspende ou reativa, encerra todas as sessões e registra quem fez e por quê. O `EnsureAccountIsActive` já desconectava uma sessão ativa. |
+| Auditoria | A tabela `admin_audit_logs` (ator, ação, assunto, propriedades, IP) só aceita inclusão: o model impede alteração e exclusão. Ações registradas: `player.suspended`, `player.reactivated` e `player.self_deleted` (esta sem dados pessoais). |
+| Última atividade | `users.last_seen_at`, gravado no máximo a cada 5 minutos por uma query direta (sem eventos e sem mexer no `updated_at`). Só a administração vê. |
+| Exclusão da conta | Pede a senha. Apaga a conta, o perfil, as sessões e os tokens de redefinição, e o apelido fica livre. Na auditoria fica só "conta #id excluída pelo titular". Quando houver histórico de partidas, a exclusão deve **anonimizar** o perfil em vez de apagar (registrado em `docs/plataforma-jogos.md`, 4.2). |
+| Privacidade | Página pública `/clube/jogadores/{apelido}` (`noindex`): mostra só o apelido, o mês de ingresso e, se a pessoa permitir, UF e município. Duas preferências: "Perfil público visível" (padrão: ligado) e "Mostrar UF e município" (padrão: desligado). A página só existe para contas ativas e verificadas. |
+| Política de Privacidade | Ganhou um parágrafo factual descrevendo os dados das contas do Clube, no mesmo tom do documento existente. |
+
+## 3. Migrations
+
+- `2026_12_14_100000_create_player_profiles_and_admin_audit_logs.php`:
+  - Em `users`: coluna `last_seen_at`.
+  - `player_profiles`:
+    - `user_id` único, com cascade.
+    - `nickname`.
+    - `nickname_key` único.
+    - `state_code`.
+    - `municipality_code`, com FK para `territorial_units` e `nullOnDelete`.
+    - `show_location`, `is_public`, `terms_accepted_at`.
+    - Índice em (UF, município).
+  - `admin_audit_logs`, com índices por assunto e por ação.
+- Nenhuma tabela de partidas, ranking, salas ou campeonatos foi criada.
+- Executada no banco local. A sincronização do IBGE do próprio projeto (`campeira:sync ibge_locations`) também foi executada localmente, porque a tabela de municípios estava vazia: 27 UFs e 5.571 municípios.
+
+## 4. Rotas
+
+| Rota | Acesso |
+|---|---|
+| `GET/POST /clube/cadastro`, `GET /clube/cadastro/confira-seu-email` | Visitante (POST com `throttle:player-registration`) |
+| `GET /clube` | Leva o jogador ao perfil; os demais vão para `/jogos#clube` |
+| `GET /clube/jogadores/{apelido}` | Público, com `throttle:60,1` |
+| `GET/PATCH /clube/perfil`, `GET/PATCH/DELETE /clube/conta`, `PUT /clube/conta/senha` | `auth` + `verified` + `player` |
+| `GET /admin/jogadores`, `GET /admin/jogadores/{id}`, `POST …/suspender`, `POST …/reativar` | Administradores (`can:manage-users` e política `PlayerProfilePolicy`). Editores recebem 403 |
+| `/dashboard` | Equipe vai para `/admin`, jogador vai para `/clube/perfil` |
+
+## 5. Arquivos
+
+**Novos (backend):**
+- Actions: `app/Actions/Players/{RegisterPlayer,ChangePlayerStatus,DeletePlayerAccount}.php`.
+- Controllers: `app/Http/Controllers/Club/{Registration,PlayerProfile,PlayerAccount,PublicPlayer}Controller.php` e `Admin/PlayerController.php`.
+- Form Requests: `app/Http/Requests/Club/*` (5 arquivos) e `Admin/ChangePlayerStatusRequest.php`.
+- Middleware: `EnsurePlayer`, `KeepPlayersOutOfAdmin`, `RedirectPlayersToClub` e `TrackLastSeen`.
+- Respostas do Fortify: `app/Http/Responses/{LoginResponse,VerifyEmailResponse,PasswordResetLinkResponse}.php`.
+- Models: `PlayerProfile` e `AdminAuditLog`.
+- Domínio: `PlayerProfilePolicy`, `Rules/PlayerNickname`, `Services/AdminAudit`, `Support/{Nickname,BrazilianStates}` e a notificação `RegistrationAttemptForExistingAccount`.
+- Rotas e banco: `routes/club.php`, a migration e `PlayerProfileFactory`.
+
+**Novos (frontend):**
+- Páginas: `pages/auth/{register,registered}.tsx`, `pages/portal/club/{profile,account,player}.tsx` e `pages/admin/players/{index,show}.tsx`.
+- Componentes: `components/club/{club-shell,club-access,player-avatar,player-status}.tsx`.
+- Helper: `lib/club/nickname.ts`.
+
+**Alterados:**
+- Backend:
+  - `UserRole`, `User`, `UserPolicy` e `UserController`.
+  - `Store/UpdateUserRequest` (não aceitam mais o papel `player`).
+  - `HandleInertiaRequests` (compartilha `auth.player.nickname`).
+  - `AppServiceProvider`, `FortifyServiceProvider`, `bootstrap/app.php`.
+  - Rotas: `routes/{web,admin,settings}.php`. Factory: `UserFactory::player()`.
+- Frontend:
+  - Layout de entrada com texto neutro ("Clube Desgarrados e redação") e login com "Criar conta".
+  - Tela de verificação traduzida.
+  - Área do Clube em `/jogos` (`feature-directory.tsx`).
+  - Item "Jogadores" no menu do painel e o parágrafo novo da Política de Privacidade.
+  - Tipos em `types/auth.ts`.
+- Documentação: `docs/plataforma-jogos.md`.
+
+**Interface pública.** Em `/jogos` há um quadro discreto, "Clube Desgarrados", com "Jogar agora" (Truco) em destaque e "Entrar" e "Criar conta" ao lado. Para o jogador logado, aparecem "Meu perfil" e o apelido. Nenhum modal abre sozinho, e as partidas contra o computador nunca pedem login. A área do jogador usa o layout público do portal, com abas Perfil, Conta e segurança, Jogar agora e Sair. Não há estatísticas nem funções "em breve".
+
+## 6. Testes
+
+| Verificação | Resultado |
+|---|---|
+| PHP (suíte completa) | **225 aprovados, 2 ignorados** (197 + 28 novos, em `GamesClubRegistrationTest` e `GamesClubPlayersTest`). Os testes novos rodaram 3 vezes, sem instabilidade |
+| JavaScript (`node --test`) | **74/74** (71 + 3 novos em `tests/js/club.test.mjs`) |
+| TypeScript, PHPStan nível 7 e Pint | Sem erros |
+| Build cliente e SSR | Sem erros; `ssr` reiniciado |
+| Playwright (320, 390, 768 e 1440 px) | **54/54** |
+
+**O que os testes PHP cobrem:**
+- Cadastro e conta:
+  - Cadastro cria um jogador não verificado com perfil.
+  - Resposta idêntica para e-mail existente, com aviso ao dono limitado a 3.
+  - Campos obrigatórios e termos.
+  - Apelido duplicado ignorando maiúsculas e separadores, apelido reservado e formatos inválidos.
+  - Rate limit do cadastro.
+- Verificação, login e senha:
+  - Verificação, inclusive com o link aberto sem sessão.
+  - Mensagens de login idênticas, também para conta suspensa.
+  - Endereço `/admin` pretendido é ignorado no login do jogador.
+  - Mensagem genérica e rate limit na recuperação de senha, e redefinição pelo token.
+- Perfil e conta:
+  - Edição do perfil com UF e município (município de outra UF é recusado).
+  - Perfil público sem nome, e-mail nem id, respeitando as preferências, e 404 para conta suspensa ou não verificada.
+  - Troca de e-mail com nova verificação.
+  - Troca de senha exige a senha atual e encerra as outras sessões.
+  - Exclusão da conta sem dados pessoais na auditoria.
+- Acesso e administração:
+  - Jogador bloqueado em todas as rotas administrativas, no `/dashboard` e no `/settings`; equipe fora da área do Clube.
+  - Sessão de conta suspensa é derrubada.
+  - `last_seen_at` com resolução de 5 minutos.
+  - Admin: lista, busca (inclusive `%` literal), filtros, suspensão e reativação com auditoria imutável.
+  - Editor recebe 403; conta da equipe não é alcançável por `/admin/jogadores`; a tela de usuários não lista nem promove jogadores.
+- Portal: Truco e `/jogos` sem autenticação.
+
+**O que o Playwright validou:**
+- Jogos e Truco:
+  - Área do Clube em `/jogos` sem modal (o único diálogo é o aviso de cookies, que já existia).
+  - Truco abre sem autenticação.
+- Cadastro e verificação:
+  - Dica de formato ao digitar o apelido.
+  - Apelido reservado e apelido duplicado (em maiúsculas, de outro navegador) recusados.
+  - Tela "Confira seu e-mail".
+  - Usuário não verificado vai para `/email/verify`.
+  - O link de verificação foi lido do `storage/logs/laravel.log`: `MAIL_MAILER=log`, nenhum e-mail real enviado.
+- Perfil e conta:
+  - Perfil com RS e Santa Maria e a prévia ao vivo.
+  - Perfil público sem nome nem e-mail no HTML, visto como visitante.
+  - Senha atual errada recusada.
+- Acessos:
+  - Jogador em `/admin/jogadores` volta ao perfil, e um POST administrativo devolve 403.
+  - Mensagem genérica no "esqueci a senha".
+- Administração:
+  - Busca, suspensão com motivo no histórico, login do suspenso recusado e reativação.
+- Layout e portal:
+  - Sem rolagem horizontal em `/jogos`, cadastro, login, perfil, conta e admin "Jogadores" nas 4 larguras.
+  - O admin usa cartões abaixo de 1024 px e tabela acima.
+  - Portal (`/`, `/ferramentas`, Truco, Privacidade e `/contribua`) respondendo 200.
+  - Nenhum erro de JavaScript.
+
+O Playwright pegou um problema real: em 768 px, com a barra lateral do painel, a tabela de jogadores e os filtros ficavam espremidos. Foi corrigido com os cartões até 1024 px e os filtros em duas colunas.
+
+**Capturas:** em `/tmp/claude-1000/s/409354129924/scratchpad/pw/`, por exemplo `390-jogos-visitante.png`, `390-perfil.png`, `390-perfil-publico.png`, `1440-cadastro.png`, `768-admin-jogadores.png` e `1440-admin-jogador-suspenso.png`. O roteiro é `club.mjs`, na mesma pasta.
+
+**Dados de teste.** A conta de administrador temporária e as contas de jogador do E2E foram removidas do banco local no fim. O banco voltou a ficar sem usuários, como estava, e mantém os municípios do IBGE.
+
+## 7. Decisões técnicas
+
+1. **Papel `player` em vez de reaproveitar `user`.** O papel `user` já existia como conta da equipe sem acesso ao painel. Um papel próprio deixa a separação explícita nas políticas e nas consultas.
+2. **Cadastro fora do Fortify.** O `RegisteredUserController` do Fortify sempre loga o usuário criado, o que torna impossível responder igual para um e-mail novo e um já cadastrado. O resto do Fortify continua em uso.
+3. **Apelido no perfil, não em `users.username`.** O `username` continua sendo da equipe. O perfil é a entidade à qual ranking e partidas vão se ligar.
+4. **Sem migrations antecipadas.** Partidas, ranking, salas, convidados e campeonatos estão só no documento de arquitetura.
+5. **Termos.** Fica gravado `terms_accepted_at`. Os Termos de Uso e a Política de Privacidade não têm versionamento no projeto (diferente dos Termos de envio), então não há versão para referenciar.
+
+## 8. Limitações
+
+- **Troca de e-mail:** ao tentar usar um e-mail já cadastrado em `/clube/conta`, aparece a mensagem de "já em uso". É uma enumeração só para quem está logado e sujeita a throttle. Para eliminá-la, seria preciso confirmar o e-mail novo antes de aplicar a troca.
+- **Suspensão:** a conta suspensa vê só a mensagem genérica de login. Não há aviso por e-mail ao jogador.
+- **Proteção da conta:** não há 2FA nem passkeys para jogadores. As telas existentes ficam no layout do painel, que os jogadores não acessam.
+- **Avatar:** só as iniciais, sem upload de imagem.
+- **Moderação de apelido:** só a lista de reservados. Não há filtro de palavrões nem denúncia.
+- **Retenção de dados (decisão humana):** a Política de Privacidade já diz que os prazos não estão definidos. O Marco Civil (art. 15) obriga provedores de aplicação a guardar registros de acesso por 6 meses. Hoje esses registros dependem dos logs da hospedagem: a aplicação não mantém um registro próprio de IP e horário de login. Também é preciso decidir se o jogo online vai pedir idade (ECA Digital, Lei 15.211/2025), já que jogos tendem a atrair adolescentes.
+
+## 9. Preparação para a DESG-09
+
+- `player_profiles.id` é o ponto de ligação de partidas, ratings, conquistas, amigos e inscrições em campeonatos.
+- `admin_audit_logs` já serve para a moderação futura (denúncias e troca forçada de apelido).
+- Quando surgir a primeira tabela de partidas, `DeletePlayerAccount` deve passar a anonimizar o perfil, e não a apagá-lo.
+- O ranking ignora o `localStorage`: só partidas no servidor contam.
+- A sequência sugerida está em `docs/plataforma-jogos.md`, seção 11:
+  - Fase 1: pacote `games-core` e `Seat` generalizado para 2×2 e 3×3.
+  - Fase 2: mesa online privada com convidados.
+
+Aguardando a aprovação da DESG-08 para o commit local.
+
+## Histórico preservado
+
 # DESG-07.1 — Regras do MTG aplicadas ao motor do Truco
 
 Data: 14/12/2026. Origem: a aprovação do usuário depois da DESG-07 ("pode commitar a DESG-07 e seguir as sugestões do MTG"). Na mesma etapa, o usuário escolheu a "rodada de cantos" para o D1. O `correio.md` não mudou desde a DESG-07.

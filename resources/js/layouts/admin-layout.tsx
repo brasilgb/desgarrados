@@ -1,5 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { Archive, BookOpen, CalendarDays, CalendarRange, Calculator, ChevronDown, ExternalLink, FileText, FolderOpen, Home, Images, Library, LogOut, Mail, MessageSquareText, Moon, Palette, Radio, Settings, Sprout, Sun, Tags, Users } from 'lucide-react';
+import { Archive, BookOpen, CalendarDays, CalendarRange, Calculator, ChevronDown, ExternalLink, FileText, FolderOpen, Gamepad2, Home, Images, Library, LogOut, Mail, MessageSquareText, Moon, Palette, Radio, Settings, Sprout, Sun, Tags, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { PropsWithChildren } from 'react';
 import { useEffect } from 'react';
@@ -58,7 +58,10 @@ export default function AdminLayout({ children }: PropsWithChildren) {
     const active = (href: string) => href === '/admin' ? currentPath === '/admin' || currentPath === '/admin/' : currentPath === href || currentPath.startsWith(`${href}/`);
     const groups: Group[] = capabilities?.accessAdmin ? [
         { label: 'Conteúdo editorial', items: contentItems },
-        { label: 'Comunidade', items: [{ href: '/admin/submissions', label: 'Relatos e moderação', icon: MessageSquareText }] },
+        { label: 'Comunidade', items: [
+            { href: '/admin/submissions', label: 'Relatos e moderação', icon: MessageSquareText },
+            ...(capabilities.manageUsers ? [{ href: '/admin/jogadores', label: 'Jogadores', icon: Gamepad2 }] : []),
+        ] },
         { label: 'Central Campeira', items: [
             { href: '/admin/rural-calendar', label: 'Calendário rural', icon: CalendarDays },
             { href: '/admin/regional-events', label: 'Agenda regional', icon: CalendarRange },

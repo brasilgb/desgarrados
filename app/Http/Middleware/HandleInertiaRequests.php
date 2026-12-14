@@ -43,7 +43,11 @@ class HandleInertiaRequests extends Middleware
             'appUrl' => rtrim((string) config('app.url'), '/'),
             'flash' => ['success' => fn () => $request->session()->get('success'), 'error' => fn () => $request->session()->get('error')],
             'portalSettings' => PortalSetting::query()->pluck('value', 'key'),
-            'auth' => ['user' => $request->user()?->only(['id', 'name', 'email', 'role', 'is_active'])],
+            'auth' => [
+                'user' => $request->user()?->only(['id', 'name', 'email', 'role', 'is_active']),
+                // Players see their nickname in the club box of the games page.
+                'player' => fn () => $request->user()?->isPlayer() ? ['nickname' => $request->user()->playerProfile?->nickname] : null,
+            ],
             'capabilities' => [
                 'accessAdmin' => $request->user() ? Gate::allows('access-admin') : false,
                 'manageUsers' => $request->user() ? Gate::allows('manage-users') : false,

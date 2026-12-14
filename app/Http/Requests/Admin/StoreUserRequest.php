@@ -21,7 +21,7 @@ class StoreUserRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'username' => ['nullable', 'string', 'max:80', 'alpha_dash', 'unique:users,username'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'role' => ['required', new Enum(UserRole::class)],
+            'role' => ['required', (new Enum(UserRole::class))->only(UserRole::staffAssignable())],
             'password' => ['required', 'string', Password::defaults()],
         ];
     }

@@ -24,7 +24,7 @@ class UpdateUserRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'username' => ['nullable', 'string', 'max:80', 'alpha_dash', 'unique:users,username,'.$target->id],
             'email' => ['required', 'email', 'max:255', 'unique:users,email,'.$target->id],
-            'role' => ['required', new Enum(UserRole::class)],
+            'role' => ['required', (new Enum(UserRole::class))->only(UserRole::staffAssignable())],
             'is_active' => ['required', 'boolean'],
         ];
     }

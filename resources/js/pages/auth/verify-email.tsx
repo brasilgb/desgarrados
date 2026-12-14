@@ -17,12 +17,14 @@ export default function VerifyEmail({ status }: { status?: string }) {
                 </div>
             )}
 
+            <p className="mb-6 text-center text-sm leading-6 text-stone-600">Abra o link que enviamos para o seu e-mail para ativar a conta. Se não encontrar a mensagem, confira a caixa de spam ou peça um novo envio.</p>
+
             <Form {...send.form()} className="space-y-6 text-center">
                 {({ processing }) => (
                     <>
                         <Button disabled={processing} variant="secondary">
                             {processing && <Spinner />}
-                            Resend verification email
+                            Reenviar o e-mail de confirmação
                         </Button>
 
                         <TextLink

@@ -21,12 +21,12 @@ class UserController extends Controller
         $this->authorize('viewAny', User::class);
 
         $filters = $request->only('q', 'role', 'state');
-        $query = User::query();
+        $query = User::query()->where('role', '!=', UserRole::Player->value);
         if (filled($filters['q'] ?? null)) {
             $term = '%'.addcslashes((string) $filters['q'], '%_\\').'%';
             $query->where(fn ($users) => $users->where('name', 'like', $term)->orWhere('email', 'like', $term)->orWhere('username', 'like', $term));
         }
-        if (in_array($filters['role'] ?? '', array_map(fn (UserRole $role) => $role->value, UserRole::cases()), true)) {
+        if (in_array($filters['role'] ?? '', array_map(fn (UserRole $role) => $role->value, UserRole::staffAssignable()), true)) {
             $query->where('role', $filters['role']);
         }
         if (in_array($filters['state'] ?? '', ['active', 'inactive'], true)) {
@@ -36,7 +36,7 @@ class UserController extends Controller
         return Inertia::render('admin/users/index', [
             'users' => $query->orderBy('name')->paginate(15)->withQueryString(),
             'filters' => $filters,
-            'roles' => collect(UserRole::cases())->map(fn (UserRole $role) => ['value' => $role->value, 'label' => $role->label()]),
+            'roles' => collect(UserRole::staffAssignable())->map(fn (UserRole $role) => ['value' => $role->value, 'label' => $role->label()]),
         ]);
     }
 
@@ -44,7 +44,7 @@ class UserController extends Controller
     {
         $this->authorize('create', User::class);
 
-        return Inertia::render('admin/users/form', ['user' => null, 'roles' => collect(UserRole::cases())->map(fn (UserRole $role) => ['value' => $role->value, 'label' => $role->label()])]);
+        return Inertia::render('admin/users/form', ['user' => null, 'roles' => collect(UserRole::staffAssignable())->map(fn (UserRole $role) => ['value' => $role->value, 'label' => $role->label()])]);
     }
 
     public function store(StoreUserRequest $request): RedirectResponse
@@ -62,7 +62,7 @@ class UserController extends Controller
     {
         $this->authorize('update', $user);
 
-        return Inertia::render('admin/users/form', ['user' => $user, 'roles' => collect(UserRole::cases())->map(fn (UserRole $role) => ['value' => $role->value, 'label' => $role->label()])]);
+        return Inertia::render('admin/users/form', ['user' => $user, 'roles' => collect(UserRole::staffAssignable())->map(fn (UserRole $role) => ['value' => $role->value, 'label' => $role->label()])]);
     }
 
     public function update(UpdateUserRequest $request, User $user): RedirectResponse

@@ -5,8 +5,12 @@ use App\Console\Commands\SyncScheduledMediaVisibility;
 use App\Http\Controllers\SitePageController;
 use App\Http\Middleware\AddRobotsHeaders;
 use App\Http\Middleware\EnsureAccountIsActive;
+use App\Http\Middleware\EnsurePlayer;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\KeepPlayersOutOfAdmin;
+use App\Http\Middleware\RedirectPlayersToClub;
+use App\Http\Middleware\TrackLastSeen;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -34,11 +38,17 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleAppearance::class,
             HandleInertiaRequests::class,
             EnsureAccountIsActive::class,
+            TrackLastSeen::class,
             AddLinkHeadersForPreloadedAssets::class,
             AddRobotsHeaders::class,
         ]);
 
-        $middleware->alias(['active' => EnsureAccountIsActive::class]);
+        $middleware->alias([
+            'active' => EnsureAccountIsActive::class,
+            'player' => EnsurePlayer::class,
+            'players-to-club' => RedirectPlayersToClub::class,
+            'players-out-of-admin' => KeepPlayersOutOfAdmin::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

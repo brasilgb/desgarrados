@@ -14,6 +14,8 @@ export type User = {
 
 export type Auth = {
     user: User;
+    /** Present for games club accounts only. */
+    player?: { nickname: string | null } | null;
 };
 
 /* @chisel-passkeys */

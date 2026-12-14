@@ -1,6 +1,6 @@
 # Plataforma compartilhada de jogos: proposta de arquitetura
 
-Status: **proposta (DESG-07)**. Nada aqui foi implementado. O ponto de partida é o motor do Truco Gaúcho (`resources/js/lib/truco/`), que já é puro, serializável e separado da interface por `TrucoTransport` (ver `docs/truco-gaucho.md`). A plataforma deve atender ao Truco Gaúcho e à Canastra, e a outros jogos de mesa depois, sem duplicar lobby, contas, ranking e campeonatos.
+Status: **proposta (DESG-07), com a identidade dos jogadores implementada na DESG-08** (seção 4). O resto continua sem implementação. O ponto de partida é o motor do Truco Gaúcho (`resources/js/lib/truco/`), que já é puro, serializável e separado da interface por `TrucoTransport` (ver `docs/truco-gaucho.md`). A plataforma deve atender ao Truco Gaúcho e à Canastra, e a outros jogos de mesa depois, sem duplicar lobby, contas, ranking e campeonatos.
 
 ## 1. Princípios
 
@@ -58,16 +58,41 @@ A Canastra entra com o mesmo contrato: duplas, compra do monte ou do lixo, jogos
 
 ## 4. Identidade: jogadores, convidados e perfis
 
+### 4.1 Implementado na DESG-08
+
+| Peça | Como ficou |
+|---|---|
+| Conta | `users`, com o papel novo `player` (`UserRole::Player`). Mesmo guard `web` e mesmos fluxos do Fortify (login, logout, recuperação de senha, verificação de e-mail). O `/register` do Fortify continua desligado: o cadastro fica em `/clube/cadastro` (`Club\RegistrationController` + `Actions\Players\RegisterPlayer`) e responde igual para e-mail novo e e-mail já cadastrado. |
+| Separação | `canAccessAdmin()` só vale para `admin` e `editor`. O middleware `players-out-of-admin` manda o jogador de volta ao perfil em qualquer GET de `/admin*` e devolve 403 nos demais métodos. As páginas `/settings/*` (layout do painel) mandam o jogador para `/clube/conta`. A tela "Usuários e permissões" não lista nem edita jogadores e não atribui o papel `player`. |
+| Perfil | `player_profiles`: `user_id` único, `nickname` + `nickname_key` (minúsculas, sem `._-`, único), `state_code`, `municipality_code` (FK para `territorial_units`), `show_location`, `is_public` e `terms_accepted_at`. Não tem nada de um jogo específico. Avatar: as iniciais do apelido, com cor derivada dele. |
+| Perfil público | `/clube/jogadores/{apelido}`: apelido, mês de ingresso e, se o jogador permitir, UF e município. É `noindex`, e só aparece para contas ativas, verificadas e com o perfil visível. |
+| Administração | "Jogadores" (`/admin/jogadores`, só para administradores): busca, filtros, visualização, suspensão e reativação. Cada ação fica em `admin_audit_logs`, que só aceita inclusão. Não há exclusão de conta nem edição de pontuação pelo painel. |
+| Atividade | `users.last_seen_at`, atualizado no máximo a cada 5 minutos (`TrackLastSeen`). Só a administração vê. |
+
+### 4.2 Próximos passos
+
 | Conceito | Proposta |
 |---|---|
-| Conta | Reaproveitar `users`. O cadastro público hoje está desligado: abrir um cadastro **só para jogadores** (e-mail + verificação, ou login social), com papel `player`, sem acesso ao painel editorial. |
-| Convidado | `guest_sessions` (uuid, apelido gerado, `expires_at`, IP com hash). Pode jogar em salas que aceitem convidados. Não entra em ranking nem em campeonato. Pode virar conta, e o histórico é migrado. |
-| Perfil | `player_profiles` (user_id, apelido público único, avatar entre opções próprias do portal, cidade/região opcional da lista do portal, bio curta). O apelido passa por filtro de palavras e pode ser revisto pela moderação. |
+| Convidado | `guest_sessions` (uuid, apelido gerado no formato do `Nickname`, `expires_at`, IP com hash). Joga em salas que aceitem convidados, mas não entra em ranking nem em campeonato. Ao criar conta, o histórico do convidado passa para `player_profiles`. Nada disso exige mudar `users`. |
+| Histórico, ranking, conquistas e amigos | Tabelas próprias ligadas a `player_profiles.id`, não a `users.id`. Assim, a exclusão de uma conta pode anonimizar o perfil (apelido "jogador removido") em vez de apagar partidas que pertencem também aos adversários. Hoje `DeletePlayerAccount` apaga o perfil, porque ainda não existe histórico. Ele deve passar a anonimizar no mesmo commit em que surgir a primeira tabela de partidas. |
+| Fonte da verdade | Estatísticas e recordes do `localStorage` (modo contra o computador) **nunca** entram no ranking. Só contam partidas jogadas no servidor (seção 1). |
+| Moderação de apelido | Hoje: lista de reservados + unicidade por chave. Depois: denúncia e troca forçada pela moderação, registrada em `admin_audit_logs`. |
 | Privacidade | Só o apelido é público. Nome, e-mail e IP nunca aparecem. Segue `docs/operational-privacy-26.5.md`. |
+
+## 4A. Modalidades
+
+| Modalidade | Assentos | Equipes | Observações |
+|---|---|---|---|
+| Truco individual 1×1 | 2 | — | Já existe contra o computador. Online, usa o mesmo motor com `Seat` generalizado. |
+| Truco em duplas 2×2 | 4 | [0,2] × [1,3] | Ordem pela direita. O mão não defende a mão do companheiro. |
+| Truco em trios 3×3 | 6 | [0,2,4] × [1,3,5] | É o formato do MTG ("Truco Cego"). Alvo de 24 tentos com malos e buenos, conforme o regulamento. |
+| Canastra | 4 (duplas) | [0,2] × [1,3] | Mesmo contrato `GameModule`. Os jogos baixados são públicos e a mão é oculta. Regulamento próprio. |
+
+Cada partida registra `game`, `mode`, `module_version` e `ruleset_version`. O ranking é separado por `game` + `mode`.
 
 ## 5. Salas, convites e partidas
 
-- `game_rooms`: id, game, modo (`individual`, `duplas`, `trios`), visibilidade (`publica`, `privada`), config (alvo, flor, regulamento), status (`aberta`, `em_jogo`, `encerrada`), owner, `ruleset_id`, `allow_guests`.
+- `game_rooms`: id, game, modo (`individual`, `duplas`, `trios`), visibilidade (`publica`: aparece no lobby; `privada`: só por convite ou link), `ranked` (partida classificatória ou amistosa), config (alvo, flor, regulamento), status (`aberta`, `em_jogo`, `encerrada`), owner, `ruleset_id`, `allow_guests`.
 - `room_seats`: room_id, assento, equipe, player_id ou guest_id, `ready_at`.
 - `room_invites`: token assinado de uso único com validade. Pode ser link (`/jogos/salas/{codigo}`) ou convite direto a um perfil.
 - `matches`: id, room_id, game, `module_version`, `ruleset_version`, `started_at`, `ended_at`, resultado e placar, `seed_commitment` (hash da semente, publicada ao fim para auditoria).
@@ -90,7 +115,7 @@ A Canastra entra com o mesmo contrato: duplas, compra do monte ou do lixo, jogos
 ## 7. Ranking por modalidade
 
 - `ratings`: player_id, game, modo (`individual`, `duplas`, `trios`), rating, desvio e volatilidade (Glicko-2), partidas, `updated_at`.
-- Só partidas **ranqueadas** contam: salas públicas ou de campeonato, entre contas verificadas, sem bot ocupando assento por mais de X% das jogadas.
+- Só partidas **classificatórias** (`ranked = true`) contam. Elas não aceitam convidados e exigem contas verificadas e ativas em todos os assentos, salas públicas ou de campeonato, sem bot ocupando assento por mais de X% das jogadas.
 - Nas duplas e nos trios, o rating de equipe é a média dos membros, e a atualização é individual.
 - O cálculo roda num job ao fim da partida. O ranking público é paginado e pode ser filtrado por região do portal.
 
@@ -100,7 +125,7 @@ A Canastra entra com o mesmo contrato: duplas, compra do monte ou do lixo, jogos
 |---|---|
 | `tournaments` | game, modo, formato (`eliminatoria`, `dupla_eliminatoria`, `pontos_corridos`, `grupos+mata-mata`), datas, inscrições (abertura, fechamento, vagas), `ruleset_id` (versão congelada), organização, status |
 | `tournament_entries` | equipe ou jogador, status (`inscrito`, `confirmado`, `desistente`, `desclassificado`), cabeça de chave |
-| `teams` / `team_members` | equipes de duplas ou trios, capitão, convites para membros |
+| `teams` / `team_members` | equipes de duplas ou trios, capitão, convites para membros. Nos campeonatos individuais, a inscrição aponta direto para `player_profiles` |
 | `brackets` / `bracket_matches` | rodada, posição, partidas de origem dos vencedores, `match_id`, melhor de N ("queda": o MTG joga melhor de três partidas) |
 | `standings` | pontos, vitórias, saldo de tentos, critérios de desempate do regulamento |
 
@@ -135,9 +160,10 @@ A Canastra entra com o mesmo contrato: duplas, compra do monte ou do lixo, jogos
 
 ## 11. Fases sugeridas
 
+0. **Contas e perfis de jogador (feito na DESG-08).**
 1. **Fundação:** pacote `games-core`, contrato `GameModule`, Truco com assentos N e equipes (2×2, 3×3), testes de motor no Node.
 2. **Mesa online privada:** convidados, salas privadas por link, servidor Node + Redis, reconexão, sem ranking.
-3. **Contas de jogador e perfis, salas públicas, lobby, ranking Glicko-2.**
+3. **Salas públicas, lobby e partidas classificatórias com ranking Glicko-2.** As contas já existem.
 4. **Canastra** com o mesmo contrato.
 5. **Campeonatos:** inscrições, equipes, chaves, classificação e regulamentos versionados.
 6. **Moderação avançada e antitrapaça estatística.**
