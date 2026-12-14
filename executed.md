@@ -1,3 +1,136 @@
+# DESG-06 — Truco Gaúcho individual
+
+Data: 14/12/2026. Ambiente: desenvolvimento local, nos containers Docker do projeto (`desgarrados-app`: PHP 8.4.28 e Node 22.24; o host não tem PHP nem Node). `correio.md` SHA-256: `860853858ade647a34f422d06305b931bd4c0219369afa7bb45eabe45c91e219`. O arquivo é diferente do anterior (auditoria editorial), por isso a etapa foi executada.
+Não houve push, deploy, acesso à VPS nem alteração na infraestrutura. Nenhum arquivo Docker foi tocado.
+
+## 0. Preparação
+
+- **DESG-05:** já estava consolidada no commit local `53a448a` ("DESG-05: ferramentas gratuitas e jogos no portal"), com o `executed.md` e sem o `correio.md`. Não havia nada da DESG-05 pendente para commitar.
+- **Arquivos fora do escopo:** o `README.md` (seção "Desenvolvimento com Docker") e os não versionados `Dockerfile.dev`, `compose.yaml`, `compose.lan.yaml` e `setup-docker.sh` são do ambiente Docker. Eles não foram alterados nem entram no commit da DESG-06.
+- **Linha de base antes de qualquer alteração:** JS 45/45; TypeScript, PHPStan e Pint limpos. No PHP, 190 testes passaram, 2 foram ignorados e **6 falharam por ambiente**: o GD do container foi compilado sem suporte a JPEG (`imagejpeg` não existe; `LogicException ... function is not defined`). Os testes afetados estão em `CommunitySubmissionsTest` (3), `EditorialPortalTest`, `InstitutionalConsolidationTest` e `PortalExpansionTest`. Não é regressão de código (ver Limitações).
+- **Nada foi commitado nesta etapa**, como manda o correio.
+
+## 1. Regras adotadas e fontes
+
+O documento completo, com a tabela regra a regra e as fontes, está em `docs/truco-gaucho.md`. Resumo:
+
+- Baralho espanhol de 40 cartas, sem carta virada. As manilhas são fixas: espadão, bastião, 7 de espadas e 7 de ouros. Depois vêm os 3, os 2, os ases falsos, o 12, o 11, o 10, os setes falsos, os 6, os 5 e os 4. Cartas de mesma força empatam (parda).
+- Partida de 12 ou 24 pontos. O mão alterna a cada mão, abre a primeira vaza e leva os empates.
+- **Desempate das vazas:** com empate na 1ª, decide a 2ª (e, se empatar de novo, a 3ª). Com empate na 2ª ou na 3ª, vence quem fez a 1ª. Com três empates, vence o mão. Depois de uma parda, quem abre é o mão.
+- **Truco:** a mão vale 2 com truco, 3 com retruco e 4 com vale-quatro. Só quem aceitou a última aposta pode aumentar, e aumentar já aceita a aposta na mesa. Recusar entrega o valor anterior.
+- **Envido:** só na 1ª vaza, antes da própria carta e antes de um truco aceito. Contagem: 20 mais as duas cartas do mesmo naipe, com figuras valendo 0 (máximo 33). Valores: envido 2, real envido 3, falta envido igual ao que falta ao líder. Na recusa, o primeiro pedido vale 1; nos demais, vale a soma já aceita. No empate, ganha o mão. O perdedor diz "são boas", sem revelar os pontos. Vale "o envido está primeiro": quem responde a um truco na 1ª vaza pode pedir envido, e o truco volta a esperar resposta depois.
+- **Flor (configurável):** 3 pontos, anula o envido e tem de ser cantada antes da primeira carta. Se os dois tiverem flor, a contraflor dá 6 ao maior, e "com flor me achico" dá 4 a quem cantou primeiro.
+- **Ir ao baralho:** entrega o valor atual da mão.
+- **Fontes:** Wikipédia em português, verbete "Truco" (seções do truco gaudério/gaúcho e do paulista), e Wikipédia em inglês, verbete "Truco" (seções do truco argentino: envido, flor, parda e apostas). Ambas foram acessadas em 14/12/2026. O regulamento do MTG (2024) respondeu 404, e o Pagat falhou por TLS neste ambiente: ficam como fontes a conferir.
+- **Variações deixadas de fora (documentadas):** ponto extra do "não quero" no envido encadeado, contraflor ao resto, "pido flor", "malas e boas" e jogo em duplas.
+
+## 2. Arquitetura implementada
+
+- **Motor (`resources/js/lib/truco/`).** É independente da interface, puro e serializável em JSON.
+  - `types.ts`: contratos de estado, ações (`TrucoAction`, `PlayerAction`), eventos (`TrucoEvent`) e visão por jogador (`PlayerView`).
+  - `cards.ts`: baralho, força das cartas e pontos de envido e flor.
+  - `engine.ts`: máquina de estados com fases explícitas (`playing → responding → handOver → matchOver`). `legalActions` define o que cada assento pode fazer. `apply` valida toda ação contra essa lista e lança `TrucoError` sem alterar o estado. O `rng` é injetado e só é usado na distribuição, o que torna as partidas reproduzíveis com `seededRng`.
+- **Adversário virtual (`bot.ts`).** Decide só a partir de `PlayerView`, a mesma visão filtrada que o jogador recebe.
+  - Fácil: decisões básicas.
+  - Médio: estima as chances com 40 simulações contra mãos aleatórias, sem memória das cartas jogadas, e pesa o placar.
+  - Difícil: lembra todas as cartas vistas e o envido ou a flor revelados, resolve o restante da mão por busca exaustiva em 160 amostras e blefa às vezes.
+  - Não usa API de IA, modelo externo nem serviço pago.
+- **Transporte (`transport.ts`).** A interface `TrucoTransport` (`view`, `send`, `subscribe`, `dispose`) é implementada por `LocalTrucoTable`, que roda o motor e agenda as jogadas do computador (700 ms, com agendador injetável nos testes). A interface React só conversa com o transporte.
+- **Persistência (`storage.ts`).** Usa `localStorage` na chave versionada `desgarrados:truco:v1` e guarda as preferências (nível, 12/24 pontos, flor), a partida em andamento, as vitórias e derrotas por nível e as mãos ganhas e perdidas.
+  - Os dados são validados peça por peça. Uma partida adulterada (carta duplicada, carta inexistente, fase sem ninguém para agir) é descartada, mas as preferências e as estatísticas válidas ficam.
+  - JSON inválido ou de outra versão volta aos padrões.
+  - Funciona no SSR e com o armazenamento bloqueado.
+  - Não foi criada nenhuma tabela no banco.
+- **Interface.**
+  - `components/features/games/truco/truco-game.tsx` é a mesa: cartas do adversário em cima (viradas, e reveladas ao fim da mão), três vazas no centro com o resultado de cada uma, as suas cartas embaixo como botões, o placar sempre acima da mesa (com alvo, nível e flor), o valor da mão e o pedido pendente, e o indicador de vez em `role="status"`.
+  - Os botões são contextuais, gerados de `legalActions`. Truco e retruco usam a cor terracota; envido e flor, a cor areia; ir ao baralho, o contorno discreto.
+  - Ainda na mesa: histórico da mão, painel "Dificuldade e regras", estatísticas por nível, resumo "Como jogar" com as quatro manilhas desenhadas, reinício com confirmação ("Abandonar a partida atual?") e painel de resultado com "Jogar novamente".
+  - `truco-card.tsx` desenha as cartas em SVG próprio: os quatro naipes, as figuras SOTA, CAVALO e REI, o verso e o lugar vazio. Não há imagens externas.
+  - Os alvos de toque têm 44 px ou mais, as cartas têm rótulos acessíveis ("Jogar Ás de espadas (espadão)") e as animações respeitam `prefers-reduced-motion` (`motion-safe:`).
+- **Integração.**
+  - O jogo entrou no catálogo (`catalog.ts`, categoria "Cartas") e em `App\Support\FreeFeatures::GAMES`. Assim, a rota `/jogos/truco-gaucho`, o 404 para slugs inválidos e o sitemap vêm automaticamente.
+  - Também entrou na busca global (Ctrl+K, grupo "Ferramentas e jogos") e na descrição do acesso rápido "Jogos e Passatempos".
+  - O widget carrega sob demanda pelo `ClientWidget` (`widgets.ts`), preservando o SSR.
+- **SEO e conteúdo.**
+  - `content.ts` ganhou o tipo opcional `sections` (blocos com título, parágrafos e lista), renderizado pelo SSR em `pages/portal/feature.tsx`, e o campo `schema`, mesclado ao JSON-LD `WebApplication`.
+  - O texto do Truco é original: história no RS, como jogar, ordem das cartas, valores, empates, regras adotadas e variações.
+  - Configuração: title "Truco Gaúcho online grátis contra o computador | Desgarrados", description de 138 caracteres, canonical `/jogos/truco-gaucho` e JSON-LD com `genre`, `gamePlatform` e `numberOfPlayers`.
+  - As funcionalidades relacionadas aparecem no aside. O `AdSlot` `feature-after-content` continua reservado, sem anúncio.
+- **CLS.** O `ClientWidget` passou a aceitar uma altura reservada por widget (`widgetMinHeights`). Só o Truco usa: `min-h-[72rem] sm:min-h-[68rem]`. Com isso, o CLS da página caiu de 0,148 para 0. O resumo "Como jogar" deixou de abrir sozinho na primeira visita, porque as regras completas já estão no SSR logo abaixo da mesa.
+
+## 3. Arquivos alterados
+
+- **Novos:**
+  - Lógica: `resources/js/lib/truco/{types,cards,engine,bot,transport,storage,text}.ts`.
+  - Interface: `resources/js/components/features/games/truco/{truco-game,truco-card}.tsx`.
+  - Testes: `tests/js/truco.test.mjs`.
+  - Documentação: `docs/truco-gaucho.md`.
+- **Alterados:** `app/Support/FreeFeatures.php`, `resources/js/lib/features/{catalog,content,widgets}.ts`, `resources/js/components/features/client-widget.tsx`, `resources/js/pages/portal/feature.tsx`, `resources/js/components/portal-search.tsx`, `tests/Feature/FreeFeaturesTest.php`.
+- **Não tocados:** `README.md`, os arquivos Docker e o `correio.md` (todos com alterações anteriores a esta etapa).
+
+## 4. Resultados dos testes
+
+| Verificação | Resultado |
+|---|---|
+| PHP (suíte completa) | 191 aprovados, 2 ignorados e 6 falhas de ambiente (GD sem JPEG), as mesmas da linha de base. 1 teste novo: página, 404 em `/ferramentas/truco-gaucho` e sitemap |
+| JS (`npm run test:calculators`) | **64/64**: 45 anteriores e 19 novos, em `tests/js/truco.test.mjs` |
+| Motor | 40 cartas, ordem completa, envido e flor (33, figuras 0, sem par), tabela de desempates (11 casos), quem abre depois de uma parda; truco, retruco e vale-quatro aceitos e recusados; ir ao baralho; envido encadeado, recusas, empate para o mão e falta envido; "o envido está primeiro"; flor simples, contraflor, "me achico", flor perdida ao jogar e regra sem flor; fim da partida no envido; alternância do mão |
+| Ações inválidas | 8 casos (fora da vez, carta alheia, carta inexistente, resposta sem aposta, retruco antes do truco, próxima mão no meio do jogo, flor sem flor, ação desconhecida), além de envido depois da própria carta, resposta de quem pediu, jogar com aposta pendente e aumento de quem não tem a palavra. O estado fica intacto |
+| Simulações | 18 partidas completas bot × bot (3 níveis × 6 sementes, alternando 12/24 pontos e com/sem flor), com invariantes verificados a cada ação: 6 cartas distintas, placar nunca diminui, sempre há ação para quem deve agir, todo estado é aceito por `isValidState` e a partida termina com alguém no alvo. Determinismo: a mesma semente gera a mesma transcrição. Força: médio × fácil > 60% e difícil × fácil > 65% (40 e 30 partidas no teste; em 200 partidas: 82%, 85% e difícil × médio 59%) |
+| Cartas ocultas | Em mais de 20 estados reais, as cartas do adversário nunca aparecem na visão serializada. Com as cartas ocultas trocadas por outras possíveis, a visão é idêntica e a decisão dos três níveis também. O código do bot não referencia `TrucoState`, `viewFor` nem a mão do adversário |
+| Persistência | Ida e volta versionada, JSON inválido, outra versão, partida adulterada descartada com preferências preservadas, storage bloqueado e SSR sem `window` |
+| Transporte e textos | Partida inteira pelo `LocalTrucoTable`; todos os eventos e ações de partidas reais têm texto em português, sem `undefined`/`null` |
+| TypeScript, PHPStan (nível 7), Pint | Limpos |
+| Build cliente + SSR | ok; o container `ssr` foi reiniciado para carregar o bundle novo |
+| Playwright (Chromium da imagem oficial `mcr.microsoft.com/playwright:v1.57.0-noble`, contra o app local) | **37/37** na execução final. Em 320, 390, 768 e 1440 px: sem rolagem horizontal, alvos de toque com 44 px ou mais, placar visível e console sem erros nem avisos de hidratação. Uma partida completa pela interface em cada nível: fácil (vitória por 12 a 10, 18 mãos), médio (derrota por 6 a 12) e difícil (derrota por 8 a 12). Nas mãos jogadas apareceram envido, truco aceito, não quero, parda e ir ao baralho; a flor apareceu na execução anterior do mesmo roteiro (35/37, com as 2 falhas no próprio roteiro, já corrigidas). Também foram verificados: recuperação da partida ao recarregar no meio (placar e mão idênticos, nos níveis fácil e médio); estatísticas gravadas (1 partida por nível); "Jogar novamente" zerando o placar; reinício com confirmação, cancelar e confirmar; troca de nível e regras (24 pontos, sem flor); dados locais adulterados descartados sem quebrar a página; `/jogos` listando o Truco; busca Ctrl+K encontrando o Truco; title, canonical, description e JSON-LD no navegador |
+| Lighthouse mobile (2 execuções cada, laboratório, `artisan serve`) | Home: desempenho 64–65, acessibilidade 99, boas práticas 79, SEO 69, CLS 0. `/jogos`: 67, 99, 79, 69, CLS 0. **Truco: 63, 99, 79, 69, CLS 0, TBT 90–100 ms.** Antes das correções, o Truco tinha CLS 0,148 e acessibilidade 96 (contraste do selo "mão" e dos botões terracota), ambos corrigidos |
+
+**Sobre os números do Lighthouse:** as perdas comuns às três páginas vêm do ambiente local. São elas: HTTP sem HTTPS (boas práticas), `noindex` fora de produção (`is-crawlable`, SEO), `artisan serve` sem gzip nem cache (FCP de 5 s com o throttling mobile) e o aviso de cookies (`<aside role="dialog">`, `aria-allowed-role`), que é anterior a esta etapa. A página do Truco ficou no mesmo patamar da home.
+
+## 5. Capturas de tela
+
+Estão no scratchpad desta sessão (não versionadas), em `/tmp/claude-1000/s/544283600500/scratchpad/e2e/shots/`:
+- `truco-320.png`, `truco-390.png`, `truco-768.png`, `truco-1440.png`: mesa em cada resolução, na vez do jogador.
+- `truco-390-page.png`: página inteira em 390 px.
+- `truco-resultado.png`: fim de partida no nível difícil, com cartas reveladas, histórico e "Jogar novamente".
+
+## 6. Impacto nos bundles
+
+| Chunk | Antes (DESG-05) | Depois |
+|---|---|---|
+| `app` (carregado em todo o site) | 109,18 KB (gzip 31,74) | 109,40 KB (gzip 32,22): uma entrada no catálogo e a descrição da busca |
+| `feature` (páginas de ferramentas e jogos) | 21,09 KB (gzip 8,27) | 26,17 KB (gzip 10,26): os textos de SEO do Truco e o renderizador de seções |
+| `truco-game` (novo, só em `/jogos/truco-gaucho`) | — | 36,69 KB (gzip 12,15): motor, bot, persistência, textos e interface |
+
+Nenhuma dependência nova.
+
+## 7. Limitações encontradas
+
+- **GD sem JPEG no container de desenvolvimento:** causa as 6 falhas PHP, anteriores a esta etapa. Correção sugerida, não aplicada porque o `Dockerfile.dev` é do ambiente e não é desta tarefa: instalar `libjpeg62-turbo-dev` e `libfreetype6-dev` e rodar `docker-php-ext-configure gd --with-jpeg --with-freetype` antes do `docker-php-ext-install`.
+- **Fontes oficiais gaúchas:** o regulamento do MTG não estava acessível (404) e o Pagat falhou por TLS neste ambiente. As regras seguem a Wikipédia (pt/en), e as variações estão documentadas para revisão humana.
+- **Pontuação acima do alvo:** o placar final pode passar do alvo (por exemplo, 17 a 11 numa partida de 12), porque a última mão soma todos os seus pontos. Como isso não muda o vencedor, o placar foi mantido sem corte.
+- **Escopo do jogo:** é só 1×1. Não há duplas, sinais, "pido flor" nem tempo por jogada.
+- **Lighthouse:** os números de desempenho valem para o ambiente local (sem compressão). As medições finais de produção dependem do nginx com gzip e cache em `/build/`, proposta da DESG-04 que segue não aplicada.
+
+## 8. Preparação para multiplayer
+
+O motor é puro, sem React, DOM nem storage, e todo o estado é JSON. As intenções (`PlayerAction`) são validadas por `apply`, a visão de cada assento sai de `viewFor` (sem cartas alheias) e os eventos (`TrucoEvent`) formam um log que permite reconstruir a partida. A interface já fala só com `TrucoTransport`. Para jogar online, basta:
+
+1. rodar o mesmo `engine.ts` em um worker Node autoritativo, com o baralho embaralhado no servidor;
+2. implementar `TrucoTransport` sobre WebSocket;
+3. usar `chooseAction` para ocupar assentos vagos ou substituir desconectados.
+
+Nada de Reverb, Redis, WebSocket, lobby ou ranking foi implementado. Os detalhes estão em `docs/truco-gaucho.md` (seção 3) e na proposta de infraestrutura da DESG-05 (seção 9).
+
+## 9. Estado final do Git
+
+- Branch `main`; o último commit continua sendo `53a448a` (DESG-05). Nada foi enviado ao remoto, e **a DESG-06 não foi commitada**: aguarda a aprovação deste relatório.
+- Pendentes da DESG-06: os arquivos da seção 3 e este `executed.md`.
+- Pendentes anteriores, que não entram no commit da DESG-06: `correio.md` (nunca entra), `README.md`, `Dockerfile.dev`, `compose.yaml`, `compose.lan.yaml` e `setup-docker.sh`.
+- `public/build` e `bootstrap/ssr` foram regerados (são ignorados pelo Git), e o container `ssr` foi reiniciado com o bundle novo. Os containers do Playwright foram descartáveis (`--rm`); scripts, relatórios do Lighthouse e capturas ficaram só no scratchpad.
+
+## Histórico preservado
+
 # DESG-05 — Expansão do portal: ferramentas gratuitas e jogos
 
 Data: 14/12/2026. Ambiente: desenvolvimento local, host nativo (PHP 8.4, Node 24). `correio.md` SHA-256: `49ee3804c8d611fe6fbe0ba791465b88905d14c425d2cb7a45af4a82844b3804` (o anterior era `ad684bf6…`; como mudou, a etapa foi executada).

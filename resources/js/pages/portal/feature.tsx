@@ -24,7 +24,7 @@ export default function FeaturePage() {
 
     return <>
         <PortalSeo title={content.seoTitle} description={`${feature.description} Grátis, sem cadastro e direto no navegador.`} path={featurePath(feature)} />
-        <JsonLd id="feature" schema={{ '@type': 'WebApplication', name: feature.title, url, description: `${feature.description} ${content.about[0]}`, applicationCategory: game ? 'GameApplication' : 'UtilitiesApplication', operatingSystem: 'Qualquer navegador', inLanguage: 'pt-BR', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' } }} />
+        <JsonLd id="feature" schema={{ '@type': 'WebApplication', name: feature.title, url, description: `${feature.description} ${content.about[0]}`, applicationCategory: game ? 'GameApplication' : 'UtilitiesApplication', operatingSystem: 'Qualquer navegador', inLanguage: 'pt-BR', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' }, ...content.schema }} />
         <header className="bg-[#31453b] px-5 pb-8 pt-8 text-[#f5f0e6] md:pb-10 md:pt-12">
             <div className="mx-auto max-w-5xl">
                 <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.22em] text-[#d4a476]"><Icon aria-hidden="true" className="h-4 w-4" />{section.title} · {feature.category}</p>
@@ -50,6 +50,11 @@ export default function FeaturePage() {
                     <h2 className="mt-9 font-serif text-2xl font-bold text-[#31453b]">Como a conta é feita</h2>
                     <ul className="mt-3 space-y-2 text-[#3c3a31]">{content.method.map(formula => <li key={formula} className="rounded-xl bg-[#f3ede1] px-4 py-2 font-mono text-sm leading-6">{formula}</li>)}</ul>
                 </>}
+                {content.sections?.map(section => <section key={section.title} aria-label={section.title}>
+                    <h2 className="mt-9 font-serif text-2xl font-bold text-[#31453b]">{section.title}</h2>
+                    {section.paragraphs?.map(paragraph => <p key={paragraph} className="mt-3 leading-7 text-[#3c3a31]">{paragraph}</p>)}
+                    {section.items && <ul className="mt-3 list-disc space-y-2 pl-5 leading-7 text-[#3c3a31]">{section.items.map(item => <li key={item}>{item}</li>)}</ul>}
+                </section>)}
                 {content.note && <p className="mt-6 rounded-xl border-l-4 border-[#bb623e] bg-[#f3ede1] px-4 py-3 text-sm leading-6 text-[#3c3a31]">{content.note}</p>}
                 <p className="mt-6 text-sm leading-6 text-[#625f55]">{game ? 'Gratuito e sem cadastro. Recordes ficam guardados só neste navegador.' : 'Gratuito e sem cadastro. Os valores ficam só neste aparelho: nada é salvo nem enviado.'}</p>
                 <AdSlot placement="feature-after-content" />

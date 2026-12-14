@@ -18,7 +18,7 @@ final class FreeFeatures
     ];
 
     public const GAMES = [
-        'jogo-da-memoria', 'jogo-da-velha', 'desafios-matematicos', 'jogo-da-forca', 'caca-palavras',
+        'truco-gaucho', 'jogo-da-memoria', 'jogo-da-velha', 'desafios-matematicos', 'jogo-da-forca', 'caca-palavras',
         'quiz-cultura-gaucha', 'quiz-conhecimentos-gerais',
     ];
 

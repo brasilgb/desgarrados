@@ -1,6 +1,13 @@
 /* Explanatory texts of each tool and game page, rendered by SSR. Loaded only with the feature page, not with the search. */
 
-export type FeatureContent = { seoTitle: string; about: string[]; howTo: string[]; method?: string[]; note?: string };
+/** Extra titled blocks (rules, history…) rendered after the instructions; `items` become a list. */
+export type FeatureSection = { title: string; paragraphs?: string[]; items?: string[] };
+
+export type FeatureContent = {
+    seoTitle: string; about: string[]; howTo: string[]; method?: string[]; note?: string; sections?: FeatureSection[];
+    /** Extra JSON-LD properties merged into the page's WebApplication schema. */
+    schema?: Record<string, unknown>;
+};
 
 export const featureContent: Record<string, FeatureContent> = {
     'calculadora-de-porcentagem': {
@@ -106,6 +113,58 @@ export const featureContent: Record<string, FeatureContent> = {
         method: ['palavras = sequências de letras e números (palavras com hífen contam como uma)', 'tempo de leitura ≈ palavras ÷ 200 por minuto'],
     },
 
+    'truco-gaucho': {
+        seoTitle: 'Truco Gaúcho online grátis contra o computador',
+        about: [
+            'O truco chegou ao Rio Grande do Sul pelas fronteiras com a Argentina e o Uruguai e virou parte da roda de galpão, do bolicho e da mesa de cozinha. O jeito gaúcho de jogar usa o baralho espanhol de 40 cartas, sem os 8, os 9 e os curingas, e não tem a carta virada do truco paulista: as manilhas são sempre as mesmas, do espadão ao sete de ouros.',
+            'Além do truco propriamente dito, que faz a mão valer mais, o gaúcho tem duas disputas paralelas que vêm do truco rio-platense: o envido, que premia quem tem as melhores cartas de um mesmo naipe, e a flor, que é ter as três cartas do mesmo naipe. É um jogo de cálculo, de memória e de conversa, em que saber blefar vale tanto quanto ter boas cartas.',
+            'Aqui você joga um contra um, contra o computador, em três níveis. Tudo roda no seu navegador: não tem cadastro, aposta nem prêmio, e a partida fica salva se você fechar a página.',
+        ],
+        howTo: [
+            'Escolha o nível do computador, a partida de 12 ou de 24 pontos e se vai jogar com flor (em “Dificuldade e regras”).',
+            'Cada jogador recebe três cartas. O mão abre a primeira vaza; jogue tocando na carta. Quem fizer duas vazas ganha a mão.',
+            'Na sua vez, os botões mostram os pedidos permitidos naquele momento: truco, envido, flor ou ir ao baralho. Quando o computador pede, responda com quero, não quero ou aumentando a aposta.',
+            'Vence quem chegar primeiro aos pontos combinados. A partida e as estatísticas ficam guardadas só neste aparelho.',
+        ],
+        sections: [
+            {
+                title: 'A ordem das cartas',
+                paragraphs: ['Da mais forte para a mais fraca. Cartas de mesma força empatam a vaza (a parda).'],
+                items: [
+                    'Espadão (ás de espadas)', 'Bastião (ás de paus)', 'Sete de espadas', 'Sete de ouros',
+                    'Os 3', 'Os 2', 'Ases falsos (ás de copas e ás de ouros)', 'Reis (12), cavalos (11) e sotas (10), nessa ordem',
+                    'Setes falsos (sete de copas e sete de paus)', 'Os 6, os 5 e os 4',
+                ],
+            },
+            {
+                title: 'Quanto vale cada coisa',
+                items: [
+                    'Mão sem pedido: 1 ponto. Truco: 2. Retruco: 3. Vale-quatro: 4. Só quem aceitou a última aposta pode aumentá-la. Quem recusa entrega o valor que a mão tinha antes do pedido.',
+                    'Envido: 2. Real envido: 3. Falta envido: os pontos que faltam para quem está na frente fechar a partida. Os pedidos podem ser encadeados (envido, envido, real envido, falta envido); a recusa dá 1 ponto ao primeiro pedido ou a soma do que já estava aceito.',
+                    'Para contar o envido, somam-se 20 aos valores de duas cartas do mesmo naipe; as figuras (10, 11 e 12) valem zero. Sem duas do mesmo naipe, vale a carta mais alta. O máximo é 33 (sete e seis do mesmo naipe). No empate, ganha o mão.',
+                    'Flor: 3 pontos para quem tem as três cartas do mesmo naipe. Se os dois tiverem flor, compara-se a soma (20 mais as três cartas) e o vencedor leva 6; quem preferir não comparar diz “com flor me achico” e entrega 4.',
+                    'Ir ao baralho: desiste da mão e entrega ao adversário o valor que ela tem no momento.',
+                ],
+            },
+            {
+                title: 'Empates nas vazas',
+                items: [
+                    'Empatou a primeira vaza: quem ganhar a segunda leva a mão; se empatar de novo, decide a terceira.',
+                    'Empatou a segunda ou a terceira: ganha quem fez a primeira (“a primeira vale dobrado”).',
+                    'Três empates: ganha o mão. Depois de uma parda, quem abre a vaza seguinte é o mão.',
+                ],
+            },
+            {
+                title: 'Regras adotadas e variações',
+                paragraphs: [
+                    'O truco não tem um regulamento único: cada galpão, CTG e campeonato combina detalhes antes de começar. Esta versão segue a forma mais difundida no Sul do Brasil e no Rio da Prata. O envido só pode ser pedido na primeira vaza, antes de o jogador baixar a sua carta, e tem prioridade sobre o truco (“o envido está primeiro”): quem recebe um truco na primeira vaza pode responder com envido, e o truco volta a valer depois.',
+                    'A flor precisa ser cantada antes da primeira carta; quem joga sem cantar perde o direito. Em algumas mesas a recusa de um envido encadeado vale um ponto a mais, existe “contraflor ao resto” e a partida de 24 pontos é dividida em “malas” e “boas”; essas variações não foram incluídas para manter as regras claras.',
+                ],
+            },
+        ],
+        note: 'Jogo recreativo e gratuito. Não há apostas, dinheiro, prêmios nem ranking: a pontuação é só para a diversão.',
+        schema: { genre: 'Jogo de cartas', gamePlatform: 'Navegador', numberOfPlayers: { '@type': 'QuantitativeValue', value: 2 } },
+    },
     'jogo-da-memoria': {
         seoTitle: 'Jogo da memória gaúcho online',
         about: [

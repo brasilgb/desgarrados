@@ -36,6 +36,17 @@ class FreeFeaturesTest extends TestCase
         }
     }
 
+    public function test_truco_gaucho_has_its_own_page_in_the_games_catalog_and_sitemap(): void
+    {
+        $this->get('/jogos/truco-gaucho')->assertOk()->assertInertia(fn ($page) => $page
+            ->component('portal/feature')
+            ->where('area', 'jogos')
+            ->where('slug', 'truco-gaucho'));
+        $this->get('/ferramentas/truco-gaucho')->assertNotFound();
+        $base = rtrim((string) config('app.url'), '/');
+        $this->assertStringContainsString("<loc>{$base}/jogos/truco-gaucho</loc>", $this->get('/sitemap.xml')->getContent());
+    }
+
     public function test_unknown_slugs_and_mixed_areas_are_not_found(): void
     {
         $this->get('/ferramentas/nao-existe')->assertNotFound();

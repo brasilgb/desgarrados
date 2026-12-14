@@ -24,7 +24,7 @@ const sections: Item[] = [
     ...cultureLinks.map(link => ({ title: link.label, section: 'Cultura Gaúcha', description: null, url: link.href })),
     ...landLinks.map(link => ({ title: link.label, section: 'Nossa Terra', description: null, url: link.href })),
     { title: 'Ferramentas', section: 'Utilidades', description: 'Calculadoras, conversores e utilitários gratuitos', url: '/ferramentas' },
-    { title: 'Jogos e Passatempos', section: 'Entretenimento', description: 'Memória, forca, quiz, jogo da velha e mais', url: '/jogos' },
+    { title: 'Jogos e Passatempos', section: 'Entretenimento', description: 'Truco gaúcho, memória, forca, quiz, jogo da velha e mais', url: '/jogos' },
     { title: 'Compartilhe uma história', section: 'Participe', description: 'Envie um relato para a equipe editorial', url: '/contribua' },
     { title: 'Sobre o Desgarrados', section: 'Desgarrados', description: null, url: '/sobre' },
 ];

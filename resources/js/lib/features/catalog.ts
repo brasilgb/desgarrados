@@ -44,6 +44,7 @@ export const features: Feature[] = [
     { slug: 'gerador-de-senhas', area: 'ferramentas', kind: 'utility', category: 'Texto e segurança', title: 'Gerador de senhas', description: 'Senhas fortes e aleatórias geradas no seu aparelho, sem envio pela internet.' },
     { slug: 'contador-de-palavras', area: 'ferramentas', kind: 'utility', category: 'Texto e segurança', title: 'Contador de palavras', description: 'Palavras, caracteres com e sem espaços, frases, parágrafos e tempo de leitura.' },
 
+    { slug: 'truco-gaucho', area: 'jogos', kind: 'game', category: 'Cartas', title: 'Truco Gaúcho', description: 'Truco com baralho espanhol contra o computador, com envido, flor e três níveis de dificuldade.' },
     { slug: 'jogo-da-memoria', area: 'jogos', kind: 'game', category: 'Memória', title: 'Jogo da memória gaúcho', description: 'Encontre os pares entre palavras do Rio Grande do Sul e o que elas significam no resto do Brasil.' },
     { slug: 'jogo-da-velha', area: 'jogos', kind: 'game', category: 'Raciocínio', title: 'Jogo da velha', description: 'Contra o computador, em três níveis, ou com duas pessoas no mesmo aparelho.' },
     { slug: 'desafios-matematicos', area: 'jogos', kind: 'game', category: 'Raciocínio', title: 'Desafios matemáticos', description: 'Rodadas de dez contas de somar, subtrair, multiplicar e dividir, do fácil ao difícil.' },
