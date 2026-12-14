@@ -80,7 +80,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
             <meta name="theme-color" content="#31453b" />
             <meta head-key="description" name="description" content={settings.portal_description ?? 'Memórias, causos e cultura de quem leva sua terra natal consigo.'} />
         </Head>
-        <header ref={headerRef} onKeyDown={closeMenusFromKeyboard} className="sticky top-0 z-30 border-b border-[#d9d0bf] bg-[#f5f0e6]/95 backdrop-blur">
+        <header ref={headerRef} onKeyDown={closeMenusFromKeyboard} className="sticky top-0 z-30 border-b border-[#d9d0bf] bg-[#f5f0e6]/95 backdrop-blur landscape-short:static">
             <div className="mx-auto flex max-w-screen-2xl flex-wrap items-center gap-3 px-4 py-3 sm:px-5">
                 <Link href="/" aria-label={`${settings.portal_name ?? 'Desgarrados'}, página inicial`} className="mr-auto flex shrink-0 items-center gap-2 font-serif text-xl font-black tracking-tight text-[#31453b] sm:text-2xl">
                     {settings.logo_path ? <><img src={`/storage/${settings.logo_path}`} alt={settings.portal_name ?? 'Desgarrados'} onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = '/images/brand/logo-lockup.png'; }} className="h-9 max-w-32 object-contain" />{settings.portal_name ?? 'Desgarrados'}</> : settings.portal_name && settings.portal_name !== 'Desgarrados' ? <><span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#bb623e]"><AppLogoIcon className="size-7 object-contain" /></span>{settings.portal_name}<span className="-ml-2 text-[#9a4a2a]">.</span></> : <img src="/images/brand/logo-lockup-180.webp" width={180} height={141} alt="Desgarrados" className="h-12 w-[3.85rem] object-contain sm:h-14 sm:w-[4.4rem]" />}

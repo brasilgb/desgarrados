@@ -7,6 +7,10 @@
 @source not '../fonts';
 
 @custom-variant dark (&:is(.dark *));
+/* Small screens (short phones): card tables shrink a little so table, hand and actions fit together. */
+@custom-variant short (@media (max-height: 700px));
+/* Phones held sideways (declared after `short`, so it wins when both match): little height, so card tables switch to two columns. */
+@custom-variant landscape-short (@media (orientation: landscape) and (max-height: 500px));
 
 @theme inline {
     --font-sans:

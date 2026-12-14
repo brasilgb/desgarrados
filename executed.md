@@ -1,3 +1,189 @@
+# DESG-07 — Homologação do Truco Gaúcho e preparação da plataforma de jogos
+
+Data: 14/12/2026. Ambiente: desenvolvimento local, nos containers Docker do projeto (`desgarrados-app`: PHP 8.4 e Node 22). `correio.md` SHA-256: `5f3a8b27c09df2dcd8624dcd20c38e70ac72e07da35079f7108b08afbfdc78d3`. Ele é diferente do anterior (DESG-06, `8608538…`), por isso a etapa foi executada.
+
+Não houve push, deploy, acesso à VPS nem alteração na infraestrutura externa. **Nada foi commitado nesta etapa**: a consolidação da DESG-07 aguarda aprovação, como pede o correio.
+
+## 1. Consolidação da DESG-06
+
+- **Já estava consolidada.** A DESG-06 já estava no commit local `bbee4d5` ("DESG-06: Truco Gaúcho individual contra o computador"): 20 arquivos, com o `executed.md` e sem o `correio.md`.
+- **Revisão do diff.** O diff e os arquivos do commit foram revisados. Ele contém apenas o motor, o bot, o transporte, a persistência, a mesa, a integração ao catálogo, o SEO e os testes, sem nada do ambiente Docker. Não havia nada pendente da DESG-06 para commitar.
+- **Arquivos não tocados.** Continuam fora de qualquer commit, sem alteração nesta etapa:
+  - O `README.md` (seção Docker).
+  - Os não versionados `Dockerfile.dev`, `compose.yaml`, `compose.lan.yaml` e `setup-docker.sh`.
+
+## 2. Homologação das regras
+
+A comparação completa, regra a regra, está em `docs/truco-gaucho.md`, seção 1.1.
+
+**Referência oficial.** É o Regulamento de Esportes Campeiros do MTG/RS, atualizado em 06/04/2024, Seção II, "Jogo de Truco Cego", arts. 14 a 23.
+
+**O que conforma.** Ficaram conformes:
+- Baralho e hierarquia (espadão, bastião, 7 de espadas, 7 de ouros…).
+- Todas as regras de parda, inclusive quem sai depois dela.
+- Mão e empates.
+- Truco, retruco e vale-quatro, com os valores de recusa e o "quero" obrigatório no aumento.
+- Valores do envido, do real envido e da falta envido (ao ponteiro), com as recusas de revide (E+RE+FE recusado = 5).
+- Envido antes do truco.
+- Flor 3, contraflor 6 e "me achico" 4.
+- Fim imediato ao atingir o alvo.
+
+**Contexto importante.** O campeonato oficial do MTG é **só em trios, em 24 tentos** ("malos" e "buenos"), em melhor de três partidas. Não existe regulamento oficial gaúcho para 1×1 nem para duplas, então o jogo do portal é uma adaptação. O Truco de Amostra (art. 24) e as regras paulistas e mineiras (mão de onze, truco de 1 para 3) não foram misturados.
+
+**Divergências.** Ficam **submetidas à aprovação humana**, e o motor **não foi alterado**:
+
+| # | Divergência | Sugestão |
+|---|---|---|
+| D1 | No MTG, o primeiro envido vem antes da primeira carta da mão. O motor deixa o pé envidar depois da carta do mão (regra argentina) | Adotar o MTG |
+| D2 | Envido sem par: no MTG, entre as figuras, rei > cavalo > sota, e o ás vence qualquer figura. No motor, as figuras valem 0 e o empate vai ao mão | Adotar (afeta só o desempate) |
+| D3 | Faltam "contraflor e o resto", "envido minha flor", "não há flor sem truco", "peço flor" e as penalidades | Só a "contraflor e o resto", como opção. As penalidades não se aplicam com a flor verificada pelo motor |
+| D4 | Ir ao baralho antes de qualquer carta e proposta vale 2 no MTG (4 com flor). O motor entrega o valor atual (1) | Adotar o MTG |
+| D5 | O placar passa do alvo (vistos nesta etapa: 13 a 4 e 14 a 2 em partidas de 12). O MTG não admite tentos além dos que faltam | Limitar o placar ao alvo e manter o valor ganho no histórico |
+| D6 | Faltam o formato MTG (24 tentos com "malos" e "buenos", "Lei do Jogo", melhor de três) e a decisão de 2025 que permite a "Lei do Jogo" a qualquer momento | Fazer como regulamento versionado na plataforma multiplayer |
+
+**Fontes consultadas** (acesso em 14/12/2026):
+
+1. MTG, *Regulamento de Esportes Campeiros* 2024. O endereço oficial dá **404**. Foi lido na íntegra (42 p.) pela cópia do Wayback Machine: `web.archive.org/web/20240901114201/https://www.mtg.org.br/wp-content/uploads/2024/06/Regulamento-de-Esportes-Campeiros-2024.pdf`.
+2. MTG, Ata nº 07/2025, 101ª Convenção, proposições 80 e 81 (mudança da "Lei do Jogo"). O regulamento 2025 consolidado não foi encontrado.
+3. Pagat, "Argentinean Truco" e "Brazilian Truco". O acesso direto falhou (TLS e 403); foram lidos pelo Wayback.
+4. Wikipédia pt e en, verbete "Truco". Já eram fontes da DESG-06.
+5. Fontes de apoio, sem valor normativo:
+   - TrucoHP (Porto Alegre, 2002, pelo Wayback).
+   - Warken, *CTG, Truco e Lazer* (TCC Unisinos, 2025).
+6. Não acessíveis online: Toscani (1988) e Ghiorzi Sobrinho, *Manual do Truco Cego* (1988).
+
+## 3. Experiência da mesa
+
+As mudanças ficaram em `truco-game.tsx` e `truco-card.tsx`, só na interface.
+
+- **Placar:**
+  - Dois painéis grandes ("Você" e "Computador") com o número em destaque, o alvo ("/ 12") e uma barra de progresso.
+  - O painel de quem está na vez ganha um anel dourado, e o selo "mão" fica junto do nome.
+  - "Reiniciar" virou um botão compacto, só com ícone no celular, mantendo o `aria-label` e a confirmação.
+- **Vez:**
+  - A área "Suas cartas" fica realçada com o selo "Sua vez".
+  - Do lado do computador aparece "pensando…", com pulso só se o usuário não pediu movimento reduzido.
+  - A linha `role="status"` continua anunciando a vez a leitores de tela.
+- **Pedidos:**
+  - Uma faixa grande sobre as vazas mostra quem pediu, o pedido ("Truco!", "Real envido!", "Flor!") e o que está em jogo ("Se aceito, a mão vale 2", "Em jogo: 3 ponto(s)", "Vale N: o que falta ao líder").
+  - O truco usa terracota e o envido e a flor usam areia, as mesmas cores dos botões.
+  - A faixa é sobreposta à mesa, então não desloca o layout.
+- **Ações dentro da mesa:**
+  - Os pedidos e as respostas ficaram logo abaixo da mão do jogador, ao alcance do polegar, com a altura da linha reservada.
+  - "Próxima mão" também ficou ali.
+  - Os botões foram recoloridos para contraste sobre o verde.
+- **Cartas:**
+  - Os índices dos cantos passaram de 13 para 17 unidades, com mais contraste.
+  - Na mesa, as cartas ficaram maiores no celular (de 44 para 48 px).
+  - A carta do jogador sobrepõe um pouco a do adversário em cada vaza, o que economiza altura.
+- **Celular:**
+  - Telas baixas (até 700 px de altura) usam cartas um pouco menores.
+  - Na horizontal (até 500 px de altura), a mesa passa a duas colunas: vazas à esquerda, mãos e ações à direita.
+  - Ainda na horizontal, o cabeçalho do site deixa de ser fixo, porque ele ocupava um terço da tela.
+  - A página de ferramentas e jogos usa menos margem lateral em telas pequenas.
+- **Teclado:**
+  - Quando o botão com foco some (carta jogada ou pedido respondido), o foco passa ao próximo controle útil: uma resposta ou a primeira carta jogável.
+  - Uma partida inteira foi jogada só com Tab, Enter e Espaço.
+- **Restrições preservadas:**
+  - Os três níveis.
+  - Sem anúncio dentro da mesa: o `AdSlot` continua fora, depois do conteúdo.
+  - Sem cadastro.
+  - A identidade visual (verde, terracota e areia; serifas nos números).
+
+## 4. Ambiente local (GD sem JPEG)
+
+O problema já tinha sido corrigido antes desta etapa, no `Dockerfile.dev` (trabalho do usuário, não versionado): `libjpeg62-turbo-dev`, `libwebp-dev`, `libfreetype6-dev` e `docker-php-ext-configure gd --with-jpeg --with-webp --with-freetype`. No container, `gd_info()` mostra JPEG, WebP e FreeType ativos. Os arquivos Docker não foram alterados nesta etapa.
+
+A suíte PHP completa passou sem testes desabilitados: **197 aprovados e 2 ignorados**. Os 2 ignorados já eram ignorados antes. As 6 falhas de ambiente da DESG-06 deixaram de ocorrer.
+
+## 5. Arquitetura futura
+
+O documento novo `docs/plataforma-jogos.md` é uma proposta e nada dele foi implementado. Ele cobre:
+
+- **Princípios:** servidor autoritativo, um motor TypeScript puro por jogo com contrato comum (`GameModule`), Laravel como fonte da verdade durável e Node e Redis para o estado volátil.
+- **Componentes:** Inertia/React; servidor de jogo em Node 22 que importa o mesmo motor do front (pacote `games-core`); Redis para estado, locks e pub/sub; Laravel 13 com MySQL; Reverb só para notificações fora da mesa.
+- **Identidade:**
+  - Contas só de jogador, com o cadastro editorial fechado como hoje.
+  - Sessões de convidado sem ranking.
+  - Perfil com apelido público moderado, sem dados pessoais expostos.
+- **Salas:** públicas e privadas, convites por link ou perfil, partidas individuais, em duplas e em trios (generalização de `Seat` e equipes), `matches` e `match_events` append-only.
+- **Tempo real:**
+  - WebSocket autenticado por token curto emitido pelo Laravel.
+  - `seq` idempotente e lock por mesa.
+  - Reconexão com `resync`, tolerância configurável e bot ou W.O. ao fim do prazo.
+- **Ranking e campeonatos:**
+  - Ranking Glicko-2 por jogo e modalidade.
+  - Campeonatos com inscrições, equipes, chaves (sorteio auditável), resultados, classificação e melhor de N.
+- **Regulamentos versionados:** são imutáveis depois de publicados, gravados em cada partida e torneio e transformados em `config` do motor. As divergências D1 a D6 viram opções de regulamento, e não bifurcações do código.
+- **Moderação e antitrapaça:**
+  - Informação oculta garantida por `viewFor`.
+  - Baralho com commit-reveal da semente.
+  - Detecção de conluio e de assistência externa, com replay.
+  - Penalidade por abandono.
+  - Fila de moderação com sanções auditáveis.
+  - Frases prontas em vez de chat livre nas mesas.
+- **Fases sugeridas:** 6, cada uma com a sua DESG.
+
+## 6. Arquivos modificados
+
+- **Novo:** `docs/plataforma-jogos.md`.
+- **Alterados:**
+  - `docs/truco-gaucho.md`: homologação (seção 1.1) e ligação para a arquitetura.
+  - `resources/js/components/features/games/truco/truco-game.tsx`: placar, vez, faixa de pedidos, ações na mesa, layout horizontal e foco.
+  - `resources/js/components/features/games/truco/truco-card.tsx`: índices maiores e tamanhos responsivos.
+  - `resources/css/app.css`: variantes `short` e `landscape-short`.
+  - `resources/js/layouts/public-layout.tsx`: cabeçalho não fixo no celular na horizontal.
+  - `resources/js/pages/portal/feature.tsx`: margens menores em telas pequenas.
+  - `resources/js/lib/features/widgets.ts`: altura reservada do Truco recalibrada.
+- **Não alterados:**
+  - O motor (`resources/js/lib/truco/*`), à espera da aprovação das divergências.
+  - O `README.md`, os arquivos Docker e o `correio.md`.
+
+## 7. Testes
+
+| Verificação | Resultado |
+|---|---|
+| PHP (suíte completa) | **197 aprovados, 2 ignorados**, 0 falhas (3200 asserções) |
+| JS (`npm run test:calculators`) | **64/64**: motor, pardas, envido, flor, ações inválidas, 18 simulações completas nos três níveis, persistência e cartas ocultas |
+| TypeScript | Sem erros |
+| PHPStan nível 7 | Sem erros |
+| Pint | 174 arquivos, sem pendências |
+| Build cliente e SSR | `npm run build:ssr` sem erros; container `ssr` reiniciado com o bundle novo |
+| Playwright (Chromium 1.57, imagem oficial, contra `http://172.16.1.147:8000`) | **42/42**. Detalhes nas linhas abaixo |
+| Layout em 320×640, 390×844, 768×1024, 1440×900 e 844×390 (horizontal) | Sem rolagem horizontal, alvos de toque de 44 px ou mais e console sem erros nem avisos de hidratação. Mesa, mão e ações cabem juntas na área visível em todos os tamanhos |
+| Partidas completas | Fácil 5×12 (390 px, toque); médio 4×13 (1440 px, **só teclado**); difícil 13×3 (844×390 horizontal). Apareceram truco, retruco, envido, flor, não quero, "são boas", parda e ir ao baralho. Numa execução anterior do mesmo roteiro: fácil 12×8, médio 3×12 e difícil 2×14 |
+| Estatísticas | Uma partida gravada por nível. "Jogar novamente" zera o placar |
+| Persistência e recuperação | Recarregar no meio recupera a partida. Partida adulterada (carta duplicada) é descartada e as preferências ficam. JSON inválido volta aos padrões sem erro |
+| Outros | O foco continua no jogo depois de jogar uma carta pelo teclado. Reiniciar pede confirmação, e cancelar mantém a partida. Não há anúncio nem iframe dentro da mesa. A faixa de pedido foi capturada em 390, 1440 e 844×390 |
+| CLS do carregamento | Entre 0 e 0,023 (eram 0 na DESG-06). Continua na faixa "bom" (menos de 0,1). A variação vem do estado inicial sorteado |
+
+**Capturas** (scratchpad desta sessão, volátil):
+- `/tmp/claude-1000/s/920584992460/scratchpad/pw/final-320x640.png`
+- `/tmp/claude-1000/s/920584992460/scratchpad/pw/final-390x844.png` e `/tmp/claude-1000/s/920584992460/scratchpad/pw/final-390x844-pedido.png`
+- `/tmp/claude-1000/s/920584992460/scratchpad/pw/final-768x1024.png`
+- `/tmp/claude-1000/s/920584992460/scratchpad/pw/final-1440x900.png` e `/tmp/claude-1000/s/920584992460/scratchpad/pw/final-1440x900-pedido.png`
+- `/tmp/claude-1000/s/920584992460/scratchpad/pw/final-844x390.png` e `/tmp/claude-1000/s/920584992460/scratchpad/pw/final-844x390-pedido.png`
+
+O roteiro está em `/tmp/claude-1000/s/920584992460/scratchpad/pw/e2e.mjs`. As capturas "antes" estão no mesmo diretório (`before-*.png`).
+
+## 8. Limitações
+
+- **Divergências pendentes.** As divergências D1 a D6 seguem abertas até a decisão humana. Até lá, o placar pode passar do alvo (D5) e o "ir ao baralho" vale o valor atual (D4).
+- **Regulamento oficial.** O PDF do MTG só foi lido pela cópia do Wayback, porque o endereço oficial dá 404. O regulamento 2025 consolidado (com a mudança da "Lei do Jogo") não foi encontrado.
+- **320×640.** Com três respostas na tela, os botões ocupam duas linhas, mas ainda cabem.
+- **Faixa de pedido.** Ela cobre por um instante a vaza do meio enquanto o pedido espera resposta. A carta continua parcialmente visível, e a faixa some com a resposta.
+- **Mudanças fora do Truco.** Duas mudanças afetam outras páginas: o cabeçalho deixa de ser fixo no celular deitado (todo o portal) e a margem lateral menor em telas pequenas (todas as páginas de ferramentas e jogos). Ambas foram verificadas no Truco; nas demais páginas, só se confirmou que o build e as suítes passam.
+- **Multiplayer.** Não foi implementado, como pede o correio.
+- **Capturas.** As capturas e os roteiros estão no scratchpad e não fazem parte do repositório.
+
+## 9. Próximo passo
+
+Aguardar aprovação para:
+1. Consolidar a DESG-07 num commit local, sem o `correio.md` e os arquivos Docker.
+2. Decidir as divergências D1 a D6, para que uma etapa seguinte ajuste o motor e os testes.
+
+## Histórico preservado
+
 # DESG-06 — Truco Gaúcho individual
 
 Data: 14/12/2026. Ambiente: desenvolvimento local, nos containers Docker do projeto (`desgarrados-app`: PHP 8.4.28 e Node 22.24; o host não tem PHP nem Node). `correio.md` SHA-256: `860853858ade647a34f422d06305b931bd4c0219369afa7bb45eabe45c91e219`. O arquivo é diferente do anterior (auditoria editorial), por isso a etapa foi executada.

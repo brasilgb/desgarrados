@@ -9,7 +9,7 @@ const quiz: Loader = () => import('@/components/features/games/quiz-game');
 
 /** Height reserved while a tall widget loads, so the text below does not jump (layout shift). */
 export const widgetMinHeights: Record<string, string> = {
-    'truco-gaucho': 'min-h-[72rem] sm:min-h-[68rem]',
+    'truco-gaucho': 'min-h-[77rem] min-[360px]:min-h-[73rem] sm:min-h-[69rem]',
 };
 
 export const widgetLoaders: Record<string, Loader> = {

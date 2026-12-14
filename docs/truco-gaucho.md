@@ -30,7 +30,53 @@ O truco não tem um regulamento único: cada mesa combina os detalhes antes de c
 2. Wikipédia em inglês, verbete "Truco", seções sobre o truco argentino: jogo das vazas e "parda", truco/retruco/vale cuatro, envido (respostas, recusas, prioridade sobre o truco, "son buenas") e flor (contraflor, "con flor me achico"). https://en.wikipedia.org/wiki/Truco — acesso em 14/12/2026.
 3. Bibliografia citada em [1], não consultada diretamente: TOSCANI, Simão Irineo. *Está tudo dito na lei do jogo: Truco*. Porto Alegre: Sagra, 1988.
 
-O regulamento de esportes campeiros do MTG (2024) foi procurado, mas o endereço público respondeu 404. O Pagat (`pagat.com/put/truco_ar.html`) não pôde ser lido daqui por falha de certificado TLS. Vale conferir esses dois em uma revisão futura.
+O regulamento do MTG e o Pagat foram lidos na DESG-07 (pela cópia do Wayback Machine). A comparação está na seção 1.1.
+
+## 1.1. Homologação contra o regulamento do MTG (DESG-07)
+
+A referência oficial no RS é o **Regulamento de Esportes Campeiros do MTG** (atualizado em 06/04/2024), Seção II, "Jogo de Truco Cego", arts. 14 a 23 [4]. É importante notar o seguinte:
+
+- O campeonato oficial é jogado **só em trios (3×3), em 24 tentos** (12 "malos" e 12 "buenos"), em melhor de três partidas.
+- Não há regulamento oficial gaúcho para jogo individual nem em duplas.
+- O 1×1 do portal é, portanto, uma **adaptação** e não segue nenhum regulamento oficial.
+- O "Truco de Amostra" (art. 24, com carta virada) é outra modalidade e não foi misturado. O "truco cego" do MTG se opõe ao "de amostra", não ao jogo com sinais.
+- Regras paulistas ou mineiras, como a mão de onze e o truco de 1 para 3, **não** se aplicam e não foram usadas.
+
+| Tema | MTG 2024 [4] | Motor atual | Situação |
+|---|---|---|---|
+| Baralho e ordem | 40 cartas espanholas, sem 8, 9 nem vira. Espadão, bastião, 7 de espadas e 7 de ouros; depois 3, 2, ases falsos, reis, cavalos, sotas, setes falsos, 6, 5 e 4 | Igual | Conforme |
+| Pardas | 1ª parda: decide a 2ª. 1ª e 2ª pardas: decide a 3ª. 3ª parda: vence quem fez a 1ª. Três pardas: vence o mão. Depois de parda, sai quem foi mão na vaza anterior | Igual. No 1×1, "quem saiu na vaza anterior" coincide sempre com o mão nos casos em que a mão continua | Conforme |
+| Mão | Canta primeiro e leva os empates de envido, flor e cartas. O mão gira pela direita | Igual, alternando no 1×1 | Conforme |
+| Truco | Vale 2, 3 e 4 aceito; 1, 2 e 3 recusado. O aumento exige o "quero" ("quero retruco"). Pagat [5]: só quem aceitou pode aumentar | Igual | Conforme |
+| Envido: valores | Envido 2 (recusado 1), real envido 3 (recusado 1), falta envido igual ao que falta ao ponteiro. Revide recusado vale a soma das propostas anteriores (E+RE+FE recusado = 5) | Igual | Conforme |
+| Envido: quando | "A primeira manifestação de ENVIDO deve ser feita antes de jogar-se a primeira carta"; depois, só como revide | Permite ao pé pedir envido depois que o mão jogou, antes da própria carta (regra argentina [1][5]) | **D1: divergência** |
+| Envido sem par | Canta a maior carta branca (1 a 7). Se as três forem figuras de naipes diferentes, canta "rei", "cavalo" ou "sota", nessa ordem, e o ás vence qualquer figura | Figuras valem 0. Entre mãos só de figuras, empate (vence o mão) | **D2: divergência** (só desempate) |
+| Envido e truco | Quem recebe o truco pode envidar antes de responder. Resolve-se o envido e depois o truco | Igual ("o envido está primeiro") | Conforme |
+| Flor | Obrigatória no campeonato, vale 3 e anula o envido. Flor e flor: 6 ao maior. Contraflor 6; "com flor me achico" 4 | Igual. A flor é opcional no portal e ligada por padrão | Conforme |
+| Flor: extras | Contraflor e o resto, "envido minha flor", "não há flor sem truco", "peço flor" e penalidades (flor falsa: −4; flor renegada perde flor e truco) | Não implementados. A flor é verificada pelo motor, então flor falsa ou renegada não acontece | **D3: ausente** |
+| Ir ao baralho | Antes de qualquer proposta, o adversário anota 1; ou **2 (envido + truco) se ninguém jogou carta**; com flor, 4. Quem cantou envido ou flor mostra as cartas antes | Entrega sempre o valor atual da mão (1 sem truco) | **D4: divergência** |
+| Fim da partida e excesso | Quem chega ao alvo com a flor sai, e o truco não é jogado. "Nenhum jogador deve apostar mais tentos do que lhes faltem para sair" | Termina ao atingir o alvo, mesmo no meio da mão, mas o placar **pode passar do alvo** (por exemplo, 14 a 2 em 12) | **D5: divergência** (placar acima do limite) |
+| Partida | 24 tentos ("malos" e "buenos"), melhor de três, "Lei do Jogo" (falta envido + truco + contraflor e o resto, proposta por quem está perdendo; em 2025 a convenção aprovou usá-la a qualquer momento [6]) | 12 ou 24 pontos numa partida só, sem "Lei do Jogo" | **D6: ausente** |
+| Sinais e testa | Na testa (1×1 dentro do trio) é proibido sinal: perde 1 tento. A mentira (blefe) é permitida | Não se aplica ao 1×1 contra o computador | Conforme |
+
+**Divergências submetidas à aprovação (o motor não foi alterado):**
+
+- **D1.** Restringir o primeiro envido a antes da primeira carta da mão (MTG) ou manter o envido do pé após a carta do mão (Argentina e Pagat)? Sugestão: adotar o MTG.
+- **D2.** Adotar a hierarquia das figuras no envido sem par. Sugestão: sim, é barato e não muda o máximo de 33.
+- **D3.** Implementar a "contraflor e o resto". Os demais extras (penalidades) não fazem sentido com flor verificada automaticamente. Sugestão: só o "resto", como opção.
+- **D4.** Fazer o "ir ao baralho" antes da primeira carta, sem propostas, valer 2 (ou 4 com flor do adversário). Sugestão: adotar o MTG.
+- **D5.** Limitar o placar ao alvo, isto é, não contar o excedente. Sugestão: limitar na exibição e no registro (o vencedor fica com 12/24) e manter o evento com o valor ganho no histórico.
+- **D6.** Opção "regulamento MTG" (24 tentos, "malos"/"buenos", "Lei do Jogo", melhor de três). Sugestão: deixar para a plataforma multiplayer, como regulamento versionado (`docs/plataforma-jogos.md`, seção 9).
+
+**Fontes da homologação** (todas acessadas em 14/12/2026):
+
+4. MTG/RS, *Regulamento de Esportes Campeiros*, atualizado em 06/04/2024, arts. 14 a 24. O endereço oficial `https://mtg.org.br/wp-content/uploads/2024/06/Regulamento-de-Esportes-Campeiros-2024.pdf` responde 404. Foi lido na íntegra (42 p.) pelo Wayback Machine: `http://web.archive.org/web/20240901114201/https://www.mtg.org.br/wp-content/uploads/2024/06/Regulamento-de-Esportes-Campeiros-2024.pdf`.
+5. Pagat, "Argentinean Truco" (inclui a variante do sul do Brasil): `https://www.pagat.com/put/truco_ar.html`. O acesso direto falhou (TLS, 403); foi lido pelo Wayback (cópia de 04/12/2026).
+6. MTG, Ata nº 07/2025, 101ª Convenção, proposições 80 e 81: `https://www.mtg.org.br/wp-content/uploads/2025/05/101-ATA-No-07-5a-Sessao-plenaria-2025.pdf`. O texto consolidado do regulamento 2025 não foi encontrado.
+7. Apoio, sem valor normativo:
+   - TrucoHP (Porto Alegre, 2002, pelo Wayback): `https://web.archive.org/web/20040619212359/http://www.terravista.pt/Meco/5075/`.
+   - Warken, *CTG, Truco e Lazer*, TCC Unisinos, 2025 (prática em trios e senhas nos CTGs).
+   - Não acessíveis online: Toscani (1988) e Ghiorzi Sobrinho, *Manual do Truco Cego* (1988).
 
 ## 2. Arquitetura
 
@@ -60,4 +106,4 @@ O motor não depende de React, DOM ou armazenamento, e todo o estado é JSON. Po
 1. **Servidor autoritativo:** guarda `TrucoState` (em Redis, por exemplo), recebe `PlayerAction` (`{ seat, action }`) com `seq` monotônico, chama `apply`, grava os `TrucoEvent` em log append-only e envia a cada assento `viewFor(state, seat)` e os eventos. O baralho é embaralhado no servidor, com `rng` criptográfico, e a semente nunca vai ao cliente.
 2. **Cliente:** implementa `TrucoTransport` sobre WebSocket (`send` envia a intenção; `subscribe` recebe a visão filtrada). A interface (`truco-game.tsx`) já fala só com essa interface, então trocar `LocalTrucoTable` por um transporte remoto não exige reescrever a mesa.
 3. **Bot:** `chooseAction(view, level, rng)` pode ocupar um assento vago ou substituir um jogador desconectado no servidor, porque recebe a mesma visão filtrada.
-4. **Ainda faltam:** Reverb ou outro servidor WebSocket, lobby, salas, reconexão, tempo por jogada, duplas (2×2, que exigem generalizar `Seat` e a ordem de fala) e moderação. A proposta completa de infraestrutura está na seção 9 da DESG-05, no `executed.md`.
+4. **Ainda faltam:** Reverb ou outro servidor WebSocket, lobby, salas, reconexão, tempo por jogada, duplas (2×2, que exigem generalizar `Seat` e a ordem de fala) e moderação. A proposta completa da plataforma (contas, salas, ranking, campeonatos, regulamentos versionados e antitrapaça) está em `docs/plataforma-jogos.md` (DESG-07).

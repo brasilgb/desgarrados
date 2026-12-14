@@ -33,8 +33,8 @@ export default function FeaturePage() {
             </div>
         </header>
         <PortalBreadcrumb items={[{ label: 'Portal', href: '/' }, { label: section.title, href: section.path }, { label: feature.title }]} />
-        <section aria-labelledby="feature-area-title" className="mx-auto max-w-5xl px-5 pb-8 pt-4">
-            <div className="rounded-3xl border border-[#ded5c5] bg-[#fbf8f1] p-4 sm:p-7">
+        <section aria-labelledby="feature-area-title" className="mx-auto max-w-5xl px-3 pb-8 pt-4 sm:px-5">
+            <div className="rounded-3xl border border-[#ded5c5] bg-[#fbf8f1] p-3 sm:p-7">
                 <h2 id="feature-area-title" className="sr-only">{game ? 'Jogar' : 'Usar a ferramenta'}</h2>
                 <ClientWidget slug={slug} />
             </div>

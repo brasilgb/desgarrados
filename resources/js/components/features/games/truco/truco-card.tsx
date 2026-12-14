@@ -22,7 +22,12 @@ function SuitShape({ suit }: { suit: Suit }) {
     }
 }
 
-const SIZES = { sm: 'w-11', table: 'w-11 sm:w-16', md: 'w-[4.25rem] sm:w-[5.25rem]', lg: 'w-[4.6rem] sm:w-24' } as const;
+const SIZES = {
+    sm: 'w-11 landscape-short:w-8',
+    table: 'w-12 sm:w-16 short:w-11 landscape-short:w-10',
+    md: 'w-[4.25rem] sm:w-[5.25rem]',
+    lg: 'w-[4.75rem] sm:w-24 short:w-[4.25rem] landscape-short:w-14',
+} as const;
 export type CardSize = keyof typeof SIZES;
 
 export function CardFace({ id, size = 'md' }: { id: CardId; size?: CardSize }) {
@@ -32,8 +37,8 @@ export function CardFace({ id, size = 'md' }: { id: CardId; size?: CardSize }) {
     return <svg viewBox="0 0 60 90" aria-hidden="true" className={`${SIZES[size]} block h-auto drop-shadow-sm`}>
         <rect x="1" y="1" width="58" height="88" rx="6" fill="#fffdf7" stroke="#cfc4b2" strokeWidth="1.5" />
         <rect x="5" y="5" width="50" height="80" rx="3.5" fill="none" stroke={color} strokeOpacity=".35" strokeWidth="1" />
-        <text x="9" y="18" fontSize="13" fontWeight="800" fill={color} fontFamily="Georgia, serif">{rank}</text>
-        <text x="51" y="80" fontSize="13" fontWeight="800" fill={color} fontFamily="Georgia, serif" textAnchor="end">{rank}</text>
+        <text x="7" y="20" fontSize="17" fontWeight="800" fill={color} fontFamily="Georgia, serif">{rank}</text>
+        <text x="53" y="83" fontSize="17" fontWeight="800" fill={color} fontFamily="Georgia, serif" textAnchor="end">{rank}</text>
         <g transform={figure ? 'translate(30 40) scale(1.05)' : 'translate(30 46) scale(1.3)'}><SuitShape suit={suit} /></g>
         {figure && <text x="30" y="66" fontSize="7.5" fontWeight="700" letterSpacing=".6" fill={color} textAnchor="middle" fontFamily="system-ui, sans-serif">{figure}</text>}
     </svg>;
