@@ -21,8 +21,9 @@ export default function PortalLocation() {
 
     useEffect(() => {
         const saved = getMunicipalityPreference();
-        if (!getLocationChoice() && !saved) { setFirstVisit(true); setOpen(true); }
-        else if (!getLocationChoice() && saved) saveLocationChoice('municipality');
+        // The chooser never opens by itself: it covered the cookie notice on the first visit and blocked
+        // navigation. Visitors open it from the header button; geolocation is asked only after a tap.
+        if (!getLocationChoice() && saved) saveLocationChoice('municipality');
         if (saved) void loadMunicipality(saved);
     }, []);
 

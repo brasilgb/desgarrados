@@ -7,6 +7,7 @@ use App\Models\ProductionGuide;
 use App\Models\Publication;
 use App\Models\RegionalEvent;
 use App\Models\SitePage;
+use App\Support\FreeFeatures;
 use App\Support\InstitutionalPages;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
@@ -24,6 +25,7 @@ class SeoController extends Controller
         $urls = $urls->merge(collect(array_keys(PortalController::NOTEBOOKS))->map(fn (string $slug) => ['loc' => "/cadernos/{$slug}"]));
         $urls = $urls->merge($this->institutionalPages());
         $urls = $urls->merge(array_map(fn (string $id) => ['loc' => RegionalHubController::toolPath($id)], RegionalHubController::publicTools()['enabled']));
+        $urls = $urls->merge(array_map(fn (string $path) => ['loc' => $path], FreeFeatures::paths()));
 
         $urls = $urls->merge(Publication::query()->publiclyVisible()->orderByDesc('published_at')->get(['slug', 'updated_at'])
             ->map(fn (Publication $publication) => ['loc' => "/publicacao/{$publication->slug}", 'lastmod' => $publication->updated_at]));

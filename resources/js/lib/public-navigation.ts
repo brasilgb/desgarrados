@@ -20,3 +20,9 @@ export const landLinks: PublicNavigationLink[] = [
     { href: '/agenda-regional', label: 'Agenda regional', description: 'Eventos e feriados', icon: CalendarRange },
     { href: '/nossa-terra/producao', label: 'Produção rural', description: 'Guias e referências', icon: Sprout },
 ];
+
+/** Top-level areas of free tools and games. */
+export const freeAreaLinks: { href: string; label: string }[] = [
+    { href: '/ferramentas', label: 'Ferramentas' },
+    { href: '/jogos', label: 'Jogos' },
+];

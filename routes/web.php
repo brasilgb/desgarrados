@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ContactMessageController;
+use App\Http\Controllers\FreeFeatureController;
 use App\Http\Controllers\LegalDocumentController;
 use App\Http\Controllers\MyRegionController;
 use App\Http\Controllers\PortalController;
@@ -21,6 +22,10 @@ Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
 Route::get('/nossa-terra', RegionalHubController::class)->name('nossa-terra');
 Route::get('/nossa-terra/ferramentas/{slug}', [RegionalHubController::class, 'tool'])->name('regional-tools.show');
+Route::get('/ferramentas', [FreeFeatureController::class, 'tools'])->name('tools.index');
+Route::get('/ferramentas/{slug}', [FreeFeatureController::class, 'tool'])->name('tools.show');
+Route::get('/jogos', [FreeFeatureController::class, 'games'])->name('games.index');
+Route::get('/jogos/{slug}', [FreeFeatureController::class, 'game'])->name('games.show');
 Route::get('/busca/sugestoes', SearchSuggestionController::class)->middleware('throttle:60,1')->name('search.suggestions');
 Route::get('/minha-regiao', MyRegionController::class)->name('my-region');
 Route::get('/calendario-rural', [RuralCalendarController::class, 'index'])->name('rural-calendar.index');

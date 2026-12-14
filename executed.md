@@ -1,3 +1,142 @@
+# DESG-05 — Expansão do portal: ferramentas gratuitas e jogos
+
+Data: 14/12/2026. Ambiente: desenvolvimento local, host nativo (PHP 8.4, Node 24). `correio.md` SHA-256: `49ee3804c8d611fe6fbe0ba791465b88905d14c425d2cb7a45af4a82844b3804` (o anterior era `ad684bf6…`; como mudou, a etapa foi executada).
+Não houve push, deploy, acesso à VPS nem alteração na infra externa. Nenhum arquivo Docker foi tocado.
+
+## 0. Preparação
+
+- Git: branch `main`. A DESG-04 já estava consolidada no commit local `ea03748`, com o `executed.md` e sem o `correio.md`. Nada foi enviado ao remoto.
+- A DESG-05 **não foi commitada**, seguindo o padrão das etapas anteriores: o commit fica para depois da aprovação deste relatório.
+
+## 1. Funcionalidades implementadas
+
+**Ferramentas** (`/ferramentas`): 11 páginas novas e 5 reaproveitadas da Central Campeira.
+
+| Categoria | Ferramenta | Endereço |
+|---|---|---|
+| Contas e compras | Porcentagem (5 modos), Desconto (inclusive sucessivo), Juros simples × compostos | `/ferramentas/calculadora-de-porcentagem`, `…-de-desconto`, `…-de-juros` |
+| Datas e horas | Idade, Diferença entre datas (com dias úteis), Horas trabalhadas (turno noturno) | `/ferramentas/calculadora-de-idade`, `/ferramentas/diferenca-entre-datas`, `/ferramentas/calculadora-de-horas-trabalhadas` |
+| Saúde | IMC (faixas da OMS, com aviso informativo) | `/ferramentas/calculadora-de-imc` |
+| Conversores | Temperatura, Comprimento (9 unidades) | `/ferramentas/conversor-de-temperatura`, `/ferramentas/conversor-de-comprimento` |
+| Texto e segurança | Gerador de senhas (Web Crypto), Contador de palavras | `/ferramentas/gerador-de-senhas`, `/ferramentas/contador-de-palavras` |
+| Reaproveitadas | Volume, Peso, Área, Combustível, Viagem | continuam em `/nossa-terra/ferramentas/…`, sem endereço concorrente |
+
+- Todos os cálculos rodam no navegador. Não há ferramentas tributárias nem trabalhistas que dependam de tabelas legais.
+- As ferramentas reaproveitadas respeitam o painel: se uma for desativada, some da lista; se for renomeada, aparece com o novo título.
+- O gerador de senhas usa `crypto.getRandomValues`, amostragem por rejeição (sem viés de módulo), garante ao menos um caractere de cada tipo escolhido e embaralha com Fisher–Yates.
+
+**Jogos e Passatempos** (`/jogos`): 7 jogos.
+
+| Jogo | Destaques | Recorde local |
+|---|---|---|
+| Jogo da memória gaúcho | 8 pares, palavra regional ↔ significado | menos jogadas |
+| Jogo da velha | contra o computador (fácil, médio, difícil/minimax imbatível) ou 2 pessoas; quem começa alterna a cada rodada | placar da sessão |
+| Desafios matemáticos | 3 níveis, rodadas de 10, bônus por sequência, divisões sempre exatas | pontos por nível |
+| Jogo da forca | 4 temas, letra base revela os acentos, teclado físico e na tela | vitórias da sessão |
+| Caça-palavras | 3 temas; normal 10×10, difícil 12×12 com palavras invertidas; seleção por toque ou teclado (setas + Enter) | menor tempo por nível |
+| Quiz da cultura gaúcha | 20 perguntas no banco, 10 por rodada, alternativas embaralhadas, explicação em cada resposta | acertos |
+| Quiz de conhecimentos gerais | idem | acertos |
+
+- Os textos, as perguntas e as listas de palavras são originais, sem imagens nem recursos de terceiros.
+- Nenhum jogo usa API externa nem pede login. Os recordes ficam em `localStorage` (prefixo `desgarrados:jogos:`), com proteção para SSR e para armazenamento bloqueado.
+- Movimento: as transições seguem a regra global de `prefers-reduced-motion` (DESG-04); o skeleton usa `motion-safe:animate-pulse`.
+
+## 2. Decisões arquiteturais
+
+- **Catálogo único, em duas camadas.** `lib/features/catalog.ts` é o índice leve: slug, área, tipo (`calculator`, `converter`, `utility`, `game`), categoria, título e descrição. A busca global importa só ele. Os textos longos (para que serve, como usar, fórmulas e avisos) ficam em `lib/features/content.ts`, que é carregado só com a página da funcionalidade.
+- **Página genérica, sem aplicação paralela.** As rotas usam duas páginas Inertia: `portal/feature-directory` (índice com filtro por categoria e busca) e `portal/feature`. A página de cada item tem: cabeçalho, área interativa, compartilhamento, “Para que serve/Sobre o jogo”, “Como usar/Como jogar”, fórmulas, avisos, funcionalidades relacionadas e JSON-LD `WebApplication`.
+- **Widget só no navegador.** `ClientWidget` renderiza o mesmo skeleton no SSR e no primeiro render do cliente, então a hidratação sempre coincide. Depois, importa o widget com `import()`. Isso evita divergência com os jogos aleatórios e mantém cada widget no seu próprio chunk. O conteúdo informativo (SEO) é todo renderizado pelo SSR.
+- **Lógica separada da interface.** As regras ficam em `lib/tools/*` e `lib/games/*`: funções puras, com `Rng` injetável (mulberry32 nos testes). A interface fica em `components/features/**`. As 9 calculadoras e conversores de formulário compartilham um componente genérico (`form-tool.tsx`) e as definições em `lib/features/form-tools.ts`.
+- **Servidor só valida o endereço.** `FreeFeatureController` + `App\Support\FreeFeatures` (listas de slugs, usadas nas rotas, nos 404 e no sitemap). Um teste JS compara essas listas com o catálogo TS, para que os dois não divirjam.
+- **`tsconfig.json`:** `allowImportingTsExtensions` permite que as libs puras se importem com `.ts`, o que deixa o `node --test` (Node 24, com remoção nativa de tipos) testá-las direto, sem build.
+- **Monetização futura:** `components/features/ad-slot.tsx` marca as posições `feature-after-content` (depois do texto explicativo, longe dos controles) e `directory-after-list`. Hoje não renderiza nada: não há anúncio, script nem placeholder visível.
+
+## 3. Experiência do usuário
+
+- **Sobreposição corrigida:** o diálogo de localização deixou de abrir sozinho na primeira visita, quando cobria o aviso de cookies e bloqueava a navegação. A escolha é feita pelo botão “Escolher região” do cabeçalho, com seleção manual de UF e município. A geolocalização continua sendo pedida só depois que o visitante toca em “Usar minha localização”. As preferências salvas (`desgarrados:location:*`) e o aviso de cookies seguem as mesmas regras.
+- Navegação: “Ferramentas” e “Jogos” entraram no menu desktop (2xl), no menu móvel e no rodapé. A busca global (Ctrl+K) passou a encontrar as ferramentas e os jogos (grupo “Ferramentas e jogos”) e ganhou os dois acessos de seção.
+- Índices em lista agrupada por categoria (sem grade de cards), com filtro por categoria e busca local, além de estado vazio com “Ver tudo”.
+- Toque: alvos ≥ 44 px (`min-h-11`) e os botões de reinício ficam à direita da barra de placar. Teclado: tudo é operável por Tab/Enter; o caça-palavras usa roving tabindex com setas. Leitores de tela: status com `aria-live`, rótulos descritivos nas cartas e casas, e o foco vai para cada nova pergunta do quiz (mas não no carregamento da página).
+
+## 4. Novas rotas
+
+```
+GET /ferramentas                 tools.index   → portal/feature-directory
+GET /ferramentas/{slug}          tools.show    → portal/feature (404 fora da lista)
+GET /jogos                       games.index   → portal/feature-directory
+GET /jogos/{slug}                games.show    → portal/feature (404 fora da lista)
+```
+
+O sitemap ganhou 20 URLs: os 2 índices e as 18 páginas.
+
+## 5. Arquivos
+
+- **Alterados:** `routes/web.php`, `app/Http/Controllers/SeoController.php`, `resources/js/components/portal-location.tsx`, `resources/js/components/portal-search.tsx`, `resources/js/layouts/public-layout.tsx`, `resources/js/lib/public-navigation.ts`, `tsconfig.json`.
+- **Novos (backend):** `app/Http/Controllers/FreeFeatureController.php`, `app/Support/FreeFeatures.php`.
+- **Novos (lógica):** `resources/js/lib/tools/{numbers,calculators,password}.ts`, `resources/js/lib/games/{random,records,memory,tic-tac-toe,hangman,quiz,quiz-gaucho,quiz-general,math-challenge,word-search}.ts`, `resources/js/lib/features/{catalog,content,form-tools,widgets}.ts`.
+- **Novos (interface):** `resources/js/pages/portal/{feature,feature-directory}.tsx`, `resources/js/components/features/{client-widget,share-button,ad-slot}.tsx`, `components/features/tools/{form-tool,password-generator,word-counter}.tsx`, `components/features/games/{game-ui,memory-game,tic-tac-toe-game,math-game,hangman-game,word-search-game,quiz-game}.tsx`.
+- **Novos (testes):** `tests/Feature/FreeFeaturesTest.php`, `tests/js/free-tools.test.mjs`, `tests/js/games.test.mjs`.
+
+## 6. Resultados dos testes
+
+| Verificação | Resultado |
+|---|---|
+| PHP (suíte completa) | 196 aprovados, 2 ignorados (198), 3.167 asserções |
+| `FreeFeaturesTest` (novo) | 5/5: índices, 18 páginas, 404 (slug inexistente, área trocada, ferramenta reaproveitada), configurações do painel, sitemap |
+| JS (`npm run test:calculators`) | 45/45 (26 anteriores e 19 novos) |
+| Novos testes unitários | parsing pt-BR, os 5 modos de porcentagem, desconto sucessivo, juros com taxa equivalente, idade em 29/02, dias úteis, turno noturno, IMC (m/cm), conversões, contagem de grafemas, senhas (conjuntos, viés, Web Crypto real); memória, velha (busca exaustiva: o nível difícil nunca perde), forca com acentos, quizzes, desafios, caça-palavras (cada palavra conferida na grade), recordes no SSR e coerência entre catálogo, PHP e textos |
+| TypeScript | limpo |
+| PHPStan nível 7 | 0 erros |
+| Pint | ok |
+| Build cliente + SSR | ok |
+| Playwright (Chromium 1248, `php -S` + SSR isolados, SQLite descartável, `APP_ENV=production`) | 17/17 jornadas: porcentagem, IMC, idade, horas, senhas, contador, velha (difícil não perde; 2 jogadores), forca com teclado físico, memória com teclado, rodada de contas completa, quiz completo, caça-palavras, filtro e busca do índice, busca global encontrando jogo, diálogo de localização fechado na primeira visita e abrindo manualmente |
+| Hidratação | sem erros de console nem avisos de hidratação nas 20 páginas novas e em 6 páginas anteriores (home, Nossa Terra, conversor de volume, ditados, sobre, calendário rural) |
+| Responsivo | 320, 390, 768 e 1440 px nas 26 páginas: sem rolagem horizontal; o cabeçalho continua em uma linha (81 px) em 1536 e 1920 px com os dois links novos |
+| SEO (HTML do SSR) | `<title>` específico, meta description, canonical, `<h1>`, textos explicativos e JSON-LD presentes em todas as páginas; slug inválido responde 404 com a página de não encontrado; 20 URLs novas no sitemap |
+
+## 7. Impacto nos bundles
+
+- Chunk `app`: **101 → 109 KB** (gzip 30 → 32 KB). O aumento vem do índice leve do catálogo, usado pela busca global. Os textos longos ficaram fora.
+- Página `feature`: 21 KB (gzip 8 KB, com os textos de todas as páginas). `feature-directory`: 4,5 KB (gzip 1,9 KB).
+- Widgets sob demanda, carregados só na página que os usa (gzip): form-tool 2,7 KB; senhas 2,1 + 0,7 KB; contador 0,8 KB; memória 1,6 KB; velha 1,7 KB; contas 1,8 KB; forca 1,6 + 0,9 KB; caça-palavras 3,1 KB; quiz 5 KB (os 2 bancos); `game-ui` compartilhado 0,8 KB.
+- Nenhuma dependência nova.
+
+## 8. Pendências reais
+
+- **Commit da DESG-05:** aguarda a aprovação deste relatório.
+- **AdSense:** só existe a estrutura (`AdSlot`). Ativar exige conta aprovada, um banner de consentimento compatível com a LGPD (hoje o aviso diz que não há cookies de publicidade, e o texto e a política de privacidade terão de mudar) e uma CSP que permita os domínios do Google.
+- **Proposta de gzip e cache em `/build/` no nginx de produção** (vem da DESG-04): continua não aplicada. Com mais chunks, ganha ainda mais importância.
+- O Lighthouse não foi executado de novo nesta etapa: as medições foram funcionais, de hidratação, responsivas e de SEO no HTML.
+
+## 9. Proposta arquitetural — Truco online (não implementado)
+
+**Escopo:** Truco Gaúcho (baralho espanhol de 40 cartas, sem 8, 9 e coringas; manilhas fixas: espadão, bastião, 7 de espadas e 7 de ouros; flor e envido opcionais por sala), contra o computador e multiplayer, 1×1 e em duplas (2×2). Sem apostas, dinheiro real ou prêmios: a pontuação é só simbólica (até 12 ou até 24, conforme a sala).
+
+**Motor de regras (compartilhado):** um pacote TypeScript puro (`lib/truco/engine.ts`) com o estado imutável e `apply(state, action) → state | erro`, para as ações `jogar carta`, `truco/retruco/vale-quatro`, `quero/não quero`, `envido/real envido/falta envido`, `flor` e `ir ao baralho`. As variantes entram como configuração (`rules: { flor, envido, pontos, manilhas }`), o que permite outros trucos no futuro (paulista, com vira) sem reescrever o motor.
+- **Contra o computador:** roda 100% no navegador, no mesmo modelo dos jogos atuais. Um bot heurístico pontua a força da mão e decide blefe e aceitação conforme a dificuldade. Não exige servidor.
+
+**Multiplayer, com estado autoritativo no servidor:**
+- O servidor é a fonte da verdade. O cliente envia **intenções** (`{matchId, seq, action}`), o servidor valida com o motor e difunde o novo estado **filtrado por jogador** (cada um recebe só as próprias cartas e a contagem das cartas dos demais).
+- Validar o mesmo motor nos dois lados: o motor TS roda em um worker Node dedicado (`truco-engine`), chamado pelo Laravel via fila Redis ou HTTP interno. A alternativa é portar as regras para PHP, mas isso duplicaria a lógica. **Recomendação: worker Node** com o motor compartilhado, para não divergir das regras do modo offline.
+- **Tempo real:** Laravel Reverb (WebSocket) com canais privados `match.{id}` (estado público da mesa) e `match.{id}.player.{seat}` (mão privada), mais um canal de presença `room.{id}` para o lobby. A autorização dos canais fica nas policies do Laravel.
+- **Embaralhamento:** `random_int` (CSPRNG) no servidor, com Fisher–Yates. A semente nunca vai ao cliente. Para auditoria, fazer commit-reveal: publicar o `hash(semente + matchId)` no início e revelar a semente ao fim da partida.
+- **Turnos:** `seq` monotônico e lock otimista por partida (Redis `WATCH`/Lua, ou `lock_version` na tabela). Ação fora de turno ou com `seq` repetido é descartada, o que torna os reenvios idempotentes. Um timer por jogada (por exemplo, 30 s) é aplicado no servidor por job agendado: no tempo esgotado, a jogada é automática ou o jogador vai ao baralho.
+- **Reconexão:** o estado vivo fica em Redis (`match:{id}` com TTL). Ao reconectar, o cliente pede um snapshot (`GET /truco/partidas/{id}`) e volta a assinar o canal. Durante a desconexão, a cadeira fica reservada por 90 s e, depois, um bot assume ou a partida é encerrada, conforme a sala.
+- **Salas:** públicas (lobby com fila por modo) e privadas (código de convite de 6 caracteres, com expiração). Jogadores convidados usam um token de sessão anônimo; contas são opcionais e servem para histórico.
+- **Persistência (MariaDB/Postgres):** `truco_rooms`, `truco_matches` (regras, status, placar, semente revelada), `truco_match_players` (assento, equipe, usuário ou convidado) e `truco_actions` (log append-only, com `seq` e índice `(match_id, seq)`). O estado vivo fica em Redis; o log permite reconstruir a partida, revisar denúncias e auditar.
+- **Antitrapaça:** sem informação oculta no cliente; rate limit por conexão (`throttle` + limite no Reverb); validação de todas as ações no servidor; detecção de conluio por padrões (os mesmos jogadores, sempre juntos, com abandono seletivo); denúncias. Sem dinheiro em jogo, o incentivo à fraude é baixo.
+- **Estimativa na VPS** (ordem de grandeza, a validar com teste de carga): Reverb em 1 processo PHP com cerca de 80–120 MB de RAM, para alguns milhares de conexões ociosas; Redis com ~2–5 KB por partida ativa (100 partidas ≈ 0,5 MB); worker do motor em Node com ~60–100 MB; tráfego de ~1–2 KB por jogada, cerca de 40 jogadas por mão. Para 100 partidas simultâneas, o custo de CPU é desprezível; o limite prático são as conexões WebSocket e a memória do Reverb. Na infraestrutura: um container `reverb` atrás do nginx (`/app` e `/apps` com upgrade WebSocket), um `redis`, o worker `truco-engine` e o scheduler para os timers. Tudo isso exige autorização de infra na VPS, que não foi tocada.
+- **Fases sugeridas:** (1) motor + Truco contra o computador, sem servidor; (2) salas privadas 1×1 com Reverb e Redis; (3) duplas, lobby público e reconexão; (4) ranking simbólico e moderação.
+
+## 10. Estado final do Git
+
+- Branch `main`; o último commit continua sendo `ea03748` (DESG-04). Nada foi enviado ao remoto.
+- Não commitados: as alterações e os arquivos novos das seções 5 e 6, mais o `correio.md` (que nunca entra no commit) e este `executed.md`.
+- Os processos iniciados nesta etapa (`php -S` em 8765 e SSR em 13799, ambos isolados) foram encerrados. O `artisan serve :8000` de outro projeto não foi tocado. A base SQLite e as capturas de tela ficaram só no scratchpad.
+- `public/build` e `bootstrap/ssr` foram regerados localmente; são ignorados pelo Git.
+
+## Histórico preservado
+
 # DESG-04 — Performance, acessibilidade e experiência mobile
 
 Data: 14/12/2026. Ambiente: desenvolvimento local, host nativo (PHP 8.4, Node 24), SQLite descartável no scratchpad, `APP_ENV=production`. `correio.md` SHA-256: `ad684bf62f1d648c48cf24a4feafc0b27b52b33b75f8b985af3a563041e0c840` (o anterior era `b736543a…`; como mudou, a etapa foi executada).

@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, CalendarDays, Calculator, Compass, CornerDownLeft
 import type { LucideIcon } from 'lucide-react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { features, featurePath } from '@/lib/features/catalog';
 import { toolCatalog, toolPath, type ToolId } from '@/lib/regional-tools-catalog';
 import { cultureLinks, landLinks } from '@/lib/public-navigation';
 
@@ -16,12 +17,14 @@ type Option = Item & { id: string; group: string; icon: LucideIcon };
 export const MIN_QUERY_LENGTH = 2;
 const DEBOUNCE_MS = 250;
 
-const icons: Record<string, LucideIcon> = { sections: Compass, publications: BookOpen, collections: Library, sayings: Quote, events: CalendarDays, guides: Sprout, pages: FileText, tools: Calculator, all: Search };
+const icons: Record<string, LucideIcon> = { sections: Compass, publications: BookOpen, collections: Library, sayings: Quote, events: CalendarDays, guides: Sprout, pages: FileText, tools: Calculator, features: Calculator, all: Search };
 
 const sections: Item[] = [
     { title: 'Início', section: 'Portal', description: 'Destaques e publicações recentes', url: '/' },
     ...cultureLinks.map(link => ({ title: link.label, section: 'Cultura Gaúcha', description: null, url: link.href })),
     ...landLinks.map(link => ({ title: link.label, section: 'Nossa Terra', description: null, url: link.href })),
+    { title: 'Ferramentas', section: 'Utilidades', description: 'Calculadoras, conversores e utilitários gratuitos', url: '/ferramentas' },
+    { title: 'Jogos e Passatempos', section: 'Entretenimento', description: 'Memória, forca, quiz, jogo da velha e mais', url: '/jogos' },
     { title: 'Compartilhe uma história', section: 'Participe', description: 'Envie um relato para a equipe editorial', url: '/contribua' },
     { title: 'Sobre o Desgarrados', section: 'Desgarrados', description: null, url: '/sobre' },
 ];
@@ -155,11 +158,17 @@ function SearchPanel({ onNavigate }: { onNavigate: () => void }) {
             .filter(tool => normalize(`${tool.title} ${tool.category} ${tool.description}`).includes(needle))
             .slice(0, 5)
             .map(tool => ({ title: tool.title, section: `Central Campeira · ${tool.category}`, description: tool.description, url: toolPath(tool.id) }));
+        // Reused Central Campeira tools are already matched above with their admin titles.
+        const matchedFeatures = features
+            .filter(item => !item.regionalTool && normalize(`${item.title} ${item.category} ${item.description}`).includes(needle))
+            .slice(0, 5)
+            .map(item => ({ title: item.title, section: `${item.area === 'jogos' ? 'Jogos' : 'Ferramentas'} · ${item.category}`, description: item.description, url: featurePath(item) }));
         const fresh = result && normalize(result.query) === normalize(debounced) && debounced === term ? result.groups : [];
 
         return [
             ...(matchedSections.length ? [{ key: 'sections', label: 'Seções', items: matchedSections.slice(0, 5) }] : []),
             ...fresh,
+            ...(matchedFeatures.length ? [{ key: 'features', label: 'Ferramentas e jogos', items: matchedFeatures }] : []),
             ...(matchedTools.length ? [{ key: 'tools', label: 'Ferramentas da Central Campeira', items: matchedTools }] : []),
             { key: 'all', label: 'Todos os resultados', items: [{ title: `Ver todas as publicações com “${term}”`, section: result?.hasMorePublications ? 'Há mais correspondências' : 'Página de resultados', description: null, url: `/?q=${encodeURIComponent(term)}` }] },
         ];
