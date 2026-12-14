@@ -5,13 +5,14 @@
  * in the browser today and inside an authoritative Node worker in a future multiplayer mode.
  *
  * State machine (phase → actions → phase):
- *   playing    → play | truco/retruco/vale-quatro | envido/real/falta | flor | ir ao baralho
+ *   playing    → canto round first: envido/real/falta | flor | passo | ir ao baralho (mão, then pé)
+ *                then: play | truco/retruco/vale-quatro | envido/real/falta | flor | ir ao baralho
  *   responding → quero | não quero | raise | envido/flor first ("o envido está primeiro")
  *   handOver   → nextHand → playing
  *   matchOver  → (nothing; start a new match)
  */
 import { defaultRng, shuffle, type Rng } from '../games/random.ts';
-import { DECK, envidoPoints, florPoints, hasFlor, strength } from './cards.ts';
+import { DECK, envidoPoints, envidoTiebreak, florPoints, hasFlor, strength } from './cards.ts';
 import type {
     CardId, EnvidoCall, HandState, PlayerAction, PlayerView, Seat, TrickResult, TrucoAction, TrucoCall, TrucoConfig, TrucoEvent, TrucoState,
 } from './types.ts';
@@ -37,7 +38,7 @@ function deal(number: number, mao: Seat, rng: Rng): HandState {
     for (let i = 0; i < 6; i += 1) hands[i % 2 === 0 ? mao : other(mao)].push(deck[i]);
     return {
         number, mao, dealt: [[...hands[0]], [...hands[1]]], hands, tricks: [[null, null]], results: [], leader: mao,
-        trucoLevel: 0, raiseRight: null, envidoDone: false, florDone: [false, false], suspended: null, winner: null,
+        trucoLevel: 0, raiseRight: null, envidoDone: false, canto: mao, florDone: [false, false], suspended: null, winner: null,
     };
 }
 
@@ -71,16 +72,21 @@ export function handWinner(results: readonly TrickResult[], mao: Seat): Seat | n
 /* ---------- Availability ---------- */
 
 const inFirstTrickBeforePlaying = (hand: HandState, seat: Seat) => hand.tricks.length === 1 && hand.tricks[0][seat] === null;
+/** No card has been played in the hand yet. */
+const beforeFirstCard = (hand: HandState) => hand.tricks.length === 1 && hand.tricks[0][0] === null && hand.tricks[0][1] === null;
 
 export function canSingFlor(state: TrucoState, seat: Seat): boolean {
     const { hand, config } = state;
     return config.flor && !hand.florDone[seat] && hasFlor(hand.dealt[seat]) && inFirstTrickBeforePlaying(hand, seat);
 }
 
-/** Envido: first trick, before the player's own card, no truco accepted yet; whoever holds a flor sings it instead. */
+/**
+ * Envido: before the first card of the hand (MTG 2024; afterwards only as a raise), no truco accepted yet;
+ * whoever holds a flor sings it instead. The pé gets its chance in the canto round or answering a truco.
+ */
 export function canCallEnvido(state: TrucoState, seat: Seat): boolean {
     const { hand, config } = state;
-    return !hand.envidoDone && hand.trucoLevel === 0 && inFirstTrickBeforePlaying(hand, seat) && !(config.flor && hasFlor(hand.dealt[seat]));
+    return !hand.envidoDone && hand.trucoLevel === 0 && beforeFirstCard(hand) && !(config.flor && hasFlor(hand.dealt[seat]));
 }
 
 /** Raises allowed after an envido chain: envido at most twice, then real envido, then falta envido. */
@@ -113,6 +119,14 @@ export function legalActions(state: TrucoState, seat: Seat): TrucoAction[] {
     }
 
     if (phase !== 'playing' || state.turn !== seat) return [];
+    if (hand.canto !== null) {
+        // Canto round: sing (envido or flor), pass, or give up the hand; no cards and no truco yet.
+        const cantos: TrucoAction[] = [];
+        if (canCallEnvido(state, seat)) cantos.push({ type: 'envido' }, { type: 'realEnvido' }, { type: 'faltaEnvido' });
+        if (canSingFlor(state, seat)) cantos.push({ type: 'flor' });
+        cantos.push({ type: 'passo' }, { type: 'irAoBaralho' });
+        return cantos;
+    }
     const actions: TrucoAction[] = hand.hands[seat].map(card => ({ type: 'play', card }));
     const call = nextTrucoCall(hand);
     if (call && (hand.raiseRight === null || hand.raiseRight === seat)) actions.push({ type: call });
@@ -144,7 +158,31 @@ export function acceptedEnvidoValue(state: TrucoState, chain: readonly EnvidoCal
     return chain.reduce((sum, call) => sum + (call === 'faltaEnvido' ? 0 : ENVIDO_VALUES[call]), 0);
 }
 
+/**
+ * What going to the deck gives the opponent. Normally the current value of the hand. Passing the cards
+ * without having played a card or said anything in the hand ("passar as cartas", MTG 2024, art. 23, VIII a)
+ * gives two tentos, one for the envido and one for the truco, or four (three for the flor and one for the truco)
+ * if the opponent holds a flor that was not scored yet.
+ */
+export function foldValue(state: TrucoState, seat: Seat): number {
+    const { hand, config } = state;
+    const value = HAND_VALUES[hand.trucoLevel];
+    const spoke = state.log.some(event => (event.type === 'called' || event.type === 'answered' || event.type === 'played') && event.seat === seat);
+    if (spoke || hand.tricks[0][seat] !== null) return value;
+    const opponent = other(seat);
+    const florPending = config.flor && hasFlor(hand.dealt[opponent]) && !hand.florDone[opponent];
+    if (florPending) return value + FLOR_POINTS;
+    return hand.envidoDone ? value : value + 1;
+}
+
 /* ---------- Transitions ---------- */
+
+/** Closes the canto round: the mão (leader of the first trick) plays first. */
+function endCanto(state: TrucoState) {
+    if (state.hand.canto === null) return;
+    state.hand.canto = null;
+    state.turn = state.hand.leader;
+}
 
 type Draft = { state: TrucoState; events: TrucoEvent[] };
 
@@ -153,10 +191,13 @@ function emit(draft: Draft, event: TrucoEvent) {
     draft.state.log.push(event);
 }
 
-/** Adds points and closes the match when the target is reached; returns true if it ended. */
+/**
+ * Adds points and closes the match when the target is reached; returns true if it ended. The score stops at the
+ * target: no one takes more tentos than they need to finish (MTG 2024). The event keeps the full amount won.
+ */
 function score(draft: Draft, seat: Seat, amount: number): boolean {
     const { state } = draft;
-    state.score[seat] += amount;
+    state.score[seat] = Math.min(state.config.target, state.score[seat] + amount);
     if (state.score[seat] < state.config.target) return false;
     state.phase = 'matchOver';
     state.pending = null;
@@ -190,7 +231,9 @@ function settleEnvido(draft: Draft, chain: EnvidoCall[]) {
     const mao = hand.mao;
     const pe = other(mao);
     const points = [envidoPoints(hand.dealt[0]), envidoPoints(hand.dealt[1])];
-    const winner = points[pe] > points[mao] ? pe : mao;
+    // Equal counts: only-figure hands compare rei > cavalo > sota; otherwise the mão wins.
+    const beats = points[pe] > points[mao] || (points[pe] === points[mao] && envidoTiebreak(hand.dealt[pe]) > envidoTiebreak(hand.dealt[mao]));
+    const winner = beats ? pe : mao;
     // The mão shows first; the pé only shows a winning score ("são boas" otherwise).
     const shown: [number | null, number | null] = [null, null];
     shown[mao] = points[mao];
@@ -290,6 +333,7 @@ export function apply(current: TrucoState, input: PlayerAction, rng: Rng = defau
         case 'envido':
         case 'realEnvido':
         case 'faltaEnvido':
+            endCanto(state);
             if (pending?.kind === 'envido') {
                 state.pending = { kind: 'envido', caller: seat, chain: [...pending.chain, action.type] };
             } else {
@@ -300,7 +344,17 @@ export function apply(current: TrucoState, input: PlayerAction, rng: Rng = defau
             emit(draft, { type: 'called', seat, call: action.type });
             break;
         case 'flor':
+            endCanto(state);
             singFlor(draft, seat);
+            break;
+        case 'passo':
+            emit(draft, { type: 'passed', seat });
+            if (seat === state.hand.mao) {
+                state.hand.canto = other(seat);
+                state.turn = other(seat);
+            } else {
+                endCanto(state);
+            }
             break;
         case 'quero':
             emit(draft, { type: 'answered', seat, answer: 'quero' });
@@ -333,7 +387,7 @@ export function apply(current: TrucoState, input: PlayerAction, rng: Rng = defau
             break;
         case 'irAoBaralho':
             emit(draft, { type: 'fold', seat });
-            finishHand(draft, other(seat), HAND_VALUES[state.hand.trucoLevel]);
+            finishHand(draft, other(seat), foldValue(current, seat));
             break;
         case 'nextHand': {
             const mao = other(state.hand.mao);
@@ -361,7 +415,7 @@ export function viewFor(state: TrucoState, seat: Seat): PlayerView {
         myCards: hand.hands[seat], myDealt: hand.dealt[seat], opponentCardCount: hand.hands[opponent].length,
         opponentReveal: over ? hand.hands[opponent] : null, mao: hand.mao, handNumber: hand.number,
         tricks: hand.tricks, results: hand.results, leader: hand.leader, trucoLevel: hand.trucoLevel, raiseRight: hand.raiseRight,
-        envidoDone: hand.envidoDone, florDone: hand.florDone, suspended: hand.suspended, handWinner: hand.winner,
+        envidoDone: hand.envidoDone, canto: hand.canto, florDone: hand.florDone, suspended: hand.suspended, handWinner: hand.winner,
         matchWinner: state.matchWinner, log: state.log, legal: legalActions(state, seat),
     });
 }

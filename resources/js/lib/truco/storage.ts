@@ -49,6 +49,9 @@ export function isValidState(value: unknown): value is TrucoState {
         if (!hand.tricks.every(trick => Array.isArray(trick) && trick.length === 2 && trick.every(card => card === null || isCardId(card)))) return false;
         if (!Array.isArray(hand.results) || !Array.isArray(value.log) || !isSeat(hand.mao) || !isSeat(hand.leader)) return false;
         if (![0, 1, 2, 3].includes(hand.trucoLevel as number)) return false;
+        // Saves made before the canto round (DESG-07.1) have no `canto`: the round is considered over.
+        if (hand.canto === undefined) hand.canto = null;
+        if (hand.canto !== null && (!isSeat(hand.canto) || value.phase === 'handOver' || value.phase === 'matchOver')) return false;
         const dealt = (hand.dealt as CardId[][]).flat();
         if (new Set(dealt).size !== 6 || !dealt.every(card => DECK.includes(card))) return false;
         // Every held or played card must come from the seat's own deal, and nothing can be both.

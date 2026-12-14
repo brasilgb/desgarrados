@@ -45,6 +45,7 @@ function statusOf(view: PlayerView): { tone: 'info' | 'win' | 'lose'; text: stri
     if (view.phase === 'responding' && view.pending && view.pending.caller !== ME) return { tone: 'info', text: pendingQuestion(view.pending) };
     if (view.phase === 'responding') return { tone: 'info', text: 'Aguardando a resposta do computador…' };
     if (computerActing(view)) return { tone: 'info', text: 'Vez do computador…' };
+    if (view.canto === ME) return { tone: 'info', text: view.legal.some(action => action.type === 'envido' || action.type === 'flor') ? 'Rodada de cantos: peça envido, cante flor ou diga passo.' : 'Rodada de cantos: diga passo para seguir.' };
     // Repeat the outcome of the last bet (envido, flor, an answer) until a card is played.
     const latest = last[0];
     const prefix = latest && (latest.type === 'envido' || latest.type === 'flor' || latest.type === 'answered') ? `${describeEvent(latest, ME)} ` : '';
@@ -59,6 +60,7 @@ const ENVIDO_STYLE = 'border-[#ecd2b4] bg-[#f6e6d3] text-[#5e3420] hover:bg-[#ef
 function ActionButton({ action, pending, onSend }: { action: TrucoAction; pending: PlayerView['pending']; onSend: (action: TrucoAction) => void }) {
     const styles: Partial<Record<TrucoAction['type'], string>> = {
         quero: 'border-[#f5f0e6] bg-[#f5f0e6] text-[#1f2f27] hover:bg-white',
+        passo: 'border-[#f5f0e6] bg-[#f5f0e6] text-[#1f2f27] hover:bg-white',
         naoQuero: 'border-[#f0b49a] bg-transparent text-[#fbe3d6] hover:bg-white/10',
         irAoBaralho: 'border-white/30 bg-transparent text-[#d4dccf] hover:border-white/60',
         envido: ENVIDO_STYLE, realEnvido: ENVIDO_STYLE, faltaEnvido: ENVIDO_STYLE, flor: ENVIDO_STYLE,
@@ -308,9 +310,9 @@ export default function TrucoGame() {
                     <p>Depois vêm os 3, os 2, os ases falsos (copas e ouros), os reis (12), os cavalos (11), as sotas (10), os setes falsos (copas e paus), os 6, os 5 e os 4.</p>
                     <ul className="list-disc space-y-1 pl-5">
                         <li><strong>Truco</strong> faz a mão valer 2; quem aceitou pode pedir <strong>retruco</strong> (3) e depois <strong>vale-quatro</strong> (4). Recusar dá ao outro o valor anterior.</li>
-                        <li><strong>Envido</strong> só na primeira vaza, antes de jogar sua carta: duas cartas do mesmo naipe somam 20 mais os valores (figuras valem 0). Envido vale 2, real envido 3 e falta envido o que falta para o líder fechar a partida.</li>
+                        <li><strong>Envido</strong> só antes da primeira carta da mão, na rodada de cantos (o mão canta ou passa, depois o pé) ou respondendo a um truco: duas cartas do mesmo naipe somam 20 mais os valores (figuras valem 0). Envido vale 2, real envido 3 e falta envido o que falta para o líder fechar a partida.</li>
                         <li><strong>Flor</strong> (opcional): três cartas do mesmo naipe valem 3 pontos e anulam o envido. Cante antes de jogar sua primeira carta.</li>
-                        <li><strong>Ir ao baralho</strong> entrega a mão pelo valor atual.</li>
+                        <li><strong>Ir ao baralho</strong> entrega a mão pelo valor atual; sem ter jogado nem falado nada, entrega 2 (ou 4 se o adversário tiver flor).</li>
                     </ul>
                 </div>
             </details>

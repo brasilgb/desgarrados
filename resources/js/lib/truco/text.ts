@@ -13,6 +13,7 @@ export function actionLabel(action: TrucoAction, pending: PendingBet | null): st
         case 'quero': return 'Quero';
         case 'naoQuero': return pending?.kind === 'flor' ? 'Com flor me achico' : 'Não quero';
         case 'irAoBaralho': return 'Ir ao baralho';
+        case 'passo': return 'Passo';
         case 'nextHand': return 'Próxima mão';
         case 'play': return cardName(action.card);
         case 'flor': return pending?.kind === 'flor' ? 'Contraflor' : 'Flor';
@@ -41,6 +42,7 @@ export function describeEvent(event: TrucoEvent, me: Seat): string {
             return `Flor para ${event.winner === me ? 'você' : 'o computador'}: +${event.amount}${shown}.`;
         }
         case 'fold': return `${who(event.seat, me)} foi ao baralho.`;
+        case 'passed': return `${who(event.seat, me)}: passo.`;
         case 'hand': return `${event.winner === me ? 'Você ganhou' : 'O computador ganhou'} a mão: +${event.amount}.`;
         case 'match': return event.winner === me ? 'Você venceu a partida!' : 'O computador venceu a partida.';
     }

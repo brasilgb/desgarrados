@@ -1,3 +1,74 @@
+# DESG-07.1 — Regras do MTG aplicadas ao motor do Truco
+
+Data: 14/12/2026. Origem: a aprovação do usuário depois da DESG-07 ("pode commitar a DESG-07 e seguir as sugestões do MTG"). Na mesma etapa, o usuário escolheu a "rodada de cantos" para o D1. O `correio.md` não mudou desde a DESG-07.
+
+Não houve push, deploy, acesso à VPS nem alteração no Docker.
+
+## 1. Consolidação da DESG-07
+
+Commit local `0b7d951` ("DESG-07: homologação do Truco Gaúcho e proposta da plataforma de jogos"). Ficaram de fora o `correio.md`, o `README.md` e os arquivos Docker.
+
+## 2. Divergências
+
+Antes de mexer no motor, o PDF do regulamento (cópia do Wayback) foi relido na íntegra (art. 23), para conferir os trechos exatos.
+
+| # | Decisão | Implementação |
+|---|---|---|
+| D1 | **Aplicada, com a rodada de cantos (escolha do usuário).** O regulamento diz que o primeiro envido vem "antes de jogar-se a primeira carta", e depois só como revide. Também diz que a falta envido se canta "ao iniciar a volta". Cada mão agora abre com uma rodada de cantos: o mão pede envido, canta flor, diz "passo" ou vai ao baralho; depois o pé faz o mesmo. Um canto encerra a rodada: resolve-se o pedido e o mão joga primeiro. Fora da rodada, o primeiro envido só vale antes da primeira carta da mão (o mão antes de jogar, ou o pé respondendo a um truco: "o envido está primeiro"). Depois da primeira carta, não há envido novo. Na rodada não se pede truco nem se joga carta. "Passo" não conta como fala para o "passar as cartas" (D4) | `types.ts`: ação `passo`, evento `passed` e campo `hand.canto`, também na visão. `engine.ts`: `legalActions` da rodada, `endCanto` e `canCallEnvido` restrito a antes da primeira carta. `bot.ts`: decide o envido na rodada e diz "passo" quando não canta. `text.ts`: "Passo" e "Você: passo." `storage.ts`: partidas salvas antes da rodada carregam com a rodada encerrada; um `canto` inválido é descartado. Mesa: botão "Passo" e status "Rodada de cantos: peça envido, cante flor ou diga passo." |
+| D2 | **Aplicada.** No envido sem par, entre mãos só de figuras, o rei ganha do cavalo e o cavalo ganha da sota. O ás (1) já vencia qualquer figura | `cards.ts`: `envidoTiebreak`. `engine.ts`: `settleEnvido` desempata por ele e, persistindo o empate, ganha o mão |
+| D3 | **Encerrada sem mudança.** Na testa (1×1), a "contraflor e o resto" vale 6 tentos, o mesmo que a contraflor (art. 23, XIII d/e). As penalidades de flor não se aplicam, porque o motor verifica a flor | Só documentação |
+| D4 | **Aplicada.** "Passar as cartas" sem ter jogado carta e sem ter falado na mão (art. 23, VIII a) entrega 2 tentos (envido + truco), ou 4 (flor + truco) se o adversário tiver flor ainda não cantada. Com o envido já resolvido, entra só o truco. Nos demais casos, continua valendo o valor da mão | `engine.ts`: `foldValue` |
+| D5 | **Aplicada.** O placar para no alvo. O evento da mão guarda o valor ganho, que aparece no histórico | `engine.ts`: `score()` usa `Math.min(target, …)` |
+| D6 | **Adiada** para a plataforma multiplayer, como regulamento versionado | `docs/plataforma-jogos.md`, seção 9 |
+
+Os textos foram atualizados conforme as regras novas:
+- A seção "Regras adotadas" da página (`content.ts`).
+- O resumo "Como jogar" da mesa.
+- A homologação e as fases do motor em `docs/truco-gaucho.md`.
+
+## 3. Arquivos modificados
+
+- **Lógica:** `resources/js/lib/truco/{types,cards,engine,bot,text,storage}.ts`.
+- **Interface:**
+  - `resources/js/components/features/games/truco/truco-game.tsx`: botão "Passo", status da rodada e resumo.
+  - `resources/js/lib/features/content.ts`.
+- **Testes:** `tests/js/truco.test.mjs`, com 7 testes novos:
+  - Passar as cartas.
+  - Placar limitado ao alvo.
+  - Desempate das figuras.
+  - Rodada de cantos: ordem, ações e "passo" sem contar como fala.
+  - Envido do pé na rodada.
+  - Envido só antes da primeira carta.
+  - Migração de partidas salvas.
+  - O helper `rig` pula a rodada por padrão, para os testes antigos continuarem focados no que testam.
+- **Documentação:** `docs/truco-gaucho.md`.
+
+## 4. Testes
+
+| Verificação | Resultado |
+|---|---|
+| PHP (suíte completa) | 197 aprovados, 2 ignorados |
+| JS | **71/71** (64 da DESG-07 + 7 novos). As 18 simulações bot × bot e os testes de força dos níveis passam com a rodada de cantos |
+| TypeScript, PHPStan nível 7 e Pint | Sem erros |
+| Build cliente e SSR | Sem erros; `ssr` reiniciado |
+| Playwright | **42/42**. O vencedor termina com exatamente 12 pontos. A rodada de cantos apareceu nos três níveis. Resultados: fácil 12×8, médio 9×12 (só teclado), difícil 10×12 |
+
+O roteiro do Playwright foi ajustado para responder à rodada de cantos e aos pedidos iniciais do computador.
+
+Captura da rodada de cantos: `/tmp/claude-1000/s/920584992460/scratchpad/pw/final-390x844-canto.png`.
+
+## 5. Limitações
+
+- **Um clique a mais por mão.** A rodada de cantos acrescenta um "Passo" por mão para quem não canta. Foi a opção escolhida.
+- **Truco na rodada.** Na rodada de cantos não se pede truco; ele fica disponível logo depois, antes da primeira carta.
+- **Partidas salvas.** Uma partida salva no meio da primeira vaza, antes desta etapa, continua sem a rodada até a próxima mão.
+
+## 6. Próximo passo
+
+Aguardar aprovação para commitar a DESG-07.1.
+
+## Histórico preservado
+
 # DESG-07 — Homologação do Truco Gaúcho e preparação da plataforma de jogos
 
 Data: 14/12/2026. Ambiente: desenvolvimento local, nos containers Docker do projeto (`desgarrados-app`: PHP 8.4 e Node 22). `correio.md` SHA-256: `5f3a8b27c09df2dcd8624dcd20c38e70ac72e07da35079f7108b08afbfdc78d3`. Ele é diferente do anterior (DESG-06, `8608538…`), por isso a etapa foi executada.

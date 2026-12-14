@@ -2,21 +2,25 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { seededRng, shuffle } from '../../resources/js/lib/games/random.ts';
-import { cardName, DECK, envidoPoints, florPoints, hasFlor, strength } from '../../resources/js/lib/truco/cards.ts';
+import { cardName, DECK, envidoPoints, envidoTiebreak, florPoints, hasFlor, strength } from '../../resources/js/lib/truco/cards.ts';
 import { chooseAction } from '../../resources/js/lib/truco/bot.ts';
 import {
-    actingSeat, apply, faltaValue, handWinner, legalActions, newMatch, refusedEnvidoValue, TrucoError, viewFor,
+    actingSeat, apply, faltaValue, foldValue, handWinner, legalActions, newMatch, refusedEnvidoValue, TrucoError, viewFor,
 } from '../../resources/js/lib/truco/engine.ts';
 import { defaultSave, isValidState, loadTruco, saveTruco, STORAGE_KEY } from '../../resources/js/lib/truco/storage.ts';
 import { actionLabel, describeEvent, pendingQuestion } from '../../resources/js/lib/truco/text.ts';
 import { LocalTrucoTable } from '../../resources/js/lib/truco/transport.ts';
 
-/** A match whose first hand has the given cards (seat 0 is the mão unless `mao` says otherwise). */
-function rig(cards0, cards1, { mao = 0, target = 12, flor = true, score = [0, 0] } = {}) {
+/**
+ * A match whose first hand has the given cards (seat 0 is the mão unless `mao` says otherwise). The canto round
+ * is skipped (both said "passo") unless `canto` is true.
+ */
+function rig(cards0, cards1, { mao = 0, target = 12, flor = true, score = [0, 0], canto = false } = {}) {
     const state = newMatch({ target, flor }, seededRng(1), mao);
     state.hand.dealt = [[...cards0], [...cards1]];
     state.hand.hands = [[...cards0], [...cards1]];
     state.score = [...score];
+    if (!canto) state.hand.canto = null;
     return state;
 }
 const act = (state, seat, type, card) => apply(state, { seat, action: card ? { type, card } : { type } }).state;
@@ -131,6 +135,86 @@ test('truco, retruco and vale-quatro: accepted values and refusals', () => {
     assert.deepEqual(state.score, [0, 4]);
 });
 
+test('canto round: the mão sings or passes, then the pé; no card or truco before it ends (MTG)', () => {
+    const cards = [['3-espadas', '4-copas', '5-copas'], ['3-ouros', '6-ouros', '1-espadas']];
+    let state = rig(...cards, { canto: true, flor: false });
+    assert.equal(state.hand.canto, 0);
+    assert.deepEqual(types(state, 0), ['envido', 'realEnvido', 'faltaEnvido', 'passo', 'irAoBaralho']);
+    assert.deepEqual(types(state, 1), []);
+    assert.throws(() => act(state, 0, 'play', '3-espadas'), TrucoError);
+    assert.throws(() => act(state, 0, 'truco'), TrucoError);
+    state = act(state, 0, 'passo');
+    assert.equal(state.hand.canto, 1);
+    assert.equal(actingSeat(state), 1);
+    assert.deepEqual(types(state, 1), ['envido', 'realEnvido', 'faltaEnvido', 'passo', 'irAoBaralho']);
+    state = act(state, 1, 'passo');
+    assert.equal(state.hand.canto, null);
+    assert.equal(state.turn, 0, 'the mão plays first');
+    assert.ok(types(state, 0).includes('play') && types(state, 0).includes('truco'));
+    assert.ok(types(state, 0).includes('envido'), 'the mão may still envidar before the first card');
+    assert.deepEqual(state.log.slice(-2).map(event => describeEvent(event, 0)), ['Você: passo.', 'Computador: passo.']);
+    assert.equal(foldValue(state, 0), 2, 'saying "passo" is not a bet: passing the cards still gives 2');
+});
+
+test('canto round: an envido sung by the pé is settled and the mão plays first', () => {
+    const cards = [['3-espadas', '4-copas', '5-copas'], ['7-ouros', '6-ouros', '1-espadas']]; // 9 × 33
+    let state = act(rig(...cards, { canto: true }), 0, 'passo');
+    state = act(state, 1, 'envido');
+    assert.equal(state.hand.canto, null);
+    assert.equal(actingSeat(state), 0, 'the mão answers');
+    state = act(state, 0, 'quero');
+    assert.deepEqual(state.score, [0, 2]);
+    assert.equal(state.phase, 'playing');
+    assert.equal(state.turn, 0);
+    assert.ok(!types(state, 0).includes('envido'));
+});
+
+test('the first envido comes before the first card of the hand; afterwards only as a raise (MTG)', () => {
+    const cards = [['3-espadas', '4-copas', '5-copas'], ['7-ouros', '6-ouros', '1-espadas']];
+    const played = act(rig(...cards), 0, 'play', '4-copas');
+    assert.ok(!types(played, 1).includes('envido'), 'no envido after the mão has played');
+    assert.ok(!types(act(played, 1, 'truco'), 0).includes('envido'), 'nor answering a truco after the first card');
+    const trucoFirst = act(rig(...cards), 0, 'truco');
+    assert.ok(types(trucoFirst, 1).includes('envido'), '"o envido está primeiro" before any card');
+    const next = apply(act(rig(...cards), 0, 'irAoBaralho'), { seat: 0, action: { type: 'nextHand' } }, seededRng(3)).state;
+    assert.equal(next.hand.canto, 1, 'every hand opens with a canto round, starting with the new mão');
+});
+
+test('passing the cards before playing or speaking gives 2 (envido + truco), or 4 against a flor (MTG)', () => {
+    const plain = rig(['3-espadas', '4-copas', '5-copas'], ['3-ouros', '6-ouros', '1-espadas']);
+    assert.equal(foldValue(plain, 0), 2);
+    assert.deepEqual(act(plain, 0, 'irAoBaralho').score, [0, 2], 'the mão passes at once');
+    const afterLead = act(plain, 0, 'play', '4-copas');
+    assert.deepEqual(act(afterLead, 1, 'irAoBaralho').score, [2, 0], 'the pé passes before its own card');
+    assert.deepEqual(act(afterLead, 1, 'play', '1-espadas').hand.tricks.length, 2);
+    const played = act(act(afterLead, 1, 'play', '1-espadas'), 1, 'irAoBaralho');
+    assert.deepEqual(played.score, [1, 0], 'after playing a card: the hand value');
+    const flor = rig(['3-espadas', '4-copas', '5-copas'], ['3-ouros', '6-ouros', '1-ouros']);
+    assert.deepEqual(act(flor, 0, 'irAoBaralho').score, [0, 4], 'opponent holds a flor: 3 + 1');
+    assert.deepEqual(act(rig(['3-espadas', '4-copas', '5-copas'], ['3-ouros', '6-ouros', '1-ouros'], { flor: false }), 0, 'irAoBaralho').score, [0, 2], 'without the flor rule: 2');
+    const spoke = act(act(act(plain, 0, 'envido'), 1, 'naoQuero'), 0, 'irAoBaralho');
+    assert.deepEqual(spoke.score, [1, 1], 'after speaking: only the hand value');
+});
+
+test('the score stops at the target; the event keeps the amount won (MTG)', () => {
+    let state = rig(['3-espadas', '4-copas', '5-copas'], ['3-ouros', '6-ouros', '1-espadas'], { score: [0, 11] });
+    state = act(act(state, 0, 'truco'), 1, 'quero');
+    for (const [seat, card] of [[0, '3-espadas'], [1, '1-espadas'], [1, '3-ouros'], [0, '4-copas']]) state = act(state, seat, 'play', card);
+    assert.deepEqual(state.score, [0, 12]);
+    assert.equal(state.phase, 'matchOver');
+    assert.equal(state.log.find(event => event.type === 'hand').amount, 2);
+});
+
+test('envido between only-figure hands: rei > cavalo > sota; the ás beats any figure (MTG)', () => {
+    assert.equal(envidoTiebreak(['12-ouros', '10-paus', '11-copas']), 3);
+    assert.equal(envidoTiebreak(['10-ouros', '11-paus', '4-copas']), 0, 'a white card counts its value');
+    assert.equal(envidoPoints(['1-ouros', '12-paus', '11-copas']), 1, 'the ás is worth 1 and beats the figures');
+    const pe = act(rig(['10-ouros', '11-paus', '10-copas'], ['12-ouros', '10-paus', '11-copas'], { mao: 0, flor: false }), 0, 'envido');
+    assert.equal(act(pe, 1, 'quero').log.find(event => event.type === 'envido').winner, 1, 'rei (pé) beats cavalo (mão)');
+    const tie = act(rig(['12-espadas', '11-paus', '10-copas'], ['12-ouros', '10-paus', '11-copas'], { mao: 0, flor: false }), 0, 'envido');
+    assert.equal(act(tie, 1, 'quero').log.find(event => event.type === 'envido').winner, 0, 'rei × rei: the mão wins');
+});
+
 test('going to the deck gives the opponent the current value of the hand', () => {
     let state = rig(['3-espadas', '4-copas', '5-copas'], ['3-ouros', '6-ouros', '1-espadas']);
     state = act(act(state, 0, 'truco'), 1, 'quero');
@@ -235,6 +319,19 @@ test('the match can end on an envido; hands alternate the mão; target of 24', (
     assert.equal(next.hand.number, 2);
     assert.deepEqual(next.log, [{ type: 'dealt', hand: 2, mao: 1 }]);
     assert.equal(newMatch({ target: 24, flor: false }, seededRng(1)).config.target, 24);
+});
+
+test('saves made before the canto round load with the round over', () => {
+    const storage = memoryStorage();
+    const state = rig(['3-espadas', '4-copas', '5-copas'], ['3-ouros', '6-ouros', '1-espadas']);
+    delete state.hand.canto;
+    storage.setItem(STORAGE_KEY, JSON.stringify({ ...defaultSave(), match: { state, difficulty: 'easy' } }));
+    const loaded = loadTruco(storage);
+    assert.equal(loaded.match.state.hand.canto, null);
+    assert.ok(legalActions(loaded.match.state, 0).some(action => action.type === 'play'));
+    const bad = rig(['3-espadas', '4-copas', '5-copas'], ['3-ouros', '6-ouros', '1-espadas']);
+    bad.hand.canto = 7;
+    assert.equal(isValidState(bad), false);
 });
 
 /* ---------- Simulations ---------- */

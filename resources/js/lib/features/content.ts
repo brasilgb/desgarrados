@@ -141,9 +141,10 @@ export const featureContent: Record<string, FeatureContent> = {
                 items: [
                     'Mão sem pedido: 1 ponto. Truco: 2. Retruco: 3. Vale-quatro: 4. Só quem aceitou a última aposta pode aumentá-la. Quem recusa entrega o valor que a mão tinha antes do pedido.',
                     'Envido: 2. Real envido: 3. Falta envido: os pontos que faltam para quem está na frente fechar a partida. Os pedidos podem ser encadeados (envido, envido, real envido, falta envido); a recusa dá 1 ponto ao primeiro pedido ou a soma do que já estava aceito.',
-                    'Para contar o envido, somam-se 20 aos valores de duas cartas do mesmo naipe; as figuras (10, 11 e 12) valem zero. Sem duas do mesmo naipe, vale a carta mais alta. O máximo é 33 (sete e seis do mesmo naipe). No empate, ganha o mão.',
+                    'Para contar o envido, somam-se 20 aos valores de duas cartas do mesmo naipe; as figuras (10, 11 e 12) valem zero. Sem duas do mesmo naipe, vale a carta mais alta; se as três forem figuras, o rei ganha do cavalo e o cavalo da sota, e o ás ganha de qualquer figura. O máximo é 33 (sete e seis do mesmo naipe). No empate, ganha o mão.',
                     'Flor: 3 pontos para quem tem as três cartas do mesmo naipe. Se os dois tiverem flor, compara-se a soma (20 mais as três cartas) e o vencedor leva 6; quem preferir não comparar diz “com flor me achico” e entrega 4.',
-                    'Ir ao baralho: desiste da mão e entrega ao adversário o valor que ela tem no momento.',
+                    'Ir ao baralho: desiste da mão e entrega ao adversário o valor que ela tem no momento. Quem passa as cartas sem ter jogado nem falado nada na mão entrega 2 tentos (um do envido e um do truco), ou 4 se o adversário tiver flor, como no regulamento do MTG.',
+                    'Ninguém passa do alvo: quem fecha a partida fica com 12 (ou 24) pontos, mesmo que a última mão valesse mais.',
                 ],
             },
             {
@@ -157,8 +158,8 @@ export const featureContent: Record<string, FeatureContent> = {
             {
                 title: 'Regras adotadas e variações',
                 paragraphs: [
-                    'O truco não tem um regulamento único: cada galpão, CTG e campeonato combina detalhes antes de começar. Esta versão segue a forma mais difundida no Sul do Brasil e no Rio da Prata. O envido só pode ser pedido na primeira vaza, antes de o jogador baixar a sua carta, e tem prioridade sobre o truco (“o envido está primeiro”): quem recebe um truco na primeira vaza pode responder com envido, e o truco volta a valer depois.',
-                    'A flor precisa ser cantada antes da primeira carta; quem joga sem cantar perde o direito. Em algumas mesas a recusa de um envido encadeado vale um ponto a mais, existe “contraflor ao resto” e a partida de 24 pontos é dividida em “malas” e “boas”; essas variações não foram incluídas para manter as regras claras.',
+                    'O truco não tem um regulamento único: cada galpão, CTG e campeonato combina detalhes antes de começar. Esta versão segue a forma mais difundida no Sul do Brasil e no Rio da Prata. Como no regulamento do MTG, o primeiro envido vem antes da primeira carta da mão: cada mão começa com uma rodada de cantos, em que o mão pede envido, canta flor ou diz “passo”, e depois o pé faz o mesmo. O envido tem prioridade sobre o truco (“o envido está primeiro”): quem recebe um truco na primeira vaza pode responder com envido, e o truco volta a valer depois.',
+                    'A flor precisa ser cantada antes da primeira carta; quem joga sem cantar perde o direito. No um contra um (a “testa” do regulamento do MTG), a “contraflor e o resto” vale 6 tentos, o mesmo que a contraflor, por isso não aparece como pedido separado. A partida de 24 pontos dividida em “malos” e “buenos”, a “Lei do Jogo” e o jogo em trios dos campeonatos ficam para uma versão futura.',
                 ],
             },
         ],

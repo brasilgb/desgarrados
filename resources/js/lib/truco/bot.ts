@@ -141,7 +141,8 @@ function chooseEasy(view: PlayerView, rng: Rng): TrucoAction {
         if (pending.kind === 'envido') return envidoPoints(view.myDealt) >= 26 ? { type: 'quero' } : { type: 'naoQuero' };
         return roughPower(view.myCards) > 0.6 || rng() < 0.25 ? { type: 'quero' } : { type: 'naoQuero' };
     }
-    if (has(view, 'envido') && envidoPoints(view.myDealt) >= 29 && rng() < 0.6) return { type: 'envido' };
+    if (has(view, 'envido') && view.canto !== null && envidoPoints(view.myDealt) >= 29 && rng() < 0.6) return { type: 'envido' };
+    if (has(view, 'passo')) return { type: 'passo' };
     const call = view.legal.find(action => (TRUCO_CALLS as readonly string[]).includes(action.type));
     if (call && view.myCards.filter(card => strength(card) >= 11).length >= 2 && rng() < 0.5) return call;
     const plays = view.legal.filter((action): action is { type: 'play'; card: CardId } => action.type === 'play');
@@ -187,13 +188,14 @@ function chooseSmart(view: PlayerView, difficulty: Exclude<Difficulty, 'easy'>, 
         return p >= profile.acceptTruco || mustAccept(view, refused) ? { type: 'quero' } : { type: 'naoQuero' };
     }
 
-    // Own turn.
-    const envido = find(view, 'envido');
+    // Own turn. The envido is decided in the canto round (before the first card).
+    const envido = view.canto !== null ? find(view, 'envido') : undefined;
     if (envido) {
         const p = envidoChance(view, info, rng, profile.samples);
         if (p >= profile.raiseEnvido && has(view, 'realEnvido')) return { type: 'realEnvido' };
         if (p >= profile.callEnvido || (view.mao !== view.seat && rng() < profile.bluff / 2)) return envido;
     }
+    if (has(view, 'passo')) return { type: 'passo' };
     const plays = view.legal.filter((action): action is { type: 'play'; card: CardId } => action.type === 'play');
     let best = plays[0].card;
     let bestChance = -1;

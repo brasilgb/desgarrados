@@ -33,6 +33,8 @@ export type TrucoAction =
     | { type: 'quero' }
     | { type: 'naoQuero' }
     | { type: 'irAoBaralho' }
+    /** "Passo": nothing to sing in the canto round. */
+    | { type: 'passo' }
     | { type: 'nextHand' };
 
 export type ActionType = TrucoAction['type'];
@@ -66,6 +68,11 @@ export type HandState = {
     /** Only the player who accepted the last raise may raise again; null = anyone. */
     raiseRight: Seat | null;
     envidoDone: boolean;
+    /**
+     * Canto round before the first card (MTG 2024: the first envido comes before the first card is played):
+     * the mão sings or passes, then the pé. The seat still to decide, or null once the round is over.
+     */
+    canto: Seat | null;
     /** Flor already sung (or the right lost) per seat. */
     florDone: [boolean, boolean];
     /** A truco waiting for its answer while an envido/flor is settled first ("o envido está primeiro"). */
@@ -97,6 +104,7 @@ export type TrucoEvent =
     | { type: 'envido'; winner: Seat; amount: number; points: [number | null, number | null] | null }
     | { type: 'flor'; winner: Seat; amount: number; points: [number | null, number | null] | null }
     | { type: 'fold'; seat: Seat }
+    | { type: 'passed'; seat: Seat }
     | { type: 'hand'; winner: Seat; amount: number }
     | { type: 'match'; winner: Seat };
 
@@ -122,6 +130,8 @@ export type PlayerView = {
     trucoLevel: 0 | 1 | 2 | 3;
     raiseRight: Seat | null;
     envidoDone: boolean;
+    /** Seat still to sing or pass in the canto round (null when it is over). */
+    canto: Seat | null;
     florDone: [boolean, boolean];
     suspended: PendingBet | null;
     handWinner: Seat | null;

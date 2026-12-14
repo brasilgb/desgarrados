@@ -49,6 +49,15 @@ export function envidoPoints(cards: readonly CardId[]): number {
     return best;
 }
 
+/**
+ * Tiebreak between envido counts that are equal (MTG 2024, art. 23): without a pair and with only figures,
+ * the rei beats the cavalo, which beats the sota. Returns 0 for any other hand, so equal counts tie (the mão wins).
+ */
+export function envidoTiebreak(cards: readonly CardId[]): number {
+    if (envidoPoints(cards) !== 0) return 0;
+    return Math.max(0, ...cards.map(card => parseCard(card).rank - 9));
+}
+
 export const hasFlor = (cards: readonly CardId[]) => cards.length === 3 && cards.every(card => parseCard(card).suit === parseCard(cards[0]).suit);
 
 /** Flor value: the three cards plus 20 (max. 38). */
