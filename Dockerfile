@@ -15,7 +15,8 @@ COPY package*.json ./
 RUN npm ci
 COPY . .
 COPY --from=vendor /app/vendor ./vendor
-RUN php artisan package:discover --ansi && npm run build
+# Gera o cliente (public/build) e o bundle SSR autocontido (bootstrap/ssr/ssr.js, sem node_modules).
+RUN php artisan package:discover --ansi && npm run build:ssr
 
 # Estágio final (padrão do `docker compose build`): PHP-FPM, worker e scheduler.
 FROM php:8.4-fpm
@@ -26,6 +27,10 @@ COPY --from=vendor /app/vendor ./vendor
 COPY . .
 RUN composer dump-autoload --no-dev --optimize --no-interaction && mkdir -p /opt/public-build storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache && chown -R www-data:www-data storage bootstrap/cache
 COPY --from=frontend /app/public/build /opt/public-build
+# SSR do Inertia: só o binário do Node e o bundle. O processo roda num serviço próprio
+# (`node bootstrap/ssr/ssr.js`); o PHP-FPM continua igual e cai para renderização no navegador se ele parar.
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=frontend --chown=www-data:www-data /app/bootstrap/ssr ./bootstrap/ssr
 COPY docker-entrypoint.sh /usr/local/bin/infra-entrypoint
 RUN chmod +x /usr/local/bin/infra-entrypoint
 ENTRYPOINT ["infra-entrypoint"]

@@ -14,13 +14,16 @@ type Props = { toolId: ToolId; enabledTools: ToolId[]; toolTitles: Partial<Recor
 export default function RegionalToolPage({ toolId, enabledTools, toolTitles }: Props) {
     const { appUrl } = usePage<{ appUrl?: string }>().props;
     const base = regionalTools.find(item => item.id === toolId)!;
-    const tool = { ...base, title: toolTitles[toolId] || base.title };
+    const customTitle = toolTitles[toolId]?.trim();
+    const tool = { ...base, title: customTitle || base.title };
+    // A title renamed in the admin wins; otherwise the catalog's descriptive search title is used.
+    const seoTitle = customTitle ? `${customTitle} · Calculadora da Central Campeira` : base.seoTitle;
     const related = regionalTools.filter(item => item.id !== toolId && item.category === tool.category && enabledTools.includes(item.id)).map(item => ({ ...item, title: toolTitles[item.id] || item.title }));
     const conversion = regionalToolResultKind(toolId) === 'conversion';
     const url = `${appUrl ?? ''}${toolPath(toolId)}`;
 
     return <>
-        <PortalSeo title={tool.id === 'travel' ? 'Calculadora de Custo de Viagem' : `${tool.title} · Calculadora da Central Campeira`} description={`${tool.description} Calculadora gratuita, sem cadastro e sem guardar seus dados.`} />
+        <PortalSeo title={seoTitle} description={`${tool.description} Calculadora gratuita, sem cadastro e sem guardar seus dados.`} />
         <JsonLd id="tool" schema={{ '@type': 'WebApplication', name: tool.title, url, description: `${tool.description} ${tool.about[0]}`, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Qualquer navegador', inLanguage: 'pt-BR', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' } }} />
         <PortalPageHero image="nossa-terra" icon={tool.icon} eyebrow={`Central Campeira · ${tool.category}`} title={tool.title} intro={tool.description} width="medium" />
         <PortalBreadcrumb items={[{ label: 'Portal', href: '/' }, { label: 'Nossa Terra', href: '/nossa-terra' }, { label: tool.title }]} />
@@ -41,6 +44,10 @@ export default function RegionalToolPage({ toolId, enabledTools, toolTitles }: P
                     <li>Confira o resultado no quadro verde, que se atualiza a cada valor alterado.</li>
                     <li>Use “Copiar resultado” para guardar ou enviar a conta, ou “Limpar valores” para recomeçar.</li>
                 </ol>
+                <h2 className="mt-9 font-serif text-2xl font-bold text-[#31453b]">Como a conta é feita</h2>
+                <ul className="mt-3 space-y-2 leading-7 text-[#3c3a31]">
+                    {tool.method.map(formula => <li key={formula} className="rounded-xl bg-[#f3ede1] px-4 py-2 font-mono text-sm">{formula}</li>)}
+                </ul>
                 <h2 className="mt-9 font-serif text-2xl font-bold text-[#31453b]">Sobre o resultado</h2>
                 <p className="mt-3 leading-7 text-[#3c3a31]">{conversion
                     ? 'É uma conversão matemática entre unidades, com valores arredondados para facilitar a leitura.'

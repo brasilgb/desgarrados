@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\AddRobotsHeaders;
 use App\Models\User;
 use App\Policies\UserPolicy;
 use Carbon\CarbonImmutable;
@@ -10,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Inertia\Inertia;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -31,6 +33,16 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(User::class, UserPolicy::class);
 
         $this->configureDefaults();
+        $this->configureServerSideRendering();
+    }
+
+    /**
+     * Server-side rendering is for public, indexable pages. Private areas keep
+     * rendering in the browser: they are never crawled and depend on browser APIs.
+     */
+    protected function configureServerSideRendering(): void
+    {
+        Inertia::withoutSsr(AddRobotsHeaders::PRIVATE_PATHS);
     }
 
     /**

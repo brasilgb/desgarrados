@@ -1,3 +1,88 @@
+# DESG-03 — SEO, indexação e renderização no servidor
+
+Data: 14/12/2026. Ambiente: desenvolvimento local (host nativo, SQLite descartável no scratchpad). `correio.md` SHA-256: `b736543a3abef59b2d3466adad165ab786b6ecfcf5bd69d8839f70d7c671aa5c` (anterior `2b8508dd…`: mudou, então foi executado).
+Sem push, deploy, acesso à VPS ou alteração da infra externa (`infra-abrasil`).
+
+## 0. Preservação
+
+Commit local de consolidação da DESG-02/02.1: `f9186da`. Ele inclui `executed.md` com o histórico. O `correio.md` da DESG-03 ficou fora do commit. Nada foi enviado ao remoto.
+
+## 1. Arquitetura SSR
+
+- Integração oficial do Inertia v3 (`@inertiajs/vite` 3.8 + `inertia-laravel` 3.5). Não há app paralela, e o frontend não foi reescrito.
+- `resources/js/inertia-shared.tsx`: título, resolução de layout e providers compartilhados. `app.tsx` (navegador) e `ssr.tsx` (servidor) usam exatamente a mesma árvore, o que evita divergência de hidratação.
+- `resources/js/ssr.tsx`: `createServer` com `host` e `port` lidos em tempo de execução (`INERTIA_SSR_HOST`, padrão `127.0.0.1`; `INERTIA_SSR_PORT`, padrão `13714`). O servidor do Inertia expõe `/render` e `/shutdown` sem autenticação, por isso o padrão é loopback.
+- `vite.config.ts`: `ssr.noExternal: true`. O bundle `bootstrap/ssr/ssr.js` é autocontido (1,7 MB, 352 KB gzip) e roda só com Node, sem `node_modules`. Isso foi validado executando o bundle copiado para fora do projeto.
+- `config/inertia.php`: SSR configurável por env, `bundle` explícito e `timeout` de 3 s.
+- **Fallback:** com o processo SSR parado, o Laravel responde 200 renderizando no navegador (validado: TTFB de 34 ms, página e calculadora funcionais). Quando o processo volta, o SSR retoma sem reiniciar o PHP.
+- **Áreas privadas fora do SSR** (`AppServiceProvider::configureServerSideRendering`): admin, settings, dashboard, login etc. usam a mesma lista de `AddRobotsHeaders::PRIVATE_PATHS`.
+- **APIs de navegador:** `use-appearance` e `location-preference` já protegiam `window`/`localStorage`. Nenhum erro de SSR apareceu nas 172 URLs.
+
+## 2. SEO
+
+- Os metadados já existiam em `PortalSeo`/`JsonLd` (title, description, canonical absoluto, OG, Twitter, robots e JSON-LD). Com o SSR, eles agora saem na resposta HTTP inicial. A `<title>` do Blade só aparece no fallback, porque o `<x-inertia::head>` a substitui pelo head do SSR. Na prática há sempre exatamente um title, uma description e um canonical.
+- **Ferramentas (17, com URLs preservadas):** cada uma ganhou `seoTitle` específico (ex.: "Conversor de peso: quilo, grama, tonelada e libra") e `method`, uma nova seção "Como a conta é feita" com as fórmulas conferidas em `regional-calculations.js`. Um título renomeado no admin continua tendo prioridade.
+- **Fora de produção:** além do `robots.txt` (`Disallow: /`), toda resposta leva `X-Robots-Tag: noindex, nofollow`. O ambiente `testing` fica fora dessa regra para a suíte validar a política de produção.
+- `.env.example`: documenta `APP_ENV=production` e `APP_URL` de produção, além das variáveis `INERTIA_SSR_*`.
+
+## 3. PHPStan
+
+Os 5 erros foram corrigidos na causa, sem supressão: as opções da CLI chegam como `mixed`. `ImportEditorialArchive` ganhou `stringOption()` e `json_encode` com `JSON_THROW_ON_ERROR`. `InstallFeaturesCommand` ganhou `providedAnswers()`, que valida que `--answers` é um objeto JSON. Resultado: 0 erros, nível 7.
+
+## 4. Validação (local)
+
+- **HTML sem JavaScript:** foram auditadas as 158 URLs do sitemap mais as seções extras (172 no total). Todas retornaram 200 com SSR, um title, uma description, canonical absoluto igual ao `<loc>`, OG e Twitter, exatamente um `<h1>`, `lang="pt-BR"` e JSON-LD válido. Não houve títulos nem descrições duplicados. Famílias cobertas: home, Nossa Terra, 17 ferramentas, 7 cadernos, 105 publicações, 11 coleções, guias, páginas institucionais e legais.
+- **Exemplo real** (`/nossa-terra/ferramentas/area-rural`):
+  ```html
+  <title data-inertia="">Conversor de área rural: hectare, m² e alqueire | Desgarrados</title>
+  <link rel="canonical" href="http://127.0.0.1:8765/nossa-terra/ferramentas/area-rural" data-inertia="canonical">
+  ```
+  O corpo traz o `<h1>`, "Para que serve", "Como usar", as fórmulas e até o resultado inicial da calculadora.
+- **Hidratação (Chromium headless):** 29 páginas sem nenhum erro ou aviso de console nem divergência de hidratação. A calculadora recalcula depois da hidratação (2000 kg → 2 t). Na navegação Inertia após o SSR, o head é atualizado e mantém um único canonical.
+- **Testes:** PHP 190 aprovados e 2 ignorados (de 192; foram adicionados `SsrRenderingTest` e o teste de `noindex` em staging). JS 26/26. TypeScript, Pint e PHPStan limpos. `git diff --check` só aponta espaços finais no `correio.md` (texto do correio, não alterado).
+- **Ressalva:** a última rodada completa da suíte foi antes dos ajustes em `vite.config.ts` (`noExternal`), `Dockerfile` e `.env.example`. Depois deles, só o build SSR, a auditoria de HTML e a hidratação foram refeitos. Por decisão do usuário, os testes reais serão feitos em produção.
+
+## 5. Desempenho (php -S single-thread, mesma base, 20 requisições por URL, mediana do TTFB)
+
+| URL | Sem SSR | Com SSR | HTML sem → com |
+|---|---:|---:|---:|
+| / | 60 ms | 97–103 ms | 77 → 144 KB |
+| /nossa-terra | 22 ms | 56–60 ms | 8 → 93 KB |
+| ferramenta | 22 ms | 46–48 ms | 8 → 54 KB |
+| caderno | 47 ms | 76–80 ms | 49 → 91 KB |
+| publicação | 37 ms | 63–66 ms | 40 → 81 KB |
+
+O processo Node do SSR ocupa cerca de 140 MB de RSS ao iniciar e de 158 a 166 MB depois de algumas centenas de renders. O PHP não muda. Com `php-fpm` e nginx (gzip) na VPS, os valores absolutos tendem a ser menores.
+
+## 6. Deploy (preparado, não aplicado)
+
+`Dockerfile`: o estágio frontend roda `npm run build:ssr`, e a imagem final recebe o binário `node` e `bootstrap/ssr`. **Não validado:** o Docker não está ativo no host. Serviço sugerido no compose da infra:
+
+```yaml
+desgarrados-ssr:
+  image: <mesma imagem do serviço desgarrados>
+  command: ["node", "bootstrap/ssr/ssr.js"]
+  environment: { INERTIA_SSR_HOST: 0.0.0.0, INERTIA_SSR_PORT: 13714 }
+  restart: unless-stopped   # sem "ports:": só na rede interna
+```
+Nos serviços `desgarrados` (web), worker e scheduler: `INERTIA_SSR_URL=http://desgarrados-ssr:13714`, além do `APP_ENV: production` e do `APP_URL` já preparados na DESG-02.1. O worker e o scheduler não renderizam páginas.
+
+**Validação na VPS:** `curl -s http://desgarrados-ssr:13714/health` a partir do contêiner web; `curl -s https://desgarrados.com.br/nossa-terra | grep -E '<title|canonical|<h1'`; `robots.txt` deve mostrar o `Sitemap:`; a resposta não deve ter `X-Robots-Tag` nas páginas públicas.
+**Rollback:** `INERTIA_SSR_ENABLED=false` no web (efeito imediato, renderização no navegador) ou parar `desgarrados-ssr`. Para rollback de código, voltar a imagem anterior.
+
+## 7. Pendências
+
+- Validar build e runtime da imagem Docker e o serviço SSR na VPS (testes reais em produção, conforme o usuário).
+- JSON-LD `Article.author` usa o nome da conta publicadora. Para o acervo importado isso gerava "Acervo Desgarrados", mas o usuário informou que o acervo será removido. Revisar se o mesmo cenário voltar.
+- Os servidores isolados desta etapa (`php -S` nas portas 8765/8766 e o SSR na 13799) ainda podem estar ativos: `pkill -f "127.0.0.1:876[56]"; kill $(ss -ltnpH 'sport = :13799' | grep -oP 'pid=\K\d+')`.
+- O `artisan serve :8000` do usuário encontra o bundle e tenta o SSR em 13714. Sem processo ativo, ele cai no fallback normalmente.
+
+## 8. Git
+
+Branch `main`, commit local `f9186da` (DESG-02). As alterações da DESG-03 não estão commitadas: 15 arquivos modificados e 3 novos (`resources/js/inertia-shared.tsx`, `resources/js/ssr.tsx`, `tests/Feature/SsrRenderingTest.php`). Sem push.
+
+## Histórico preservado
+
 # DESG-02.1 — Homologação final e encerramento
 
 Data: 14/12/2026. Ambiente: desenvolvimento local (host nativo). `correio.md` SHA-256: `2b8508dd3925c3f9fa0f3cd218c2ebf08f162caa933dcd53b9ba52a8e9f11299`.

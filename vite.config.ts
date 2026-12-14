@@ -29,6 +29,11 @@ export default defineConfig({
             formVariants: true,
         }),
     ],
+    ssr: {
+        // Self-contained SSR bundle: the production image runs bootstrap/ssr/ssr.js with Node
+        // alone, without shipping node_modules next to PHP-FPM.
+        noExternal: true,
+    },
     server: {
         watch: {
             ignored: [

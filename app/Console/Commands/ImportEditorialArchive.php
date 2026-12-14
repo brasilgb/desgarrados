@@ -18,7 +18,7 @@ class ImportEditorialArchive extends Command
 
     public function handle(EditorialImporter $importer): int
     {
-        $path = $this->option('path') ?: database_path('data/editorial');
+        $path = $this->stringOption('path') ?? database_path('data/editorial');
         if (! is_dir($path)) {
             $this->error("Pasta não encontrada: {$path}");
 
@@ -40,11 +40,20 @@ class ImportEditorialArchive extends Command
         foreach ($report['warnings'] as $warning) {
             $this->warn($warning);
         }
-        if ($this->option('report')) {
-            file_put_contents((string) $this->option('report'), json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        $reportPath = $this->stringOption('report');
+        if ($reportPath !== null) {
+            file_put_contents($reportPath, json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
         }
         $this->info($this->option('dry-run') ? 'Simulação concluída; nada foi gravado.' : 'Carga editorial concluída.');
 
         return self::SUCCESS;
+    }
+
+    /** Value options arrive as string|null; an empty `--path=` means "use the default". */
+    private function stringOption(string $name): ?string
+    {
+        $value = $this->option($name);
+
+        return is_string($value) && trim($value) !== '' ? $value : null;
     }
 }

@@ -40,9 +40,7 @@ class InstallFeaturesCommand extends Command
         /** @var Script $script */
         $script = require base_path('chisel.php');
 
-        $providedAnswers = $this->option('answers') === null
-            ? []
-            : json_decode((string) $this->option('answers'), true, 512, JSON_THROW_ON_ERROR);
+        $providedAnswers = $this->providedAnswers();
 
         $answers = $script
             ->collectAnswers()
@@ -69,6 +67,28 @@ class InstallFeaturesCommand extends Command
         }
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Decodes `--answers` (a JSON object) and rejects anything that is not one.
+     *
+     * @return array<array-key, mixed>
+     */
+    protected function providedAnswers(): array
+    {
+        $raw = $this->option('answers');
+
+        if (! is_string($raw) || trim($raw) === '') {
+            return [];
+        }
+
+        $answers = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
+
+        if (! is_array($answers)) {
+            throw new \InvalidArgumentException('The --answers option must be a JSON object.');
+        }
+
+        return $answers;
     }
 
     protected function shouldDeferInstallerHooks(): bool

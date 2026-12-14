@@ -32,11 +32,15 @@ class PortalExpansionTest extends TestCase
 
     public function test_portal_layout_is_composed_once_and_admin_has_its_own_shell(): void
     {
-        $app = File::get(resource_path('js/app.tsx'));
+        // Layout resolution is shared by the browser (app.tsx) and SSR (ssr.tsx) entries.
+        $app = File::get(resource_path('js/inertia-shared.tsx'));
         $public = File::get(resource_path('js/layouts/public-layout.tsx'));
         $admin = File::get(resource_path('js/layouts/admin-layout.tsx'));
 
         $this->assertStringContainsString("case name.startsWith('portal/')", $app);
+        foreach (['app.tsx', 'ssr.tsx'] as $entry) {
+            $this->assertStringContainsString("from './inertia-shared'", File::get(resource_path("js/{$entry}")));
+        }
         $this->assertSame(1, substr_count($public, '<header'));
         $this->assertSame(1, substr_count($public, '<footer'));
         $this->assertSame(1, substr_count($admin, '<header'));

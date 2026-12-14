@@ -118,6 +118,15 @@ class SeoIndexingTest extends TestCase
             ->assertSeeText("User-agent: *\nDisallow: /", false);
     }
 
+    public function test_non_production_environments_are_never_indexed(): void
+    {
+        $this->app->detectEnvironment(fn () => 'staging');
+
+        foreach (['/', '/sobre', '/nossa-terra', '/cadernos/historias'] as $path) {
+            $this->get($path)->assertOk()->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+        }
+    }
+
     public function test_private_areas_internal_search_and_filters_are_not_indexed(): void
     {
         foreach (['/login', '/forgot-password', '/contribua/obrigado'] as $path) {
