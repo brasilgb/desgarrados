@@ -27,7 +27,7 @@ export default function PortalBreadcrumb({ items }: { items: PortalBreadcrumbIte
                         <li key={`${item.label}-${index}`} className="flex items-center gap-2">
                             {index > 0 && <span aria-hidden="true" className="text-[#9c4e31]">/</span>}
                             {item.href && !isCurrent
-                                ? <Link href={item.href} className="underline decoration-[#bb623e]/50 underline-offset-4 hover:text-[#9c4e31]">{item.label}</Link>
+                                ? <Link href={item.href} className="inline-flex min-h-6 items-center underline decoration-[#bb623e]/50 underline-offset-4 hover:text-[#9c4e31]">{item.label}</Link>
                                 : <span aria-current={isCurrent ? 'page' : undefined} className={isCurrent ? 'font-semibold text-[#31453b]' : undefined}>{item.label}</span>}
                         </li>
                     );

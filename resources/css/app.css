@@ -4,6 +4,7 @@
 
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source not '../fonts';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -73,7 +74,7 @@
     --secondary: oklch(0.97 0 0);
     --secondary-foreground: oklch(0.205 0 0);
     --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
+    --muted-foreground: oklch(0.5 0 0);
     --accent: oklch(0.97 0 0);
     --accent-foreground: oklch(0.205 0 0);
     --destructive: oklch(0.577 0.245 27.325);
@@ -367,7 +368,7 @@
 .editorial-body a { color: #9c4e31; text-decoration: underline; text-underline-offset: 3px; }
 .editorial-body figure { margin: 2rem 0; }
 .editorial-body img { max-height: 42rem; width: 100%; border-radius: 1rem; object-fit: cover; }
-.editorial-body figcaption { margin-top: .6rem; color: #777366; font-size: .8rem; text-align: center; }
+.editorial-body figcaption { margin-top: .6rem; color: #625f55; font-size: .8rem; text-align: center; }
 [contenteditable][data-placeholder]:empty::before { color: #a8a397; content: attr(data-placeholder); pointer-events: none; }
 
 .portal-card {
@@ -385,5 +386,15 @@
 @media (prefers-reduced-motion: reduce) {
     .portal-card {
         transition: none;
+    }
+
+    /* Utility transitions (hover lifts, menus, dialogs) and smooth scrolling also stop. */
+    *,
+    ::before,
+    ::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
     }
 }

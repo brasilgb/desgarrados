@@ -14,6 +14,12 @@ use Inertia\Response;
 
 class PortalController extends Controller
 {
+    /**
+     * Columns a publication card needs. Listings never ship the body, sources or editorial
+     * bookkeeping: those made each card weigh 11–15 KB inside the SSR page payload.
+     */
+    private const LISTING_COLUMNS = ['id', 'user_id', 'category_id', 'title', 'slug', 'excerpt', 'type', 'credit', 'origin_state', 'origin_city', 'origin_scope', 'municipality_code', 'cover_path', 'published_at', 'is_featured'];
+
     public const NOTEBOOKS = [
         'historias' => ['type' => 'historia', 'title' => 'Histórias de vida', 'intro' => 'Caminhos, partidas, chegadas e lembranças contadas por quem viveu cada travessia.'],
         'causos' => ['type' => 'causo', 'title' => 'Causos de todo pago', 'intro' => 'Prosa comprida, memória boa e aqueles causos que atravessam gerações.'],
@@ -73,7 +79,7 @@ class PortalController extends Controller
         $publication = Publication::with(['author:id,name', 'category:id,name,slug', 'categories:id,name,slug', 'coverMedia:id,path,alt_text,credit,width,height', 'series', 'collections:id,name,slug', 'municipality:ibge_code,name,state_code'])->where('slug', $slug)->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now())->firstOrFail();
         $related = Publication::with(['author:id,name', 'category:id,name,slug'])->where('id', '!=', $publication->id)->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now())
             ->where(fn ($query) => $query->where('type', $publication->type)->when($publication->category_id, fn ($query) => $query->orWhere('category_id', $publication->category_id)))
-            ->latest('published_at')->limit(3)->get();
+            ->latest('published_at')->limit(3)->get(self::LISTING_COLUMNS);
 
         $chapters = $publication->series?->publications()->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now())->get(['id', 'title', 'slug', 'series_position']) ?? collect();
 
@@ -119,7 +125,7 @@ class PortalController extends Controller
     /** @return Builder<Publication> */
     private function publishedQuery(Request $request): Builder
     {
-        $query = Publication::with(['author:id,name', 'category:id,name,slug', 'coverMedia:id,path,alt_text,credit'])->publiclyVisible();
+        $query = Publication::with(['author:id,name', 'category:id,name,slug', 'coverMedia:id,path,alt_text,credit'])->select(self::LISTING_COLUMNS)->publiclyVisible();
         if ($request->filled('q')) {
             $query->matching((string) $request->string('q'));
         }

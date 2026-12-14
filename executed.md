@@ -1,3 +1,221 @@
+# DESG-04 — Performance, acessibilidade e experiência mobile
+
+Data: 14/12/2026. Ambiente: desenvolvimento local, host nativo (PHP 8.4, Node 24), SQLite descartável no scratchpad, `APP_ENV=production`. `correio.md` SHA-256: `ad684bf62f1d648c48cf24a4feafc0b27b52b33b75f8b985af3a563041e0c840` (o anterior era `b736543a…`; como mudou, a etapa foi executada).
+Não houve push, deploy, acesso à VPS nem alteração na infra externa (`infra-abrasil`).
+
+## 0. Preparação
+
+- Git: branch `main`, remoto `origin` → `brasilgb/desgarrados`.
+- **Validação da DESG-03 sobre o código definitivo** (era a ressalva da etapa anterior): PHP com 190 testes aprovados e 2 ignorados; JS 26/26; TypeScript, PHPStan nível 7 e Pint limpos; build do cliente e do SSR ok.
+- **Commit local da DESG-03:** `af6c41f`, com o `executed.md` e sem o `correio.md`, como na DESG-02. Nada foi enviado ao remoto.
+- **Processos encerrados:** os `php -S` das portas 8765/8766, iniciados na homologação da DESG-03. O SSR da porta 13799 já estava parado. O `artisan serve :8000` ativo pertence ao projeto `icppd` e não foi tocado.
+- Os servidores, o SSR e os proxies desta etapa (portas 8765/8767/8865/8867/13798/13799) foram encerrados no fim. O worktree temporário do baseline foi removido.
+
+## 1. Diagnóstico inicial
+
+Método: Lighthouse 12.8.2 via `npx` (fora das dependências do projeto) no Chromium 1248 do Playwright, headless, com o throttling simulado padrão. No mobile, isso é um Moto G Power emulado, 4G lento (150 ms RTT, 1,6 Mbps) e CPU 4×. No desktop, o preset padrão. Seis páginas: home, Nossa Terra, ferramenta (peso bovino), caderno (causos), publicação (O Negrinho do Pastoreio) e Sobre. Cada valor é **uma execução de laboratório**, não dado de campo.
+
+Causas encontradas, por impacto:
+
+1. **Produção sem compressão nem cache de assets.** No `nginx/conf.d/apps.conf` da infra, o server `desgarrados.com.br` não tem `gzip` e não define `expires`/`Cache-Control` em `/build/` (o `vetoros` tem os dois). São cerca de 650 KB a mais por página no primeiro acesso, e os revisitantes baixam tudo de novo. É o maior gargalo e fica **fora do escopo** (infra externa); a proposta está na seção 8.
+2. **Bundle público carregava o admin.** `inertia-shared.tsx` importava `AdminLayout` e `AuthLayout` de forma estática. Sidebar, dropdown-menu, floating-ui e tooltip iam para o chunk `app` de todo visitante: 231 KB, dos quais cerca de 120 KB não eram usados.
+3. **Fontes baixadas em dobro.** O provider `bunny` do `laravel-vite-plugin` gera, para cada peso, uma regra `@font-face` WOFF2 e outra regra WOFF **separada**. A última vence, então o navegador baixava os WOFF (21 KB cada) e os 3 preloads de WOFF2 eram desperdiçados: 93–114 KB de fontes por página.
+4. **Payload do Inertia inflado.** Os cards de listagem levavam a publicação inteira, com `body`, `source_references`, `lock_version`, `status` e SEO. Medido pelo kernel, com o mesmo método antes e depois: caderno 148,6 KB de props, publicação 103,8 KB (só `related` tinha 84,8 KB), home 65,1 KB. Tudo isso entrava no HTML do SSR.
+5. **Hero (o elemento LCP) sem `srcset`.** A imagem de 1672–1920 px (289–317 KB) era servida igual em qualquer tela, e o navegador só a descobria depois de CSS, JS e fontes.
+6. **Contraste (WCAG 1.4.3).** Terracota `#bb623e` usado como texto pequeno (4,01:1 sobre `#fbf8f1` e 3,22:1 sobre `#e8dfcf`). Botões brancos sobre `#bb623e` com 4,25:1. Cinzas `#777366`/`stone-500` com 3,6–4,47:1. O token `--muted-foreground` do `:root`, usado nos diálogos renderizados fora do tema do portal, tinha 4,47:1.
+7. `prefers-reduced-motion` só cobria `.portal-card`. Transições utilitárias (elevação no hover, menus) continuavam animando.
+8. Mobile: a 320 px o cabeçalho quebrava em duas linhas (o menu caía para baixo, com cerca de 110 px a menos acima da dobra). O `<h1>` longo da publicação estourava a largura. Os links do rodapé e do breadcrumb tinham menos de 24 px de altura.
+
+Verificado e **sem problema**: CLS em 0 em todas as páginas; nenhuma consulta N+1 nas listagens (eager loading com colunas restritas; as 3 consultas repetidas de `portal_settings` na home são as 3 áreas opcionais, com cerca de 1 ms no total); TTFB de 50–100 ms com SSR; Best Practices e SEO em 100.
+
+## 2. Alterações realizadas
+
+| Área | Alteração | Arquivos |
+|---|---|---|
+| Bundle | `AdminLayout` e `AuthLayout` passam a ser carregados sob demanda. O `resolve` próprio busca a página e o layout privado em paralelo, e `layout()` continua síncrono, o que mantém os props de layout das páginas `auth/*` e `settings/*`. O `PublicLayout` segue estático, para não criar cascata nas páginas públicas. O `TooltipProvider` saiu do app global e foi para o `AdminLayout`. Chunk `app`: **231 → 101 KB** (gzip 30 KB). | `inertia-shared.tsx`, `app.tsx`, `ssr.tsx`, `layouts/admin-layout.tsx` |
+| Fontes | Provider `local` com os 3 WOFF2 (Instrument Sans, OFL, subset latino) versionados em `resources/fonts/`. Agora há 1 `@font-face` por peso, e os preloads são de fato aproveitados. Fontes por página: **93–114 → 51 KB**. O build deixou de depender da rede para buscar as fontes. `@source not '../fonts'` evita que o Tailwind varra os binários. | `vite.config.ts`, `resources/fonts/`, `resources/css/app.css` |
+| Imagens | Variantes WebP de 640, 960 e 1280 px para os 4 heros (12–105 KB), geradas com GD, mais `srcset`, `sizes="(max-width: 767px) 150vw, 100vw"` (que reflete o recorte do `object-fit: cover` no celular), `width`/`height` e preload no `<head>` via SSR com `fetchpriority="high"`. O fallback para PNG remove o `srcset`. Imagens por página com hero: **295–322 → 112–118 KB**. | `portal-hero-image.tsx`, `portal-page-hero.tsx`, `pages/portal/home.tsx`, `public/images/brand/*-{640,960,1280}.webp` |
+| Inertia/Eloquent | `PortalController::LISTING_COLUMNS` aplicado ao `publishedQuery` (home, cadernos, busca) e ao `related`. Props: home **65 → 13 KB**, caderno **149 → 11 KB**, publicação **104 → 21 KB**. Isso também deixa de expor `user_id`/`lock_version`/`status` no HTML público. Teste novo: `PortalListingPayloadTest`. | `PortalController.php`, `tests/Feature/PortalListingPayloadTest.php` |
+| Contraste | Texto terracota `#bb623e` → `#9a4a2a` (≥ 4,69:1 em todos os fundos do portal). Botões brancos `bg-[#bb623e]` → `#a4532f` (5,44:1). `#777366` → `#625f55`. `stone-500` → `stone-600` nas páginas públicas. `--muted-foreground` do `:root` → `oklch(0.5 0 0)`. Contornos e anéis de foco mantêm o `#bb623e` original. O dashboard do admin ficou de fora (tem modo escuro). | 22 arquivos `.tsx` do portal, `auth/login.tsx`, `app.css` |
+| Movimento | Com `prefers-reduced-motion: reduce`, todas as transições e animações vão a 0,01 ms e o scroll suave é desativado. | `app.css` |
+| Mobile | O botão de região mostra só o ícone abaixo de 360 px; o `aria-label` já existia. Cabeçalho a 320 px: 2 linhas → 1 (73 px). Rodapé com alvos de `min-h-8`, breadcrumb com `min-h-6`. `<h1>` da publicação com `hyphens-auto` e `wrap-break-word`. Campos das calculadoras com `enterKeyHint="done"` e `autoComplete="off"`; o `inputMode` decimal/numérico e os 16 px no mobile (sem zoom no iOS) já estavam presentes. | `portal-location.tsx`, `public-layout.tsx`, `portal-breadcrumb.tsx`, `show.tsx`, `regional-tool-calculator.tsx` |
+
+Não foram adicionadas dependências nem serviços pagos. Não houve redesign.
+
+## 3. Métricas comparativas (Lighthouse, laboratório)
+
+**Cenário A: servidor como a produção está hoje (sem gzip, sem cache).** Mobile:
+
+| Página | Perf | A11y | LCP | TBT | Peso |
+|---|---|---|---|---|---|
+| Home | 61 → 66 | 96 → 100 | 8,26 → 6,46 s | 192 → 202 ms | 1318 → 949 KB |
+| Nossa Terra | 63 → 67 | 96 → 100 | 8,11 → 6,61 s | 170 → 133 ms | 1310 → 963 KB |
+| Ferramenta | 63 → 68 | 96 → 100 | 8,36 → 6,60 s | 170 → 132 ms | 1285 → 917 KB |
+| Caderno | 62 → 70 | 96 → 100 | 7,36 → 5,71 s | 172 → 154 ms | 1163 → 823 KB |
+| Publicação | 63 → 72 | 96 → 100 | 6,77 → 5,41 s | 179 → 120 ms | 1033 → 810 KB |
+| Sobre | 65 → 71 | 96 → 100 | 6,91 → 5,70 s | 166 → 130 ms | 1014 → 809 KB |
+
+**Cenário B: com gzip nível 5 e cache imutável em `/build/assets`** (proxy local que simula o nginx proposto na seção 8). Mobile:
+
+| Página | Perf | A11y | LCP | TBT | Peso |
+|---|---|---|---|---|---|
+| Home | 73 → **85** | 96 → **100** | 4,94 → 3,64 s | 321 → 218 ms | 662 → 399 KB |
+| Nossa Terra | 71 → **83** | 96 → **100** | 5,10 → 3,97 s | 345 → 216 ms | 679 → 402 KB |
+| Ferramenta | 72 → **84** | 96 → **100** | 5,16 → 3,64 s | 313 → 259 ms | 696 → 396 KB |
+| Caderno | 83 → **91** | 96 → **100** | 4,00 → 3,17 s | 156 → 145 ms | 497 → 318 KB |
+| Publicação | 79 → **91** | 96 → **100** | 3,52 → 2,90 s | 381 → 199 ms | 393 → 294 KB |
+| Sobre | 84 → **93** | 96 → **100** | 3,72 → 3,05 s | 199 → 123 ms | 451 → 317 KB |
+
+No **desktop (cenário B)**, Performance ficou entre 98 e 100 (antes 98–99), com LCP de 0,76 a 1,07 s. Accessibility ficou em 100 (antes 96).
+
+Em todos os cenários: Best Practices 100, SEO 100 e CLS 0,000.
+
+Transferência por tipo no cenário B (home, mobile): fontes 93 → 51 KB, imagens 295 → 118 KB, scripts 201 → 173 KB, documento 33 → 17 KB.
+
+**Metas do correio:**
+
+| Meta | Situação |
+|---|---|
+| Accessibility ≥ 95 | Atingida: 100 em todas as páginas e formatos. |
+| SEO ≥ 95 | Atingida: 100. |
+| CLS ≤ 0,1 | Atingida: 0. |
+| Hidratação sem erros | Atingida (seção 5). |
+| Sem rolagem horizontal | Atingida (seção 4). |
+| Performance ≥ 90 | **Parcial.** Desktop: 98–100. Mobile no cenário B: 91–93 nas páginas sem hero fotográfico; 83–85 nas que têm hero. Sem gzip em produção, o mobile fica em 66–72. |
+| LCP ≤ 2,5 s | **Não atingida no mobile simulado.** Desktop: 0,8–1,1 s. Mobile no cenário B: 2,9–4,0 s. |
+
+O que ainda pesa no LCP mobile: o hero de cerca de 100 KB na rede de 1,6 Mbps, e cerca de 0,8 s de CPU (×4) para executar `react-dom` e o Inertia (106 KB gzip, inevitável na stack). Para baixar mais seria preciso reduzir a qualidade do hero ou trocá-lo por uma imagem menor no celular. Isso é uma decisão visual, não foi aplicada para não otimizar só pela nota.
+
+## 4. Resultados por resolução
+
+Playwright/Chromium, 11 páginas (home, Nossa Terra, 2 calculadoras, caderno, publicação longa, Sobre, Contribua, Privacidade, Minha Região, Calendário) em 7 larguras. No mobile, toque e DPR 2.
+
+| Largura | Rolagem horizontal | Títulos cortados | Alvos < 24 px (soma das 11 páginas) |
+|---|---|---|---|
+| 320 px | 0 | 1 → 0 | 138 → 36 |
+| 360 px | 0 | 0 | 39 |
+| 390 px | 0 | 0 | 39 |
+| 430 px | 0 | 0 | 40 |
+| 768 px | 0 | 0 | 39 |
+| 1024 px | 0 | 0 | 37 |
+| 1440 px | 0 | 0 | 41 |
+
+Os alvos restantes são links de texto isolados ("Saiba mais", links de fontes oficiais, crédito do rodapé) e checkboxes dentro de `<label>` clicável. Pelo critério 2.5.8 eles se enquadram nas exceções de espaçamento ou controle equivalente. Nas capturas a 320, 390, 768 e 1440 px a identidade visual está preservada.
+
+## 5. Acessibilidade e calculadoras
+
+- Corrigidos: contraste (seção 2), movimento reduzido, alvos do rodapé e do breadcrumb, quebra do cabeçalho e do título.
+- Já estavam corretos e foram conferidos: labels associadas aos campos, `aria-invalid`/`aria-describedby` nos formulários, foco visível (`outline` terracota), `lang="pt-BR"`, um único `<h1>` por página, hero decorativo com `aria-hidden` e `alt=""`, e resultado das calculadoras numa região `aria-live="polite" aria-atomic="true"`, com `role="alert"` para erros e `role="status"` para pendências.
+- **Hidratação (Chromium headless, 390 px):** 29 páginas (as 17 ferramentas mais home, Nossa Terra, 2 cadernos, publicação, Sobre, Contribua, Privacidade, Minha Região, Calendário, Ditados e Login) sem nenhum erro ou aviso de console.
+- **17/17 calculadoras** recalculam depois da hidratação ao digitar `123,5` (vírgula decimal).
+- **Admin:** login de um usuário criado **só na base SQLite descartável** do scratchpad, que nunca foi a base real. Depois do login, `/admin` carrega o chunk `admin-layout` sob demanda e a área principal renderiza sem erros.
+
+## 6. Testes
+
+| Verificação | Resultado |
+|---|---|
+| PHP | 191 aprovados e 2 ignorados, de 193 (+1: `PortalListingPayloadTest`, 40 asserções) |
+| JS (calculadoras) | 26/26 |
+| TypeScript | limpo |
+| PHPStan nível 7 | 0 erros |
+| Pint | limpo |
+| Build cliente e SSR | ok |
+| `git diff --check` (fora do `correio.md`) | limpo |
+
+O `correio.md` continua com espaços finais nas linhas de cabeçalho; é texto do correio e não foi alterado.
+
+## 7. Arquitetura para expansão (levantamento, nada implementado)
+
+O que já é reaproveitável:
+
+- `lib/regional-calculations.js`: funções puras (`calculateRegionalTool`, `IncompleteNumberError`, formatadores pt-BR de número, moeda e quantidade). São testáveis com `node --test` e servem a calculadoras e conversores.
+- `lib/regional-tools-catalog.ts`: registro tipado com `ToolId` mais metadados de SEO (`seoTitle`, `about`, `method`).
+- `components/regional-tool-calculator.tsx`: formulário com resultado ao vivo, já com a11y, cópia do resultado e campos declarativos (`fields`, `choices`, `unit`, `step`).
+- `PortalPageHero`, `PortalSeo`/`JsonLd`, `PortalBreadcrumb` e o `PublicLayout`, que vale para qualquer página `portal/*`.
+
+Sugestão para quando houver novas ferramentas ou jogos:
+
+- Generalizar o catálogo para `kind: 'calculator' | 'converter' | 'utility' | 'game'`, mantendo URLs por slug.
+- Extrair do `RegionalToolCalculator` um `ToolShell` (cabeçalho, "Como usar", "Como a conta é feita", relacionados) e deixar o miolo plugável.
+- Carregar cada jogo como página Inertia própria, com o chunk sob demanda. O padrão de `resolve` desta etapa já evita que o bundle público cresça.
+- Para o Truco online, o estado de partida exige servidor (WebSocket/Reverb e autoridade no backend). Isso não cabe no modelo atual de páginas estáticas e precisa de uma etapa de arquitetura própria.
+
+## 8. Infraestrutura SSR (revisão; nada aplicado)
+
+O Docker continua indisponível no host (`docker info` falha), por isso **a imagem não está homologada**.
+
+O `Dockerfile` copia `bootstrap/ssr` inteiro, o que agora é necessário: os layouts sob demanda geraram chunks em `bootstrap/ssr/assets/`. `resources/fonts` não está no `.dockerignore`, então o build encontra as fontes.
+
+Medições locais do SSR:
+
+- `/health` responde `{"status":"OK"}`.
+- RSS do processo Node: 88 MB ao iniciar e 141 MB depois de 200 renders.
+- TTFB com SSR (mediana de 10): home 69 ms, caderno 49 ms, publicação 50 ms.
+
+Proposta para o compose da infra, a aplicar só com autorização para a VPS:
+
+```yaml
+networks:
+  desgarrados-ssr: { internal: true }        # rede dedicada, sem saída nem portas no host
+
+services:
+  desgarrados:
+    networks: [infra-abrasil-network, desgarrados-ssr]
+    environment:
+      INERTIA_SSR_URL: http://desgarrados-ssr:13714
+      INERTIA_SSR_TIMEOUT: 2                 # fallback para render no navegador se o SSR travar
+  desgarrados-ssr:
+    image: <mesma imagem do serviço desgarrados>
+    command: ["node", "bootstrap/ssr/ssr.js"]
+    user: www-data
+    environment: { INERTIA_SSR_HOST: 0.0.0.0, INERTIA_SSR_PORT: 13714, NODE_OPTIONS: --max-old-space-size=192 }
+    networks: [desgarrados-ssr]              # sem "ports:"; /render e /shutdown só na rede interna
+    restart: unless-stopped
+    healthcheck: { test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:13714/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"], interval: 30s, timeout: 3s, retries: 3, start_period: 10s }
+    mem_limit: 256m                          # cerca de 1,8× o RSS medido após 200 renders
+    cpus: 0.5
+```
+
+Como o `/shutdown` não tem autenticação, a garantia é a rede `internal` sem `ports:`. O worker e o scheduler não precisam entrar nessa rede.
+
+Proposta para o nginx de produção (`server desgarrados.com.br`). É o maior ganho disponível, e é o cenário B da seção 3:
+
+```nginx
+gzip on; gzip_comp_level 5; gzip_min_length 1024; gzip_vary on; gzip_proxied any;
+gzip_types text/css application/javascript application/json image/svg+xml text/xml application/xml;
+location /build/assets/ { alias /var/www/desgarrados/build/assets/; try_files $uri =404; expires 1y; add_header Cache-Control "public, immutable"; }
+location /images/ { try_files $uri =404; expires 30d; }
+```
+
+Validação na VPS:
+
+```sh
+curl -sI -H 'Accept-Encoding: gzip' https://desgarrados.com.br/ | grep -i content-encoding
+curl -sI https://desgarrados.com.br/build/assets/<chunk>.js | grep -i cache-control
+```
+
+Rollback: remover as linhas e fazer `nginx -s reload`.
+
+## 9. Pendências e limitações
+
+- **Metas de mobile não atingidas:** Performance ≥ 90 e LCP ≤ 2,5 s (detalhes na seção 3). Dependem, em ordem: (1) do gzip e do cache no nginx de produção; (2) de uma decisão visual sobre a qualidade ou o tamanho do hero no celular.
+- As métricas são de laboratório: uma execução por página, máquina WSL e throttling simulado. Não representam visitantes reais. Para isso seria preciso medir dados de campo (CrUX ou RUM), o que está fora desta etapa (sem analytics).
+- Na primeira visita aparecem **dois overlays empilhados**: o diálogo "De que canto tu és?" e o banner de cookies. É fricção de UX pré-existente; mudar exige decidir o fluxo, fora do escopo desta etapa (sem nova navegação ou redesign).
+- O `admin/dashboard.tsx` mantém o terracota original porque o contraste precisa ser revisto junto com o modo escuro do painel.
+- A comparação "antes/depois" do HTML via servidor do worktree não serviu para o payload, porque o PHP do worktree resolvia as classes pelo `vendor` compartilhado. Por isso o payload foi comparado pelo kernel, com o mesmo método nos dois lados. As métricas Lighthouse "antes" foram coletadas antes de qualquer alteração em PHP e continuam válidas.
+- O `node_modules` do Docker usa Node 22 e o host usa Node 24. Sem impacto observado, mas convém alinhar quando a imagem for homologada.
+- Para regenerar as variantes do hero quando um hero mudar: redimensionar com GD (`imagecopyresampled` + `imagewebp` qualidade 72) para 640, 960 e 1280 px, salvando como `<nome>-<largura>.webp` ao lado do original.
+
+## 10. Git
+
+- Branch `main`. Commits locais: `f9186da` (DESG-02) e `af6c41f` (DESG-03). Nada foi enviado ao remoto.
+- A DESG-04 **não está commitada**:
+  - 31 arquivos modificados, já contando `executed.md` e o `correio.md` (texto do correio, que não foi alterado).
+  - Novos: 12 variantes WebP em `public/images/brand/`, `resources/fonts/instrument-sans/` (3 WOFF2) e `tests/Feature/PortalListingPayloadTest.php`.
+- `public/build` e `bootstrap/ssr` foram regerados localmente; são ignorados pelo Git.
+
+## Histórico preservado
+
 # DESG-03 — SEO, indexação e renderização no servidor
 
 Data: 14/12/2026. Ambiente: desenvolvimento local (host nativo, SQLite descartável no scratchpad). `correio.md` SHA-256: `b736543a3abef59b2d3466adad165ab786b6ecfcf5bd69d8839f70d7c671aa5c` (anterior `2b8508dd…`: mudou, então foi executado).

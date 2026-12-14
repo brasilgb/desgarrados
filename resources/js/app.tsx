@@ -1,12 +1,12 @@
 import { createInertiaApp } from '@inertiajs/react';
 import { initializeTheme } from '@/hooks/use-appearance';
-import { layout, title, withApp } from './inertia-shared';
+import { layout, resolve, title } from './inertia-shared';
 
 createInertiaApp({
     title,
+    resolve,
     layout,
     strictMode: true,
-    withApp,
     progress: {
         color: '#4B5563',
     },

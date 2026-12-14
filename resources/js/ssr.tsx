@@ -2,7 +2,7 @@ import type { PageProps } from '@inertiajs/core';
 import { createInertiaApp } from '@inertiajs/react';
 import createServer from '@inertiajs/react/server';
 import { renderToString } from 'react-dom/server';
-import { layout, title, withApp } from './inertia-shared';
+import { layout, resolve, title } from './inertia-shared';
 
 /*
  * Server entry for Inertia SSR (built with `npm run build:ssr` into bootstrap/ssr/ssr.js).
@@ -13,8 +13,8 @@ import { layout, title, withApp } from './inertia-shared';
 // Typed with the raw page props the SSR server receives over HTTP.
 const renderPromise = createInertiaApp<PageProps>({
     title,
+    resolve,
     layout,
-    withApp,
 });
 
 createServer(async (page) => {

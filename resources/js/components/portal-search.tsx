@@ -211,7 +211,7 @@ function SearchPanel({ onNavigate }: { onNavigate: () => void }) {
     return <>
         <DialogPrimitive.Title className="sr-only">Buscar no Desgarrados</DialogPrimitive.Title>
         <div className="flex items-center gap-3 border-b border-[#e6ddce] px-4">
-            {loading ? <LoaderCircle aria-hidden="true" className="h-5 w-5 shrink-0 animate-spin text-[#bb623e]" /> : <Search aria-hidden="true" className="h-5 w-5 shrink-0 text-[#625f55]" />}
+            {loading ? <LoaderCircle aria-hidden="true" className="h-5 w-5 shrink-0 animate-spin text-[#9a4a2a]" /> : <Search aria-hidden="true" className="h-5 w-5 shrink-0 text-[#625f55]" />}
             <input
                 autoFocus
                 type="search"
@@ -226,7 +226,7 @@ function SearchPanel({ onNavigate }: { onNavigate: () => void }) {
                 onChange={event => setQuery(event.target.value)}
                 onKeyDown={onKeyDown}
                 placeholder="Buscar no Desgarrados..."
-                className="h-14 min-w-0 flex-1 bg-transparent text-base text-[#28271f] placeholder:text-[#777366] outline-none [&::-webkit-search-cancel-button]:hidden"
+                className="h-14 min-w-0 flex-1 bg-transparent text-base text-[#28271f] placeholder:text-[#625f55] outline-none [&::-webkit-search-cancel-button]:hidden"
             />
             <DialogPrimitive.Close aria-label="Fechar busca" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#625f55] hover:bg-[#e8dfcf] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#bb623e]">
                 <X aria-hidden="true" className="h-5 w-5" />

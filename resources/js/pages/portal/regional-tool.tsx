@@ -55,8 +55,8 @@ export default function RegionalToolPage({ toolId, enabledTools, toolTitles }: P
             </div>
             <aside className="space-y-4">
                 {related.length > 0 && <nav aria-labelledby="related-tools-title" className="rounded-2xl bg-[#e8dfcf] p-5">
-                    <h2 id="related-tools-title" className="text-xs font-bold uppercase tracking-widest text-[#bb623e]">Outras ferramentas de {tool.category.toLocaleLowerCase('pt-BR')}</h2>
-                    <ul className="mt-3 space-y-1">{related.map(item => <li key={item.id}><Link href={toolPath(item.id)} className="group flex items-start gap-3 rounded-xl px-2 py-2 hover:bg-[#fbf8f1]"><item.icon aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-[#31453b]" /><span><span className="block font-semibold text-[#31453b] group-hover:text-[#bb623e]">{item.title}</span><span className="block text-xs leading-5 text-[#625f55]">{item.description}</span></span></Link></li>)}</ul>
+                    <h2 id="related-tools-title" className="text-xs font-bold uppercase tracking-widest text-[#9a4a2a]">Outras ferramentas de {tool.category.toLocaleLowerCase('pt-BR')}</h2>
+                    <ul className="mt-3 space-y-1">{related.map(item => <li key={item.id}><Link href={toolPath(item.id)} className="group flex items-start gap-3 rounded-xl px-2 py-2 hover:bg-[#fbf8f1]"><item.icon aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-[#31453b]" /><span><span className="block font-semibold text-[#31453b] group-hover:text-[#9a4a2a]">{item.title}</span><span className="block text-xs leading-5 text-[#625f55]">{item.description}</span></span></Link></li>)}</ul>
                 </nav>}
                 <Link href="/nossa-terra#ferramentas" className="inline-flex items-center gap-2 text-sm font-semibold text-[#31453b] underline"><ArrowLeft aria-hidden="true" className="h-4 w-4" />Todas as ferramentas da Central Campeira</Link>
                 <Link href="/calendario-rural" className="flex items-center gap-2 text-sm font-semibold text-[#31453b] underline">Calendário rural <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link>

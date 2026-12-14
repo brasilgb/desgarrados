@@ -4,6 +4,7 @@ import type { LucideIcon } from 'lucide-react';
 import type { PropsWithChildren } from 'react';
 import { useEffect } from 'react';
 import { Toaster } from '@/components/ui/sonner';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import AppLogoIcon from '@/components/app-logo-icon';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -97,7 +98,7 @@ export default function AdminLayout({ children }: PropsWithChildren) {
         </SidebarMenuItem>;
     };
 
-    return <SidebarProvider defaultOpen={page.props.sidebarOpen ?? true} className="admin-theme">
+    return <TooltipProvider delayDuration={0}><SidebarProvider defaultOpen={page.props.sidebarOpen ?? true} className="admin-theme">
         <Head><meta head-key="robots" name="robots" content="noindex, nofollow" /></Head>
         <Sidebar collapsible="icon" variant="inset" className="admin-sidebar">
             <SidebarHeader>
@@ -187,5 +188,5 @@ export default function AdminLayout({ children }: PropsWithChildren) {
             <main className="admin-content min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
         </SidebarInset>
         <Toaster />
-    </SidebarProvider>;
+    </SidebarProvider></TooltipProvider>;
 }

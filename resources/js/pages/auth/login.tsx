@@ -28,7 +28,7 @@ export default function Login({ status, canResetPassword }: Props) {
 
             <div className="space-y-6">
                 <div>
-                    <p className="text-xs font-bold uppercase tracking-[.18em] text-[#bb623e]">Área administrativa</p>
+                    <p className="text-xs font-bold uppercase tracking-[.18em] text-[#9a4a2a]">Área administrativa</p>
                     <h1 className="mt-2 font-serif text-3xl font-bold text-[#31453b]">Que bom ter você de volta.</h1>
                     <p className="mt-2 text-sm leading-6 text-stone-600">Entre com sua conta para continuar o trabalho da redação.</p>
                 </div>

@@ -4,9 +4,9 @@ import PortalHeroImage from '@/components/portal-hero-image';
 import { cn } from '@/lib/utils';
 
 const heroImages = {
-    'nossa-terra': { webpSrc: '/images/brand/hero-nossa-terra.webp?v=3', fallbackSrc: '/images/brand/hero-nossa-terra.png?v=3' },
-    cultura: { webpSrc: '/images/brand/hero-cultura.webp' },
-    sobre: { webpSrc: '/images/brand/hero-sobre.webp' },
+    'nossa-terra': { webpSrc: '/images/brand/hero-nossa-terra.webp?v=3', fallbackSrc: '/images/brand/hero-nossa-terra.png?v=3', width: 1920, height: 823 },
+    cultura: { webpSrc: '/images/brand/hero-cultura.webp', width: 1920, height: 823 },
+    sobre: { webpSrc: '/images/brand/hero-sobre.webp', width: 1920, height: 823 },
 } as const;
 
 const widths = { wide: 'max-w-7xl', medium: 'max-w-5xl', narrow: 'max-w-4xl', text: 'max-w-3xl' } as const;
