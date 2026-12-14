@@ -1,145 +1,190 @@
-# Resultado da execução — Auditoria e povoamento editorial (14/10/2026)
+# DESG-02.1 — Homologação final e encerramento
 
-## Comparação com o correio anterior
+Data: 14/12/2026. Ambiente: desenvolvimento local (host nativo). `correio.md` SHA-256: `2b8508dd3925c3f9fa0f3cd218c2ebf08f162caa933dcd53b9ba52a8e9f11299`.
+Sem commit, push, deploy ou acesso à VPS. Nenhum arquivo Docker/Compose foi alterado.
 
-O `correio.md` estava diferente da versão versionada no Git. A versão anterior era "DESGARRADOS-NEXT-29 — Localização regional global"; a atual pede auditoria, pesquisa e povoamento editorial. A nova instrução foi executada.
+## 1. Testes PHP — locale determinístico
 
-## Onde a carga foi feita
+**Causa raiz:** `config/app.php` usa `env('APP_LOCALE', 'en')`, o checkout não tem `.env` e o `phpunit.xml` não fixava o locale. A mensagem `email` vinha do arquivo de tradução do framework em inglês; a mensagem customizada de privacidade não dependia disso. Por isso a falha aparecia só sem `APP_LOCALE=pt_BR` no shell.
 
-O único banco do projeto é o MySQL de produção, usado pelo contêiner que serve `desgarrados.com.br`. Gravar nele seria publicar no site ao vivo; além disso, o contêiner roda uma cópia própria do código que ainda não tem o importador, e a instrução proíbe deploy. Por isso:
+**Correção (`phpunit.xml`):**
 
-- **o banco de produção foi apenas lido** (contagens e a tabela `territorial_units`);
-- toda a carga foi feita e validada numa **base SQLite descartável**, com o código desta pasta, imagens baixadas de verdade e o site servido localmente;
-- a carga em produção fica pronta para um único comando depois do deploy (ver Pendências).
+```xml
+<server name="APP_LOCALE" value="pt_BR" force="true"/>
+<server name="APP_FALLBACK_LOCALE" value="pt_BR" force="true"/>
+```
 
-## Auditoria
+Usei `<server>` porque o repositório `Env` do Laravel lê `$_SERVER` antes de `$_ENV`: com `<env force>`, um `APP_LOCALE=en` exportado no shell ainda vazava (comprovado). Nenhum teste foi desabilitado e nenhuma assertion foi alterada.
 
-### Estado encontrado (produção)
+Prova de determinismo em `InstitutionalPagesTest`: `APP_LOCALE=en`, `pt_BR` e vazio → **15/15** nos três casos.
 
-| Item | Quantidade |
-|---|---:|
-| Publicações (todos os cadernos) | 0 |
-| Categorias, coleções, séries | 0 |
-| Mídias | 0 |
-| Guias de produção (Nossa Terra) | 0 |
-| Ditados, páginas institucionais salvas, usuários | 0 |
-| Municípios e UFs do IBGE | 5.571 + 27 |
+## 2. Calculadoras — decimais incompletos
 
-O portal estava estruturalmente pronto e sem nenhum acervo. Todos os cadernos, coleções e a seção de produção rural de Nossa Terra levavam a listagens vazias. As páginas institucionais só aparecem pelos textos padrão do código.
+**Problema:** o parser aceitava `\d+[.,]\d*`, ou seja, `1,` virava `1` e o painel mostrava um resultado matematicamente errado durante a digitação de `1,5`.
 
-### Estrutura mapeada
+**Correção:**
+- `regional-calculations.js`: nova `IncompleteNumberError` (exportada). Entradas `1,`, `1.`, `,`, `.` (com espaços externos) lançam esse erro; o regex de valor válido exige dígitos após o separador. `,5`, `6,5`, `1.5` continuam válidos.
+- `regional-tool-calculator.tsx`: o estado incompleto mostra um aviso neutro ("Termine de digitar … para ver o resultado.") com `role="status"`, sem estilo de erro e sem `role="alert"`. O texto digitado é preservado no campo.
+- `tests/js/regional-regressions.test.mjs`: novo teste "incomplete decimals while typing never produce a result" (inclui campo inteiro `2,` e garante que `1,,` continua erro de validação comum).
 
-`Página → seção → caderno (tipo) → categorias/coleções/séries → conteúdo`
+As 17 ferramentas foram revalidadas pelo teste de defaults reais. URLs, slugs, catálogo e fórmulas não mudaram.
 
-- Cultura Gaúcha: 7 cadernos em `/cadernos/{slug}`, um por tipo de publicação (`historia`, `causo`, `anedota`, `poema`, `literatura`, `musica`, `tradição`), com filtro por assunto (categorias), coleções (`/colecoes/{slug}`) e séries (capítulos).
-- Nossa Terra: ferramentas regionais e guias de produção (`/nossa-terra/producao`, modelo `ProductionGuide`, categorias fixas).
-- Publicação: corpo HTML sanitizado, capa (`Media`), créditos, SEO, localização (estado/município IBGE) e fontes (`source_references`, JSON).
-- Imagens: `Media` sem nenhum campo de origem ou licença; a visibilidade pública é sincronizada pelo uso em publicações publicadas.
+## 3. Infraestrutura (somente leitura e preparação)
 
-### Validação pública após a carga (ambiente local)
+- `infra-abrasil/.gitmodules`: `gateway/desgarrados` → `https://github.com/brasilgb/desgarrados.git`, `branch = main`. `git submodule status`: `dad5134` (heads/main). O `origin` do submódulo coincide. **Confirmado.**
+- **Causa provável do `robots.txt` bloqueado:** no `docker-compose.yml` da infra, o serviço `desgarrados` herda `APP_ENV: ${APP_ENV:-local}` da âncora `x-laravel-environment` e, diferente de outros serviços do mesmo arquivo, não define `APP_ENV: production`. Assim `SeoController::robots` retorna `Disallow: /`.
 
-- **380 páginas rastreadas** (home, 7 cadernos com todos os filtros por assunto, 12 coleções, 105 publicações, 18 guias, paginação, busca, sitemap, páginas institucionais): **todas com status 200**.
-- **48 imagens públicas** servidas sem erro; nenhuma listagem vazia; nenhum título acima de 90 caracteres; nenhum slug duplicado.
-- Os 25 rascunhos respondem 404 ao público; as 105 publicações publicadas estão todas no `sitemap.xml`.
-- A segunda execução do importador não criou nem baixou nada (idempotência confirmada).
-- Revisão visual com Chrome sem interface (home, caderno, coleção, publicação, ensaio fotográfico). Cards, capas, legendas e fontes ficaram corretos. **Problema encontrado e corrigido:** os créditos de imagem saíam como "Unknown authorUnknown author · Public domain"; agora saem como "Autor desconhecido · Domínio público · Wikimedia Commons".
+### Correção preparada para produção (NÃO aplicada)
 
-## Conteúdo
+Patch em `infra-abrasil/docker-compose.yml`, serviço `desgarrados`, bloco `environment`. É o mesmo padrão já usado em outros serviços do arquivo:
 
-| Seção | Antes | Adicionados | Publicados | Rascunhos |
-|---|---:|---:|---:|---:|
-| Histórias (inclui 3 ensaios fotográficos) | 0 | 24 | 20 | 4 |
-| Causos | 0 | 21 | 21 | 0 |
-| Anedotas | 0 | 22 | 20 | 2 |
-| Poesia | 0 | 15 | 11 | 4 |
-| Literatura | 0 | 25 | 17 | 8 |
-| Música | 0 | 12 | 7 | 5 |
-| Tradições | 0 | 11 | 9 | 2 |
-| Nossa Terra — guias de produção | 0 | 18 | 18 | 0 |
-| **Total** | **0** | **148** | **123** | **25** |
+```diff
+     environment:
+       <<: *laravel-environment
++      APP_ENV: production
+       APP_NAME: Desgarrados
+       APP_URL: ${DESGARRADOS_APP_URL:-http://desgarrados.localhost}
+```
 
-Também foram criados 27 assuntos (categorias), 12 coleções (Obra de Simões Lopes Neto, Porto Alegre antiga, Imigração italiana, Imigração alemã, Missões, Territórios negros, Vida campeira, Serra gaúcha, Fronteira e Campanha, Litoral e herança açoriana, Ferrovias do RS, Enchentes históricas) e 3 séries (Lendas do Sul, Contos gauchescos, Casos do Romualdo).
+Para não afetar o ambiente local, aplicar só no checkout/compose da VPS. A alternativa é um `docker-compose.override.yml` exclusivo da VPS com `services.desgarrados.environment.APP_ENV: production`. Confirmar também `DESGARRADOS_APP_URL=https://desgarrados.com.br` no `.env` da VPS.
 
-Destaques:
+### Procedimento de publicação e validação do robots.txt
 
-- **Domínio público na íntegra:** obra de João Simões Lopes Neto (morto em 1916): 12 entradas de *Lendas do Sul*, 19 *Contos gauchescos*, 22 *Casos do Romualdo* (humor) e 7 seleções do *Cancioneiro Guasca*; além de Lobo da Costa ("A alguém") e Cruz e Sousa ("Antífona", 1893). Os textos vêm da transcrição do Wikisource, não da memória.
-- **Textos editoriais próprios:** fundação de Porto Alegre e de Rio Grande, charqueadas, São Leopoldo 1824, imigração italiana 1875, Farroupilha, Lanceiros Negros e Porongos, Federalista, Missões e Guerra Guaranítica, tropeirismo, ferrovias, Colônia Africana, Areal da Baronesa, Jaguarão, Santo Amaro, Santa Tereza, Santa Maria, autores (Erico, Scliar, Alcides Maya, Caldre e Fião, Partenon Literário…), música (chamamé, chimarrita, Teixeirinha, Troncos Missioneiros, gaita, sopapo, Elis Regina) e tradições (chimarrão, pilcha, 35 CTG e Chama Crioula, Festa da Uva, Oktoberfest, kerb, talian, Tava Guarani, quilombos).
-- **Nossa Terra:** 18 guias com dados oficiais (médias 2020–2022 da PAM/PPM do IBGE, compiladas pelo Atlas Socioeconômico do RS): arroz, soja, trigo, milho, feijão e mandioca, fumo, erva-mate, bovinos, ovinos, suínos, aves e ovos, leite, uva e vinho, maçã, pêssego, citros, banana do Litoral Norte e cooperativismo.
-- **Distribuição regional:** Metropolitana/Porto Alegre, Vale do Sinos, Serra, Vale do Taquari, Vale do Rio Pardo, Missões, Campanha e Fronteira Oeste, Sul (Pelotas, Rio Grande, Jaguarão), Centro (Santa Maria), Planalto e Norte, Campos de Cima da Serra e Litoral; culturas campeira, urbana, italiana, alemã, açoriana, indígena e afro-gaúcha. Das 130 publicações, 59 estão vinculadas a um município do catálogo IBGE, 9 ao estado e 62 marcadas como memória regional (sobretudo os textos de Simões Lopes Neto, que não têm local único).
+1. Publicar o código (commit e push do submódulo, depois atualizar o ponteiro na `infra-abrasil`) somente após aprovação.
+2. Na VPS: `git pull && git submodule update --init gateway/desgarrados`.
+3. Aplicar a correção de `APP_ENV` acima.
+4. `docker compose up -d --build desgarrados`. O entrypoint roda `php artisan optimize` com `APP_ENV=production`.
+5. Validar sem expor segredos:
+   ```sh
+   docker compose exec -T desgarrados sh -lc 'printf "APP_ENV=%s\nAPP_URL=%s\n" "$APP_ENV" "$APP_URL"'
+   docker compose exec -T desgarrados php artisan about --only=environment
+   curl -fsS https://desgarrados.com.br/robots.txt
+   ```
+   O esperado é `Allow`/`Disallow` apenas para `/admin`, `/settings` e `/busca/`, com `Sitemap: https://desgarrados.com.br/sitemap.xml`, e não `Disallow: /`.
+6. `curl -fsSI https://desgarrados.com.br/sitemap.xml` deve retornar 200. Depois, solicitar nova leitura no Google Search Console.
+7. Rollback: remover a linha `APP_ENV: production` e repetir o passo 4.
 
-## Fontes
+## 4. Validação final (sequencial, sem concorrência)
 
-Principais instituições e acervos consultados (todo link foi verificado com resposta HTTP 200 antes de entrar no acervo):
+| Etapa | Resultado |
+|---|---|
+| `npm run test:calculators` | **26 aprovados, 0 falhas** (25 anteriores + 1 novo) |
+| `npm run types:check` | aprovado |
+| `npm run build` | aprovado |
+| `APP_LOCALE=en php artisan test --compact` | **187 testes: 185 aprovados, 2 ignorados, 0 falhas** (2771 assertions) |
+| `vendor/bin/pint --test --dirty` | aprovado |
+| `git diff --check` | aprovado em todos os arquivos do trabalho. Avisos apenas em `correio.md` (linhas 3–5: espaços finais de quebra de linha Markdown, de autoria do usuário, preservados) |
 
-- Iphan (superintendências RS e PR, patrimônio material, arqueológico e imaterial; certidão do Talian; publicação sobre o sopapo; dossiê da Ponte Barão de Mauá)
-- Atlas Socioeconômico do RS / Secretaria de Planejamento (23 páginas temáticas, com dados IBGE)
-- UNESCO (Missões Jesuíticas; chamamé)
-- Embrapa (Uva e Vinho, Trigo, Pecuária Sul, Clima Temperado, Suínos e Aves, Soja), IRGA
-- Universidades: UFRGS (Sextante, Iluminuras, Projeto Alma), UFPel, USP (Revista de História), FURG (Biblos), UCS, Unisc, Uergs
-- Academia Brasileira de Letras, Instituto Moreira Salles, IHGRGS, Casa de Cultura Mario Quintana, Museu Júlio de Castilhos, Centro Nacional de Folclore e Cultura Popular, Museu Brasileiro de Rádio e Televisão
-- Governo do RS, Senado Federal, Câmara dos Deputados (biblioteca digital), Prefeitura de Pelotas, Festa Nacional da Uva, MTG
-- Wikisource (textos em domínio público) e Wikimedia Commons (imagens)
-- Wikipédia apenas como orientação e complemento; **nenhum item foi publicado tendo só a Wikipédia como fonte**
+`git diff --stat`: 13 arquivos rastreados, 155 inserções e 1048 deletions. A maior parte é a substituição de `correio.md` e `executed.md`; os arquivos funcionais somam aproximadamente 95 linhas. Mais 2 arquivos novos não rastreados.
 
-Cada fonte guarda nome, URL, autor/instituição quando disponível, data de acesso (14/10/2026), licença quando relevante e nota sobre o que ela sustenta.
+`git status --short`:
 
-## Imagens
+```
+ M config/app.php
+ M correio.md
+ M executed.md
+ M phpunit.xml
+ M resources/js/app.tsx
+ M resources/js/components/regional-tool-calculator.tsx
+ M resources/js/lib/regional-calculations.js
+ M resources/js/lib/regional-tools.ts
+ M resources/js/pages/portal/home.tsx
+ M resources/js/pages/portal/nossa-terra.tsx
+ M resources/js/pages/portal/regional-tool.tsx
+ M resources/views/app.blade.php
+ M tests/Feature/SeoIndexingTest.php
+?? resources/js/lib/page-title.js
+?? tests/js/regional-regressions.test.mjs
+```
 
-- **55 imagens adicionadas** (48 públicas; 7 usadas só por rascunhos ficam no armazenamento privado, pelo mecanismo já existente).
-- Origem: todas do Wikimedia Commons, com a licença lida dos metadados do próprio arquivo, e não declarada à mão.
-- Licenças: 47 domínio público (fotografias de 1851 a 1950, incluindo Virgílio Calegari, Lunara, Domingos Mancuso, acervos de Caxias do Sul e da Colônia Africana, aquarela de Wendroth), 1 CC0, 6 CC BY-SA 4.0, 1 CC BY-SA 3.0.
-- Cada imagem guarda título, descrição, autor, crédito, data, local, legenda, licença, URL da licença e URL de origem (`media.provenance`), além de texto alternativo.
-- 30 fotografias históricas estão em capas e em 3 ensaios fotográficos com legendas (Porto Alegre 1900–1930, Caxias do Sul, Colônia Africana).
-- **Recusadas por falta de segurança jurídica (na seleção):** fotos dos anos 1950 e 1970 marcadas como "domínio público" no Commons (praças de Rio Grande, parque de Caxias, uma foto de Teixeirinha), porque pela lei brasileira a fotografia só entra em domínio público 70 anos após a publicação; fotos da Prefeitura de Porto Alegre com licença "Attribution" genérica; arquivos com licença NC/ND. Não havia imagem segura para as charqueadas nem para a enchente de 1941, e esses textos seguem sem imagem. O importador também recusa automaticamente NC, ND, restrições adicionais, SVG e TIFF.
+## 5. Arquivos alterados nesta rodada
 
-## Direitos autorais
+- `phpunit.xml`: locale de teste fixo em pt_BR via `<server force>`.
+- `resources/js/lib/regional-calculations.js`: `IncompleteNumberError` e regex estrito.
+- `resources/js/components/regional-tool-calculator.tsx`: estado "aguardando digitação".
+- `tests/js/regional-regressions.test.mjs`: regressão de decimais incompletos.
+- `executed.md`: este relatório.
 
-- Reprodução integral só de obras de autores mortos há mais de 70 anos (Lei 9.610/1998, art. 41) ou de poesia popular de autoria desconhecida, sempre a partir de transcrição identificável, com edição de referência e grafia original preservada.
-- Autores protegidos (Erico Verissimo, Mario Quintana, Scliar, Dyonélio, Cyro Martins, Caio F. Abreu, Faraco, Lupicínio, Teixeirinha etc.): apenas textos editoriais próprios, sem trechos de obras e sem letras de canções. Cada um traz a nota "obra protegida".
-- Lendas e causos de tradição oral identificados como tais ("lenda da tradição oral na versão literária de…"); nenhuma autoria inventada.
-- Textos editoriais escritos do zero a partir das fontes, sem paráfrase de um texto único.
-- Datas e afirmações sem confirmação foram retiradas ou o item ficou em rascunho. Exemplos: data de fundação do MTG (fontes divergem), ano de criação do IRGA, cidades da Festa do Divino, data exata do primeiro trem.
+## 6. Pendências reais
 
-## Desenvolvimento
+- Aprovar a publicação e aplicar a correção de `APP_ENV` na VPS. O `robots.txt` público só muda depois disso. **Produção não está corrigida até a validação externa.**
+- Teste manual em teclado móvel real (vírgula no teclado `decimal` de iOS e Android).
+- Fora de escopo, mantido para DESG-03: SSR/metadados no HTML inicial e os 5 erros de PHPStan pré-existentes.
 
-- **Migration:** `2026_10_20_100000_add_provenance_to_media` (coluna JSON `media.provenance`). As publicações reaproveitam `source_references`, agora com `author`, `license` e `accessed_at`.
-- **Models / controllers:** `Media` (provenance); `Admin\PublicationController` passa a validar e preservar os novos campos de fonte ao salvar pelo painel; `ProductionGuideAdminController` ganhou as categorias Apicultura, Pesca e Cooperativismo e agroindústria.
-- **Comando:** `php artisan desgarrados:editorial-import [--images] [--update] [--dry-run] [--report=arquivo.json] [--path=…]`.
-- **Serviços:** `App\Services\EditorialImport\EditorialImporter` (idempotente por slug; nunca sobrescreve item editado por pessoa; transação única; sanitiza HTML; resolve município pelo IBGE; registra revisão; sincroniza visibilidade de mídia; recusa publicar item sem fonte) e `CommonsImageFetcher` (licença verificada nos metadados, pausa entre downloads, respeito a `Retry-After`).
-- **Dados:** `database/data/editorial/*.json` (taxonomia, 7 cadernos, guias). Autor institucional "Acervo Desgarrados" (conta inativa, sem login).
-- **Front-end:** `portal/show.tsx` mostra autor e licença de cada fonte, em letra pequena.
-- **Testes adicionados:** `tests/Feature/EditorialImportTest.php` (7 testes: criação com sanitização, fontes, localização e taxonomia; idempotência; proteção de edição humana; bloqueio de publicação sem fonte e dry-run; licença de imagem, proveniência, galeria e créditos; comando; validade do acervo empacotado).
-- **Testes executados:**
-  - `php artisan test`: 174 aprovados, 2 ignorados, **6 falhas que já existiam antes desta etapa** (mesmos testes, `LogicException`: o GD da imagem Docker não gera imagens falsas). Sem relação com esta mudança.
-  - `EditorialImportTest`: 7/7 aprovados.
-  - `phpstan analyse`: 0 erros. `pint --test`: aprovado.
-  - `npm run types:check` e `npm run build` (em imagem Docker descartável): aprovados.
-- Bug encontrado e corrigido durante a validação: o Wikimedia limitou downloads em massa (HTTP 429) e o importador abortava. Agora ele espaça os downloads, respeita `Retry-After` e recusa a imagem em vez de interromper a carga.
+**DESG-02 pronta para aprovação final.**
 
-Nenhum push, commit ou deploy foi feito.
+---
 
-## Pendências (decisão humana)
+## Histórico preservado
 
-1. **Carga em produção:** depois do deploy desta versão, rodar no contêiner `php artisan migrate --force` e `php artisan desgarrados:editorial-import --images --report=storage/app/import-report.json`. Observação: em produção há uma migration pendente que não é desta etapa (`2026_10_19_100000_drop_zarc_records_table`); ela será aplicada junto.
-2. **25 rascunhos** aguardando revisão, sobretudo por falta de fonte além da Wikipédia: Muckers, primeiro trem (data 14 ou 15/04/1874), enchente de 1941 (sem foto licenciada), Calegari e Lunara, Alceu Wamosy ("Duas almas" é domínio público, mas falta edição digitalizada confiável), Eduardo Guimaraens, Lila Ripoll, Aureliano de Figueiredo Pinto, Dyonélio, Cyro Martins, Josué Guimarães, Qorpo-Santo, Assis Brasil, Faraco, Caio F. Abreu, Antônio Chimango, Lupicínio, Pedro Raymundo, bugio, Califórnia da Canção, Hino Rio-Grandense, churrasco, cavalo crioulo.
-3. **Dois Casos do Romualdo em rascunho por conteúdo** (XV "O gringo das linguiças": estereótipo de imigrante italiano e crueldade animal; XVII "Essência de cachorro": estereótipo indígena e matança de cães). Decidir se publicam com nota de contexto ou ficam fora.
-4. **Texto sobre a Tava:** pede revisão de lideranças ou pesquisadores Guarani sobre a tradução e o uso do termo.
-5. Crédito longo numa foto da Revolução Federalista (o campo de autor do Commons traz uma nota de acervo); se quiser, encurtar no painel de mídia.
+# DESG-02 — Execução das correções críticas
 
-## Carga em produção (executada depois, a pedido)
+Data: 14/12/2026. Escopo: alterações locais e testes; sem commit, push, deploy ou mudança na VPS.
 
-Feita em 14/10/2026, depois de autorização explícita:
+## 1. Comparação e estado inicial
 
-1. Backup antes de qualquer mudança: `/opt/infra-abrasil/backups/desgarrados_pre_editorial_20261014_153740.sql` (347 MB) e cópias de `docker-compose.yml` e `nginx/conf.d/apps.conf` com o mesmo carimbo.
-2. Build e reinício só de `desgarrados`, `desgarrados-worker` e `desgarrados-scheduler`; os três ficaram saudáveis.
-3. Rodada **apenas** a migration `2026_10_20_100000_add_provenance_to_media`. A `2026_10_19_100000_drop_zarc_records_table` **continua pendente**, e a tabela `zarc_records` segue intacta (249.078 linhas).
-4. **Correção no nginx (problema anterior a esta etapa):** em produção nenhuma URL `/storage/...` era servida (404), então nenhuma imagem do portal, inclusive uploads do painel, apareceria. Foram acrescentados o volume `./volumes/desgarrados:/var/www/desgarrados/storage:ro` no nginx e `location ^~ /storage/` nos dois blocos do desgarrados. Validado com `nginx -t` num contêiner temporário; depois o nginx foi recriado e todos os sites responderam normalmente.
-5. O volume público pertencia ao `root` e o PHP não conseguia gravar nele (uploads pelo painel também falhariam); a posse passou para `www-data`. A pasta estava vazia.
-6. Carga: `php artisan desgarrados:editorial-import --images`, rodando como `www-data`. Resultado igual ao da validação: 130 publicações (105 publicadas, 25 rascunhos), 18 guias e 55 imagens, nenhuma recusada.
-7. Verificação no site ao vivo: 380 páginas com status 200, as 48 imagens públicas carregando, rascunhos com 404 e `.php` sob `/storage/` com 404.
+`correio.md` não estava vazio e foi alterado localmente da solicitação editorial antiga para DESG-02. O `executed.md` anterior registrava a auditoria DESG-01, que identificou bloqueio em `robots.txt`, fallback Laravel, falha na calculadora de combustível, rejeição de vírgula decimal e resultados infinitos. Este relatório substitui integralmente o anterior, conforme solicitado.
 
-### Novas pendências
+No início, apenas `correio.md` e `executed.md` estavam modificados. HEAD: `dad5134d15ba084be6be901bcbe09a2e08001d9d`, branch `main` do submódulo em `/home/anderson/projects/laravel/infra-abrasil/gateway/desgarrados` (não estava mais em HEAD destacado). Remote `origin`: `https://github.com/brasilgb/desgarrados.git`. Nenhuma configuração Git foi modificada.
 
-- **`storage/app/private` não é volume:** ele fica dentro do contêiner. As 7 imagens usadas só por rascunhos foram para lá, junto com o relatório da carga, e serão perdidas na próxima reconstrução do contêiner; o mesmo vale para fotos privadas de contribuições. Sugestão: montar `./volumes/desgarrados-private:/var/www/html/storage/app/private` no compose. Até lá, para publicar um desses rascunhos depois de um redeploy, reimporte com `--images --update`.
-- A migration `drop_zarc_records_table` segue pendente por decisão sua; o backup acima contém a tabela.
-- O `PortalContentSeeder` não foi rodado em produção; as páginas institucionais seguem com os textos padrão do código.
+## 2. Diagnóstico do robots.txt
+
+A consulta pública a `https://desgarrados.com.br/robots.txt` em 14/12/2026 ainda retornou `User-agent: *` e `Disallow: /`. O código de `SeoController::robots` já está correto: em produção permite rastreamento com bloqueio de `/admin`, `/settings` e `/busca/`; em outros ambientes retorna `Disallow: /`. O sitemap usa `config('app.url')`, sem confiar no Host da requisição. Não há `public/robots.txt` físico neste checkout; o Nginx do Compose inclui `laravel.inc` com fallback para `index.php` e não define resposta própria para `/robots.txt`.
+
+O Dockerfile não executa `config:cache` no build; `.dockerignore` exclui `bootstrap/cache/*.php`. O `docker-entrypoint.sh` executa `php artisan optimize` somente quando a variável de contêiner `APP_ENV` é `production`, já no início do contêiner. O Compose em `/home/anderson/projects/laravel/infra-abrasil/docker-compose.yml` herda `APP_ENV: ${APP_ENV:-local}` e o serviço `desgarrados` não sobrescreve esse valor. Assim, se a VPS não definir `APP_ENV=production` no Compose, o bloqueio observado é esperado. **O valor efetivo na VPS ainda não foi confirmado**; também é preciso verificar imagem, cache e Nginx em execução antes de atribuir causa definitiva. O código do controller foi preservado.
+
+Foram ampliados os testes para produção, URL exata do sitemap, áreas privadas e requisição ao domínio público em homologação; os 10 testes de `SeoIndexingTest` passaram. A resposta de produção permanece bloqueada até correção operacional e validação após deploy/configuração da VPS.
+
+### Comandos seguros para a VPS, sem imprimir segredos
+
+Executar a partir do diretório do Compose usado no deploy:
+
+```sh
+curl -fsS https://desgarrados.com.br/robots.txt
+
+docker compose exec -T desgarrados sh -lc 'printf "APP_ENV=%s\nAPP_URL=%s\n" "$APP_ENV" "$APP_URL"; if test -f bootstrap/cache/config.php; then echo "config cache: presente"; else echo "config cache: ausente"; fi'
+
+docker compose exec -T nginx sh -lc 'if test -f /var/www/desgarrados/public/robots.txt; then echo "robots físico: presente"; else echo "robots físico: ausente"; fi'
+
+docker compose exec -T desgarrados php artisan about --only=environment
+```
+
+Se `APP_ENV` estiver `local`, ajustar **somente a configuração da VPS** para `APP_ENV=production` no serviço, reiniciar o contêiner pelo procedimento operacional e conferir o `robots.txt` novamente. Confirmar também que `APP_URL` é `https://desgarrados.com.br`. Não aplicar `optimize` com ambiente incorreto. Nenhum desses comandos foi executado na VPS nesta etapa.
+
+## 3. Títulos e Docker/Vite
+
+O fallback do JavaScript passou a `Desgarrados`, inclusive se `VITE_APP_NAME` estiver ausente ou vazio; nomes configurados são respeitados após remover espaços externos. A função de título evita duplicar a marca e usa ` | ` como separador. A home agora declara `Desgarrados | Cultura, histórias e tradições do Sul`; Nossa Terra, `Nossa Terra — Ferramentas e Calculadoras Rurais | Desgarrados`; a calculadora de viagem, `Calculadora de Custo de Viagem | Desgarrados`. Títulos editoriais individuais continuam próprios. O Blade e `config/app.php` também usam Desgarrados como fallback.
+
+`VITE_APP_NAME` em `.env.example` não é garantia para o build Docker, pois o Compose injeta variáveis apenas no contêiner final, depois do estágio de frontend. O fallback compilado elimina essa dependência para a marca padrão. Nenhum segredo foi adicionado a variável VITE. Metadados e conteúdo inicial sem JavaScript continuam pendentes de SSR na DESG-03.
+
+## 4. Calculadoras e entradas brasileiras
+
+Combustível calcula distância, litros e custo sem exigir pedágios. Viagem preserva o campo e soma pedágios por trecho, incluindo ida e volta. Testes regressivos cobrem exatamente 100 km, 10 km/L, R$ 6,00/L: combustível R$ 60,00/R$ 120,00 e viagem com R$ 15,00 por trecho R$ 75,00/R$ 150,00. Valores padrão reais das 17 ferramentas foram testados; os de aves foram ajustados para evitar divisão por zero inicial, sem alterar fórmula.
+
+O parser compartilhado aceita vírgula ou ponto decimal e espaços externos, preserva números nativos, rejeita vazio, negativo, separadores misturados/repetidos e formatos ambíguos. Campos React agora usam texto com `inputMode=decimal` ou `numeric`, permitindo vírgula, colagem e estados de digitação como `1,`; a apresentação final continua pt-BR. Contagens indivisíveis e dias de período exigem inteiros seguros. Os formatadores bloqueiam `NaN`/`Infinity` gerados por overflow e apresentam erro amigável.
+
+## 5. Arquivos alterados e justificativa
+
+- `resources/js/lib/regional-calculations.js`: parser, inteiros, resultado finito e separação combustível/viagem.
+- `resources/js/lib/regional-tools.ts`: padrão válido de aves e marcação de dias inteiros.
+- `resources/js/components/regional-tool-calculator.tsx`: entrada decimal brasileira sem perder texto intermediário.
+- `resources/js/lib/page-title.js`, `resources/js/app.tsx`, `resources/views/app.blade.php`, `config/app.php`: fallback de marca e títulos sem duplicação.
+- `resources/js/pages/portal/home.tsx`, `nossa-terra.tsx`, `regional-tool.tsx`: títulos públicos solicitados.
+- `tests/js/regional-regressions.test.mjs`, `tests/Feature/SeoIndexingTest.php`: regressões de cálculo, defaults, marca e robots.
+- `executed.md`: relatório DESG-02 limpo e reescrito. `correio.md` já estava alterado antes do trabalho e foi preservado.
+
+## 6. Verificações e limites
+
+Dependências instaladas com `npm ci` e `composer install` conforme os locks, sem atualizar versões. `npm run test:calculators`: **26 aprovados, 0 falhas**, incluindo os 20 anteriores e testes novos; defaults das 17 ferramentas verificados. `APP_LOCALE=pt_BR APP_FALLBACK_LOCALE=pt_BR php artisan test --compact`: **187 testes, 185 aprovados, 2 ignorados, 0 falhas**. `SeoIndexingTest`: 10 aprovados. `npm run types:check`: aprovado após geração do Wayfinder pelo build. Pint (`--test --dirty`): aprovado. `npm run build`: aprovado. `git diff --check` apontou apenas três espaços finais em `correio.md`, já presentes na alteração recebida; os arquivos de código e este relatório não apresentaram erro de whitespace.
+
+A primeira execução PHP sem `APP_LOCALE` teve 1 falha de tradução em `InstitutionalPagesTest`; com o locale pt-BR configurado, a suíte passou. O `phpunit.xml` usa SQLite em memória e não define `APP_LOCALE`, portanto o comando de teste deve fornecê-lo ou o fixture deve ser ajustado em etapa própria. PHPStan ainda apresenta 5 erros pré-existentes em `ImportEditorialArchive.php` e `InstallFeaturesCommand.php`, fora do escopo DESG-02. Nenhum teste visual em dispositivo ou teste na VPS foi executado.
+
+## 7. Riscos, infraestrutura e DESG-03
+
+As alterações locais só terão efeito público após publicação autorizada. O problema de rastreamento requer verificação do `APP_ENV` efetivo, `APP_URL`, cache e configuração Nginx na VPS, seguida de nova consulta externa. Não declarar produção corrigida antes disso. O parser rejeita intencionalmente agrupamento de milhar e notação exponencial; usuários devem informar decimal simples. A mudança de `type=number` para texto mantém a validação no cálculo, mas merece teste manual de teclado e colagem em dispositivos reais. Títulos editoriais seguem dependentes de JavaScript até SSR.
+
+Para DESG-03: implementar SSR/metadados no HTML inicial, validar SEO em páginas reais sem JavaScript, corrigir a configuração de locale isolado do teste e tratar os 5 erros de PHPStan em trabalho próprio. Não houve mudanças em URLs, slugs, conteúdo editorial, banco, identidade visual ou infraestrutura de produção.
+
+## 8. Estado final e diff
+
+Sem commit, push, deploy, migrations ou troca de branch. `git diff --stat` dos arquivos funcionais rastreados (sem `correio.md` e este relatório) mostrou **10 arquivos, 55 inserções e 31 remoções**; há ainda 2 arquivos novos (`page-title.js` e `regional-regressions.test.mjs`). O diff completo inclui o `correio.md` modificado antes da execução e este relatório reescrito.

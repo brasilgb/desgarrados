@@ -1,13 +1,36 @@
+/** Raised while a decimal is still being typed (e.g. "1,"): the UI waits instead of showing a result or an error. */
+export class IncompleteNumberError extends Error {
+    constructor(label) {
+        super(`Termine de digitar ${label.toLocaleLowerCase('pt-BR')} para ver o resultado.`);
+        this.name = 'IncompleteNumberError';
+    }
+}
+
 const number = (values, key, label) => {
-    if (values[key] === '' || values[key] === null || values[key] === undefined) throw new Error(`Informe ${label.toLocaleLowerCase('pt-BR')}.`);
-    const value = Number(values[key]);
+    const raw = values[key];
+    if (raw === null || raw === undefined || (typeof raw === 'string' && raw.trim() === '')) throw new Error(`Informe ${label.toLocaleLowerCase('pt-BR')}.`);
+    const normalized = typeof raw === 'string' ? raw.trim() : raw;
+    // A trailing separator ("1,") is a typing state, not the value 1: never compute a result from it.
+    if (typeof normalized === 'string' && /^(?:\d+)?[.,]$/.test(normalized)) throw new IncompleteNumberError(label);
+    // Accept one decimal separator only; grouping and exponent notation are intentionally ambiguous here.
+    const value = typeof normalized === 'string' && /^(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(normalized)
+        ? Number(normalized.replace(',', '.')) : typeof normalized === 'number' ? normalized : NaN;
     if (!Number.isFinite(value) || value < 0) throw new Error(`${label} precisa ser um número igual ou maior que zero.`);
     return value;
 };
 
-const money = (value) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
-const quantity = (value, unit, digits = 2) => `${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: digits }).format(value)} ${unit}`;
-const quantityWithNoun = (value, singular, plural) => `${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 }).format(value)} ${Math.abs(value - 1) < 0.00001 ? singular : plural}`;
+const finite = (value) => {
+    if (!Number.isFinite(value)) throw new Error('O resultado excede o limite numérico. Revise os valores informados.');
+    return value;
+};
+const whole = (values, key, label) => {
+    const value = number(values, key, label);
+    if (!Number.isSafeInteger(value)) throw new Error(`${label} precisa ser um número inteiro válido.`);
+    return value;
+};
+const money = (value) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(finite(value));
+const quantity = (value, unit, digits = 2) => `${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: digits }).format(finite(value))} ${unit}`;
+const quantityWithNoun = (value, singular, plural) => `${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 }).format(finite(value))} ${Math.abs(value - 1) < 0.00001 ? singular : plural}`;
 
 export function regionalToolResultKind(id) {
     return ['area', 'weight', 'volume'].includes(id) ? 'conversion' : 'estimate';
@@ -38,7 +61,7 @@ export function calculateRegionalTool(id, values) {
     }
     if (id === 'arroba') {
         const weight = number(values, 'weight_kg', 'O peso');
-        const heads = number(values, 'heads', 'O número de animais');
+        const heads = whole(values, 'heads', 'O número de animais');
         const yieldPercent = number(values, 'yield_percent', 'O rendimento');
         const weightUnit = values.weight_unit ?? 'kg';
         if (values.basis === 'live' && weightUnit === 'arroba') throw new Error('Arroba é unidade de carcaça; informe o peso vivo em kg.');
@@ -57,7 +80,7 @@ export function calculateRegionalTool(id, values) {
         if (consumption === 0) throw new Error('O consumo precisa ser maior que zero.');
         const totalDistance = distance * legs;
         const liters = totalDistance / consumption;
-        const tolls = number(values, 'tolls', 'Os pedágios');
+        const tolls = id === 'travel' ? number(values, 'tolls', 'Os pedágios') : 0;
         return { title: id === 'travel' ? 'Estimativa da viagem' : 'Custo de combustível', lines: [quantity(totalDistance, 'km percorridos'), quantity(liters, 'L de combustível'), money(liters * price), ...(id === 'travel' ? [`Pedágios informados: ${money(tolls)}`, `Total estimado: ${money(liters * price + tolls * legs)}`] : [])], note: 'Estimativa calculada com distância, consumo e preço informados. Não considera trânsito, relevo ou variação no preço.' };
     }
     if (id === 'moving') {
@@ -68,7 +91,7 @@ export function calculateRegionalTool(id, values) {
         return { title: 'Estimativa de mudança', lines: [money(distance * volume * rate + fixed), `${quantity(volume, 'm³')} × ${quantity(distance, 'km')} × ${money(rate)} por m³/km + ${money(fixed)} de custos adicionais`], note: 'Simulação matemática com tarifas inseridas por você. Peça orçamento a transportadoras; não inclui seguro, escadas, embalagem ou taxas não informadas.' };
     }
     if (id === 'wool') {
-        const sheep = number(values, 'sheep', 'O número de ovinos');
+        const sheep = whole(values, 'sheep', 'O número de ovinos');
         const fleece = number(values, 'fleece_kg', 'A lã por animal');
         const price = number(values, 'price_per_kg', 'O preço por kg');
         return { title: 'Estimativa de produção de lã', lines: [quantity(sheep * fleece, 'kg de lã no lote'), money(sheep * fleece * price)], note: 'Estimativa bruta baseada na produção e no preço por kg informados. Não considera rendimento de lavagem, classificação, perdas ou custos.' };
@@ -85,17 +108,17 @@ export function calculateRegionalTool(id, values) {
         const feed = number(values, 'feed_kg', 'A ração consumida');
         const live = number(values, 'live_kg', 'O peso vivo produzido');
         const feedPrice = number(values, 'feed_price', 'O preço da ração');
-        const birds = number(values, 'birds', 'O número de aves alojadas');
-        const deaths = number(values, 'deaths', 'As perdas');
+        const birds = whole(values, 'birds', 'O número de aves alojadas');
+        const deaths = whole(values, 'deaths', 'As perdas');
         if (live === 0 || birds === 0) throw new Error('Informe peso produzido e aves alojadas maiores que zero.');
         if (deaths > birds) throw new Error('As perdas não podem exceder as aves alojadas.');
         return { title: 'Indicadores do lote de aves', lines: [quantity(feed / live, 'kg ração/kg produzido'), quantity(feed, 'kg de ração consumida'), money(feed * feedPrice), `${quantity(deaths / birds * 100, '% de mortalidade')} · ${quantity(birds - deaths, 'ave restante', 0)}`], note: 'Indicadores calculados com dados informados.' };
     }
     if (id === 'swine') {
-        const animals = number(values, 'animals', 'O número de suínos');
+        const animals = whole(values, 'animals', 'O número de suínos');
         const initialWeight = number(values, 'initial_weight_kg', 'O peso inicial');
         const finalWeight = number(values, 'final_weight_kg', 'O peso final');
-        const days = number(values, 'days', 'Os dias de alojamento');
+        const days = whole(values, 'days', 'Os dias de alojamento');
         const fcr = number(values, 'fcr', 'A conversão alimentar');
         const feedPrice = number(values, 'feed_price', 'O preço da ração');
         const pigletCost = number(values, 'piglet_cost', 'O custo inicial por animal');
@@ -109,7 +132,7 @@ export function calculateRegionalTool(id, values) {
         return { title: 'Indicadores do lote de suínos', lines: [quantity(gain / days, 'kg/animal/dia de ganho médio'), quantity(feedKg, 'kg de ração estimada'), money(feedCost), `Receita bruta: ${money(revenue)}`, `Margem parcial após ração e compra dos animais: ${money(revenue - feedCost - initialCosts)}`], note: 'Simulação parcial: não inclui mortalidade, medicamentos, mão de obra, energia, transporte, custos financeiros ou rendimento de carcaça. Preços inseridos pelo visitante.' };
     }
     if (id === 'grapes') {
-        const vines = number(values, 'vines', 'O número de parreiras');
+        const vines = whole(values, 'vines', 'O número de parreiras');
         const kilos = number(values, 'kg_per_vine', 'A produção por parreira');
         const price = number(values, 'price_per_kg', 'O preço por kg');
         const production = vines * kilos;
@@ -122,9 +145,9 @@ export function calculateRegionalTool(id, values) {
         return { title: 'Estimativa de sementes', lines: [quantity(hectares * dose, 'kg de sementes'), money(hectares * dose * price)], note: 'Use a dose técnica recomendada para a cultura, cultivar, lote e região. Este simulador não define recomendação agronômica.' };
     }
     if (id === 'milk') {
-        const animals = number(values, 'animals', 'Os animais em lactação');
+        const animals = whole(values, 'animals', 'Os animais em lactação');
         const litersPerAnimalDay = number(values, 'liters_per_animal_day', 'A produção diária por animal');
-        const days = number(values, 'days', 'Os dias do período');
+        const days = whole(values, 'days', 'Os dias do período');
         const price = number(values, 'price_per_liter', 'O preço por litro');
         const variableCost = number(values, 'variable_cost', 'Os custos variáveis');
         if (animals === 0 || days === 0) throw new Error('Informe animais e dias maiores que zero.');
@@ -133,16 +156,16 @@ export function calculateRegionalTool(id, values) {
         return { title: 'Produção leiteira estimada', lines: [quantity(liters, 'L no período'), `Receita bruta: ${money(revenue)}`, `Margem parcial após custos variáveis informados: ${money(revenue - variableCost)}`], note: 'A margem desconta somente os custos variáveis informados. Não representa lucro líquido e não inclui custos não lançados, perdas ou mudanças de qualidade.' };
     }
     if (id === 'feed') {
-        const animals = number(values, 'animals', 'Os animais no lote');
+        const animals = whole(values, 'animals', 'Os animais no lote');
         const daily = number(values, 'feed_per_animal_day', 'A ração diária por animal');
-        const days = number(values, 'days', 'Os dias do período');
+        const days = whole(values, 'days', 'Os dias do período');
         const price = number(values, 'price_per_kg', 'O preço por kg');
         if (animals === 0 || days === 0) throw new Error('Informe animais e dias maiores que zero.');
         const feedKg = animals * daily * days;
         return { title: 'Consumo de ração estimado', lines: [quantity(feedKg, 'kg no lote'), quantity(feedKg / 1000, 't no lote'), `Custo estimado: ${money(feedKg * price)}`], note: 'Consumo e custo calculados com a quantidade diária e o preço informados. A dose não é recomendação nutricional.' };
     }
     if (id === 'orchard') {
-        const trees = number(values, 'trees', 'As plantas produtivas');
+        const trees = whole(values, 'trees', 'As plantas produtivas');
         const perTree = number(values, 'kg_per_tree', 'A produção por planta');
         const price = number(values, 'price_per_kg', 'O preço por kg');
         const variableCost = number(values, 'variable_cost', 'Os custos variáveis');
@@ -153,7 +176,7 @@ export function calculateRegionalTool(id, values) {
         return { title: `Estimativa de ${fruit}`, lines: [quantity(production, 'kg'), `Receita bruta: ${money(revenue)}`, `Margem parcial após custos variáveis informados: ${money(revenue - variableCost)}`], note: 'Produção depende de cultivar, idade, clima, manejo e classificação. A margem desconta apenas custos variáveis informados; não é lucro líquido.' };
     }
     if (id === 'honey') {
-        const hives = number(values, 'hives', 'As colmeias produtivas');
+        const hives = whole(values, 'hives', 'As colmeias produtivas');
         const perHive = number(values, 'kg_per_hive', 'A produção por colmeia');
         const price = number(values, 'price_per_kg', 'O preço por kg');
         const variableCost = number(values, 'variable_cost', 'Os custos variáveis');

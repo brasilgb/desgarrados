@@ -19,6 +19,8 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <server name="APP_LOCALE" value="pt_BR" force="true"/>
+        <server name="APP_FALLBACK_LOCALE" value="pt_BR" force="true"/>
         <env name="APP_KEY" value="base64:ZGVzZ2FycmFkb3MtdGVzdC1rZXkhISEhISEhISEhISE="/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>

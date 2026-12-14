@@ -42,7 +42,7 @@ export default function NossaTerra() {
     }
 
     return <>
-        <PortalSeo title="Nossa Terra · Central Campeira" description="Calculadoras, conversores e saberes regionais para quem vive e trabalha no campo no Rio Grande do Sul, Santa Catarina e Paraná." />
+        <PortalSeo title="Nossa Terra — Ferramentas e Calculadoras Rurais" description="Calculadoras, conversores e saberes regionais para quem vive e trabalha no campo no Rio Grande do Sul, Santa Catarina e Paraná." />
         <PortalPageHero
             image="nossa-terra"
             icon={MapPinned}

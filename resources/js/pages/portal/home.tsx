@@ -28,7 +28,7 @@ export default function Home({ featured, publications, photographicMemories, not
     }
 
     return <>
-        <PortalSeo title="Memórias que seguem junto" description={portalSettings?.portal_description} path="/" noindex={Boolean(query)} />
+        <PortalSeo title="Desgarrados | Cultura, histórias e tradições do Sul" description={portalSettings?.portal_description} path="/" noindex={Boolean(query)} />
         {/* The hero <img fetchPriority="high"> already makes React emit the image preload. */}
         <JsonLd id="website" schema={{ '@type': 'WebSite', name: siteName, url: `${appUrl ?? ''}/`, inLanguage: 'pt-BR', description: portalSettings?.portal_description }} />
         {controller && <JsonLd id="controller" schema={{ '@type': 'Person', name: controller.name, url: `${appUrl ?? ''}/`, email: controller.email }} />}

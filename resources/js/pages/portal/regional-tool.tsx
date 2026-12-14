@@ -20,7 +20,7 @@ export default function RegionalToolPage({ toolId, enabledTools, toolTitles }: P
     const url = `${appUrl ?? ''}${toolPath(toolId)}`;
 
     return <>
-        <PortalSeo title={`${tool.title} · Calculadora da Central Campeira`} description={`${tool.description} Calculadora gratuita, sem cadastro e sem guardar seus dados.`} />
+        <PortalSeo title={tool.id === 'travel' ? 'Calculadora de Custo de Viagem' : `${tool.title} · Calculadora da Central Campeira`} description={`${tool.description} Calculadora gratuita, sem cadastro e sem guardar seus dados.`} />
         <JsonLd id="tool" schema={{ '@type': 'WebApplication', name: tool.title, url, description: `${tool.description} ${tool.about[0]}`, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Qualquer navegador', inLanguage: 'pt-BR', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' } }} />
         <PortalPageHero image="nossa-terra" icon={tool.icon} eyebrow={`Central Campeira · ${tool.category}`} title={tool.title} intro={tool.description} width="medium" />
         <PortalBreadcrumb items={[{ label: 'Portal', href: '/' }, { label: 'Nossa Terra', href: '/nossa-terra' }, { label: tool.title }]} />

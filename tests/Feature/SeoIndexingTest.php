@@ -97,13 +97,25 @@ class SeoIndexingTest extends TestCase
     public function test_robots_in_production_points_to_the_sitemap_and_hides_private_areas(): void
     {
         $this->app->detectEnvironment(fn () => 'production');
+        config(['app.url' => 'https://desgarrados.com.br']);
 
         $content = $this->get('/robots.txt')->assertOk()->getContent();
 
         $this->assertStringContainsString('Disallow: /admin', $content);
+        $this->assertStringContainsString('Disallow: /settings', $content);
+        $this->assertStringContainsString('Disallow: /busca/', $content);
+        $this->assertStringContainsString('Sitemap: https://desgarrados.com.br/sitemap.xml', $content);
         $this->assertStringContainsString('Sitemap: '.rtrim(config('app.url'), '/').'/sitemap.xml', $content);
         $this->assertStringNotContainsString("Disallow: /\n", $content);
         $this->assertFileDoesNotExist(public_path('robots.txt'), 'A static robots.txt would shadow the dynamic one.');
+    }
+
+    public function test_robots_does_not_allow_crawling_from_the_request_host(): void
+    {
+        $this->app->detectEnvironment(fn () => 'staging');
+        $this->get('https://desgarrados.com.br/robots.txt')
+            ->assertOk()
+            ->assertSeeText("User-agent: *\nDisallow: /", false);
     }
 
     public function test_private_areas_internal_search_and_filters_are_not_indexed(): void

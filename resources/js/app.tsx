@@ -4,11 +4,10 @@ import { initializeTheme } from '@/hooks/use-appearance';
 import AuthLayout from '@/layouts/auth-layout';
 import AdminLayout from '@/layouts/admin-layout';
 import PublicLayout from '@/layouts/public-layout';
-
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+import { pageTitle } from '@/lib/page-title';
 
 createInertiaApp({
-    title: (title) => (title ? `${title} - ${appName}` : appName),
+    title: (title) => pageTitle(title),
     layout: (name) => {
         switch (true) {
             case name.startsWith('portal/'):
