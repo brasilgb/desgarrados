@@ -34,6 +34,8 @@ export type ClientMessage =
     /** First message of every connection: a single-use ticket from the portal, or the key of the last session. */
     | { type: 'auth'; version: number; ticket: string }
     | { type: 'auth'; version: number; resume: string }
+    /** First message of a page that only looks at the hall. The pass counts a player account as present. */
+    | { type: 'lobby'; version: number; pass: string | null }
     | { type: 'ready'; ready: boolean }
     | { type: 'action'; matchId: string; actionId: string; expectedSeq: number; action: unknown }
     | { type: 'forfeit'; matchId: string }
@@ -79,12 +81,40 @@ export type RoomSnapshot = {
     format: MatchFormat;
     rules: { id: string; version: string };
     config: unknown;
+    /** A table of the hall, where a visitor who does not get ready loses the seat. */
+    public: boolean;
+    /** Until when both must be ready, in server time; only at public tables with both seats taken. */
+    readyBy: number | null;
     match: { id: string; number: number; status: MatchStatus; endReason: EndReason | null; winner: Seat | null; score: readonly number[] | null };
     players: RoomPlayer[];
     /** Whose time is running and until when, in server time. `between` is the pause between hands. */
     clock: { seats: readonly Seat[]; deadline: number; kind: 'turn' | 'between'; /** Whole length of this clock, in milliseconds, to draw how much is left. */ total?: number } | null;
     /** The service has a failure: clocks are stopped and actions wait. */
     paused: boolean;
+};
+
+/** A public table as anyone sees it in the hall. Nothing from inside the match, nor who the visitor is. */
+export type LobbyTable = {
+    room: string;
+    game: string;
+    host: string;
+    config: unknown;
+    /** `starting`: both seats are taken and the match is about to begin. */
+    status: 'waiting' | 'starting' | 'playing' | 'ended';
+    /** Since when it is in this state (waiting and starting: since it was opened), in server time. */
+    since: number;
+};
+
+export type LobbySnapshot = {
+    /** False when the administration closed the hall. */
+    open: boolean;
+    /** The portal does not answer: the list may be old. */
+    stale: boolean;
+    /** Player accounts in the hall or at a public table right now. */
+    players: number;
+    /** All public matches being played, even the ones that do not fit in the list. */
+    playing: number;
+    tables: LobbyTable[];
 };
 
 export type NoticeCode = 'disabled' | 'expired' | 'closed' | 'player_removed';
@@ -97,6 +127,7 @@ export type ServerMessage<View extends PlayerView = PlayerView, Event extends Ga
     | { type: 'expression'; seat: Seat; id: ExpressionId }
     /** A request that could not be done (start or rematch). */
     | { type: 'notice'; code: NoticeCode }
+    | ({ type: 'lobby'; now: number } & LobbySnapshot)
     | { type: 'heartbeat'; now: number };
 
 /** How often the server sends `heartbeat`; a client that hears nothing for three of them reconnects. */
@@ -113,6 +144,8 @@ export const CLOSE = {
     tooFast: 4008,
     /** The room no longer exists. */
     closed: 4010,
+    /** The seat of this visitor was freed before the match started. */
+    released: 4011,
     /** Temporary problem: try again. */
     unavailable: 4013,
 } as const;

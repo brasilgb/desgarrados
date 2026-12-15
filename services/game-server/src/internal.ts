@@ -5,7 +5,7 @@ import { isSigned } from './signature.ts';
 
 const MAX_BODY = 64 * 1024;
 
-export function internalServer(options: { secret: string; ready: () => boolean; stats: () => object; refresh: (rooms: string[]) => void }): Server {
+export function internalServer(options: { secret: string; ready: () => boolean; stats: () => object; openTables: () => string[]; refresh: (rooms: string[], lobby: boolean) => void }): Server {
     return createServer((request, response) => {
         const answer = (status: number, data: object) => { response.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(data)); };
         const { method = 'GET', url = '/' } = request;
@@ -21,10 +21,11 @@ export function internalServer(options: { secret: string; ready: () => boolean; 
         request.on('end', () => {
             if (!isSigned(options.secret, request.headers, method, url, body)) return answer(404, {});
             if (method === 'GET' && url === '/internal/stats') return answer(200, options.stats());
+            if (method === 'GET' && url === '/internal/lobby') return answer(200, { tables: options.openTables() });
             if (method === 'POST' && url === '/internal/refresh') {
-                let rooms: string[];
-                try { rooms = z.object({ rooms: z.array(z.uuid()).max(500) }).parse(JSON.parse(body)).rooms; } catch { return answer(422, {}); }
-                options.refresh(rooms);
+                let notice: { rooms: string[]; lobby: boolean };
+                try { notice = z.object({ rooms: z.array(z.uuid()).max(500), lobby: z.boolean().default(false) }).parse(JSON.parse(body)); } catch { return answer(422, {}); }
+                options.refresh(notice.rooms, notice.lobby);
                 return answer(202, { ok: true });
             }
             answer(404, {});

@@ -1,9 +1,10 @@
 /*
  * Simulated players: two per table, thinking 0.5 to 2 s, far faster than people. Besides playing, they
  * repeat actions, send stale ones, talk and lose the connection, so the numbers include the rough edges.
+ * One more person per table only watches the hall, where half of the tables are.
  *   node loadtest/client.ts <seconds>      reads /out/rooms.json and talks to run.sh through files in /out
  */
-import { randomBytes } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { monitorEventLoopDelay } from 'node:perf_hooks';
 import { WebSocket } from 'ws';
@@ -215,6 +216,39 @@ class Player {
     }
 }
 
+/** Someone with the hall open: receives the list whenever it changes. */
+const hall = { messages: 0, bytes: 0, largest: 0, closed: 0, stale_seen: 0 };
+class Viewer {
+    online = false;
+    last: Extract<ServerMessage, { type: 'lobby' }> | null = null;
+    private readonly pass: string;
+    constructor() {
+        const payload = `${randomBytes(16).toString('hex')}.${Math.floor(Date.now() / 1000) + 3600}`;
+        this.pass = `${payload}.${createHmac('sha256', process.env.GAMES_INTERNAL_SECRET!).update(`lobby-pass\n${payload}`).digest('hex')}`;
+    }
+    connect() {
+        if (stopping) return;
+        const socket = new WebSocket(SERVER, { origin: 'http://bench', perMessageDeflate: false });
+        socket.on('open', () => socket.send(JSON.stringify({ type: 'lobby', version: PROTOCOL_VERSION, pass: this.pass } satisfies ClientMessage)));
+        socket.on('error', () => undefined);
+        socket.on('message', data => {
+            const text = String(data);
+            const message = JSON.parse(text) as ServerMessage;
+            if (message.type !== 'lobby') return;
+            this.online = true;
+            this.last = message;
+            if (message.stale) hall.stale_seen += 1;
+            if (measuring) { hall.messages += 1; hall.bytes += text.length; hall.largest = Math.max(hall.largest, text.length); }
+        });
+        socket.on('close', () => {
+            this.online = false;
+            if (!stopping) hall.closed += 1;
+            setTimeout(() => this.connect(), 500 + Math.random() * 2000);
+        });
+    }
+}
+const viewers = rooms.map(() => new Viewer());
+
 const players = rooms.flatMap(id => {
     const pair = [new Player(id, 0), new Player(id, 1)];
     pair[0].rival = pair[1];
@@ -225,6 +259,7 @@ for (const player of players) {
     void player.connect();
     await sleep(15);
 }
+for (const viewer of viewers) { viewer.connect(); await sleep(5); }
 for (const limit = Date.now() + 60_000; players.some(player => player.room?.match.status !== 'playing'); await sleep(100)) {
     if (Date.now() > limit) throw new Error('Nem todas as mesas começaram.');
 }
@@ -242,7 +277,7 @@ measuring = false;
 clearInterval(drops);
 const used = process.cpuUsage(cpu);
 const normal = {
-    seconds: Math.round((performance.now() - began) / 1000), connections: players.filter(player => player.online).length, ...counts,
+    seconds: Math.round((performance.now() - began) / 1000), connections: players.filter(player => player.online).length, viewers: viewers.filter(viewer => viewer.online).length, hall: { ...hall, per_viewer: Math.round(hall.messages / viewers.length * 10) / 10, players: viewers[0]?.last?.players, playing: viewers[0]?.last?.playing }, ...counts,
     ack_ms: summary(ack), opponent_ms: summary(seen), back_ms: summary(back),
     client_cpu_percent: Math.round((used.user + used.system) / 10 / (performance.now() - began)), client_loop_p99_ms: Math.round(loop.percentile(99) / 1e5) / 10,
 };
@@ -252,7 +287,7 @@ writeFileSync('/out/measured', '');
 back = [];
 while (!existsSync('/out/release')) await sleep(200);
 await sleep(8000);
-const failures = { still_away: players.filter(player => !player.online).length, back_ms: summary(back) };
+const failures = { viewers_away: viewers.filter(viewer => !viewer.online || viewer.last?.stale).length, hall_players: viewers[0]?.last?.players, hall_playing: viewers[0]?.last?.playing, still_away: players.filter(player => !player.online).length, back_ms: summary(back) };
 stopping = true;
 await sleep(3000);
 

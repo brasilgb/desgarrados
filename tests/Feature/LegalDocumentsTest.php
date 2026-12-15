@@ -87,4 +87,11 @@ class LegalDocumentsTest extends TestCase
         $this->assertStringContainsString('criança ou adolescente', $body);
         $this->assertStringContainsString('não recebe áudio ou vídeo', $body);
     }
+
+    public function test_the_section_about_online_tables_waits_for_the_legal_approval(): void
+    {
+        $this->get('/politica-de-privacidade')->assertInertia(fn ($page) => $page->where('onlineTables', false));
+        config(['legal.online_tables_approved' => true]);
+        $this->get('/politica-de-privacidade')->assertInertia(fn ($page) => $page->where('onlineTables', true));
+    }
 }

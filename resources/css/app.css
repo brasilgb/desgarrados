@@ -9,6 +9,8 @@
 @custom-variant dark (&:is(.dark *));
 /* Little height (small phones, notebooks of 768 px): card tables shrink so table, hand and actions fit together. */
 @custom-variant short (@media (max-height: 820px));
+/* The smallest phones held upright (320×568, or an iPhone SE with the bars of the browser): cards a little smaller, so every action is on the screen. */
+@custom-variant tiny (@media (orientation: portrait) and (max-height: 660px));
 /* Phones held sideways (declared after `short`, so it wins when both match): little height, so card tables switch to two columns. */
 @custom-variant landscape-short (@media (orientation: landscape) and (max-height: 500px));
 

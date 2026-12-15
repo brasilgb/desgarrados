@@ -7,12 +7,16 @@ namespace App\Http\Controllers\Games;
 use App\Actions\Games\CreateGameRoom;
 use App\Actions\Games\EndGameMatch;
 use App\Actions\Games\IssueConnectionTicket;
+use App\Actions\Games\ReleaseSeat;
 use App\Enums\GameEndReason;
 use App\Enums\GameMatchStatus;
+use App\Enums\GameRoomVisibility;
+use App\Enums\PlayerReportReason;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Games\StoreGameRoomRequest;
 use App\Models\GameMatchPlayer;
 use App\Models\GameRoom;
+use App\Models\User;
 use App\Support\Games\GameCatalog;
 use App\Support\Games\GameParticipant;
 use App\Support\Games\Multiplayer;
@@ -22,7 +26,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** Private online tables: opening one, the page of the table and the ticket of each connection. */
+/** Online tables, private or of the hall: opening one, the page of the table and the ticket of each connection. */
 class GameRoomController extends Controller
 {
     public function __construct(private readonly Multiplayer $multiplayer) {}
@@ -36,14 +40,22 @@ class GameRoomController extends Controller
 
         return Inertia::render('portal/games/create-room', [
             'status' => $this->multiplayer->status(),
-            'access' => match (true) {
-                $user?->can('create', GameRoom::class) ?? false => 'allowed',
-                $user === null => 'guest',
-                $user->isPlayer() && ! $user->hasVerifiedEmail() => 'unverified',
-                default => 'not_player',
-            },
+            'lobbyOpen' => $this->multiplayer->lobbyEnabled(),
+            'access' => self::access($user),
+            'adultDeclared' => $user?->playerProfile?->adult_declared_at !== null,
             'inviteMinutes' => config('games.invite_minutes'),
         ]);
+    }
+
+    /** @return 'allowed'|'guest'|'unverified'|'not_player' */
+    public static function access(?User $user): string
+    {
+        return match (true) {
+            $user?->can('create', GameRoom::class) ?? false => 'allowed',
+            $user === null => 'guest',
+            $user->isPlayer() && ! $user->hasVerifiedEmail() => 'unverified',
+            default => 'not_player',
+        };
     }
 
     public function store(StoreGameRoomRequest $request, CreateGameRoom $create): RedirectResponse
@@ -51,8 +63,14 @@ class GameRoomController extends Controller
         if ($this->multiplayer->status() !== 'available') {
             return back()->with('error', 'As mesas online estão indisponíveis agora. Tente de novo mais tarde.');
         }
+        $public = $request->visibility() === GameRoomVisibility::Public;
+        if ($public && ! $this->multiplayer->lobbyEnabled()) {
+            return back()->with('error', 'O salão está fechado no momento. Você ainda pode abrir uma mesa privada.');
+        }
         $data = $request->validated();
-        $room = $create->handle($request->user()->playerProfile, $data['game'], GameCatalog::config($data['game'], $data));
+        $player = $request->user()->playerProfile;
+        $player->declareAdult();
+        $room = $create->handle($player, $data['game'], GameCatalog::config($data['game'], $data), $request->visibility());
 
         return to_route('games.rooms.show', $room);
     }
@@ -68,6 +86,7 @@ class GameRoomController extends Controller
                 'game' => $room->game,
                 'gameName' => GameCatalog::name($room->game),
                 'config' => $room->config,
+                'public' => $room->isPublic(),
                 'status' => $match->status->value,
                 'expiresAt' => $room->expires_at->toIso8601String(),
                 'invite' => $seat->seat === 0 && $match->status === GameMatchStatus::Waiting && $room->inviteIsOpen() && $room->invite_code !== null
@@ -75,6 +94,7 @@ class GameRoomController extends Controller
                     : null,
             ],
             'seat' => $seat->seat,
+            'reportReasons' => PlayerReportReason::options(),
         ]);
     }
 
@@ -89,16 +109,26 @@ class GameRoomController extends Controller
         return response()->json(['ticket' => $issue->handle($seat), 'url' => $this->multiplayer->publicUrl()])->header('Cache-Control', 'no-store');
     }
 
-    /** Before the match starts, either player may give the table up. */
-    public function cancel(Request $request, GameRoom $room, EndGameMatch $end): RedirectResponse
+    /**
+     * Before the match starts, either player may give the table up. The visitor of a public one only frees
+     * the seat, and the host goes on waiting.
+     */
+    public function cancel(Request $request, GameRoom $room, EndGameMatch $end, ReleaseSeat $release): RedirectResponse
     {
-        $this->seat($request, $room);
+        $seat = $this->seat($request, $room);
         if ($room->currentMatch->status !== GameMatchStatus::Waiting) {
             return back()->with('error', 'A partida já começou. Para sair, use “Abandonar partida”.');
         }
-        $end->handle($room->currentMatch, GameEndReason::Cancelled);
+        if ($room->isPublic() && $seat->seat !== 0) {
+            return $release->handle($room, $seat->key())
+                ? to_route('games.lobby')->with('success', 'Você saiu da mesa.')
+                : back()->with('error', 'A partida já começou. Para sair, use “Abandonar partida”.');
+        }
+        if (! $end->handle($room->currentMatch, GameEndReason::Cancelled, onlyWaiting: true)) {
+            return back()->with('error', 'A mesa mudou enquanto você saía. Confira a situação dela.');
+        }
 
-        return redirect('/jogos/truco-gaucho')->with('success', 'Mesa cancelada.');
+        return redirect($room->isPublic() ? route('games.lobby') : '/jogos/truco-gaucho')->with('success', 'Mesa cancelada.');
     }
 
     /** A table exists only for who sits at it. */

@@ -50,7 +50,7 @@ class OnlineGamesTest extends TestCase
 
     private function player(string $nickname, array $user = []): User
     {
-        return User::factory()->player(['nickname' => $nickname])->create($user);
+        return User::factory()->player(['nickname' => $nickname, 'adult_declared_at' => now()])->create($user);
     }
 
     private function openRoom(User $host, array $config = []): GameRoom
@@ -158,7 +158,7 @@ class OnlineGamesTest extends TestCase
         foreach (['', 'ab', 'admin', 'dono.da.mesa', '<b>oi</b>'] as $nickname) {
             $this->post("/jogos/convite/{$code}", ['nickname' => $nickname])->assertSessionHasErrors('nickname');
         }
-        $response = $this->post("/jogos/convite/{$code}", ['nickname' => 'tio.do.mate'])->assertRedirect("/jogos/mesas/{$room->uuid}");
+        $response = $this->post("/jogos/convite/{$code}", ['nickname' => 'tio.do.mate', 'adult' => true])->assertRedirect("/jogos/mesas/{$room->uuid}");
         $cookie = $response->getCookie(GameParticipant::COOKIE);
         $this->assertTrue($cookie->isHttpOnly());
         $this->assertSame('lax', $cookie->getSameSite());
@@ -403,7 +403,7 @@ class OnlineGamesTest extends TestCase
 
         $this->actingAs($editor)->get('/admin/mesas')->assertForbidden();
         $this->actingAs($admin)->get('/admin/mesas')->assertOk()->assertInertia(fn ($page) => $page->component('admin/games/index')
-            ->where('counts', ['waiting' => 1, 'playing' => 1, 'finished' => 0, 'abandoned' => 0])
+            ->where('counts', ['waiting_public' => 0, 'waiting_private' => 1, 'playing_public' => 0, 'playing_private' => 1, 'finished' => 0, 'abandoned' => 0])
             ->where('server.connections', 3)->has('matches.data', 2)->missing('matches.data.0.entries'));
         $this->get('/admin/mesas?q=visit')->assertInertia(fn ($page) => $page->has('matches.data', 1)->where('matches.data.0.room', $room->uuid));
         $this->get('/admin/mesas?status=waiting')->assertInertia(fn ($page) => $page->has('matches.data', 1));

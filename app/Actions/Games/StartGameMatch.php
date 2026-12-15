@@ -67,7 +67,7 @@ final class StartGameMatch
 
             $match = $room->matches()->create(['number' => $previous->number + 1] + $this->playing($start));
             foreach ($previous->players as $player) {
-                $match->players()->create($player->only(['seat', 'player_profile_id', 'guest_hash', 'is_guest', 'nickname']));
+                $match->players()->create($player->only(['seat', 'player_profile_id', 'guest_hash', 'is_guest', 'nickname', 'adult_declared_at']));
             }
 
             return null;

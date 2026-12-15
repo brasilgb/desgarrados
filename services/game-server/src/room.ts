@@ -28,7 +28,7 @@ export interface Connection {
     close(code: number): void;
 }
 
-export type RoomTimes = { actionMs: number; betweenMs: number; reconnectMs: number; recoveryMs: number; maxConsecutiveTimeouts: number; maxTimeouts: number };
+export type RoomTimes = { actionMs: number; betweenMs: number; reconnectMs: number; readyMs: number; recoveryMs: number; maxConsecutiveTimeouts: number; maxTimeouts: number };
 
 export type RoomContext = {
     portal: Portal;
@@ -39,11 +39,14 @@ export type RoomContext = {
     paused: () => boolean;
     /** Asks Laravel right now, before any decision that costs a player something. */
     confirmPortal: () => Promise<boolean>;
+    /** Something the hall shows may have changed: who is there or, with `tables`, the tables themselves. */
+    changed: (room: Room, tables: boolean) => void;
     count: (name: 'accepted' | 'duplicate' | 'timeouts' | 'matches' | `rejected_${string}` | `ended_${string}`) => void;
 };
 
 type Player = {
     seat: Seat;
+    key: string;
     nickname: string;
     kind: 'player' | 'guest';
     connection: Connection | null;
@@ -70,6 +73,7 @@ export class Room {
     private timer: NodeJS.Timeout | null = null;
     private queue: Promise<void> = Promise.resolve();
     private disposed = false;
+    private readyBy: number | null = null;
     /** When the last connection left a room with nothing being played. */
     idleSince: number | null = Date.now();
 
@@ -83,6 +87,9 @@ export class Room {
 
     get matchId(): string { return this.match.id; }
     get status(): Match['status'] { return this.match.status; }
+    get isPublic(): boolean { return this.data.visibility === 'public'; }
+    /** Who is connected and who is ready, by seat. */
+    get present(): { seat: Seat; key: string; ready: boolean }[] { return this.players.filter(player => player.connection).map(({ seat, key, ready }) => ({ seat, key, ready })); }
     get connections(): number { return this.players.filter(player => player.connection).length; }
 
     /* ---------- Loading ---------- */
@@ -92,11 +99,12 @@ export class Room {
         const sameMatch = this.match.id === data.match.id;
         this.data = data;
         this.match = { ...data.match, entries: [], seed: null };
-        this.players = data.players.map(({ seat, nickname, kind }) => {
+        this.release(data);
+        this.players = data.players.map(({ seat, key, nickname, kind }) => {
             const current = this.players.find(player => player.seat === seat);
             const moves = data.match.entries.filter(entry => entry.seat === seat && !isPause(entry.action));
             return {
-                seat, nickname, kind, connection: current?.connection ?? null, seen: current?.seen ?? 0,
+                seat, key, nickname, kind, connection: current?.connection ?? null, seen: current?.seen ?? 0,
                 ready: sameMatch ? current?.ready ?? false : false, wantsRematch: false, returnBy: current?.returnBy ?? null,
                 missed: { row: moves.length - 1 - moves.findLastIndex(entry => !entry.automatic), total: moves.filter(entry => entry.automatic).length },
                 lastExpression: current?.lastExpression ?? 0,
@@ -130,7 +138,10 @@ export class Room {
 
     /* ---------- Connections ---------- */
 
-    has(seat: Seat): boolean { return this.players.some(player => player.seat === seat); }
+    has(seat: Seat, key: string): boolean { return this.players.some(player => player.seat === seat && player.key === key); }
+
+    /** Whether these are the people this room knows. */
+    seats(data: RoomData): boolean { return data.players.length === this.players.length && data.players.every(({ seat, key }) => this.has(seat, key)); }
 
     attach(seat: Seat, connection: Connection, resume: string | null) {
         const player = this.player(seat);
@@ -145,6 +156,7 @@ export class Room {
         this.arm();
         this.broadcast();
         this.saveClock();
+        this.context.changed(this, false);
     }
 
     detach(seat: Seat, connection: Connection) {
@@ -158,6 +170,7 @@ export class Room {
         this.arm();
         this.broadcast();
         this.saveClock();
+        this.context.changed(this, false);
     }
 
     /** A message of an authenticated seat. */
@@ -275,6 +288,7 @@ export class Room {
         this.startClock(now);
         this.saveClock();
         this.broadcast();
+        this.context.changed(this, true);
     }
 
     /** Ends the match outside the rules of the game. */
@@ -292,6 +306,7 @@ export class Room {
         this.stopClock();
         this.context.count(`ended_${reason}`);
         this.context.log('info', 'match_ended', { room: this.id, match: this.match.id, reason });
+        this.context.changed(this, true);
     }
 
     /** The database does not agree with what is in memory: the database is right. */
@@ -332,18 +347,41 @@ export class Room {
             this.seatPlayers(data);
         }
         this.broadcast();
+        this.context.changed(this, false);
         if (data.closed) this.close();
     }
 
-    /** New people at the table, with nothing else changed. */
-    seatPlayers(data: RoomData) {
-        if (data.match.id !== this.match.id || data.players.length === this.players.length) return;
-        for (const { seat, nickname, kind } of data.players) {
-            if (this.has(seat)) continue;
-            this.players.push({ seat, nickname, kind, connection: null, seen: 0, ready: false, wantsRematch: false, returnBy: null, missed: { row: 0, total: 0 }, lastExpression: 0 });
+    /** Who is no longer at the table goes away: the connection belongs to the person, not to the seat. */
+    private release(data: RoomData) {
+        const gone = this.players.filter(player => !data.players.some(({ seat, key }) => seat === player.seat && key === player.key));
+        if (gone.length === 0) return;
+        this.players = this.players.filter(player => !gone.includes(player));
+        this.readyBy = null;
+        // Being ready was for the person who left.
+        for (const player of this.players) player.ready = false;
+        for (const player of gone) player.connection?.close(CLOSE.released);
+    }
+
+    /** People who arrived, left or changed their nickname, with nothing else changed. */
+    private seatPlayers(data: RoomData) {
+        this.release(data);
+        for (const { seat, key, nickname, kind } of data.players) {
+            const current = this.players.find(player => player.seat === seat);
+            if (current) {
+                current.nickname = nickname;
+                continue;
+            }
+            this.players.push({ seat, key, nickname, kind, connection: null, seen: 0, ready: false, wantsRematch: false, returnBy: null, missed: { row: 0, total: 0 }, lastExpression: 0 });
         }
         this.players.sort((a, b) => a.seat - b.seat);
         this.data = { ...this.data, players: data.players };
+    }
+
+    /** The hall gives both a time to get ready. */
+    waitReady(until: number | null) {
+        if (this.readyBy === until || this.match.status !== 'waiting') return;
+        this.readyBy = until;
+        this.broadcast();
     }
 
     /* ---------- Clocks ---------- */
@@ -430,6 +468,7 @@ export class Room {
         const { id, number, status, end_reason, winner, score } = this.match;
         return {
             room: this.id, game: this.data.game, format: this.data.format, rules: this.data.rules, config: this.data.config,
+            public: this.isPublic, readyBy: status === 'waiting' ? this.readyBy : null,
             match: { id, number, status, endReason: end_reason, winner, score },
             players: this.players.map(player => ({
                 seat: player.seat, nickname: player.nickname, kind: player.kind, online: player.connection !== null,

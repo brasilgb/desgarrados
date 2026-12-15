@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\GameRoomVisibility;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -13,17 +14,18 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
- * A private table: the rules and the invite. What happens in it belongs to its matches.
+ * An online table: the rules and who may sit. Private ones have an invite; public ones are listed in the hall. What happens in it belongs to its matches.
  *
  * @property int $id
  * @property string $uuid
  * @property string $game
  * @property string $format
+ * @property GameRoomVisibility $visibility
  * @property string $rules_id
  * @property string $rules_version
  * @property array<string, mixed> $config
  * @property int|null $created_by
- * @property string $invite_hash
+ * @property string|null $invite_hash
  * @property string|null $invite_code
  * @property CarbonInterface|null $invite_used_at
  * @property CarbonInterface $expires_at
@@ -35,14 +37,17 @@ class GameRoom extends Model
 {
     use HasUuids;
 
-    protected $fillable = ['game', 'format', 'rules_id', 'rules_version', 'config', 'created_by', 'invite_hash', 'invite_code', 'invite_used_at', 'expires_at', 'closed_at'];
+    protected $fillable = ['game', 'format', 'visibility', 'rules_id', 'rules_version', 'config', 'created_by', 'invite_hash', 'invite_code', 'invite_used_at', 'expires_at', 'closed_at'];
 
     protected $hidden = ['invite_hash', 'invite_code'];
+
+    protected $attributes = ['visibility' => 'private'];
 
     protected function casts(): array
     {
         return [
             'config' => 'array',
+            'visibility' => GameRoomVisibility::class,
             'invite_code' => 'encrypted',
             'invite_used_at' => 'datetime',
             'expires_at' => 'datetime',
@@ -79,8 +84,13 @@ class GameRoom extends Model
         return $this->belongsTo(PlayerProfile::class, 'created_by');
     }
 
+    public function isPublic(): bool
+    {
+        return $this->visibility === GameRoomVisibility::Public;
+    }
+
     public function inviteIsOpen(): bool
     {
-        return $this->closed_at === null && $this->invite_used_at === null && $this->expires_at->isFuture();
+        return ! $this->isPublic() && $this->closed_at === null && $this->invite_used_at === null && $this->expires_at->isFuture();
     }
 }

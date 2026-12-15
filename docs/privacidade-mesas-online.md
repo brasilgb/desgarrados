@@ -1,6 +1,6 @@
 # Mesas online: privacidade e menores de idade (proposta)
 
-Status: **proposta da DESG-11, sem efeito**. Os textos publicados (`legal-document.tsx`) não foram alterados. Precisa de decisão do responsável pelo portal e de revisão jurídica antes de abrir as mesas ao público.
+Status: **preparado na DESG-12, aguardando aprovação jurídica**. O texto publicado não mudou. A seção nova está pronta no código e só aparece com `LEGAL_ONLINE_TABLES_APPROVED=true`. Não abra as mesas ao público antes dessa aprovação.
 
 ## 1. O que a aplicação guarda hoje
 
@@ -10,40 +10,41 @@ Status: **proposta da DESG-11, sem efeito**. Os textos publicados (`legal-docume
 | Cada jogada, com horário | MySQL | 30 dias depois do fim | Ninguém pelo portal; só quem acessa o banco |
 | Semente das cartas, cifrada | MySQL | 30 dias depois do fim | Ninguém |
 | Totais por jogador com conta: partidas, vitórias, abandonos e tentos | MySQL | Enquanto a conta existir | Só o próprio jogador, em `/clube/perfil` |
+| Data da declaração de 18 anos | MySQL | Conta: enquanto existir. Convidado: sai com a partida | Ninguém pelo portal |
+| Mesa no salão: apelido do anfitrião, regras e situação | MySQL | Na lista enquanto existir e até 5 min depois do fim | Qualquer pessoa |
+| Presença no salão: código derivado da conta | Redis | 45 s sem renovação | Ninguém; a lista mostra só o total |
+| Denúncia de apelido: apelido, motivo, quem denunciou | MySQL | 30 dias depois da decisão; pendente, até a decisão | A administração, sem ver quem denunciou |
+| Apelidos recusados, sem dizer de quem eram | MySQL | Sem prazo | Ninguém pelo portal |
 | Cookie `desgarrados_mesa` do convidado, cifrado; no banco fica só o hash | Navegador e MySQL | 24 h no navegador; o hash sai com a partida | Ninguém |
 | Sessões de reconexão e relógios | Redis | Temporário | Ninguém |
 | Endereço IP, para limitar conexões | Memória do servidor de jogos | Enquanto a conexão dura | Ninguém; não vai para o log do servidor de jogos |
 | Preferências da mesa: som, volume, modo silencioso e dicas | `localStorage` | Até a pessoa limpar | Só o navegador |
 | Frases prontas | Não são guardadas | — | O adversário, na hora |
 
-Não há conversa livre, áudio, vídeo, localização nem dado de pagamento nas mesas. Quem exclui a conta perde os totais, e o histórico que ainda existir fica sem ligação com a pessoa.
+Não há conversa livre, áudio, vídeo, localização nem dado de pagamento nas mesas. Quem exclui a conta perde os totais, as denúncias recebidas são apagadas, as denúncias feitas ficam sem ligação com a pessoa e o histórico que ainda existir também.
 
 O servidor web e os provedores podem manter registros de acesso próprios. Os prazos deles não dependem deste código.
 
-## 2. Texto sugerido para a Política de Privacidade
+## 2. Texto preparado para a Política de Privacidade
 
-> **Mesas online de jogos.** Para jogar com outra pessoa, guardamos o apelido usado na mesa, as jogadas e o resultado. Quem entra como convidado não precisa de conta: informa só um apelido e recebe um cookie necessário, válido por 24 horas, que mantém o seu lugar. O adversário vê o apelido e as jogadas. O histórico detalhado é apagado 30 dias depois do fim da partida. Para quem tem conta, ficam apenas os totais de partidas, vitórias, abandonos e tentos, até a exclusão da conta. As frases prontas trocadas na mesa não são guardadas. Não há conversa livre, apostas nem prêmios em dinheiro.
+Está em `resources/js/components/legal/online-tables-policy.tsx`. Para ler como ficará, ligue `LEGAL_ONLINE_TABLES_APPROVED=true` só no ambiente local e abra `/politica-de-privacidade#mesas-online`. Cobre: idade, dados da partida, lista pública, convidados, presença, prazo de 30 dias, totais, denúncias, exclusão da conta e ausência de apostas.
 
-> **Preferências da mesa.** Som, volume, modo silencioso e dicas ficam só no armazenamento local do navegador.
+## 3. Idade
 
-## 3. Menores de idade
+Decidido na DESG-12: mesas com outras pessoas, só para maiores de 18 anos, por **declaração**. A conta declara uma vez; o convidado, em cada mesa. O servidor recusa quem não declarou. O jogo contra o computador não pergunta nada.
 
-Situação atual: o cadastro e a entrada de convidados **não perguntam a idade**. O risco é reduzido pelo desenho da mesa: só por convite, sem conversa livre, sem dados pessoais visíveis além do apelido, sem dinheiro. O apelido é livre, então alguém pode escrever nele um dado pessoal.
+Declaração não é verificação: uma pessoa mais nova pode marcar a caixa. A Lei nº 15.211/2025 (Estatuto Digital da Criança e do Adolescente) trata de serviços de acesso provável por esse público. Se a declaração basta neste caso é pergunta para a revisão jurídica.
 
-A LGPD (art. 14) exige que o tratamento de dados de crianças e adolescentes atenda ao seu melhor interesse e trata do consentimento de um dos pais ou do responsável para crianças. O Estatuto Digital da Criança e do Adolescente (Lei nº 15.211/2025) traz outros deveres para serviços de acesso provável por esse público. Se e como cada um se aplica aqui é pergunta para a revisão jurídica.
+## 4. Decisões
 
-| Opção | Efeito |
+| Assunto | Situação |
 |---|---|
-| **A. Contas a partir de 18 anos, por declaração; convidado com aviso (sugerida para começar)** | Um campo no cadastro e um aviso na entrada. Simples e sem coletar data de nascimento. Declaração não é verificação. |
-| B. Contas a partir de 13 ou 16 anos, com autorização do responsável | Exige registrar e conferir a autorização, o que traz mais dados pessoais. |
-| C. Livre, como hoje | Nada a fazer no código. Precisa de parecer que o sustente. |
-
-Campeonatos e rankings devem esperar essa decisão.
-
-## 4. Decisões necessárias
-
-1. Aprovar ou ajustar o texto da seção 2.
-2. Escolher a regra de idade da seção 3.
-3. Confirmar que os totais ficam até a exclusão da conta.
-4. Definir o prazo dos registros de acesso do servidor web na produção.
-5. Confirmar se quem já tem conta deve ser avisado da mudança na política.
+| Idade mínima e forma de declarar | Decidido: 18 anos, por declaração |
+| Histórico detalhado | Decidido: 30 dias |
+| Totais | Decidido: enquanto a conta existir |
+| Apostas, créditos e prêmios | Decidido: não há |
+| Texto da política | **Pendente: aprovação jurídica** |
+| Se a declaração de idade é suficiente | **Pendente: aprovação jurídica** |
+| Prazo da lista de apelidos recusados | **Pendente** |
+| Prazo dos registros de acesso do servidor web | **Pendente** |
+| Avisar quem já tem conta sobre a mudança | **Pendente** |

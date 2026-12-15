@@ -60,6 +60,7 @@ class LegalDocumentController extends Controller
         return Inertia::render('portal/legal-document', [
             'document' => $document,
             'controller' => $visibleController,
+            'onlineTables' => (bool) $legal['online_tables_approved'],
             'reviewedForProduction' => (bool) $legal['reviewed_for_production'],
         ]);
     }

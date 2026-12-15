@@ -16,6 +16,8 @@ export class RoomTaken extends Error {}
 
 export class Hub {
     readonly counters = new Map<string, number>();
+    /** Listened to by the hall. */
+    onChange: (tables: boolean) => void = () => undefined;
     private readonly rooms = new Map<string, Room>();
     private readonly opening = new Map<string, Promise<Room | null>>();
     private readonly store: Store;
@@ -37,6 +39,7 @@ export class Hub {
             store: options.store, log: options.log, times: options.times,
             paused: () => this.downSince !== null,
             confirmPortal: async () => { this.portalAnswered(await this.portal.ping()); return this.downSince === null; },
+            changed: (room, tables) => { if (room.isPublic) this.onChange(tables); },
             count: name => { this.counters.set(name, (this.counters.get(name) ?? 0) + 1); },
         };
     }
@@ -46,6 +49,10 @@ export class Hub {
     get portalOk(): boolean { return this.downSince === null; }
     get ready(): boolean { return this.started && this.portalOk && this.store.ok; }
     get size(): number { return this.rooms.size; }
+    /** A room that is in memory. */
+    peek(id: string): Room | undefined { return this.rooms.get(id); }
+    /** Keys of the people connected to the tables. */
+    people(onlyPublic: boolean): string[] { return [...this.rooms.values()].filter(room => room.isPublic || !onlyPublic).flatMap(room => room.present.map(({ key }) => key)); }
     get playing(): number { return [...this.rooms.values()].filter(room => room.status === 'playing').length; }
 
     /** Takes back the matches that were being played and starts the periodic jobs. */
@@ -83,9 +90,10 @@ export class Hub {
     async open(id: string, known?: RoomData): Promise<Room | null> {
         const current = this.rooms.get(id);
         if (current && !current.closed) {
-            if (known) {
-                current.seatPlayers(known);
-                if (known.match.id !== current.matchId || known.match.status !== current.status) current.refresh();
+            // What the caller brings may already be old: the room reads again, in its own order.
+            if (known && (known.match.id !== current.matchId || known.match.status !== current.status || !current.seats(known))) {
+                current.refresh();
+                await current.settled();
             }
             return current;
         }

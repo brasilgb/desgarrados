@@ -1,6 +1,7 @@
 import { readConfig } from './config.ts';
 import { Hub } from './hub.ts';
 import { internalServer } from './internal.ts';
+import { Lobby } from './lobby.ts';
 import { errorName, log } from './log.ts';
 import { processStats, Samples } from './metrics.ts';
 import { HttpPortal } from './portal.ts';
@@ -18,11 +19,13 @@ const portal = new HttpPortal({
     onCommit: (ms, size) => { commits.add(ms); batches.add(size); },
 });
 hub.use(portal);
-const sockets = new Sockets({ config, hub, portal, store, log });
+const lobby = new Lobby({ hub, portal, store, log, times: config });
+const sockets = new Sockets({ config, hub, lobby, portal, store, log });
 const internal = internalServer({
-    secret: config.secret, ready: () => hub.ready, refresh: rooms => hub.refresh(rooms),
+    secret: config.secret, ready: () => hub.ready, openTables: () => lobby.openTables(),
+    refresh: (rooms, changed) => { hub.refresh(rooms); if (changed) lobby.changed(true); },
     stats: () => ({
-        ready: hub.ready, redis: store.ok, portal: hub.portalOk, connections: sockets.connections, rooms: hub.size, playing: hub.playing,
+        ready: hub.ready, redis: store.ok, portal: hub.portalOk, connections: sockets.connections, players: new Set([...hub.people(false), ...lobby.people()]).size, lobby_viewers: lobby.viewers, rooms: hub.size, playing: hub.playing,
         refused_connections: sockets.refused, ...processStats(), commit_ms: commits.summary(), commit_batch: batches.summary(), counters: Object.fromEntries(hub.counters),
     }),
 });
@@ -32,6 +35,7 @@ async function stop(signal: string) {
     if (stopping) return;
     stopping = true;
     log('info', 'stopping', { signal });
+    await lobby.stop();
     await sockets.stop();
     await hub.stop();
     internal.close();
@@ -47,4 +51,5 @@ internal.listen(config.internalPort);
 // The public door opens only after the matches are back, so nobody finds an empty table.
 await new Promise(resolve => { setTimeout(resolve, 500); });
 await hub.start();
+lobby.start();
 sockets.server.listen(config.publicPort, () => log('info', 'listening', { public: config.publicPort, internal: config.internalPort }));

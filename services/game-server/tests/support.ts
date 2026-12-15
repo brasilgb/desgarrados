@@ -4,7 +4,8 @@ import { chooseAction } from '../../../packages/games-core/games/truco-gaucho/bo
 import type { PlayerView } from '../../../packages/games-core/games/truco-gaucho/types.ts';
 import type { ClientMessage, RoomSnapshot, ServerMessage } from '../../../packages/games-core/transports/protocol.ts';
 import { Hub } from '../src/hub.ts';
-import type { CommitItem, CommitResult, Portal, RoomData, StartProblem, StartRequest } from '../src/portal.ts';
+import { Lobby, type LobbyTimes } from '../src/lobby.ts';
+import type { CommitItem, CommitResult, Listing, Portal, RoomData, StartProblem, StartRequest } from '../src/portal.ts';
 import type { Connection, Room, RoomTimes } from '../src/room.ts';
 import type { SavedClock, Session, Store } from '../src/store.ts';
 
@@ -27,14 +28,44 @@ export class MemoryPortal implements Portal {
     gate: Promise<void> | null = null;
     onHealth: (ok: boolean) => void = () => undefined;
 
-    addRoom(players = 2, config = { target: 12, flor: true }): string {
+    addRoom(players = 2, config = { target: 12, flor: true }, visibility: 'private' | 'public' = 'private'): string {
         const room = randomUUID();
         this.rooms.set(room, {
-            room, game: 'truco-gaucho', format: 'individual', rules: { id: 'truco-gaucho-1x1', version: '2024.1' }, config, closed: false,
+            room, game: 'truco-gaucho', format: 'individual', rules: { id: 'truco-gaucho-1x1', version: '2024.1' }, config, visibility, closed: false,
             match: { id: randomUUID(), number: 1, status: 'waiting', end_reason: null, winner: null, score: null, module_version: null, first_seat: null, seed: null, entries: [] },
-            players: [{ seat: 0, nickname: 'dono', kind: 'player' as const }, { seat: 1, nickname: 'visita', kind: 'guest' as const }].slice(0, players),
+            players: [{ seat: 0, key: `${room}-0`, nickname: 'dono', kind: 'player' as const }, { seat: 1, key: `${room}-1`, nickname: 'visita', kind: 'guest' as const }].slice(0, players),
         });
         return room;
+    }
+
+    /** Someone sits at the free seat. */
+    sit(id: string, key: string) { this.rooms.get(id)!.players.push({ seat: 1, key, nickname: key, kind: 'player' }); }
+
+    listings = 0;
+    open = true;
+    lobby(): Promise<Listing> {
+        this.listings += 1;
+        return this.answer(() => {
+            const rooms = [...this.rooms.values()].filter(room => room.visibility === 'public' && !room.closed);
+            return {
+                open: this.open, playing: rooms.filter(room => room.match.status === 'playing').length,
+                tables: rooms.map(room => ({ room: room.room, game: room.game, host: room.players[0].nickname, config: room.config, status: room.match.status === 'waiting' || room.match.status === 'playing' ? room.match.status : 'ended' as const, visitor: room.players[1]?.key ?? null, since: 1 })),
+            };
+        });
+    }
+
+    cleared: [string, string | null][] = [];
+    onCleared: (room: string) => void = () => undefined;
+    async abandoned(id: string, visitor: string | null) {
+        await this.answer(() => {
+            const room = this.rooms.get(id)!;
+            if (room.match.status !== 'waiting') return null;
+            this.cleared.push([id, visitor]);
+            if (visitor !== null) room.players = room.players.filter(player => player.key !== visitor);
+            else { room.closed = true; room.match.status = 'cancelled'; }
+            return null;
+        });
+        this.onCleared(id);
     }
 
     private async answer<T>(task: () => T): Promise<T> {
@@ -104,7 +135,7 @@ export class MemoryStore implements Store {
     instance: string;
     constructor(instance = 'a', shared?: MemoryStore) {
         this.instance = instance;
-        if (shared) { this.owners = shared.owners; this.sessions = shared.sessions; this.clocks = shared.clocks; this.alive = shared.alive; }
+        if (shared) { this.owners = shared.owners; this.sessions = shared.sessions; this.clocks = shared.clocks; this.present = shared.present; this.alive = shared.alive; }
     }
     async claim(room: string) {
         if (!this.ok) return 'mine' as const;
@@ -119,9 +150,17 @@ export class MemoryStore implements Store {
     async loadClock(room: string) { return this.ok ? this.clocks.get(room) ?? null : null; }
     async markAlive(now: number) { this.alive = now; }
     async lastAlive() { return this.ok ? this.alive : null; }
+    present = new Map<string, number>();
+    async presence(here: string[], gone: string[], now: number, ttl: number) {
+        if (!this.ok) return null;
+        for (const key of gone) this.present.delete(key);
+        for (const key of here) this.present.set(key, now + ttl);
+        for (const [key, until] of this.present) if (until <= now) this.present.delete(key);
+        return this.present.size;
+    }
 }
 
-export const TIMES: RoomTimes = { actionMs: 5000, betweenMs: 5000, reconnectMs: 5000, recoveryMs: 30, maxConsecutiveTimeouts: 2, maxTimeouts: 3 };
+export const TIMES: RoomTimes = { actionMs: 5000, betweenMs: 5000, reconnectMs: 5000, readyMs: 5000, recoveryMs: 30, maxConsecutiveTimeouts: 2, maxTimeouts: 3 };
 
 export function makeHub(portal: MemoryPortal, options: { times?: Partial<RoomTimes>; store?: MemoryStore } = {}) {
     const logs: string[] = [];
@@ -130,6 +169,23 @@ export function makeHub(portal: MemoryPortal, options: { times?: Partial<RoomTim
     hub.use(portal);
     portal.onHealth = ok => hub.portalAnswered(ok);
     return { hub, store, logs };
+}
+
+/** The hall over a hub, fast enough for tests. */
+export function makeLobby(portal: MemoryPortal, made: ReturnType<typeof makeHub>, times: Partial<LobbyTimes> = {}) {
+    const lobby = new Lobby({ hub: made.hub, portal, store: made.store, log: () => undefined, times: { ...TIMES, gapMs: 5, tickMs: 10, ...times } });
+    portal.onCleared = id => { made.hub.refresh([id]); lobby.changed(true); };
+    return lobby;
+}
+
+/** A page with the hall open. */
+export class Viewer implements Connection {
+    readonly messages: Extract<ServerMessage, { type: 'lobby' }>[] = [];
+    closedWith: number | null = null;
+    send(message: ServerMessage) { if (message.type === 'lobby') this.messages.push(clone(message)); }
+    close(code: number) { this.closedWith = code; }
+    get last() { return this.messages.at(-1)!; }
+    get tables() { return this.last.tables.map(table => [table.host, table.status]); }
 }
 
 type State = { room: RoomSnapshot; view: PlayerView | null; seq: number };

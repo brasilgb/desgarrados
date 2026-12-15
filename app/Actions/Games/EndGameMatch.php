@@ -18,12 +18,12 @@ final class EndGameMatch
 {
     public function __construct(private readonly GameServer $server, private readonly RecordMatchStats $stats) {}
 
-    /** False when the match had already ended. */
-    public function handle(GameMatch $match, GameEndReason $reason, ?int $winnerSeat = null): bool
+    /** False when the match had already ended or, with `$onlyWaiting`, when it had already started. */
+    public function handle(GameMatch $match, GameEndReason $reason, ?int $winnerSeat = null, bool $onlyWaiting = false): bool
     {
-        return DB::transaction(function () use ($match, $reason, $winnerSeat): bool {
+        return DB::transaction(function () use ($match, $reason, $winnerSeat, $onlyWaiting): bool {
             $match = GameMatch::query()->whereKey($match->id)->lockForUpdate()->firstOrFail();
-            if (! $match->status->isActive()) {
+            if (! $match->status->isActive() || ($onlyWaiting && $match->status !== GameMatchStatus::Waiting)) {
                 return false;
             }
             $played = $match->status === GameMatchStatus::Playing;
@@ -37,7 +37,8 @@ final class EndGameMatch
             $this->stats->handle($match);
             $match->room->update(['closed_at' => now(), 'invite_code' => null]);
             $room = $match->room->uuid;
-            DB::afterCommit(fn () => $this->server->refresh([$room]));
+            $public = $match->room->isPublic();
+            DB::afterCommit(fn () => $this->server->refresh([$room], lobby: $public));
 
             return true;
         }, 3);

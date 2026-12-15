@@ -34,13 +34,26 @@ final class GameServer
     }
 
     /**
-     * Tells the server that the database changed these rooms (cancelled, closed, player removed).
+     * Tells the server that the database changed: these rooms (someone sat or left, cancelled, closed) and,
+     * with `$lobby`, the list of the hall.
      *
      * @param  list<string>  $rooms
      */
-    public function refresh(array $rooms): bool
+    public function refresh(array $rooms, bool $lobby = false): bool
     {
-        return $rooms === [] || $this->call('POST', '/internal/refresh', ['rooms' => $rooms]) !== null;
+        return ($rooms === [] && ! $lobby) || $this->call('POST', '/internal/refresh', ['rooms' => $rooms, 'lobby' => $lobby]) !== null;
+    }
+
+    /**
+     * Public tables with a free seat whose host is there right now, the oldest first.
+     *
+     * @return list<string>
+     */
+    public function openTables(): array
+    {
+        $tables = $this->call('GET', '/internal/lobby')['tables'] ?? [];
+
+        return is_array($tables) ? array_values(array_filter($tables, is_string(...))) : [];
     }
 
     /**

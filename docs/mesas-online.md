@@ -1,6 +1,6 @@
-# Mesas online (DESG-10)
+# Mesas online
 
-Primeira modalidade multiplayer: Truco Gaúcho 1×1, em mesa privada, por convite. O contrato dos jogos está em `docs/plataforma-jogos.md`, e a proposta de privacidade em `docs/privacidade-mesas-online.md`.
+Truco Gaúcho 1×1 com outras pessoas: em mesa privada, por convite (DESG-10), ou no Salão do Truco, em mesa pública (DESG-12). O contrato dos jogos está em `docs/plataforma-jogos.md`, e a proposta de privacidade em `docs/privacidade-mesas-online.md`.
 
 ## Peças
 
@@ -9,7 +9,7 @@ Primeira modalidade multiplayer: Truco Gaúcho 1×1, em mesa privada, por convit
 | Laravel (`app/Actions/Games`, `app/Http/Controllers/Games`) | Mesas, convites, identidade, tíquetes de conexão, gravação definitiva, administração |
 | `services/game-server` (Node.js) | WebSocket, `GameTable` de cada mesa, distribuição das cartas, turnos, relógios, presença |
 | `packages/games-core` | Regras do jogo e protocolo (`transports/protocol.ts`). Usado pelo servidor e pela interface. |
-| Redis | Dono de cada mesa, relógios e sessões de reconexão. Nada que não possa ser perdido. |
+| Redis | Dono de cada mesa, relógios, sessões de reconexão e presença no salão. Nada que não possa ser perdido. |
 | MySQL | Tudo o que precisa durar: mesas, partidas, assentos e cada jogada |
 
 ## Ambiente local
@@ -32,7 +32,7 @@ Variáveis no `.env`:
 | `GAMES_WS_URL` | Endereço que o navegador abre, por exemplo `ws://IP:8090/mesa` |
 | `GAMES_ALLOWED_ORIGINS` | Opcional. Padrão: `APP_URL` e `http://localhost:8000` |
 
-Depois, ative em **Administração > Mesas de jogos**. A chave começa desligada. Com o servidor parado, só as mesas online ficam indisponíveis.
+Depois, ative em **Administração > Mesas de jogos**. A chave começa desligada. O salão tem chave própria na mesma tela e só abre com as mesas online ativadas. Com o servidor parado, só as mesas online ficam indisponíveis.
 
 Saúde: `GET :8091/health/live` e `/health/ready`, só na rede do Docker. As demais rotas da porta 8091 exigem assinatura.
 
@@ -47,6 +47,36 @@ O comando, nesta ordem:
 3. apaga as partidas encerradas há mais de 30 dias, de 100 em 100, com jogadas, apelidos e semente.
 
 Uma partida só é apagada depois de contada, e `stats_recorded_at` impede contar duas vezes. Repetir ou interromper o comando não tem efeito colateral.
+
+## Salão do Truco (DESG-12)
+
+Endereço: `/jogos/salao`. Qualquer pessoa vê a lista; sentar e abrir mesa exigem conta de jogador com e-mail confirmado e a declaração de 18 anos.
+
+Quatro caminhos: **Encontrar uma mesa** (senta na mesa compatível que espera há mais tempo), **Criar mesa pública**, **Criar mesa privada** e **Contra o computador**.
+
+O salão nasce fechado. Com ele fechado, o endereço continua no ar e oferece a mesa privada e o computador.
+
+**Como a lista chega.** A página abre um WebSocket no mesmo endereço das mesas e manda `{type: 'lobby', version, pass}`. O servidor responde com a lista inteira a cada mudança, no máximo uma vez por segundo, e nada se não mudou. O navegador nunca consulta de tempos em tempos.
+
+**De onde vem.** O Laravel é o dono das mesas e avisa o Node quando alguma muda (`POST /internal/refresh`, `lobby: true`). O Node junta os avisos de um segundo e faz uma só pergunta (`GET /internal/jogos/lobby`), qualquer que seja o número de pessoas olhando. A cada 30 s ele confere de novo, caso um aviso tenha se perdido.
+
+**O que aparece.** Apelido do anfitrião, tentos, flor, situação e há quanto tempo. Nunca mesas privadas, convites, o nome de quem sentou, placar ou cartas. Uma mesa que espera só aparece com o anfitrião conectado.
+
+**Presença.** O passe da página (`LobbyPass`) leva um código derivado da conta, assinado e válido por 10 minutos, e conta pessoas, não abas. No Redis é um conjunto ordenado em que cada pessoa vence em 45 s e é renovada a cada 15 s. Se o servidor morrer, ninguém fica como fantasma. Sem Redis, vale a contagem da memória.
+
+**Último lugar.** `JoinPublicTable` trava a linha da mesa no MySQL. Quem chega depois recebe um aviso e continua no salão. Cada jogador ocupa uma mesa pública por vez.
+
+| Situação antes de a partida começar | Efeito | Variável |
+|---|---|---|
+| O anfitrião cai | A mesa sai da lista em cerca de 10 s e é encerrada em 120 s | `GAMES_RECONNECT_SECONDS` |
+| O visitante não fica pronto em 90 s | O lugar volta para a lista | `GAMES_READY_SECONDS` |
+| O anfitrião não fica pronto em 90 s | A mesa é encerrada | `GAMES_READY_SECONDS` |
+| O visitante sai | O lugar volta para a lista | |
+| O Laravel está fora | Os prazos recomeçam: ninguém perde o lugar por falha do serviço | |
+
+O lugar pertence à pessoa: a sessão de reconexão guarda o código dela, e quem foi retirado não volta com a sessão antiga.
+
+**Denúncias.** Só de apelido, com motivo escolhido numa lista. Uma por pessoa e apelido. Em **Administração > Mesas de jogos** é possível descartar, trocar o apelido (recebe um neutro, e o antigo fica bloqueado) ou suspender a conta. Fechar o salão encerra as mesas públicas que esperam; as partidas em andamento e as mesas privadas continuam.
 
 ## Ordem de cada jogada
 
@@ -69,6 +99,7 @@ Uma partida só é apagada depois de contada, e `stats_recorded_at` impede conta
 | Jogada | 60 s | `GAMES_ACTION_SECONDS` |
 | Próxima mão automática, sem punição | 20 s | `GAMES_BETWEEN_HANDS_SECONDS` |
 | Voltar depois de cair | 120 s | `GAMES_RECONNECT_SECONDS` |
+| Os dois prontos, em mesa pública | 90 s | `GAMES_READY_SECONDS` |
 | Convite | 60 min | `GAMES_INVITE_MINUTES` |
 | Guarda do histórico detalhado | 30 dias | `GAMES_RETENTION_DAYS` |
 
@@ -87,11 +118,11 @@ Uma partida só é apagada depois de contada, e `stats_recorded_at` impede conta
 ## Testes
 
 ```bash
-docker compose exec -T app php artisan test --filter=OnlineGamesTest
+docker compose exec -T app php artisan test --filter='OnlineGamesTest|GamesLobbyTest'
 docker compose exec -T app npm run test:calculators
 docker compose exec -T app sh -c 'cd services/game-server && npm ci && npm test'
 ```
 
 ### Carga
 
-`services/game-server/loadtest/run.sh [segundos] [mesas...]` cria um ambiente próprio (`desgarrados-bench`: MySQL, Redis, PHP-FPM com opcache, nginx e servidor de jogos), mede e desmonta tudo. Não usa o banco local. Com `KILL=1`, também derruba o Node, o Redis e o PHP no meio das partidas. No fim, compara o que os navegadores viram com o banco e refaz cada partida pelo registro. Os números valem para a máquina em que o teste roda.
+`services/game-server/loadtest/run.sh [segundos] [mesas...]` cria um ambiente próprio (`desgarrados-bench`: MySQL, Redis, PHP-FPM com opcache, nginx e servidor de jogos), mede e desmonta tudo. Não usa o banco local. Metade das mesas fica no salão, e há uma pessoa olhando o salão para cada mesa. Com `KILL=1`, também derruba o Node, o Redis e o PHP no meio das partidas. No fim, compara o que os navegadores viram com o banco e refaz cada partida pelo registro. Os números valem para a máquina em que o teste roda.

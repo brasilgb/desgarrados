@@ -22,6 +22,7 @@ final class GameRoomPayload
             'room' => $room->uuid,
             'game' => $room->game,
             'format' => $room->format,
+            'visibility' => $room->visibility->value,
             'rules' => ['id' => $room->rules_id, 'version' => $room->rules_version],
             'config' => $room->config,
             'match' => [
@@ -46,6 +47,7 @@ final class GameRoomPayload
             'closed' => $room->closed_at !== null,
             'players' => $match->players->map(fn (GameMatchPlayer $player): array => [
                 'seat' => $player->seat,
+                'key' => $player->key(),
                 'nickname' => $player->nickname,
                 'kind' => $player->is_guest ? 'guest' : 'player',
             ])->all(),

@@ -23,11 +23,11 @@ function SuitShape({ suit }: { suit: Suit }) {
 }
 
 const SIZES = {
-    mini: 'w-7 sm:w-9 landscape-short:w-7',
-    sm: 'w-11 landscape-short:w-8',
-    table: 'w-12 sm:w-16 short:w-11 landscape-short:w-10',
+    mini: 'w-7 sm:w-9 tiny:w-6 landscape-short:w-7',
+    sm: 'w-11 tiny:w-8 landscape-short:w-8',
+    table: 'w-12 sm:w-16 short:w-11 tiny:w-9 landscape-short:w-10',
     md: 'w-[4.25rem] sm:w-[5.25rem]',
-    lg: 'w-[4.75rem] sm:w-24 short:w-[4.25rem] short:sm:w-[4.5rem] landscape-short:w-14',
+    lg: 'w-[4.75rem] sm:w-24 short:w-[4.25rem] short:sm:w-[4.5rem] tiny:w-[3.25rem] landscape-short:w-14',
 } as const;
 export type CardSize = keyof typeof SIZES;
 

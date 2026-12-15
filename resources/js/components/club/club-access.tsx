@@ -19,7 +19,7 @@ export default function ClubAccess({ playHref }: { playHref: string }) {
             {nickname ? <PlayerAvatar nickname={nickname} size="sm" /> : <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#e8dfcf] text-[#31453b]"><Users aria-hidden="true" className="size-5" /></span>}
             <div className="min-w-0">
                 <h2 id="club-title" className="font-serif text-lg font-bold text-[#31453b]">Clube Desgarrados</h2>
-                <p className="text-sm leading-5 text-[#625f55]">{nickname ? <>Você entrou como <strong className="break-all text-[#31453b]">{nickname}</strong>.</> : 'Jogue à vontade sem conta. Com uma conta, você reserva seu apelido para as mesas online que vêm por aí.'}</p>
+                <p className="text-sm leading-5 text-[#625f55]">{nickname ? <>Você entrou como <strong className="break-all text-[#31453b]">{nickname}</strong>.</> : 'Jogue à vontade sem conta. Com uma conta, você reserva o seu apelido e joga com outras pessoas.'}</p>
             </div>
         </div>
         <div className="flex flex-wrap gap-2 sm:shrink-0 sm:justify-end">

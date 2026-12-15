@@ -16,7 +16,7 @@ export default function AuthSimpleLayout({ children, title, description }: AuthL
                 <div className="relative z-10 max-w-xl pb-10">
                     <p className="text-xs font-bold uppercase tracking-[.22em] text-[#e6b887]">Clube Desgarrados e redação</p>
                     <p className="mt-4 font-serif text-4xl font-semibold leading-tight xl:text-5xl">Histórias, prosa e jogo de mesa da nossa gente.</p>
-                    <p className="mt-5 max-w-lg text-base leading-7 text-[#e7e9e2]">A conta do Clube guarda o seu apelido para as mesas online que vêm por aí. A equipe da redação entra pelo mesmo lugar.</p>
+                    <p className="mt-5 max-w-lg text-base leading-7 text-[#e7e9e2]">A conta do Clube guarda o seu apelido para jogar com outras pessoas nas mesas online. A equipe da redação entra pelo mesmo lugar.</p>
                 </div>
                 <p className="relative z-10 text-xs text-[#dbe0d8]">Jogar contra o computador continua livre, sem conta.</p>
             </aside>

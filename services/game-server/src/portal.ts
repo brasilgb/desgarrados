@@ -13,15 +13,24 @@ const reason = z.enum(['completed', 'forfeit', 'inactivity', 'disconnected', 'bo
 
 const roomSchema = z.object({
     room: z.uuid(), game: z.string(), format: z.enum(['individual', 'duplas', 'trios']), rules: z.object({ id: z.string(), version: z.string() }), config: z.unknown(),
+    visibility: z.enum(['private', 'public']),
     closed: z.boolean(),
     match: z.object({
         id: z.uuid(), number: z.int(), status, end_reason: reason.nullable(), winner: seat.nullable(), score: z.array(z.int()).nullable(),
         module_version: z.string().nullable(), first_seat: seat.nullable(), seed: z.string().nullable(),
         entries: z.array(z.object({ seq: z.int(), seat, action_id: z.string(), automatic: z.boolean(), action: z.looseObject({ type: z.string() }), events: z.array(z.looseObject({ type: z.string() })) })),
     }),
-    players: z.array(z.object({ seat, nickname: z.string(), kind: z.enum(['player', 'guest']) })),
+    /** `key`: the same person has the same one in every match. */
+    players: z.array(z.object({ seat, key: z.string(), nickname: z.string(), kind: z.enum(['player', 'guest']) })),
 });
 export type RoomData = z.infer<typeof roomSchema>;
+
+const listingSchema = z.object({
+    open: z.boolean(), playing: z.int(),
+    tables: z.array(z.object({ room: z.uuid(), game: z.string(), host: z.string(), config: z.unknown(), status: z.enum(['waiting', 'playing', 'ended']), visitor: z.string().nullable(), since: z.number() })),
+});
+/** The public tables in the database. `visitor` is for this service only. */
+export type Listing = z.infer<typeof listingSchema>;
 export type EndReason = z.infer<typeof reason>;
 
 export type CommitItem = {
@@ -42,6 +51,9 @@ export interface Portal {
     start(request: StartRequest): Promise<RoomData | StartProblem>;
     commit(item: CommitItem): Promise<CommitResult>;
     ping(): Promise<boolean>;
+    lobby(): Promise<Listing>;
+    /** Frees the seat of a visitor, or ends the table when it is null. Never touches a match that started. */
+    abandoned(room: string, visitor: string | null): Promise<void>;
 }
 
 /** Laravel answered, but not with success. */
@@ -117,6 +129,10 @@ export class HttpPortal implements Portal {
             }
         });
     }
+
+    async lobby() { return listingSchema.parse(await this.request('GET', '/internal/jogos/lobby')); }
+
+    async abandoned(room: string, visitor: string | null) { await this.request('POST', '/internal/jogos/abandoned', { room, visitor }); }
 
     async ping() {
         try {

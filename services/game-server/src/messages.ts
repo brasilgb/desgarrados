@@ -8,6 +8,7 @@ const matchId = z.uuid();
 const schema = z.union([
     z.strictObject({ type: z.literal('auth'), version: z.int(), ticket: key }),
     z.strictObject({ type: z.literal('auth'), version: z.int(), resume: key }),
+    z.strictObject({ type: z.literal('lobby'), version: z.int(), pass: z.string().regex(/^[0-9a-f]{32}\.\d{1,12}\.[0-9a-f]{64}$/).nullable() }),
     z.strictObject({ type: z.literal('ready'), ready: z.boolean() }),
     z.strictObject({
         type: z.literal('action'), matchId, actionId: z.string().regex(/^[0-9a-f]{32}$/), expectedSeq: z.int().min(0),

@@ -34,6 +34,6 @@ class FreeFeatureController extends Controller
     {
         abort_unless(in_array($slug, FreeFeatures::GAMES, true), 404);
 
-        return Inertia::render('portal/feature', ['area' => 'jogos', 'slug' => $slug, 'onlineTables' => in_array($slug, GameCatalog::slugs(), true) && $multiplayer->enabled()]);
+        return Inertia::render('portal/feature', ['area' => 'jogos', 'slug' => $slug, 'onlineTables' => in_array($slug, GameCatalog::slugs(), true) && $multiplayer->enabled(), 'hall' => in_array($slug, GameCatalog::slugs(), true) && $multiplayer->lobbyEnabled()]);
     }
 }

@@ -44,7 +44,7 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'appUrl' => rtrim((string) config('app.url'), '/'),
             'flash' => ['success' => fn () => $request->session()->get('success'), 'error' => fn () => $request->session()->get('error')],
-            'portalSettings' => PortalSetting::query()->whereNotIn('key', [...SupportPix::KEYS, Multiplayer::ENABLED])->pluck('value', 'key'),
+            'portalSettings' => PortalSetting::query()->whereNotIn('key', [...SupportPix::KEYS, ...Multiplayer::KEYS])->pluck('value', 'key'),
             'auth' => [
                 'user' => $request->user()?->only(['id', 'name', 'email', 'role', 'is_active']),
                 // Players see their nickname in the club box of the games page.

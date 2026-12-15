@@ -12,5 +12,7 @@ return [
         'public_identity_authorized' => env('LEGAL_CONTROLLER_PUBLIC_IDENTITY_AUTHORIZED', false),
         'personal_details_public' => env('LEGAL_CONTROLLER_PERSONAL_DETAILS_PUBLIC', false),
     ],
+    // Section of the privacy policy about the online tables: prepared, and shown only after the legal approval.
+    'online_tables_approved' => env('LEGAL_ONLINE_TABLES_APPROVED', false),
     'reviewed_for_production' => env('LEGAL_DOCUMENTS_REVIEWED_FOR_PRODUCTION', false),
 ];

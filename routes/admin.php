@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\GameRoomController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\PlayerController;
+use App\Http\Controllers\Admin\PlayerReportController;
 use App\Http\Controllers\Admin\PortalSettingsController;
 use App\Http\Controllers\Admin\ProductionGuideAdminController;
 use App\Http\Controllers\Admin\PublicationController;
@@ -93,6 +94,8 @@ Route::middleware(['auth', 'active', 'players-out-of-admin', 'verified', 'can:ac
         Route::post('jogadores/{player}/reativar', [PlayerController::class, 'reactivate'])->middleware('throttle:30,1')->name('players.reactivate');
         Route::get('mesas', [GameRoomController::class, 'index'])->name('games.index');
         Route::put('mesas/multiplayer', [GameRoomController::class, 'configure'])->middleware('throttle:20,1')->name('games.configure');
+        Route::put('mesas/salao', [GameRoomController::class, 'configureLobby'])->middleware('throttle:20,1')->name('games.lobby.configure');
+        Route::post('mesas/denuncias/{report}', [PlayerReportController::class, 'resolve'])->middleware('throttle:60,1')->name('games.reports.resolve');
         Route::post('mesas/{room}/encerrar', [GameRoomController::class, 'close'])->whereUuid('room')->middleware('throttle:30,1')->name('games.close');
         Route::get('apoios', [SupportSettingsController::class, 'edit'])->name('support.edit');
         Route::put('apoios', [SupportSettingsController::class, 'update'])->middleware('throttle:20,1')->name('support.update');

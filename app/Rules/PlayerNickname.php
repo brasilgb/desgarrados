@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Rules;
 
+use App\Models\BlockedNickname;
 use App\Models\PlayerProfile;
 use App\Support\Nickname;
 use Closure;
@@ -30,6 +31,12 @@ final class PlayerNickname implements ValidationRule
 
         if (Nickname::isReserved($value)) {
             $fail('Este apelido é reservado. Escolha outro.');
+
+            return;
+        }
+
+        if (BlockedNickname::query()->where('nickname_key', Nickname::key($value))->exists()) {
+            $fail('Este apelido não pode ser usado. Escolha outro.');
 
             return;
         }

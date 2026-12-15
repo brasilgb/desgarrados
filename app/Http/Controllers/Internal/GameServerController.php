@@ -5,13 +5,18 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Internal;
 
 use App\Actions\Games\CommitMatchProgress;
+use App\Actions\Games\EndGameMatch;
+use App\Actions\Games\ReleaseSeat;
 use App\Actions\Games\StartGameMatch;
+use App\Enums\GameEndReason;
 use App\Enums\GameMatchStatus;
+use App\Enums\GameRoomVisibility;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Games\CommitMatchProgressRequest;
 use App\Models\GameConnectionTicket;
 use App\Models\GameRoom;
 use App\Support\Games\GameRoomPayload;
+use App\Support\Games\LobbyTables;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -70,6 +75,27 @@ class GameServerController extends Controller
             'match' => $room->currentMatch->uuid,
             'status' => $room->currentMatch->status->value,
         ])]);
+    }
+
+    /** The hall, asked once per change and not once per visitor. */
+    public function lobby(LobbyTables $tables): JsonResponse
+    {
+        return response()->json($tables->snapshot());
+    }
+
+    /**
+     * A public table that waits for nothing: its host left, or someone sat and never got ready. Only the
+     * game server knows who is there. A match that started meanwhile is left alone.
+     */
+    public function abandoned(Request $request, EndGameMatch $end, ReleaseSeat $release): JsonResponse
+    {
+        $data = $request->validate(['room' => ['required', 'uuid'], 'visitor' => ['present', 'nullable', 'string', 'size:32']]);
+        $room = GameRoom::query()->where('uuid', $data['room'])->where('visibility', GameRoomVisibility::Public)->first();
+        if ($room === null || $room->currentMatch->status !== GameMatchStatus::Waiting) {
+            return response()->json(['done' => false]);
+        }
+
+        return response()->json(['done' => $data['visitor'] === null ? $end->handle($room->currentMatch, GameEndReason::Expired, onlyWaiting: true) : $release->handle($room, $data['visitor'])]);
     }
 
     public function start(Request $request, StartGameMatch $start): JsonResponse

@@ -5,11 +5,13 @@ import { WebSocketServer, type WebSocket } from 'ws';
 import { CLOSE, HEARTBEAT_MS, MAX_CLIENT_MESSAGE, PROTOCOL_VERSION, type ClientMessage, type ServerMessage } from '../../../packages/games-core/transports/protocol.ts';
 import type { Config } from './config.ts';
 import { RoomTaken, type Hub } from './hub.ts';
+import type { Lobby } from './lobby.ts';
 import { errorName, type Log } from './log.ts';
 import { parseClientMessage } from './messages.ts';
 import type { Portal } from './portal.ts';
 import type { Connection, Room } from './room.ts';
-import type { Store } from './store.ts';
+import { readPass } from './signature.ts';
+import type { Session, Store } from './store.ts';
 
 const AUTH_TIMEOUT_MS = 8000;
 /** Messages per connection: a short burst, then this many per second. */
@@ -18,7 +20,7 @@ const PER_SECOND = 4;
 /** A client that stopped reading is dropped instead of filling the memory. */
 const MAX_BUFFER = 512 * 1024;
 
-type Options = { config: Pick<Config, 'origins' | 'publicPath' | 'trustedProxies' | 'maxConnectionsPerIp' | 'maxNewConnectionsPerMinute'>; hub: Hub; portal: Portal; store: Store; log: Log };
+type Options = { config: Pick<Config, 'secret' | 'origins' | 'publicPath' | 'trustedProxies' | 'maxConnectionsPerIp' | 'maxNewConnectionsPerMinute'>; hub: Hub; lobby: Lobby; portal: Portal; store: Store; log: Log };
 
 export class Sockets {
     readonly server: Server;
@@ -72,6 +74,7 @@ export class Sockets {
     private accept(socket: WebSocket) {
         let place: { room: Room; seat: number } | null = null;
         let authenticating = false;
+        let watching = false;
         let tokens = BURST;
         let refilled = Date.now();
 
@@ -83,7 +86,7 @@ export class Sockets {
             },
             close: code => socket.close(code),
         };
-        const limit = setTimeout(() => { if (!place) socket.close(CLOSE.unauthorized); }, AUTH_TIMEOUT_MS);
+        const limit = setTimeout(() => { if (!place && !watching) socket.close(CLOSE.unauthorized); }, AUTH_TIMEOUT_MS);
 
         this.alive.add(socket);
         socket.on('pong', () => this.alive.add(socket));
@@ -91,6 +94,7 @@ export class Sockets {
         socket.on('close', () => {
             clearTimeout(limit);
             place?.room.detach(place.seat, connection);
+            if (watching) this.options.lobby.leave(connection);
         });
         socket.on('message', (data, binary) => {
             const now = Date.now();
@@ -100,6 +104,16 @@ export class Sockets {
             const message = binary ? null : parseClientMessage(data.toString());
             if (!message) return socket.close(CLOSE.protocol);
 
+            // A page that looks at the hall has nothing else to say.
+            if (watching) return socket.close(CLOSE.protocol);
+            if (message.type === 'lobby') {
+                if (place || authenticating || message.version !== PROTOCOL_VERSION) return socket.close(CLOSE.protocol);
+                const player = message.pass === null ? null : readPass(this.options.config.secret, message.pass);
+                if (message.pass !== null && player === null) return socket.close(CLOSE.unauthorized);
+                clearTimeout(limit);
+                watching = true;
+                return this.options.lobby.enter(connection, player);
+            }
             if (message.type !== 'auth') {
                 if (!place) return socket.close(CLOSE.unauthorized);
                 return place.room.receive(place.seat, connection, message);
@@ -111,6 +125,8 @@ export class Sockets {
                 if (typeof result === 'number') return socket.close(result);
                 if (socket.readyState !== socket.OPEN) return;
                 if (result.room.closed) return socket.close(CLOSE.closed);
+                // The seat may have been freed while the session was being saved.
+                if (!result.room.has(result.seat, result.player)) return socket.close(CLOSE.unauthorized);
                 place = result;
                 result.room.attach(result.seat, connection, result.resume);
             }).catch((error: unknown) => {
@@ -121,7 +137,7 @@ export class Sockets {
     }
 
     /** The place this connection may take, or the code to close it with. */
-    private async authenticate(message: Extract<ClientMessage, { type: 'auth' }>): Promise<{ room: Room; seat: number; resume: string | null } | number> {
+    private async authenticate(message: Extract<ClientMessage, { type: 'auth' }>): Promise<{ room: Room; seat: number; player: string; resume: string | null } | number> {
         const { hub, portal, store } = this.options;
         if (message.version !== PROTOCOL_VERSION) return CLOSE.protocol;
         try {
@@ -129,8 +145,9 @@ export class Sockets {
             if (!found) return CLOSE.unauthorized;
             const room = typeof found.room === 'string' ? await hub.open(found.room) : await hub.open(found.room.room, found.room);
             if (!room) return CLOSE.closed;
-            if (!room.has(found.seat)) return CLOSE.unauthorized;
-            return { room, seat: found.seat, resume: await store.openSession({ room: room.id, seat: found.seat }) };
+            const player = typeof found.room === 'string' ? (found as Session).player : found.room.players.find(({ seat }) => seat === found.seat)?.key;
+            if (!player || !room.has(found.seat, player)) return CLOSE.unauthorized;
+            return { room, seat: found.seat, player, resume: await store.openSession({ room: room.id, seat: found.seat, player }) };
         } catch (error) {
             if (error instanceof RoomTaken) return CLOSE.unavailable;
             throw error;

@@ -4,6 +4,8 @@ use App\Http\Controllers\ContactMessageController;
 use App\Http\Controllers\FreeFeatureController;
 use App\Http\Controllers\Games\GameInviteController;
 use App\Http\Controllers\Games\GameRoomController;
+use App\Http\Controllers\Games\LobbyController;
+use App\Http\Controllers\Games\PlayerReportController;
 use App\Http\Controllers\LegalDocumentController;
 use App\Http\Controllers\MyRegionController;
 use App\Http\Controllers\PortalController;
@@ -28,8 +30,15 @@ Route::get('/nossa-terra/ferramentas/{slug}', [RegionalHubController::class, 'to
 Route::get('/ferramentas', [FreeFeatureController::class, 'tools'])->name('tools.index');
 Route::get('/ferramentas/{slug}', [FreeFeatureController::class, 'tool'])->name('tools.show');
 Route::get('/jogos', [FreeFeatureController::class, 'games'])->name('games.index');
-// Private online tables (DESG-10). Declared before /jogos/{slug}.
+// Online tables (DESG-10) and the public hall (DESG-12). Declared before /jogos/{slug}.
 Route::prefix('jogos')->name('games.')->group(function () {
+    Route::get('salao', [LobbyController::class, 'show'])->name('lobby');
+    Route::post('salao/conexao', [LobbyController::class, 'connection'])->middleware('throttle:30,1,games-lobby-connection')->name('lobby.connection');
+    Route::middleware(['auth', 'verified', 'player', 'throttle:20,1,games-lobby-join'])->group(function () {
+        Route::post('salao/entrada-rapida', [LobbyController::class, 'quick'])->name('lobby.quick');
+        Route::post('salao/mesas/{room}', [LobbyController::class, 'join'])->whereUuid('room')->name('lobby.join');
+    });
+    Route::post('mesas/{room}/denuncia', [PlayerReportController::class, 'store'])->whereUuid('room')->middleware('throttle:10,10,games-reports')->name('rooms.report');
     Route::get('mesas/nova', [GameRoomController::class, 'create'])->name('rooms.create');
     Route::post('mesas', [GameRoomController::class, 'store'])->middleware(['auth', 'verified', 'player', 'throttle:10,1,games-rooms-store'])->name('rooms.store');
     Route::get('mesas/{room}', [GameRoomController::class, 'show'])->whereUuid('room')->name('rooms.show');

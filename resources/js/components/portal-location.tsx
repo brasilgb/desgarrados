@@ -96,7 +96,7 @@ export default function PortalLocation() {
     }
 
     return <>
-        <button type="button" onClick={openChooser} className="inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-full border border-[#cfc4b2] px-3 py-1.5 text-xs font-semibold text-[#31453b] hover:bg-[#e8dfcf] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#bb623e]" aria-label={current ? `Localização: ${current.name}, ${current.state}. Alterar município` : 'Escolher município'}>
+        <button type="button" onClick={openChooser} className="inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-full border border-[#cfc4b2] px-3 py-1.5 text-xs font-semibold text-[#31453b] hover:bg-[#e8dfcf] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#bb623e]" aria-label={current ? `Localização: ${current.name}, ${current.state}. Alterar município` : 'Escolher região ou município'}>
             <MapPin aria-hidden="true" className="size-4 shrink-0 text-[#9a4a2a]"/><span className="truncate max-[359px]:hidden">{current ? `${current.name}, ${current.state}` : 'Escolher região'}</span>
         </button>
         <Dialog open={open} onOpenChange={value => { if (!value && firstVisit) defer(); else setOpen(value); }}>

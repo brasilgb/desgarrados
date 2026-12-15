@@ -26,6 +26,11 @@ class GameRoomPolicy
         return $user->canManageUsers();
     }
 
+    public function moderateReports(User $user): bool
+    {
+        return $user->canManageUsers();
+    }
+
     public function configure(User $user): bool
     {
         return $user->canManageUsers();

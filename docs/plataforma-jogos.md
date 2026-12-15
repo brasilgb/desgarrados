@@ -217,3 +217,18 @@ Só avaliação: nada desta seção foi implementado. A pergunta foi o que a est
 | Mais de um servidor de jogos | O banco barra gravação dupla; o Redis guarda o dono da mesa | Levar cada jogador ao servidor que tem a mesa dele. Só vale a pena quando um processo não bastar |
 
 **Ajustes feitos agora:** nenhum além do que a própria etapa exigia. `player_game_stats` separa as partidas com convidados porque, depois de somadas, não seria possível separá-las. Generalizar assentos para equipes sem as regras das duplas seria adivinhação; deve ser o primeiro passo da etapa de duplas.
+
+## 15. Salão público (implementado na DESG-12)
+
+Mesas públicas, presença e denúncias funcionam como previsto na seção 14. O salão não conhece o truco: a lista leva o nome do jogo e a configuração, então outro jogo do catálogo pode usá-lo. Detalhes em `docs/mesas-online.md`.
+
+### Duplas (DESG-13): o que já serve e o que muda
+
+| Parte | Já serve | Muda |
+|---|---|---|
+| Motor | Registro, sequência e repetição por semente | `Seat` é 0 ou 1 e `other(seat)` supõe dois lados: separar assento de equipe; ordem de quatro na vaza; cantos e respostas por equipe; envido e flor do melhor da dupla |
+| Regulamento | Versões em `rules` | Conferir no regulamento do MTG: ordem dos cantos, quem responde, sinais entre parceiros |
+| Banco | Assentos em linhas próprias, `unique(partida, assento)` | Vencedor e placar por equipe; `format` `2v2` |
+| Salão | Lista, lugares, prontos, prazos | Vários visitantes por mesa: hoje há um campo `visitor`, e o prazo de 90 s supõe um só; escolha da dupla |
+| Abandono | Prazo de 120 s por assento | Regra quando só um da dupla cai |
+| Mesa | Placar, balões, ações | Quatro posições em 320 px é a parte mais difícil da interface |

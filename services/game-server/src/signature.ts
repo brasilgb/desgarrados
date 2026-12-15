@@ -15,3 +15,11 @@ export function isSigned(secret: string, headers: Record<string, string | string
     if (Math.abs(now / 1000 - Number(timestamp)) > WINDOW_SECONDS) return false;
     return timingSafeEqual(Buffer.from(signature, 'hex'), Buffer.from(sign(secret, timestamp, method, path, body), 'hex'));
 }
+
+/** The key of the player in a pass of the hall, or null if it is false or old. Mirrors LobbyPass.php. */
+export function readPass(secret: string, pass: string, now = Date.now()): string | null {
+    const [key, expires, signature] = pass.split('.');
+    if (!/^[0-9a-f]{64}$/.test(signature ?? '') || Number(expires) * 1000 < now) return null;
+    const expected = createHmac('sha256', secret).update(`lobby-pass\n${key}.${expires}`).digest();
+    return timingSafeEqual(expected, Buffer.from(signature, 'hex')) ? key : null;
+}

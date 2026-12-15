@@ -14,5 +14,7 @@ Route::post('tickets', [GameServerController::class, 'redeem'])->name('tickets.r
 Route::get('rooms', [GameServerController::class, 'active'])->name('rooms.active');
 Route::get('rooms/{room}', [GameServerController::class, 'room'])->whereUuid('room')->name('rooms.show');
 Route::post('states', [GameServerController::class, 'states'])->name('rooms.states');
+Route::get('lobby', [GameServerController::class, 'lobby'])->name('lobby');
+Route::post('abandoned', [GameServerController::class, 'abandoned'])->name('lobby.abandoned');
 Route::post('start', [GameServerController::class, 'start'])->name('matches.start');
 Route::post('commit', [GameServerController::class, 'commit'])->name('matches.commit');

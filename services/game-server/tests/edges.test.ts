@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import type { AddressInfo } from 'node:net';
-import { randomBytes } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
 import test from 'node:test';
 import { WebSocket } from 'ws';
 import { secureRng } from '../../../packages/games-core/core/secure-random.ts';
@@ -11,10 +11,11 @@ import { readConfig } from '../src/config.ts';
 import { internalServer } from '../src/internal.ts';
 import { parseClientMessage } from '../src/messages.ts';
 import { opensslRng } from '../src/rng.ts';
-import { isSigned, sign } from '../src/signature.ts';
+import { isSigned, readPass, sign } from '../src/signature.ts';
 import { Sockets } from '../src/sockets.ts';
-import { makeHub, MemoryPortal, until } from './support.ts';
+import { makeHub, makeLobby, MemoryPortal, until } from './support.ts';
 
+const SECRET = 's'.repeat(40);
 const ORIGIN = 'http://portal.test';
 
 test('generator: OpenSSL and games-core give the same numbers for any seed, stream and block', () => {
@@ -64,8 +65,11 @@ test('configuration: a weak secret stops the service without being printed', () 
 
 async function open(limits: { maxConnectionsPerIp?: number; maxNewConnectionsPerMinute?: number } = {}) {
     const portal = new MemoryPortal();
-    const { hub, store } = makeHub(portal);
-    const sockets = new Sockets({ config: { origins: new Set([ORIGIN]), publicPath: '/mesa', trustedProxies: 0, maxConnectionsPerIp: 10, maxNewConnectionsPerMinute: 100, ...limits }, hub, portal, store, log: () => undefined });
+    const made = makeHub(portal);
+    const { hub, store } = made;
+    const lobby = makeLobby(portal, made);
+    lobby.start();
+    const sockets = new Sockets({ config: { secret: SECRET, origins: new Set([ORIGIN]), publicPath: '/mesa', trustedProxies: 0, maxConnectionsPerIp: 10, maxNewConnectionsPerMinute: 100, ...limits }, hub, lobby, portal, store, log: () => undefined });
     sockets.server.listen(0);
     await once(sockets.server, 'listening');
     const url = `ws://127.0.0.1:${(sockets.server.address() as AddressInfo).port}`;
@@ -81,7 +85,7 @@ async function open(limits: { maxConnectionsPerIp?: number; maxNewConnectionsPer
         socket.on('error', () => undefined);
         return { socket, messages, get code() { return code; }, get refused() { return refused; }, opened: () => until(() => socket.readyState === WebSocket.OPEN), say: (message: unknown) => socket.send(typeof message === 'string' ? message : JSON.stringify(message)) };
     };
-    return { portal, hub, store, connect, ticket, stop: () => sockets.stop() };
+    return { portal, hub, store, lobby, connect, ticket, stop: async () => { await lobby.stop(); await sockets.stop(); } };
 }
 
 test('sockets: other origins, other paths and too many connections do not get in', async () => {
@@ -158,10 +162,79 @@ test('sockets: malformed, oversized, binary and too frequent messages end the co
     await stop();
 });
 
+const pass = (key: string, seconds = 60, secret = SECRET) => {
+    const payload = `${key}.${Math.floor(Date.now() / 1000) + seconds}`;
+    return `${payload}.${createHmac('sha256', secret).update(`lobby-pass\n${payload}`).digest('hex')}`;
+};
+
+test('pass of the hall: same signature as Laravel, refused when false, old or made for something else', () => {
+    const payload = `${'a'.repeat(32)}.1765800000`;
+    // Same vector as in tests/Feature/GamesLobbyTest.php.
+    const good = `${payload}.627dc64f74ea6b66219b1a7535c40746d98bb87930da4742a6b0d90797237000`;
+    assert.equal(readPass(SECRET, good, 1765799999000), 'a'.repeat(32));
+    assert.equal(readPass(SECRET, good, 1765800001000), null);
+    assert.equal(readPass('x'.repeat(40), good, 1765799999000), null);
+    assert.equal(readPass(SECRET, `${payload}.${createHmac('sha256', SECRET).update(payload).digest('hex')}`, 1765799999000), null);
+    assert.equal(readPass(SECRET, good.replace(/^a/, 'b'), 1765799999000), null);
+});
+
+test('sockets: the hall is open to anyone, counts accounts and not tabs, and accepts nothing else', async () => {
+    const { portal, connect, lobby, stop } = await open();
+    const room = portal.addRoom(1, undefined, 'public');
+    const hidden = portal.addRoom(1);
+    const watch = async (key: string | null) => {
+        const client = connect();
+        await client.opened();
+        client.say({ type: 'lobby', version: PROTOCOL_VERSION, pass: key });
+        return client;
+    };
+    const visitor = await watch(null);
+    const player = 'a'.repeat(32);
+    const tabs = [await watch(pass(player)), await watch(pass(player))];
+    const last = () => visitor.messages.findLast(message => message.type === 'lobby');
+    await until(() => last()?.players === 1 && lobby.viewers === 3);
+    assert.ok(!JSON.stringify(visitor.messages).includes(hidden) && !JSON.stringify(visitor.messages).includes(player));
+    assert.deepEqual(last()?.tables, [], 'the host has not arrived yet');
+
+    for (const bad of [pass(player, -5), pass(player, 60, 'other'.repeat(10))]) {
+        const refused = await watch(bad);
+        await until(() => refused.code === CLOSE.unauthorized);
+    }
+    for (const message of [{ type: 'ready', ready: true }, { type: 'lobby', version: PROTOCOL_VERSION, pass: null }, { type: 'action', matchId: room, actionId: 'a'.repeat(32), expectedSeq: 0, action: { type: 'passo' } }]) {
+        const client = await watch(null);
+        client.say(message);
+        await until(() => client.code === CLOSE.protocol);
+    }
+    tabs.forEach(tab => tab.socket.terminate());
+    await until(() => last()?.players === 0);
+    await stop();
+    await until(() => visitor.code === CLOSE.unavailable);
+});
+
+test('sockets: a seat that was freed cannot be taken back with the old session', async () => {
+    const { portal, hub, connect, ticket, stop } = await open();
+    const room = portal.addRoom(2, undefined, 'public');
+    const enter = async (message: object) => { const client = connect(); await client.opened(); client.say(message); return client; };
+    const old = await enter({ type: 'auth', version: PROTOCOL_VERSION, ticket: ticket(room, 1) });
+    await until(() => old.messages.some(message => message.type === 'state'));
+    const { resume } = old.messages[0] as Extract<ServerMessage, { type: 'welcome' }>;
+
+    await portal.abandoned(room, `${room}-1`);
+    portal.sit(room, 'outra.pessoa');
+    hub.refresh([room]);
+    await until(() => old.code === CLOSE.released);
+    const back = await enter({ type: 'auth', version: PROTOCOL_VERSION, resume });
+    await until(() => back.code === CLOSE.unauthorized);
+    const next = await enter({ type: 'auth', version: PROTOCOL_VERSION, ticket: ticket(room, 1) });
+    await until(() => next.messages.some(message => message.type === 'state'));
+    assert.equal(back.messages.length, 0);
+    await stop();
+});
+
 test('internal door: health is open, the rest needs the signature', async () => {
     const secret = 'k'.repeat(40);
     const refreshed: string[] = [];
-    const server = internalServer({ secret, ready: () => false, stats: () => ({ rooms: 1 }), refresh: rooms => refreshed.push(...rooms) });
+    const server = internalServer({ secret, ready: () => false, stats: () => ({ rooms: 1 }), openTables: () => ['t'], refresh: (rooms, lobby) => refreshed.push(...rooms, ...(lobby ? ['lobby'] : [])) });
     server.listen(0);
     await once(server, 'listening');
     const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -176,6 +249,9 @@ test('internal door: health is open, the rest needs the signature', async () => 
     const id = crypto.randomUUID();
     assert.equal((await call('POST', '/internal/refresh', JSON.stringify({ rooms: [id] }))).status, 202);
     assert.equal((await call('POST', '/internal/refresh', '{"rooms":["x"]}')).status, 422);
-    assert.deepEqual(refreshed, [id]);
+    assert.equal((await call('POST', '/internal/refresh', JSON.stringify({ rooms: [], lobby: true }))).status, 202);
+    assert.deepEqual(refreshed, [id, 'lobby']);
+    assert.equal((await fetch(`${base}/internal/lobby`)).status, 404);
+    assert.deepEqual(await (await call('GET', '/internal/lobby')).json(), { tables: ['t'] });
     server.close();
 });

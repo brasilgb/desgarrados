@@ -1,5 +1,5 @@
 /*
- * Redis: everything temporary. Who runs each room, the sessions that let a browser come back, and the
+ * Redis: everything temporary. Who runs each room, who is in the hall, the sessions that let a browser come back, and the
  * clocks, so a restart does not give time away. Nothing here is needed to rebuild a match, so losing it
  * never loses an action; every operation answers with a neutral value when Redis is away.
  */
@@ -7,7 +7,8 @@ import { createHash, randomBytes } from 'node:crypto';
 import { createClient } from 'redis';
 import { errorName, type Log } from './log.ts';
 
-export type Session = { room: string; seat: number };
+/** `player` is who the session belongs to: a seat that was freed may have someone else. */
+export type Session = { room: string; seat: number; player: string };
 export type SavedClock = { match: string; seq: number; deadline: number | null; returnBy: (number | null)[] };
 
 export interface Store {
@@ -22,6 +23,11 @@ export interface Store {
     loadClock(room: string): Promise<SavedClock | null>;
     markAlive(now: number): Promise<void>;
     lastAlive(): Promise<number | null>;
+    /**
+     * Says who is in the hall and who left, and answers how many are there in all; null when Redis is away.
+     * Whoever is not repeated within `ttl` stops counting by itself, even if this service dies.
+     */
+    presence(here: string[], gone: string[], now: number, ttl: number): Promise<number | null>;
 }
 
 const PREFIX = 'desgarrados:games:';
@@ -92,6 +98,16 @@ export class RedisStore implements Store {
     async lastAlive() {
         const value = await this.attempt(() => this.client.get(`${PREFIX}alive`), null);
         return typeof value === 'string' ? Number(value) : null;
+    }
+
+    async presence(here: string[], gone: string[], now: number, ttl: number) {
+        const key = `${PREFIX}lobby`;
+        return this.attempt(async () => {
+            const steps = this.client.multi().zRemRangeByScore(key, '-inf', now);
+            if (gone.length > 0) steps.zRem(key, gone);
+            if (here.length > 0) steps.zAdd(key, here.map(value => ({ value, score: now + ttl }))).pExpire(key, ttl);
+            return Number((await steps.zCard(key).exec()).at(-1));
+        }, null);
     }
 
     private async attempt<T, F>(task: () => Promise<T>, fallback: F): Promise<T | F> {

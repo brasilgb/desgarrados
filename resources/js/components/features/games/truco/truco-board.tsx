@@ -55,7 +55,7 @@ function ActionButton({ action, pending, disabled, confirming = false, onSend }:
         envido: ENVIDO_STYLE, realEnvido: ENVIDO_STYLE, faltaEnvido: ENVIDO_STYLE, flor: ENVIDO_STYLE,
     };
     const style = confirming ? 'border-[#f0b49a] bg-[#f0b49a] text-[#3a2216]' : styles[action.type] ?? 'border-[#c96a44] bg-[#b4582f] text-white hover:bg-[#9c4a26]';
-    return <button type="button" disabled={disabled} onClick={() => onSend(action)} className={`min-h-11 touch-manipulation disabled:opacity-60 rounded-full border-2 px-3 text-sm font-bold sm:px-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ecd2b4] ${style}`}>{confirming ? 'Toque de novo para largar a mão' : actionLabel(action, pending)}</button>;
+    return <button type="button" disabled={disabled} onClick={() => onSend(action)} className={`min-h-11 touch-manipulation disabled:opacity-60 rounded-full border-2 px-3 text-sm font-bold sm:px-4 tiny:px-2.5 tiny:text-[.8125rem] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ecd2b4] ${style}`}>{confirming ? 'Toque de novo para largar a mão' : actionLabel(action, pending)}</button>;
 }
 
 /** Big call in the middle of the table while a bet waits for its answer. */
@@ -85,10 +85,10 @@ function Tentos({ value, target }: { value: number; target: number }) {
 }
 
 function ScoreTile({ name, value, target, color, active, mao, note }: { note?: ReactNode; name: string; value: number; target: number; color: string; active: boolean; mao: boolean }) {
-    return <div className={`min-w-0 flex-1 rounded-xl px-3 py-2 text-white short:py-1.5 ${color} ${active ? 'ring-4 ring-[#d4a476]' : ''}`}>
+    return <div className={`min-w-0 flex-1 rounded-xl px-3 py-2 text-white short:py-1.5 tiny:py-1 ${color} ${active ? 'ring-4 ring-[#d4a476]' : ''}`}>
         <dt className="flex items-center justify-between gap-2 text-sm font-semibold"><span className="truncate">{name}</span>{mao && <span className="shrink-0 rounded-full bg-white/20 px-2 text-xs">mão</span>}</dt>
         <dd className="flex min-h-8 items-center justify-between gap-2"><span className="flex shrink-0 items-baseline gap-1"><span className="font-serif text-3xl font-bold leading-none tabular-nums">{value}</span><span className="text-sm">/ {target}<span className="sr-only sm:not-sr-only"> tentos</span></span></span>{note && <span className="flex min-w-0 flex-1 justify-end text-xs font-semibold">{note}</span>}</dd>
-        <dd className="mt-1.5"><Tentos value={value} target={target} /></dd>
+        <dd className="mt-1.5 tiny:hidden"><Tentos value={value} target={target} /></dd>
     </div>;
 }
 
@@ -198,7 +198,7 @@ export default function TrucoBoard({ view, rival, onSend, pending = null, locked
     const rivalCards = { role: 'img', 'aria-label': view.opponentReveal ? `Cartas que sobraram (${rival.label}): ${view.opponentReveal.map(cardName).join(', ') || 'nenhuma'}` : `Cartas na mão ${rival.of}: ${view.opponentCardCount}` } as const;
     const dealt = (index: number) => ({ className: 'card-deal', style: { animationDelay: `${index * 90}ms` } });
 
-    return <div ref={rootRef} className="space-y-2 sm:space-y-3">
+    return <div ref={rootRef} className="space-y-2 sm:space-y-3 tiny:space-y-1">
         {/* Score: always on top of the table, with the target and whose turn it is. */}
         <dl className="flex items-stretch gap-2" aria-label="Placar">
             <ScoreTile name="Você" value={view.score[me]} target={view.config.target} color="bg-[#31453b]" active={mine} mao={view.mao === me} note={myNote} />
@@ -206,20 +206,20 @@ export default function TrucoBoard({ view, rival, onSend, pending = null, locked
         </dl>
         {children}
         <div className="flex items-stretch gap-2">
-            <GameStatus tone={status.tone} className="flex min-h-11 min-w-0 flex-1 items-center !px-3 !py-1.5 leading-5 sm:!px-4">{status.text}</GameStatus>
+            <GameStatus tone={status.tone} className="flex min-h-11 min-w-0 flex-1 items-center !px-3 !py-1.5 leading-5 sm:!px-4 tiny:text-[.8125rem] tiny:leading-4">{status.text}</GameStatus>
             {tools && <div className="flex shrink-0 items-center gap-2">{tools}</div>}
         </div>
 
         {/* Table. Phones held sideways get two columns: tricks on the left, hands and actions on the right. */}
-        <div className="grid grid-cols-1 gap-2 rounded-2xl bg-[#2f4a3c] p-3 text-[#f5f0e6] shadow-inner sm:gap-3 sm:p-5 short:gap-2 short:p-3 landscape-short:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] landscape-short:gap-x-4 landscape-short:p-3">
+        <div className="grid grid-cols-1 gap-2 rounded-2xl bg-[#2f4a3c] p-3 text-[#f5f0e6] shadow-inner sm:gap-3 sm:p-5 short:gap-2 short:p-3 tiny:gap-1 tiny:p-2 landscape-short:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] landscape-short:gap-x-4 landscape-short:p-3">
             <div className="landscape-short:col-start-2">
                 <div className="flex items-center justify-between gap-2 text-sm font-semibold text-[#d4dccf]">
                     <span className="flex min-w-0 items-center gap-2"><span className="truncate">{rival.label}</span>{rivalTurn && <span className="hidden shrink-0 rounded-full bg-[#f0b49a] px-2 py-0.5 text-xs text-[#3a2216] sm:inline">pensando…</span>}</span>
                     {/* In the same line, so the whole table fits on phones and on short notebooks. */}
-                    {!view.opponentReveal && <span {...rivalCards} key={view.handNumber} className="flex min-h-[2.625rem] shrink-0 sm:min-h-[3.375rem] landscape-short:min-h-[2.625rem]">{Array.from({ length: view.opponentCardCount }, (_, index) => <span key={index} {...dealt(index)} className="card-deal -ml-2 first:ml-0"><CardBack size="mini" /></span>)}</span>}
+                    {!view.opponentReveal && <span {...rivalCards} key={view.handNumber} className="flex min-h-[2.625rem] shrink-0 sm:min-h-[3.375rem] tiny:min-h-9 landscape-short:min-h-[2.625rem]">{Array.from({ length: view.opponentCardCount }, (_, index) => <span key={index} {...dealt(index)} className="card-deal -ml-2 first:ml-0"><CardBack size="mini" /></span>)}</span>}
                     <Stakes view={view} />
                 </div>
-                {view.opponentReveal && <div {...rivalCards} className="mt-2 flex justify-center gap-2">
+                {view.opponentReveal && <div {...rivalCards} className="mt-2 flex justify-center gap-2 tiny:mt-0.5">
                     {view.opponentReveal.map(card => <CardFace key={card} id={card} size="sm" />)}
                     {view.opponentReveal.length === 0 && <CardSlot size="sm" />}
                 </div>}
@@ -234,10 +234,10 @@ export default function TrucoBoard({ view, rival, onSend, pending = null, locked
                         const label = trick ? `${index + 1}ª vaza: ${rival.label} ${trick[opponent] ? cardName(trick[opponent]) : 'ainda não jogou'}; você ${trick[me] ? cardName(trick[me]) : 'ainda não jogou'}${result !== undefined ? `; resultado: ${resultLabel(result, me, rival).toLowerCase()}` : ''}.` : `${index + 1}ª vaza: não disputada.`;
                         /* The card that took the trick stays on top and bright. */
                         const place = (seat: Seat) => (result === undefined || result === 'parda' ? '' : result === seat ? 'relative z-[1]' : 'brightness-[.72]');
-                        return <li key={index} aria-label={label} className={`flex flex-col items-center gap-1 rounded-xl py-2 short:py-1 ${active ? 'bg-white/10 ring-1 ring-[#d4a476]/60' : ''}`}>
+                        return <li key={index} aria-label={label} className={`flex flex-col items-center gap-1 rounded-xl py-2 short:py-1 tiny:py-0.5 ${active ? 'bg-white/10 ring-1 ring-[#d4a476]/60' : ''}`}>
                             <span aria-hidden="true" className="text-xs font-semibold text-[#d4dccf] short:hidden">{index + 1}ª vaza</span>
                             <div className={place(opponent)}>{trick?.[opponent] ? <div key={`${view.handNumber}-${trick[opponent]}`} className="card-land-rival"><CardFace id={trick[opponent]!} size="table" /></div> : <CardSlot size="table" />}</div>
-                            <div className={`-mt-3 sm:-mt-4 ${place(me)}`}>{trick?.[me] ? <div key={`${view.handNumber}-${trick[me]}`} className="card-land-mine"><CardFace id={trick[me]!} size="table" /></div> : <CardSlot size="table" />}</div>
+                            <div className={`-mt-3 sm:-mt-4 tiny:-mt-5 ${place(me)}`}>{trick?.[me] ? <div key={`${view.handNumber}-${trick[me]}`} className="card-land-mine"><CardFace id={trick[me]!} size="table" /></div> : <CardSlot size="table" />}</div>
                             <span className={`relative z-[2] min-h-5 rounded-full px-2 text-xs font-bold leading-5 short:-mt-3 ${result === me ? 'bg-[#b9e0a5] text-[#1f2f27]' : result === opponent ? 'bg-[#f0b49a] text-[#3a2216]' : result === 'parda' ? 'bg-[#f5f0e6] text-[#1f2f27]' : ''}`}>{resultLabel(result, me, rival)}</span>
                         </li>;
                     })}

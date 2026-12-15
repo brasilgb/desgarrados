@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { CLOSE } from '../../packages/games-core/transports/protocol.ts';
 import { OnlineRoom, TicketRefused } from '../../resources/js/lib/games/online-room.ts';
 import { personRival, describeEvent } from '../../resources/js/lib/truco/text.ts';
 
@@ -169,4 +170,15 @@ test('truco text: the rival is called by the nickname', () => {
     const rival = personRival('tchê_bueno');
     assert.equal(describeEvent({ type: 'match', winner: 1 }, 0, rival), 'Tchê_bueno venceu a partida.');
     assert.equal(describeEvent({ type: 'match', winner: 1 }, 0), 'O computador venceu a partida.');
+});
+
+test('online room: a freed seat ends here, without trying to come back', async () => {
+    const t = setup();
+    t.room.start();
+    await sleep(5);
+    t.say(state());
+    t.cut(CLOSE.released);
+    await sleep(20);
+    assert.deepEqual([t.room.getState().connection, t.room.getState().room, t.sockets.length], ['released', null, 1]);
+    t.room.dispose();
 });

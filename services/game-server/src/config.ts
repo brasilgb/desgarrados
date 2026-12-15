@@ -23,6 +23,8 @@ const schema = z.object({
     /** Pause to read the result of a hand before the next one is dealt. */
     BETWEEN_HANDS_SECONDS: seconds(20),
     RECONNECT_SECONDS: seconds(120),
+    /** At a public table with both seats taken: time for both to get ready. */
+    READY_SECONDS: seconds(90),
     /** Time nobody gets less than after a failure of the service. */
     RECOVERY_SECONDS: seconds(15),
     MAX_CONSECUTIVE_TIMEOUTS: count(2),
@@ -36,7 +38,7 @@ const schema = z.object({
 export type Config = {
     secret: string; portalUrl: string; redisUrl: string; origins: ReadonlySet<string>;
     publicPort: number; publicPath: string; internalPort: number; instanceId: string; trustedProxies: number;
-    actionMs: number; betweenMs: number; reconnectMs: number; recoveryMs: number; maxConsecutiveTimeouts: number; maxTimeouts: number;
+    actionMs: number; betweenMs: number; reconnectMs: number; readyMs: number; recoveryMs: number; maxConsecutiveTimeouts: number; maxTimeouts: number;
     maxConnectionsPerIp: number; maxNewConnectionsPerMinute: number; commitParallel: number;
 };
 
@@ -50,7 +52,7 @@ export function readConfig(env: NodeJS.ProcessEnv): Config {
         origins: new Set(value.ALLOWED_ORIGINS.split(',').map(origin => origin.trim().replace(/\/+$/, '')).filter(Boolean)),
         publicPort: value.PUBLIC_PORT, publicPath: value.PUBLIC_PATH, internalPort: value.INTERNAL_PORT,
         instanceId: value.INSTANCE_ID, trustedProxies: value.TRUSTED_PROXIES,
-        actionMs: value.ACTION_SECONDS, betweenMs: value.BETWEEN_HANDS_SECONDS, reconnectMs: value.RECONNECT_SECONDS, recoveryMs: value.RECOVERY_SECONDS,
+        actionMs: value.ACTION_SECONDS, betweenMs: value.BETWEEN_HANDS_SECONDS, reconnectMs: value.RECONNECT_SECONDS, readyMs: value.READY_SECONDS, recoveryMs: value.RECOVERY_SECONDS,
         maxConsecutiveTimeouts: value.MAX_CONSECUTIVE_TIMEOUTS, maxTimeouts: value.MAX_TIMEOUTS,
         maxConnectionsPerIp: value.MAX_CONNECTIONS_PER_IP, maxNewConnectionsPerMinute: value.MAX_NEW_CONNECTIONS_PER_MINUTE, commitParallel: value.COMMIT_PARALLEL,
     };

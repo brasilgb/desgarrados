@@ -7,6 +7,7 @@ import type { GameAction, GameEvent, PlayerView } from '#games-core/core/contrac
 import type { Rejection } from '#games-core/core/table.ts';
 import { CLOSE, HEARTBEAT_MS, PROTOCOL_VERSION, type ClientMessage, type ExpressionId, type NoticeCode, type RoomSnapshot, type ServerMessage } from '#games-core/transports/protocol.ts';
 import type { GameTransport } from '#games-core/transports/transport.ts';
+import { portalPost } from './portal-post.ts';
 
 export type ConnectionState =
     | 'connecting'
@@ -14,6 +15,8 @@ export type ConnectionState =
     | 'reconnecting'
     /** The same seat was opened somewhere else. */
     | 'replaced'
+    /** The seat was freed before the match started. */
+    | 'released'
     /** The room ended: nothing more to receive. */
     | 'closed'
     /** The portal refused a new ticket: the session of this browser no longer has the seat. */
@@ -175,6 +178,7 @@ export class OnlineRoom<View extends PlayerView = PlayerView, Action extends Gam
             this.socket = null;
             if (this.silence) clearTimeout(this.silence);
             if (code === CLOSE.replaced) return this.update({ connection: 'replaced' });
+            if (code === CLOSE.released) return this.update({ connection: 'released', room: null, pending: null });
             if (code === CLOSE.closed) return this.update({ connection: 'closed', pending: null });
             // A used or lost session: ask the portal for a ticket at once.
             if (code === CLOSE.unauthorized && session) return this.connect();
@@ -266,8 +270,7 @@ export class OnlineRoom<View extends PlayerView = PlayerView, Action extends Gam
 
 /** Asks the portal for the ticket of one connection. */
 export async function requestTicket(room: string): Promise<Ticket> {
-    const token = document.cookie.split('; ').find(item => item.startsWith('XSRF-TOKEN='))?.slice('XSRF-TOKEN='.length) ?? '';
-    const response = await fetch(`/jogos/mesas/${room}/conexao`, { method: 'POST', headers: { Accept: 'application/json', 'X-XSRF-TOKEN': decodeURIComponent(token) } });
+    const response = await portalPost(`/jogos/mesas/${room}/conexao`);
     if (response.ok) return await response.json() as Ticket;
     if ([401, 403, 404, 410, 419].includes(response.status)) throw new TicketRefused();
     throw new Error(`HTTP ${response.status}`);

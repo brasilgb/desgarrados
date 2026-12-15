@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Takes the free seat with the invite. The room row is locked: when two people confirm at the same time,
+ * Takes the free seat of a private table with the invite; the request already has the declaration of age. The room row is locked: when two people confirm at the same time,
  * the second one finds the invite already used, and the unique seat of the match backs that up.
  */
 final class JoinGameRoom
@@ -34,6 +34,7 @@ final class JoinGameRoom
                 'guest_hash' => $profile === null ? $participant->guestHash() : null,
                 'is_guest' => $profile === null,
                 'nickname' => $profile === null ? $guestNickname : $profile->nickname,
+                'adult_declared_at' => $profile === null ? now() : $profile->adult_declared_at,
             ]);
             $room->update(['invite_used_at' => now(), 'invite_code' => null, 'expires_at' => now()->addMinutes(config('games.invite_minutes'))]);
         }, 3);

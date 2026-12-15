@@ -8,9 +8,11 @@ use App\Actions\Games\EndGameMatch;
 use App\Actions\Games\RecordMatchStats;
 use App\Enums\GameEndReason;
 use App\Enums\GameMatchStatus;
+use App\Enums\PlayerReportStatus;
 use App\Models\GameConnectionTicket;
 use App\Models\GameMatch;
 use App\Models\GameRoom;
+use App\Models\PlayerReport;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -60,6 +62,8 @@ class PruneGameData extends Command
             $deleted += $count;
         } while ($count === self::CHUNK);
         GameRoom::query()->whereDoesntHave('matches')->delete();
+        // What was decided stays in the audit trail, without nicknames.
+        PlayerReport::query()->where('status', '!=', PlayerReportStatus::Pending)->where('resolved_at', '<=', now()->subDays(config('games.retention_days')))->delete();
         GameConnectionTicket::query()->where('expires_at', '<=', now()->subHour())->delete();
 
         $this->info("Mesas expiradas: {$expired}. Partidas paradas encerradas: {$stale}. Partidas apagadas: {$deleted}.");

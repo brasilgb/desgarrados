@@ -45,6 +45,7 @@ class GameInviteController extends Controller
             ] : null,
             'status' => $multiplayer->status(),
             'nickname' => $participant->profile?->nickname,
+            'adultDeclared' => $participant->profile?->adult_declared_at !== null,
         ])->toResponse($request);
         // The address is the key of the table: it must not leak to other sites nor stay in caches.
         $response->headers->set('Referrer-Policy', 'no-referrer');
@@ -67,6 +68,7 @@ class GameInviteController extends Controller
         if ($participant->profile === null) {
             $participant = $participant->asGuest();
         }
+        $participant->profile?->declareAdult();
         $join->handle($room, $participant, $request->validated('nickname'));
         if ($participant->profile === null) {
             Cookie::queue($participant->cookie());

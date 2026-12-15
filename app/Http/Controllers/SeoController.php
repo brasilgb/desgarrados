@@ -8,6 +8,7 @@ use App\Models\Publication;
 use App\Models\RegionalEvent;
 use App\Models\SitePage;
 use App\Support\FreeFeatures;
+use App\Support\Games\Multiplayer;
 use App\Support\InstitutionalPages;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
@@ -19,13 +20,14 @@ class SeoController extends Controller
     private const SECTIONS = ['/', '/nossa-terra', '/minha-regiao', '/calendario-rural', '/agenda-regional', '/nossa-terra/producao', '/ditados', '/contribua', '/termos-de-uso', '/politica-de-privacidade'];
 
     /** Canonical, published and indexable public pages only; unpublished content drops out automatically. */
-    public function sitemap(): Response
+    public function sitemap(Multiplayer $multiplayer): Response
     {
         $urls = collect(self::SECTIONS)->map(fn (string $path) => ['loc' => $path]);
         $urls = $urls->merge(collect(array_keys(PortalController::NOTEBOOKS))->map(fn (string $slug) => ['loc' => "/cadernos/{$slug}"]));
         $urls = $urls->merge($this->institutionalPages());
         $urls = $urls->merge(array_map(fn (string $id) => ['loc' => RegionalHubController::toolPath($id)], RegionalHubController::publicTools()['enabled']));
         $urls = $urls->merge(array_map(fn (string $path) => ['loc' => $path], FreeFeatures::paths()));
+        $urls = $urls->merge($multiplayer->lobbyEnabled() ? [['loc' => '/jogos/salao']] : []);
 
         $urls = $urls->merge(Publication::query()->publiclyVisible()->orderByDesc('published_at')->get(['slug', 'updated_at'])
             ->map(fn (Publication $publication) => ['loc' => "/publicacao/{$publication->slug}", 'lastmod' => $publication->updated_at]));

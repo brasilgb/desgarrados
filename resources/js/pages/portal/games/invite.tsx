@@ -2,6 +2,7 @@ import { Link, useForm, usePage } from '@inertiajs/react';
 import { LoaderCircle } from 'lucide-react';
 import type { FormEvent } from 'react';
 import PlayerAvatar from '@/components/club/player-avatar';
+import AdultCheck from '@/components/games/adult-check';
 import TableShell, { Notice, primaryButton, rulesLabel } from '@/components/games/table-shell';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -12,17 +13,20 @@ type Props = {
     status: 'available' | 'disabled' | 'offline';
     /** Nickname of the signed-in player, or null for a guest. */
     nickname: string | null;
+    /** Accounts declare once; guests, at every table. */
+    adultDeclared: boolean;
     flash?: { error?: string | null };
 };
 
 /** What the invited person sees. The seat is taken only when they confirm. */
 export default function Invite() {
-    const { invite, status, nickname, flash } = usePage<Props>().props;
-    const form = useForm<{ nickname: string }>({ nickname: '' });
-    const errors = form.errors as Partial<Record<'nickname' | 'invite', string>>;
+    const { invite, status, nickname, adultDeclared, flash } = usePage<Props>().props;
+    const form = useForm<{ nickname: string; adult: boolean }>({ nickname: '', adult: false });
+    const errors = form.errors as Partial<Record<'nickname' | 'invite' | 'adult', string>>;
 
     function submit(event: FormEvent) {
         event.preventDefault();
+        form.transform(({ adult, ...data }) => (adultDeclared ? data : { ...data, adult }));
         form.post(`/jogos/convite/${invite!.code}`);
     }
 
@@ -48,6 +52,7 @@ export default function Invite() {
                 <p id="guest-nickname-hint" className="text-sm text-[#5c5a50]">De 3 a 20 letras ou números, sem espaços. Não use o seu nome completo.</p>
                 <InputError message={errors.nickname} />
             </div>}
+            {!adultDeclared && <AdultCheck checked={form.data.adult} onChange={value => form.setData('adult', value)} error={errors.adult} />}
             <Button type="submit" disabled={form.processing || status !== 'available'} className={`w-full sm:w-auto ${primaryButton}`}>{form.processing && <LoaderCircle aria-hidden="true" className="animate-spin" />}{form.processing ? 'Entrando…' : 'Entrar na mesa'}</Button>
             {!nickname && <p className="text-sm leading-6 text-[#5c5a50]">Você joga como convidado, sem cadastro. O apelido e as jogadas ficam guardados por 30 dias. Tem conta? <Link href="/login" className="font-semibold text-[#31453b] underline">Entre</Link> antes de aceitar.</p>}
         </form>

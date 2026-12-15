@@ -4,17 +4,17 @@ import PortalBreadcrumb from '@/components/portal-breadcrumb';
 import PortalSeo from '@/components/portal-seo';
 
 /** Frame of the pages of the online tables: short header, so the table fits on phones. */
-export default function TableShell({ title, intro, path, compact = false, children }: PropsWithChildren<{ title: string; intro?: ReactNode; path: string; /** During a match, phones keep only the title. */ compact?: boolean }>) {
+export default function TableShell({ title, intro, path, eyebrow = 'Truco Gaúcho · mesa online', crumb = 'Mesa online', description = 'Mesa online do Clube Desgarrados.', indexable = false, compact = false, children }: PropsWithChildren<{ title: string; intro?: ReactNode; path: string; eyebrow?: string; crumb?: string; description?: string; /** Only the hall: a table exists just for who sits at it. */ indexable?: boolean; /** During a match, phones keep only the title. */ compact?: boolean }>) {
     return <>
-        <PortalSeo title={title} description="Mesa online privada do Clube Desgarrados." path={path} noindex />
-        <header className={`bg-[#31453b] px-5 text-[#f5f0e6] md:py-8 ${compact ? 'py-2 landscape-short:sr-only' : 'py-6'}`}>
+        <PortalSeo title={title} description={description} path={path} noindex={!indexable} />
+        <header className={`bg-[#31453b] px-5 text-[#f5f0e6] md:py-8 ${compact ? 'py-2 tiny:py-1 landscape-short:sr-only' : 'py-6'}`}>
             <div className="mx-auto max-w-5xl">
-                <p className={`items-center gap-2 text-xs ${compact ? 'hidden md:flex' : 'flex'} font-bold uppercase tracking-[.22em] text-[#d4a476]`}><Gamepad2 aria-hidden="true" className="h-4 w-4" />Truco Gaúcho · mesa online</p>
+                <p className={`items-center gap-2 text-xs ${compact ? 'hidden md:flex' : 'flex'} font-bold uppercase tracking-[.22em] text-[#d4a476]`}><Gamepad2 aria-hidden="true" className="h-4 w-4" />{eyebrow}</p>
                 <h1 className={`font-serif font-bold leading-tight text-balance md:mt-2 md:text-4xl ${compact ? 'text-lg' : 'mt-2 text-2xl'}`}>{title}</h1>
                 {intro && <p className="mt-2 max-w-3xl leading-7 text-[#dbe0d8]">{intro}</p>}
             </div>
         </header>
-        <div className={compact ? 'hidden md:block' : undefined}><PortalBreadcrumb items={[{ label: 'Portal', href: '/' }, { label: 'Jogos', href: '/jogos' }, { label: 'Truco Gaúcho', href: '/jogos/truco-gaucho' }, { label: 'Mesa online' }]} /></div>
+        <div className={compact ? 'hidden md:block' : undefined}><PortalBreadcrumb items={[{ label: 'Portal', href: '/' }, { label: 'Jogos', href: '/jogos' }, { label: 'Truco Gaúcho', href: '/jogos/truco-gaucho' }, { label: crumb }]} /></div>
         <section className={`mx-auto max-w-5xl pb-12 sm:px-5 ${compact ? 'px-2 pt-2 md:pt-4' : 'px-3 pt-4'}`}>{children}</section>
     </>;
 }

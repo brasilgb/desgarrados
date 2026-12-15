@@ -7,11 +7,14 @@ namespace App\Http\Controllers\Admin;
 use App\Actions\Games\EndGameMatch;
 use App\Enums\GameEndReason;
 use App\Enums\GameMatchStatus;
+use App\Enums\GameRoomVisibility;
+use App\Enums\PlayerReportStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\CloseGameRoomRequest;
 use App\Models\GameMatch;
 use App\Models\GameMatchPlayer;
 use App\Models\GameRoom;
+use App\Models\PlayerReport;
 use App\Services\AdminAudit;
 use App\Services\GameServer;
 use App\Support\Games\GameCatalog;
@@ -20,12 +23,13 @@ use App\Support\Games\Multiplayer;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * "Mesas de jogos": numbers, state of the game server and the list of matches. It never loads actions,
+ * "Mesas de jogos": numbers, state of the game server, reports of nicknames and the list of matches. It never loads actions,
  * events or seeds, so nothing about the cards can reach the page.
  */
 class GameRoomController extends Controller
@@ -37,12 +41,16 @@ class GameRoomController extends Controller
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:60'],
             'status' => ['nullable', Rule::enum(GameMatchStatus::class)],
+            'visibility' => ['nullable', Rule::enum(GameRoomVisibility::class)],
         ]);
-        $counts = GameMatch::query()->toBase()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+        $counts = GameMatch::query()->toBase()->join('game_rooms', 'game_rooms.id', '=', 'game_matches.game_room_id')
+            ->selectRaw('visibility, status, count(*) as total')->groupBy('visibility', 'status')->get();
+        $count = fn (GameMatchStatus $status, ?GameRoomVisibility $kind = null): int => (int) $counts->where('status', $status->value)
+            ->when($kind, fn (Collection $rows) => $rows->where('visibility', $kind->value))->sum('total');
         $stats = $server->stats();
 
         $matches = GameMatch::query()
-            ->with(['room:id,uuid,game,config', 'players:id,game_match_id,seat,nickname,is_guest'])
+            ->with(['room:id,uuid,game,config,visibility', 'players:id,game_match_id,seat,nickname,is_guest'])
             ->when(filled($filters['q'] ?? null), function (Builder $query) use ($filters): void {
                 $term = addcslashes((string) $filters['q'], '%_\\');
                 $query->where(fn (Builder $any) => $any
@@ -50,6 +58,7 @@ class GameRoomController extends Controller
                     ->orWhereHas('room', fn (Builder $room) => $room->where('uuid', 'like', "{$term}%")));
             })
             ->when($filters['status'] ?? null, fn (Builder $query, string $status) => $query->where('status', $status))
+            ->when($filters['visibility'] ?? null, fn (Builder $query, string $visibility) => $query->whereHas('room', fn (Builder $room) => $room->where('visibility', $visibility)))
             ->latest('id')
             ->paginate(20)
             ->withQueryString()
@@ -57,6 +66,7 @@ class GameRoomController extends Controller
                 'id' => $match->uuid,
                 'room' => $match->room->uuid,
                 'game' => GameCatalog::name($match->room->game),
+                'visibility' => $match->room->visibility->label(),
                 'number' => $match->number,
                 'target' => $match->room->config['target'] ?? null,
                 'flor' => $match->room->config['flor'] ?? null,
@@ -75,15 +85,20 @@ class GameRoomController extends Controller
             'matches' => $matches,
             'filters' => $filters,
             'counts' => [
-                'waiting' => (int) ($counts[GameMatchStatus::Waiting->value] ?? 0),
-                'playing' => (int) ($counts[GameMatchStatus::Playing->value] ?? 0),
-                'finished' => (int) ($counts[GameMatchStatus::Finished->value] ?? 0),
-                'abandoned' => (int) ($counts[GameMatchStatus::Abandoned->value] ?? 0),
+                'waiting_public' => $count(GameMatchStatus::Waiting, GameRoomVisibility::Public),
+                'waiting_private' => $count(GameMatchStatus::Waiting, GameRoomVisibility::Private),
+                'playing_public' => $count(GameMatchStatus::Playing, GameRoomVisibility::Public),
+                'playing_private' => $count(GameMatchStatus::Playing, GameRoomVisibility::Private),
+                'finished' => $count(GameMatchStatus::Finished),
+                'abandoned' => $count(GameMatchStatus::Abandoned),
             ],
-            'multiplayer' => ['enabled' => $multiplayer->enabled(), 'configured' => InternalSignature::secret() !== null],
+            'historyDays' => config('games.retention_days'),
+            'reports' => $this->pendingReports(),
+            'multiplayer' => ['enabled' => $multiplayer->enabled(), 'lobby' => $multiplayer->lobbySwitch(), 'configured' => InternalSignature::secret() !== null],
             'server' => $stats === null ? null : [
                 'ready' => (bool) ($stats['ready'] ?? false),
                 'connections' => (int) ($stats['connections'] ?? 0),
+                'players' => (int) ($stats['players'] ?? 0),
                 'rooms' => (int) ($stats['rooms'] ?? 0),
                 'uptime' => (int) ($stats['uptime_seconds'] ?? 0),
                 'memory_mb' => (int) ($stats['memory_mb'] ?? 0),
@@ -104,13 +119,56 @@ class GameRoomController extends Controller
         return back()->with('success', 'Partida encerrada, sem vencedor.');
     }
 
-    public function configure(Request $request, Multiplayer $multiplayer, AdminAudit $audit): RedirectResponse
+    /** @return array{total: int, items: list<array<string, mixed>>} One line per nickname, the oldest first. */
+    private function pendingReports(): array
+    {
+        $groups = PlayerReport::query()->where('status', PlayerReportStatus::Pending)
+            ->with(['reported.user:id,is_active'])->oldest('id')->get()
+            ->groupBy(fn (PlayerReport $report): string => $report->reported_id.'|'.$report->nickname_key);
+
+        return ['total' => $groups->count(), 'items' => array_values($groups->take(20)->map(function (Collection $reports): array {
+            /** @var PlayerReport $first */
+            $first = $reports->first();
+
+            return [
+                'id' => $first->id,
+                'nickname' => $first->nickname,
+                'current' => $first->reported?->nickname,
+                'player' => $first->reported_id,
+                'suspended' => $first->reported !== null && ! $first->reported->user->is_active,
+                'reasons' => $reports->countBy(fn (PlayerReport $report): string => $report->reason->label())->map(fn (int $total, string $label): array => ['label' => $label, 'total' => $total])->values()->all(),
+                'since' => $first->created_at?->toIso8601String(),
+            ];
+        })->all())];
+    }
+
+    public function configureLobby(Request $request, Multiplayer $multiplayer, GameServer $server, EndGameMatch $end, AdminAudit $audit): RedirectResponse
+    {
+        $this->authorize('configure', GameRoom::class);
+        $enabled = (bool) $request->validate(['enabled' => ['required', 'boolean']])['enabled'];
+        if ($enabled !== $multiplayer->lobbySwitch()) {
+            $multiplayer->setLobbyEnabled($enabled);
+            $audit->record($request->user(), $enabled ? 'games.lobby_enabled' : 'games.lobby_disabled');
+        }
+        if (! $enabled) {
+            // Nobody else can arrive at these tables: their hosts are told instead of waiting for nothing.
+            GameMatch::query()->where('status', GameMatchStatus::Waiting)
+                ->whereHas('room', fn (Builder $room) => $room->where('visibility', GameRoomVisibility::Public))
+                ->eachById(fn (GameMatch $match) => $end->handle($match, GameEndReason::Admin, onlyWaiting: true));
+        }
+        $server->refresh([], lobby: true);
+
+        return back()->with('success', $enabled ? 'Salão aberto.' : 'Salão fechado. As mesas que esperavam foram encerradas, e as partidas em andamento continuam até o fim.');
+    }
+
+    public function configure(Request $request, Multiplayer $multiplayer, GameServer $server, AdminAudit $audit): RedirectResponse
     {
         $this->authorize('configure', GameRoom::class);
         $enabled = (bool) $request->validate(['enabled' => ['required', 'boolean']])['enabled'];
         if ($enabled !== $multiplayer->enabled()) {
             $multiplayer->setEnabled($enabled);
             $audit->record($request->user(), $enabled ? 'games.multiplayer_enabled' : 'games.multiplayer_disabled');
+            $server->refresh([], lobby: true);
         }
 
         return back()->with('success', $enabled ? 'Mesas online ativadas.' : 'Mesas online desativadas. As partidas em andamento continuam até o fim.');

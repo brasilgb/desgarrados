@@ -26,6 +26,7 @@ use Illuminate\Support\Carbon;
  * @property bool $show_location
  * @property bool $is_public
  * @property CarbonInterface $terms_accepted_at
+ * @property CarbonInterface|null $adult_declared_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read User $user
@@ -45,6 +46,7 @@ class PlayerProfile extends Model
             'show_location' => 'boolean',
             'is_public' => 'boolean',
             'terms_accepted_at' => 'datetime',
+            'adult_declared_at' => 'datetime',
         ];
     }
 
@@ -71,6 +73,15 @@ class PlayerProfile extends Model
     public function gameStats(): HasMany
     {
         return $this->hasMany(PlayerGameStat::class);
+    }
+
+    /** The online tables are for adults; playing against the computer asks for nothing. Never asked twice. */
+    public function declareAdult(): void
+    {
+        if ($this->adult_declared_at === null) {
+            $this->adult_declared_at = now();
+            $this->save();
+        }
     }
 
     /** "Santa Maria/RS", "RS" or null, regardless of the privacy choice. */
