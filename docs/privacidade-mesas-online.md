@@ -1,6 +1,6 @@
 # Mesas online: privacidade e menores de idade
 
-Status: **texto aprovado pelo responsável do projeto em 15/12/2026** e publicado na Política de Privacidade, com a parte da classificação. `LEGAL_ONLINE_TABLES_APPROVED=false` esconde a seção. Mudar o que o texto diz exige nova aprovação.
+Status: **texto aprovado pelo responsável do projeto em 15/12/2026** e publicado na Política de Privacidade, com as partes da classificação e dos campeonatos. `LEGAL_ONLINE_TABLES_APPROVED=false` esconde a seção. Mudar o que o texto diz exige nova aprovação.
 
 ## 1. O que a aplicação guarda hoje
 
@@ -36,7 +36,7 @@ O servidor web e os provedores podem manter registros de acesso próprios. Os pr
 
 ## 2. Texto da Política de Privacidade
 
-Está em `resources/js/components/legal/online-tables-policy.tsx`. Aparece em `/politica-de-privacidade#mesas-online`. Cobre: idade, dados da partida, lista pública, convidados, presença, prazo de 30 dias, totais, classificação, sinais de manipulação, denúncias, exclusão da conta e ausência de apostas. A parte da classificação entrou na DESG-14.
+Está em `resources/js/components/legal/online-tables-policy.tsx`. Aparece em `/politica-de-privacidade#mesas-online`. Cobre: idade, dados da partida, lista pública, convidados, presença, prazo de 30 dias, totais, classificação, sinais de manipulação, denúncias, exclusão da conta e ausência de apostas. A parte da classificação entrou na DESG-14, e a dos campeonatos, na DESG-15.
 
 ## 3. Idade
 
@@ -58,10 +58,10 @@ Declaração não é verificação: uma pessoa mais nova pode marcar a caixa. A 
 | Prazo da lista de apelidos recusados | **Pendente** |
 | Prazo dos registros de acesso do servidor web | **Pendente** |
 | Avisar quem já tem conta sobre a mudança | **Pendente** |
-| Texto sobre campeonatos (seção 5) | **Pendente: aprovação do responsável** |
+| Texto sobre campeonatos (seção 5) | Aprovado em 15/12/2026 |
 
-## 5. Texto proposto sobre campeonatos (DESG-15, não publicado)
+## 5. Texto sobre campeonatos (DESG-15, aprovado em 15/12/2026)
 
 > Quem se inscreve em um campeonato aceita o regulamento dele e tem o apelido, a dupla, os confrontos, os placares e a colocação exibidos na página pública do campeonato, mesmo com o perfil oculto. O resultado fica guardado sem prazo, como registro da competição. As jogadas são apagadas 30 dias depois, como nas outras mesas. Campeão e vice recebem uma conquista simbólica no perfil. Os avisos sobre convites, horários e resultados ficam só dentro do portal e são apagados em 90 dias. As partidas de campeonato não valem pontos na classificação. Quem exclui a conta perde as conquistas, e a inscrição deixa de ter ligação com a pessoa.
 
-Enquanto não for aprovado, a página de inscrição avisa da exposição do apelido e dos resultados, junto do aceite do regulamento.
+Está na Política de Privacidade. A página de inscrição também avisa da exposição do apelido e dos resultados, junto do aceite do regulamento.

@@ -64,7 +64,7 @@ class RegionalEventController extends Controller
             ->when($filters['state'] ?? null, fn ($query, $state) => $query->where('state', $state))
             ->when($filters['municipality'] ?? null, fn ($query, $municipality) => $query->where('municipality', $municipality))
             ->when($filters['category'] ?? null, fn ($query, $category) => $query->where('category', $category))
-            ->orderBy('starts_on')->paginate(18)->withQueryString();
+            ->orderBy('starts_on')->orderBy('id')->paginate(18)->withQueryString();
 
         $holidays = RegionalHoliday::query()->whereBetween('date', [$start, $end])
             ->when($filters['state'] ?? null, fn ($query, $state) => $query->where(fn ($subquery) => $subquery->whereNull('state_code')->orWhere('state_code', $state)))

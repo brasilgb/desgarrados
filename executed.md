@@ -2,7 +2,7 @@
 
 Data: 15/12/2026. Origem: novo `correio.md` (DESG-15), diferente do anterior (DESG-14). Trabalho só local: sem push, deploy ou VPS.
 
-**Situação:** implementada e homologada no ambiente local, no commit `0fe4956`. Não há campeonato criado: a página pública está vazia até você publicar um em `/admin/campeonatos`. Salão e classificação continuam ligados localmente. **O texto de privacidade sobre campeonatos espera a sua aprovação** (seção 7).
+**Situação:** implementada e homologada no ambiente local, no commit `0fe4956`. Não há campeonato criado: a página pública está vazia até você publicar um em `/admin/campeonatos`. Salão e classificação continuam ligados localmente. O texto de privacidade sobre campeonatos foi **aprovado por você em 15/12/2026** e já aparece na política, no ambiente local.
 
 ## 1. Preparação
 
@@ -46,7 +46,7 @@ Todas podem ser mudadas.
 | Verificação | Resultado |
 |---|---|
 | PHP | 334 aprovados (eram 318) |
-| PHP no MySQL 8.4, em banco isolado | 333 aprovados e **1 falha antiga**, na agenda regional (seção 6) |
+| PHP no MySQL 8.4, em banco isolado | 334 aprovados, depois da correção da agenda regional (seção 6) |
 | JavaScript do portal e do motor | 130 aprovados |
 | Servidor de jogos | 63 aprovados (eram 59) |
 | TypeScript, PHPStan, Pint, builds do cliente e SSR | Sem erros |
@@ -93,13 +93,13 @@ Os dados artificiais foram removidos. Restou a conta que já existia.
 
 - **Avisos só dentro do portal**, como pedido. Quem não entra no site não fica sabendo do horário e pode perder por W.O.
 - **O W.O. automático depende do agendador**, que roda a cada minuto. Na publicação, ele precisa estar ativo.
-- **Agenda regional (anterior a esta etapa):** com mais de 18 eventos e datas iguais, um evento pode se repetir ou faltar entre as páginas no MySQL. Não mexi, por estar fora do pedido. A correção é uma linha.
+- **Agenda regional (anterior a esta etapa):** com mais de 18 eventos e datas iguais, um evento podia se repetir ou faltar entre as páginas no MySQL. **Corrigido em 15/12/2026, com a sua autorização:** os empates de data agora seguem a ordem de cadastro.
 - **Acessibilidade em telas anteriores:** o menu da conta no painel e os botões das cartas têm nome acessível diferente do texto visível, e a mesa de duplas mostrou contraste de 3,9 onde o mínimo é 4,5. Não alterei.
 
-## 7. Pendente com você
+## 7. Decidido depois do relatório
 
-1. **Aprovar ou ajustar o texto de privacidade** sobre campeonatos, na seção 5 de `docs/privacidade-mesas-online.md`. Recomendo não publicar campeonato para o público antes disso.
-2. Dizer se quer a correção da agenda regional.
+1. Texto de privacidade sobre campeonatos: aprovado em 15/12/2026.
+2. Paginação da agenda regional: corrigida em 15/12/2026.
 
 A Canastra não foi iniciada.
 

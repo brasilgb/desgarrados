@@ -1,5 +1,5 @@
 /**
- * Section of the privacy policy about the online tables and the classification. Approved on 2026-12-15
+ * Section of the privacy policy about the online tables, the classification and the championships. Approved on 2026-12-15
  * (docs/privacidade-mesas-online.md): changing what it says needs a new approval.
  */
 export default function OnlineTablesPolicy() {
@@ -12,6 +12,7 @@ export default function OnlineTablesPolicy() {
         <p>As partidas públicas do salão entre pessoas com conta valem pontos na classificação, quando ela está aberta. A classificação é pública e mostra apelido, posição, pontos, partidas, vitórias, derrotas e aproveitamento, por modalidade. Só aparece quem jogou o mínimo de partidas e deixa o perfil visível: ocultando o perfil, a pessoa sai da lista e continua podendo jogar. Os pontos são calculados automaticamente a partir dos resultados e não valem dinheiro nem prêmio.</p>
         <p>Para calcular os pontos, guardamos quanto cada partida somou ou tirou de cada jogador. Esse detalhe, com parceiro e adversários, só aparece para a própria pessoa e para a administração, e é apagado depois de 30 dias. A pontuação e os totais ficam enquanto a conta existir.</p>
         <p>Para proteger a classificação, o sistema anota sinais de manipulação, como muitas partidas seguidas entre as mesmas pessoas, abandonos repetidos e jogadas irregulares. Uma pessoa da administração analisa cada caso, e nenhuma conta é punida automaticamente. Um resultado pode ser anulado, com justificativa registrada. Essas anotações são apagadas em 30 dias; o registro da decisão fica na auditoria.</p>
+        <p>Quem se inscreve em um campeonato aceita o regulamento dele e tem o apelido, a dupla, os confrontos, os placares e a colocação exibidos na página pública do campeonato, mesmo com o perfil oculto. O resultado fica guardado sem prazo, como registro da competição. As jogadas são apagadas 30 dias depois, como nas outras mesas. Campeão e vice recebem uma conquista simbólica no perfil. Os avisos sobre convites, horários e resultados ficam só dentro do portal e são apagados em 90 dias. As partidas de campeonato não valem pontos na classificação. Quem exclui a conta perde as conquistas, e a inscrição deixa de ter ligação com a pessoa.</p>
         <p>Apelidos podem ser denunciados. Guardamos o apelido, o motivo e um código que impede denúncias repetidas. A pessoa denunciada não fica sabendo quem denunciou. A denúncia é apagada 30 dias depois da decisão. Um apelido recusado pela administração fica numa lista, sem ligação com a conta, para não voltar a ser usado.</p>
         <p>Quem exclui a conta perde os totais, a pontuação e as denúncias recebidas, e o histórico que ainda existir deixa de ter ligação com a pessoa. Nas mesas não há conversa livre, apostas, créditos que valham dinheiro nem prêmios, e o apoio financeiro ao portal não muda nada no jogo.</p>
     </section>;
