@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ALPHABET, errors, guess, HANGMAN_WORDS, hangmanStatus, MAX_ERRORS, maskedWord, newHangman, baseLetter, type HangmanState } from '@/lib/games/hangman';
+import SupportNudge from '@/components/support-nudge';
 import { GameBar, GameStatus } from './game-ui';
 
 const RANDOM = 'Sortear tema';
@@ -38,6 +39,7 @@ export default function HangmanGame() {
             </p>
         </div>
         <GameStatus tone={status === 'won' ? 'win' : status === 'lost' ? 'lose' : 'info'}>{status === 'won' ? `Acertou: ${game.word}!` : status === 'lost' ? `Enforcado! A palavra era ${game.word}.` : `Escolha uma letra. Restam ${MAX_ERRORS - wrong} erros.`}</GameStatus>
+        <SupportNudge show={status !== 'playing'} />
         <div className="grid grid-cols-7 gap-1.5 sm:grid-cols-9">
             {ALPHABET.map(letter => {
                 const used = game.guesses.includes(letter);

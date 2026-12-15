@@ -13,6 +13,7 @@ use App\Http\Controllers\SearchSuggestionController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\SitePageController;
 use App\Http\Controllers\StoryContributionController;
+use App\Http\Controllers\SupportController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -40,6 +41,9 @@ Route::get('/publicacao/{slug}', [PortalController::class, 'show'])->name('publi
 Route::get('/contribua', [PortalController::class, 'contribute'])->name('contribute.create');
 Route::get('/contribua/obrigado', fn () => Inertia::render('portal/thanks'))->name('contribute.thanks');
 Route::post('/contribua', [StoryContributionController::class, 'store'])->middleware('throttle:3,60')->name('contribute.store');
+// Voluntary financial support by static Pix (DESG-08.1), separate from the editorial contributions above.
+Route::get('/apoie', [SupportController::class, 'index'])->name('support.index');
+Route::get('/apoie/qr-code', [SupportController::class, 'qrCode'])->name('support.qr');
 Route::get('/colecoes/{slug}', [SitePageController::class, 'collection'])->name('collection.show');
 Route::get('/ditados', [SitePageController::class, 'sayings'])->name('sayings.index');
 Route::get('/sobre', [SitePageController::class, 'show'])->defaults('slug', 'sobre')->name('pages.about');

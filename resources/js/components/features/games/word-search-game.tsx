@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { readRecord, saveRecord } from '@/lib/games/records';
 import { buildWordSearch, findSelection, lineCells, WORD_SEARCH_THEMES, type Point, type WordSearch } from '@/lib/games/word-search';
+import SupportNudge from '@/components/support-nudge';
 import { ChoiceGroup, GameBar, GameStatus } from './game-ui';
 
 type Level = 'normal' | 'hard';
@@ -82,6 +83,7 @@ export default function WordSearchGame() {
         </div>
         <GameBar stats={[{ label: 'Encontradas', value: `${found.length}/${puzzle.words.length}` }, { label: 'Tempo', value: time }, { label: 'Recorde', value: record === null ? '—' : `${Math.floor(record / 60)}:${String(record % 60).padStart(2, '0')}` }]} onRestart={() => restart()} restartLabel="Novo quadro" />
         <GameStatus tone={done ? 'win' : 'info'}>{done ? `Achou todas as palavras em ${time}!` : message}</GameStatus>
+        <SupportNudge show={done} />
         <div className="grid gap-5 lg:grid-cols-[auto_1fr]">
             <div ref={grid} role="grid" aria-label={`Quadro de letras, ${puzzle.size} por ${puzzle.size}. Use as setas para navegar e Enter para marcar.`} onKeyDown={move} className="grid w-full max-w-[34rem] gap-0.5 select-none" style={{ gridTemplateColumns: `repeat(${puzzle.size}, minmax(0, 1fr))` }}>
                 {puzzle.grid.flatMap((row, r) => row.map((letter, c) => {

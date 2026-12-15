@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\PortalSetting;
+use App\Support\SupportPix;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Middleware;
@@ -42,7 +43,7 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'appUrl' => rtrim((string) config('app.url'), '/'),
             'flash' => ['success' => fn () => $request->session()->get('success'), 'error' => fn () => $request->session()->get('error')],
-            'portalSettings' => PortalSetting::query()->pluck('value', 'key'),
+            'portalSettings' => PortalSetting::query()->whereNotIn('key', SupportPix::KEYS)->pluck('value', 'key'),
             'auth' => [
                 'user' => $request->user()?->only(['id', 'name', 'email', 'role', 'is_active']),
                 // Players see their nickname in the club box of the games page.
@@ -52,6 +53,8 @@ class HandleInertiaRequests extends Middleware
                 'accessAdmin' => $request->user() ? Gate::allows('access-admin') : false,
                 'manageUsers' => $request->user() ? Gate::allows('manage-users') : false,
             ],
+            // Discreet "Apoie" links (footer, mobile menu, end of matches) only while the Pix is configured and on.
+            'support' => fn () => ['available' => app(SupportPix::class)->available()],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

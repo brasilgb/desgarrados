@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { flip, hideMismatch, memoryWon, needsHide, newMemoryGame, type MemoryState } from '@/lib/games/memory';
 import { readRecord, saveRecord } from '@/lib/games/records';
+import SupportNudge from '@/components/support-nudge';
 import { GameBar, GameStatus } from './game-ui';
 
 const RECORD = 'memoria:jogadas';
@@ -33,6 +34,7 @@ export default function MemoryGame() {
     return <div className="space-y-4">
         <GameBar stats={[{ label: 'Jogadas', value: game.moves }, { label: 'Pares', value: `${game.matched.length / 2}/${game.cards.length / 2}` }, { label: 'Recorde', value: record ?? '—' }]} onRestart={restart} restartLabel="Novo jogo" />
         <GameStatus tone={won ? 'win' : 'info'}>{message}</GameStatus>
+        <SupportNudge show={won} />
         <ul className="grid grid-cols-4 gap-2 sm:gap-3">
             {game.cards.map(card => {
                 const visible = game.open.includes(card.id) || game.matched.includes(card.id);

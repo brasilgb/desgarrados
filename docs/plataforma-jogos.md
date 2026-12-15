@@ -1,6 +1,6 @@
 # Plataforma compartilhada de jogos: proposta de arquitetura
 
-Status: **proposta (DESG-07), com a identidade dos jogadores implementada na DESG-08** (seção 4). O resto continua sem implementação. O ponto de partida é o motor do Truco Gaúcho (`resources/js/lib/truco/`), que já é puro, serializável e separado da interface por `TrucoTransport` (ver `docs/truco-gaucho.md`). A plataforma deve atender ao Truco Gaúcho e à Canastra, e a outros jogos de mesa depois, sem duplicar lobby, contas, ranking e campeonatos.
+Status: **proposta (DESG-07), com a identidade dos jogadores implementada na DESG-08** (seção 4) e o planejamento revisto na DESG-08.1 (seção 12). O resto continua sem implementação. O ponto de partida é o motor do Truco Gaúcho (`resources/js/lib/truco/`), que já é puro, serializável e separado da interface por `TrucoTransport` (ver `docs/truco-gaucho.md`). A plataforma deve atender ao Truco Gaúcho e à Canastra, e a outros jogos de mesa depois, sem duplicar lobby, contas, ranking e campeonatos.
 
 ## 1. Princípios
 
@@ -169,3 +169,21 @@ Cada partida registra `game`, `mode`, `module_version` e `ruleset_version`. O ra
 6. **Moderação avançada e antitrapaça estatística.**
 
 Cada fase deve ter uma etapa DESG própria, com homologação antes da seguinte.
+
+## 12. Planejamento atualizado (DESG-08.1)
+
+Nada desta seção foi implementado. A ordem abaixo substitui a da seção 11 onde as duas divergirem; o planejamento do portal como um todo está em `docs/planejamento-geral.md`.
+
+| Ordem | Entrega | Depende de | Observações |
+|---|---|---|---|
+| 1 | **Multiplayer individual (Truco 1×1 online)** | Fases 1 e 2 (contrato `GameModule`, servidor Node + Redis) | Mesa privada por link, depois pública. Convidado joga sem cadastro; partida com conta entra no histórico. |
+| 2 | **Duplas e trios (Truco 2×2 e 3×3)** | Item 1 | Trios no formato do MTG (24 tentos, malos e buenos, Lei do Jogo), regras deixadas para esta fase na DESG-07.1. |
+| 3 | **Ranking e campeonatos** | Itens 1 e 2 | Glicko-2 por `game` + `mode` (seção 7) e campeonatos com regulamento versionado (seções 8 e 9). |
+| 4 | **Canastra online** | Item 1 | Mesmo contrato e mesma infraestrutura. Regulamento próprio. |
+| 5 | **VPS dedicada para os jogos** | Demanda medida | Só quando conexões simultâneas ou uso de CPU do Node atrapalharem o portal (critérios em `docs/planejamento-geral.md`). Até lá, o servidor de jogos divide a VPS atual. |
+
+Regras que continuam valendo para toda a plataforma:
+
+- **Apoio financeiro não compra vantagem.** As contribuições de `/apoie` (DESG-08.1) não têm relação com partidas, ranking, campeonatos, salas ou perfis: não há créditos, fichas, itens, prioridade em filas nem selo de apoiador. O portal não registra quem apoia, então não há dado de apoio que a plataforma de jogos possa usar.
+- **Sem apostas.** Nenhum jogo terá aposta em dinheiro, prêmio em dinheiro ou crédito comprável.
+- **Patrocínio regional** pode aparecer em campeonatos (nome do torneio, página do evento), nunca na mesa durante a partida e nunca como vantagem a jogadores.

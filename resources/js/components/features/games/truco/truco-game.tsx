@@ -7,6 +7,7 @@ import { defaultSave, loadTruco, saveTruco, type TrucoPrefs, type TrucoSave } fr
 import { actionLabel, describeEvent, pendingQuestion } from '@/lib/truco/text';
 import { LocalTrucoTable } from '@/lib/truco/transport';
 import type { CardId, Difficulty, PlayerView, TrickResult, TrucoAction, TrucoEvent, TrucoState } from '@/lib/truco/types';
+import SupportNudge from '@/components/support-nudge';
 import { ChoiceGroup, GameStatus } from '../game-ui';
 import { CardBack, CardFace, CardSlot } from './truco-card';
 
@@ -261,6 +262,7 @@ export default function TrucoGame() {
             <p className="font-serif text-2xl font-bold text-[#31453b]">{view.matchWinner === ME ? 'Vitória!' : 'Não foi dessa vez.'}</p>
             <p className="mt-1 text-sm text-[#625f55]">Placar final: você {view.score[ME]} × {view.score[opponent]} computador · nível {levelLabel(level).toLowerCase()}. No nível: {stats.wins} vitória(s) e {stats.losses} derrota(s).</p>
             <button type="button" autoFocus onClick={() => start(save.prefs)} className="mt-4 min-h-11 rounded-full bg-[#31453b] px-5 text-sm font-bold text-white hover:bg-[#24352d]">Jogar novamente</button>
+            <SupportNudge show className="mt-4" />
         </div>}
         <p className="text-xs text-[#625f55]">Partida até {view.config.target} pontos · nível {levelLabel(level).toLowerCase()} · {view.config.flor ? 'com flor' : 'sem flor'}. Mude em “Dificuldade e regras”.</p>
         {notice && <p role="alert" className="text-sm font-semibold text-[#7e402b]">{notice}</p>}

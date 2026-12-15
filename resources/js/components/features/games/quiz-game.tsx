@@ -4,6 +4,7 @@ import { GAUCHO_QUIZ } from '@/lib/games/quiz-gaucho';
 import { GENERAL_QUIZ } from '@/lib/games/quiz-general';
 import { readRecord, saveRecord } from '@/lib/games/records';
 import type { WidgetProps } from '@/lib/features/widgets';
+import SupportNudge from '@/components/support-nudge';
 import { GameBar, GameStatus } from './game-ui';
 
 const COUNT = 10;
@@ -37,6 +38,7 @@ export default function QuizGame({ slug }: WidgetProps) {
                 <p className="mt-2 text-[#dbe0d8]">{score === state.rounds.length ? 'Gabaritou! Tchê, que conhecimento.' : score >= 7 ? 'Muito bom!' : score >= 4 ? 'Nada mal. Que tal mais uma rodada?' : 'Vale tentar de novo: as perguntas mudam a cada rodada.'}{newRecord ? ' Novo recorde!' : ''}</p>
                 <button type="button" onClick={restart} className="mt-5 min-h-11 rounded-lg bg-[#f5f0e6] px-5 font-semibold text-[#31453b]">Jogar de novo</button>
             </div>
+            <SupportNudge show />
         </div>;
     }
 

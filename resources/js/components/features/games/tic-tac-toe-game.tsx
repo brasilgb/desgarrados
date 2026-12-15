@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { computerMove, emptyBoard, isDraw, play, winner, type Board, type Difficulty, type Mark } from '@/lib/games/tic-tac-toe';
+import SupportNudge from '@/components/support-nudge';
 import { ChoiceGroup, GameBar, GameStatus } from './game-ui';
 
 type Mode = 'computer' | 'local';
@@ -59,6 +60,7 @@ export default function TicTacToeGame() {
         </div>
         <GameBar stats={[{ label: name('X'), value: score.X }, { label: name('O'), value: score.O }, { label: 'Empates', value: score.draws }]} onRestart={() => newRound()} restartLabel="Nova rodada" />
         <GameStatus tone={won ? (mode === 'computer' && won.mark === COMPUTER ? 'lose' : 'win') : 'info'}>{message}</GameStatus>
+        <SupportNudge show={over} />
         <div role="grid" aria-label="Tabuleiro" className="mx-auto grid w-full max-w-xs grid-cols-3 gap-2">
             {board.map((cell, index) => {
                 const highlight = won?.line.includes(index);

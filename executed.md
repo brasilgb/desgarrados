@@ -1,3 +1,300 @@
+# DESG-08.1 — Simplificação do apoio voluntário (Pix estático do Mercado Pago)
+
+Data: 15/12/2026. Origem: `correio.md` revisado, com duas seções. A segunda ("Simplificação") pede Pix estático **sem API** e prevalece sobre a primeira (API do Mercado Pago) onde divergem. Da primeira foram mantidos o texto ao visitante e a validação. Trabalho só local: sem commit, push, deploy ou VPS.
+
+## 1. Resultado
+
+- `/apoie` mostra um QR Code permanente e o código copia e cola. A pessoa escolhe o valor no app do banco, sem cadastro. A página informa que o portal não recebe a confirmação do pagamento.
+- `/admin/apoios` (menu "Apoio por Pix", só administradores) configura a imagem, o código e a ativação.
+- O apoio está **desativado** e sem Pix cadastrado. O passo a passo para ativar está em `docs/apoio-financeiro.md`.
+
+## 2. Removido
+
+- Toda a integração com a Efí e a do Mercado Pago por API, que estava pela metade no código e deixava 26 testes falhando.
+- Cobranças, webhook, conciliação agendada, simulador, limites de requisição, `config/support.php` e variáveis `SUPPORT_*`, `EFI_*` e `MERCADOPAGO_*`.
+- Valores sugeridos, página de cobrança e painel de contribuições e totais: sem API, o portal não conhece os pagamentos.
+- Tabelas `support_contributions` e `support_payment_events`. Estavam vazias e só existiam no banco local. A migração foi desfeita e o arquivo apagado, porque nunca foi commitado. Nenhuma outra tabela foi alterada.
+
+## 3. Decisões
+
+| Tema | Decisão |
+|---|---|
+| Armazenamento | Três chaves em `portal_settings`, sem tabela nova. Elas não são enviadas às outras páginas do portal. |
+| Imagem | PNG, JPG ou WebP até 1 MB, em disco privado, servida por `/apoie/qr-code`. Com o apoio desativado, só administradores a veem. |
+| Código Pix | O painel confere o formato e a soma de verificação, e recusa código com valor definido, de uso único ou sem chave Pix (cobrança dinâmica). Mostra o nome do recebedor para conferência. |
+| Troca de Pix | Mudar o código exige enviar a imagem nova, para o QR antigo não continuar levando à conta anterior. |
+| Ativação | Só com código e imagem presentes. |
+| Auditoria | Registra o que mudou e quem mudou, sem gravar a chave Pix. |
+| Privacidade | Os dois parágrafos sobre o apoio na Política de Privacidade foram reescritos para o Pix estático. |
+
+Os links no rodapé, no menu do celular e no fim das partidas continuam, e só aparecem com o apoio ativo.
+
+## 4. Arquivos
+
+- **Novos:** `app/Support/SupportPix.php`, `app/Support/PixCode.php`, `app/Http/Controllers/SupportController.php`, `app/Http/Controllers/Admin/SupportSettingsController.php`, `tests/Feature/SupportPageTest.php`.
+- **Reescritos:** `resources/js/pages/portal/support/index.tsx`, `resources/js/pages/admin/support/index.tsx`, `docs/apoio-financeiro.md`.
+- **Ajustados:** `HandleInertiaRequests.php`, `routes/web.php`, `routes/admin.php`, `admin-layout.tsx`, `support-nudge.tsx`, `legal-document.tsx`, `docs/planejamento-geral.md`, `docs/plataforma-jogos.md`.
+- **De volta ao último commit:** `.env.example`, `bootstrap/app.php`, `AppServiceProvider.php` e `AddRobotsHeaders.php`.
+- **`phpunit.xml`:** limite de memória dos testes em 512 MB. A suíte já usava 121 MB dos 128 MB sem os testes desta etapa e passou do limite.
+
+## 5. Validação
+
+| Verificação | Resultado |
+|---|---|
+| Suíte PHP | 243 passaram, 2 ignorados (18 testes do apoio) |
+| Testes JavaScript | 74 passaram |
+| TypeScript, PHPStan e Pint | Sem erros |
+| Build do cliente e SSR | OK, SSR reiniciado |
+| Navegador em 320, 390, 768 e 1440 px | 49 verificações sem falha, sem rolagem horizontal e sem erros no console |
+
+No navegador foram conferidos: página desativada, erros do painel, envio e ativação, QR Code e cópia do código nas quatro larguras, links e desativação. O convite no fim das partidas não foi refeito no navegador nesta rodada; só a ausência dele durante o jogo.
+
+A validação da segurança de webhooks, pedida na primeira seção, não se aplica: não há mais webhook. Um teste confirma que nenhuma rota desse tipo existe.
+
+Os dados de teste foram removidos do banco local. Ficaram só os registros de auditoria, que não podem ser apagados.
+
+## 6. Pendências do responsável
+
+1. Gerar o Pix estático sem valor no Mercado Pago, de preferência com chave aleatória, porque a chave fica pública.
+2. Cadastrar no painel e fazer um Pix real de valor baixo pelo QR Code e outro pelo copia e cola. **Nenhum código real do Mercado Pago foi testado**: usei o exemplo do manual do Banco Central.
+3. Definir o tratamento fiscal com um contador.
+
+DESG-08.1 aprovada em 15/12/2026 para commit local.
+
+## Histórico preservado
+
+# DESG-08.1 — Apoie o Desgarrados (apoio financeiro voluntário por Pix)
+
+> **Substituído em 15/12/2026.** Esta versão (Efí, cobranças e webhook) foi removida antes de qualquer commit. Vale o relatório do Pix estático, acima.
+
+Data: 14/12/2026. Origem: novo `correio.md` (DESG-08.1), diferente do anterior (DESG-08). Trabalho só local: sem push, sem deploy, sem VPS, sem credenciais reais e sem alteração nos arquivos Docker.
+
+## 1. Consolidação da DESG-08
+
+- Suíte PHP revisada antes do commit: 225 testes passaram e 2 foram ignorados.
+- Commit local `78db407` ("DESG-08: cadastro de jogadores e fundação do Clube de Jogos"), com o relatório da DESG-08 no `executed.md`. Ficaram de fora o `correio.md`, o `README.md` (seção Docker), o `Dockerfile.dev`, os `compose*.yaml` e o `setup-docker.sh`.
+- **A DESG-08.1 não foi commitada**: aguarda a aprovação deste relatório.
+
+## 2. Decisões
+
+| Tema | Decisão |
+|---|---|
+| `/contribua` × `/apoie` | A `/contribua` é o envio de relatos para avaliação editorial e ficou **intacta**. O apoio financeiro ganhou rota própria, `/apoie`, e no painel um menu próprio, **"Apoios financeiros"** (grupo Administração), separado de "Relatos e moderação". |
+| Página | Título e texto do correio, valores de R$ 5, 10, 20 e 50, "Outro valor" (R$ 2,00 a R$ 1.000,00, configurável) e o botão "Apoiar com Pix · R$ X". Sem cadastro, sem CPF, sem e-mail. Explica para onde vai o apoio e reforça que o portal continua gratuito. A identidade visual é a do portal (herói, cartões e cores existentes). |
+| Acessos discretos | Link "Apoie o Desgarrados" no rodapé e no menu do celular, e uma linha ("Gostou de jogar? O Desgarrados é gratuito. Ajude a mantê-lo no ar") **só depois** do fim da partida, nos 8 jogos. Nada aparece durante a partida nem quando o apoio está desligado. Não há pop-up nem modal. |
+| Gateway | Contrato `PixGateway` com duas implementações. **`EfiPixGateway`**: OAuth2 com mTLS, `PUT/GET /v2/cob/{txid}`, ambientes de homologação e produção. **`FakePixGateway`**: simulador local sem credenciais, que gera um BR Code impossível de pagar e é **recusado em produção**. |
+| Confirmação | Só `ReconcileSupportContribution` confirma, e sempre **relê a cobrança na Efí**, conferindo txid, valor da cobrança, valor pago, quantidade de pagamentos e situação. O webhook, a consulta da página (no máximo a cada 15 s), o `support:reconcile` agendado a cada 5 min e o botão do painel chegam todos a esse caminho. O corpo do webhook só indica qual txid consultar. |
+| Idempotência | Na criação, uma chave UUID por tentativa, gerada no navegador e guardada como hash único: repetir o envio devolve a mesma cobrança, e a mesma chave com outro valor é recusada. Na confirmação, cada `endToEndId` vira um `event_key` único em `support_payment_events` (transação com `lockForUpdate`). Contribuições confirmadas não são nem consultadas de novo. |
+| Divergência | Pago com valor ou identificador diferente: situação **"Em análise"** (`review`). Nunca é confirmada automaticamente e fica fora dos totais. |
+| Expiração | Cobrança de 30 min (`calendario.expiracao`). Fica "expirada" quando a Efí informa a remoção ou 2 min depois do vencimento. Um pagamento que chega depois (o dinheiro existe) ainda é confirmado. |
+| Indisponibilidade | Rede, timeout, 429 e 5xx viram `PixGatewayUnavailable`. Na criação, a contribuição fica "Não gerado" e a mensagem diz que nenhum valor foi cobrado. No webhook, a resposta é 503 para a Efí reenviar. Na página e na conferência periódica, a tentativa se repete mais tarde. |
+| Liga/desliga | `portal_settings.support_enabled`, alterado em `/admin/apoios` e auditado em `admin_audit_logs` (`support.enabled`/`support.disabled`). O painel não deixa ligar enquanto faltar configuração. **Em produção** também exige `EFI_ENVIRONMENT=producao` e `SUPPORT_PRODUCTION_AUTHORIZED=true`. Começa desligado. Desligar não abandona os Pix já gerados. |
+| Credenciais | Só no `.env` do servidor (`config/support.php`). Nada vai para `portal_settings` (que vai ao navegador) nem para os logs. O token OAuth fica cifrado no cache. Os logs da Efí levam só rota, status e código de erro. |
+| Privacidade | Não há nome, CPF, telefone nem endereço: os dados do pagador que a Efí manda (`infoPagador`, `gnExtras`) são ignorados, e o teste confirma que não ficam no banco. A página do Pix é `noindex` e acessível só por quem tem o identificador aleatório de 26 caracteres. Nenhum apoiador ou valor individual é publicado. A Política de Privacidade ganhou dois parágrafos factuais (dados do apoio e o papel da Efí). |
+| Sem vantagens | O apoio não se liga a jogos, perfis, ranking ou campeonatos. Não há recorrência, créditos, apostas nem recompensas. Nenhum texto chama o apoio de doação dedutível ou isenta. |
+| Padrões "Vetor" | O correio cita os padrões de segurança dos sistemas Vetor, que não estão neste repositório nem acessíveis daqui. Apliquei as práticas descritas acima e registrei a revisão como pendência. |
+
+## 3. Arquitetura
+
+```
+/apoie (Inertia) ── POST /apoie ── CreateSupportContribution ── PixGateway::createCharge ── Efí PUT /v2/cob/{txid}
+                                         │ (linha criada antes; falha → "failed")
+/apoie/pix/{id} ── QR (SVG gerado no servidor com BaconQrCode) + Copia e Cola + contagem regressiva
+      └─ GET …/situacao (a cada 5 s) ─┐
+Efí → POST /webhooks/efi/pix/{segredo}[/pix] ─┤
+support:reconcile (a cada 5 min) ─────────────┼─► ReconcileSupportContribution ── PixGateway::findCharge ── Efí GET /v2/cob/{txid}
+/admin/apoios/{id}/consultar ─────────────────┘        └─ confirmed | review | expired (+ support_payment_events)
+```
+
+O webhook fica em `routes/webhooks.php`, registrado fora do grupo `web` (sem sessão, cookies ou CSRF). Ele é autenticado assim:
+
+1. Segredo de 32 ou mais caracteres na URL, comparado com `hash_equals`.
+2. Lista opcional de IPs.
+3. Cabeçalho opcional de mTLS do proxy.
+4. Releitura da cobrança na Efí, sempre.
+
+## 4. Migration
+
+`2026_12_14_200000_create_support_contributions_tables.php` (executada no banco local):
+
+- `support_contributions`:
+  - `public_id`: único, não sequencial.
+  - `idempotency_key`: único.
+  - `user_id`: opcional, com `nullOnDelete`.
+  - `amount_cents`, `status`, `driver` e `environment`.
+  - `txid`: único, a identificação da cobrança na Efí.
+  - `gateway_location_id`, `pix_copy_paste` e `gateway_status`.
+  - `paid_amount_cents`, `end_to_end_id` (único) e `review_reason`.
+  - `expires_at`, `confirmed_at` e `checked_at`.
+  - Timestamps e índices de situação e data.
+- `support_payment_events`: `event_key` único, origem e resultado. Só aceita inclusão (o model impede alteração e exclusão).
+
+## 5. Rotas
+
+| Rota | Acesso |
+|---|---|
+| `GET /apoie` | Público |
+| `POST /apoie` | Público, `throttle:support-charge` (6 a cada 10 min e 30 por dia, por IP) |
+| `GET /apoie/pix/{public_id}` | Quem tem o link (`noindex`), `throttle:60,1` |
+| `GET /apoie/pix/{public_id}/situacao` | JSON `no-store`, `throttle:support-status` (40 por min) |
+| `POST /webhooks/efi/pix/{segredo}` e `…/{segredo}/pix` | Efí, `throttle:support-webhook` (120 por min), sem sessão |
+| `GET /admin/apoios`, `GET /admin/apoios/{public_id}` | Administradores (`can:manage-users`) |
+| `PUT /admin/apoios/configuracao` (`throttle:20,1`), `POST /admin/apoios/{public_id}/consultar` (`throttle:10,1`) | Administradores |
+
+Comandos:
+
+- `support:reconcile`: agendado a cada 5 minutos.
+- `support:simulate`: só com o simulador e fora de produção; simula pagamento, divergência (`--paid`), remoção e indisponibilidade (`--down`/`--up`).
+
+## 6. Arquivos
+
+**Novos:**
+
+- **Backend:**
+  - `config/support.php` e `routes/webhooks.php`.
+  - `app/Enums/SupportContributionStatus.php`.
+  - `app/Models/SupportContribution.php` e `SupportPaymentEvent.php`.
+  - `app/Services/Support/`: `PixGateway`, `PixCharge`, `EfiPixGateway`, `FakePixGateway`, `SupportAvailability`, `Money`, `PixGatewayError`, `PixGatewayUnavailable`.
+  - `app/Actions/Support/`: `CreateSupportContribution` e `ReconcileSupportContribution`.
+  - `app/Http/Controllers/Support/`: `SupportController` e `EfiWebhookController`.
+  - `app/Http/Controllers/Admin/SupportContributionController.php` e `app/Http/Requests/Support/StoreSupportContributionRequest.php`.
+  - `app/Console/Commands/ReconcileSupportContributions.php` e `SimulateSupportPayment.php`.
+  - A migration da seção 4.
+- **Frontend:**
+  - `resources/js/pages/portal/support/index.tsx` e `charge.tsx`.
+  - `resources/js/pages/admin/support/index.tsx` e `show.tsx`.
+  - `resources/js/components/support-nudge.tsx` e `components/support/support-status.tsx`.
+  - `resources/js/lib/support/amount.ts` e `attempt.ts`.
+- **Testes:** `tests/Feature/SupportContributionsTest.php` (30 testes) e `tests/js/support.test.mjs` (4 testes).
+- **Documentação:** `docs/apoio-financeiro.md` e `docs/planejamento-geral.md`.
+
+**Alterados:**
+
+- `bootstrap/app.php`: rotas de webhook, comandos e agendamento.
+- `app/Providers/AppServiceProvider.php`: bindings do gateway e rate limiters.
+- `app/Http/Middleware/HandleInertiaRequests.php`: prop `support.available`.
+- `app/Http/Middleware/AddRobotsHeaders.php`: `apoie/pix/*` e `webhooks/*` como privados.
+- `routes/web.php` e `routes/admin.php`.
+- `resources/js/layouts/public-layout.tsx`: rodapé e menu do celular. O rodapé passou a quebrar a lista de links à direita, para não espremer a coluna da marca.
+- `resources/js/layouts/admin-layout.tsx`: menu "Apoios financeiros".
+- Os 7 componentes de jogos (forca, matemática, memória, quiz, jogo da velha, Truco e caça-palavras).
+- `resources/js/pages/portal/legal-document.tsx`: Política de Privacidade.
+- `docs/plataforma-jogos.md`: seção 12.
+- `.env.example`: variáveis `SUPPORT_*` e `EFI_*`, vazias.
+
+**Fora do commit:** o `.env` local recebeu `SUPPORT_PIX_DRIVER=fake`.
+
+## 7. Planejamento futuro (não implementado)
+
+- `docs/plataforma-jogos.md`, seção 12: a ordem fica multiplayer individual → duplas e trios → ranking e campeonatos → Canastra online → VPS dedicada quando a demanda justificar. Também registra as regras de que o apoio não compra vantagem, não há apostas e o patrocínio fica fora da mesa.
+- `docs/planejamento-geral.md` (novo):
+  - Redes sociais oficiais, criadas depois.
+  - Automação de divulgação pelo n8n, com revisão humana e credenciais só no n8n.
+  - Patrocínios regionais, com política editorial e decisão fiscal antes de implementar.
+  - VPS dedicada, com critérios de decisão.
+
+## 8. Homologação
+
+| Verificação | Resultado |
+|---|---|
+| Suíte PHP completa | **255 passaram, 2 ignorados** (4.272 asserções). Antes eram 225 |
+| Testes JavaScript (`npm run test:calculators`) | **78 passaram** (inclui `support.test.mjs`: conversão de "15,50", rejeição de formatos ambíguos, limites e contagem regressiva) |
+| TypeScript (`tsc --noEmit`) | Sem erros |
+| PHPStan nível 7 | Sem erros |
+| Pint | 231 arquivos OK |
+| Build cliente e SSR | OK; SSR reiniciado |
+| Playwright 320/390/768/1440 | **79 verificações sem falha na rodada final**, sem rolagem horizontal e sem erros no console |
+
+**Cenários simulados** (PHPUnit com a API da Efí falsificada na camada HTTP, ou seja, a classe real `EfiPixGateway` roda: OAuth com Basic, `PUT` com `valor.original`, `chave` e `expiracao`, `GET` de conferência):
+
+- **Pendente:** a cobrança é criada como visitante (sem `user_id`) e como jogador autenticado (com `user_id`). QR e Copia e Cola são exibidos, o txid não vai à página e nenhuma credencial aparece no HTML.
+- **Confirmado:** o webhook confirma depois da releitura. O corpo do webhook alegava R$ 999,00 e foi ignorado; valeu o valor da Efí. Os dados do pagador não ficam no banco.
+- **Expirado:** fica pendente dentro da tolerância e expira depois dela. A cobrança removida pela Efí também expira. Um pagamento tardio é confirmado.
+- **Duplicado:** três webhooks iguais geram uma única confirmação, um evento e um único `GET`. A mesma tentativa enviada duas vezes cria uma única cobrança; a mesma tentativa com outro valor é recusada.
+- **Divergência:** valor pago diferente, valor da cobrança diferente e txid do pagamento diferente terminam todos "Em análise", fora dos totais.
+- **Webhook inválido:** segredo errado, segredo não configurado, IP fora da lista e cabeçalho mTLS ausente ou `FAILED` recebem 401, sem nenhuma chamada à Efí. Um webhook "forjado" com o segredo certo para uma cobrança não paga não confirma nada. O teste de cadastro da Efí e txids desconhecidos ou malformados recebem 200 e são ignorados.
+- **Indisponibilidade da Efí:**
+  - Na criação, 503, recusa 4xx e timeout de rede terminam em "Não gerado", com mensagem.
+  - No webhook, a resposta é 503 e a confirmação vem na reentrega.
+  - Na consulta de situação, a página continua aguardando.
+  - No `support:reconcile`, o código de saída é de falha.
+- **Rate limit:** a 7ª cobrança em 10 minutos é recusada com mensagem amigável. Na homologação ele bloqueou o próprio roteiro E2E, que foi rodado de novo depois de limpar o cache local.
+- **Painel:**
+  - Totais, quantidade, média e pendentes do período, com filtros de período e situação e validação de data.
+  - Detalhe com txid e endToEndId.
+  - `PUT`/`PATCH`/`DELETE` em `/admin/apoios/{id}` retornam 405, e "Consultar" não muda nada se a Efí diz que não foi pago.
+  - Editor recebe 403, jogador é redirecionado e visitante vai para o login.
+  - Ligar com configuração faltando é recusado; ligar e desligar ficam auditados.
+- **Produção:** com homologação e sem autorização há 2 bloqueios; com produção e autorização fica disponível; o simulador em produção continua bloqueado.
+- **Jogos gratuitos:** `/jogos` e os 8 jogos respondem 200 para visitante, com o apoio ligado e desligado.
+
+**Playwright** (simulador local; os pagamentos foram simulados com `support:simulate` enquanto a página estava aberta):
+
+- **Desligado:** `/apoie` mostra "Em preparação", sem botão e sem link no rodapé.
+- **Painel:** o admin liga o apoio no painel.
+- **`/apoie` nas 4 larguras:** as 5 opções e o link no rodapé aparecem. "Outro valor" com R$ 1,00 é bloqueado e R$ 15,50 aparece no botão. O link aparece no menu do celular.
+- **Visitante:**
+  - Gera um Pix de R$ 20 sem cadastro, com QR, Copia e Cola, aviso de ambiente de testes, `noindex` e o botão copiar.
+  - **A confirmação aparece sozinha** depois do pagamento simulado, e a página volta ao topo.
+- **Jogador conectado:** gera um Pix de R$ 5. A cobrança removida aparece como "Este Pix expirou".
+- **Valor divergente:** a página mostra "Pagamento em conferência".
+- **Efí fora do ar:** a mensagem "Nenhum valor foi cobrado" aparece e nenhum Pix é exibido.
+- **Jogo da velha (390 e 1440):** sem convite durante a partida e com o convite discreto no fim.
+- **Painel nas 4 larguras:** o total conta só o confirmado (R$ 20,00, 1 contribuição). O detalhe "Em análise" mostra o motivo e não tem campos editáveis. O admin desliga o apoio no fim.
+
+Ajustes feitos a partir das capturas:
+
+- O rodapé em 1440 espremia a coluna da marca depois do link novo.
+- O "Outro valor" quebrava em 320 px.
+- Havia dois anéis de foco no campo de valor.
+- O texto do botão quebrava em 320 px.
+- A página do Pix não rolava até a confirmação.
+
+**Capturas** (scratchpad desta sessão, volátil), em `/tmp/claude-1000/s/879814816947/scratchpad/e2e/shots/`:
+
+- `apoie-320.png`, `apoie-390.png`, `apoie-768.png`, `apoie-1440.png`, `apoie-outro-valor-390.png`, `apoie-desabilitado-390.png` e `apoie-efi-indisponivel-390.png`.
+- `menu-celular-390.png`.
+- `pix-pendente-320.png`, `pix-pendente-390.png`, `pix-pendente-768.png` e `pix-pendente-1440.png`.
+- `pix-confirmado-390.png`, `pix-confirmado-1440.png`, `pix-expirado-768.png` e `pix-em-analise-390.png`.
+- `jogo-fim-apoio-390.png` e `jogo-fim-apoio-1440.png`.
+- `admin-apoios-320.png`, `admin-apoios-390.png`, `admin-apoios-768.png`, `admin-apoios-1440.png`, `admin-apoios-habilitado-1440.png` e `admin-apoio-detalhe-1440.png`.
+
+O roteiro é `/tmp/claude-1000/s/879814816947/scratchpad/e2e/e2e.mjs`.
+
+Ao final, o banco local foi limpo:
+
+- O admin e o jogador temporários foram removidos com query direta.
+- As contribuições de teste foram apagadas.
+- O apoio ficou desligado (`support_enabled = 0`).
+- As 6 entradas `support.enabled`/`support.disabled` da auditoria foram mantidas, porque a tabela só aceita inclusão.
+
+## 9. Limitações
+
+- **Nada foi testado contra a Efí real** (nem homologação), por falta de credenciais, que o correio vedou nesta etapa. A integração segue a documentação da API Pix da Efí e foi validada com respostas simuladas. A homologação real é o passo 6 de `docs/apoio-financeiro.md`.
+- **Devoluções de Pix e MED não são processadas.** Um apoio confirmado e depois devolvido continua "Confirmado" no painel.
+- O painel mostra valores brutos (sem a tarifa da Efí) e ainda não exporta CSV.
+- **O `compose.yaml` local não tem serviço de agendador.** O `support:reconcile` só roda com `schedule:run`. Na VPS é preciso confirmar o cron (`* * * * * php artisan schedule:run`). Não mexi nos arquivos Docker.
+- Um apoio feito por conta depois excluída aparece como "Sem conta", igual a um visitante.
+- O contexto HTTP da rede local não permite `navigator.clipboard`; o botão copiar cai no método de seleção. Em HTTPS usa a API normal.
+
+## 10. Pendências de decisão humana
+
+Detalhadas em `docs/apoio-financeiro.md`, seção 7:
+
+1. Titularidade da conta Efí (PF ou PJ).
+2. Natureza fiscal do recebimento (doação com possível ITCD, rendimento ou receita), definida com um contador.
+3. Recibos ou notas.
+4. Prazo de guarda e exportação dos registros.
+5. Tarifas.
+6. Cláusula do apoio nos Termos de Uso.
+7. Procedimento para devoluções e MED.
+8. Quem confere os pagamentos "Em análise".
+9. Revisão contra os padrões de segurança dos sistemas Vetor.
+10. Autorização formal para ligar em produção (`SUPPORT_PRODUCTION_AUTHORIZED`), junto com a configuração da Efí e do webhook (mTLS no nginx ou IPs liberados).
+
+
+## Histórico preservado
+
 # DESG-08 — Cadastro de jogadores e fundação da comunidade de jogos
 
 Data: 14/12/2026. Origem: o novo `correio.md` (DESG-08), diferente do anterior. O trabalho foi todo local: sem push, sem deploy, sem acesso à VPS e sem alteração nos arquivos Docker.
@@ -183,7 +480,7 @@ O Playwright pegou um problema real: em 768 px, com a barra lateral do painel, a
   - Fase 1: pacote `games-core` e `Seat` generalizado para 2×2 e 3×3.
   - Fase 2: mesa online privada com convidados.
 
-Aguardando a aprovação da DESG-08 para o commit local.
+DESG-08 aprovada e commitada em `78db407` (14/12/2026).
 
 ## Histórico preservado
 

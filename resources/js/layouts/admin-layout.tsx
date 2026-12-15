@@ -1,5 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { Archive, BookOpen, CalendarDays, CalendarRange, Calculator, ChevronDown, ExternalLink, FileText, FolderOpen, Gamepad2, Home, Images, Library, LogOut, Mail, MessageSquareText, Moon, Palette, Radio, Settings, Sprout, Sun, Tags, Users } from 'lucide-react';
+import { Archive, BookOpen, CalendarDays, CalendarRange, Calculator, ChevronDown, ExternalLink, FileText, FolderOpen, Gamepad2, HandCoins, Home, Images, Library, LogOut, Mail, MessageSquareText, Moon, Palette, Radio, Settings, Sprout, Sun, Tags, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { PropsWithChildren } from 'react';
 import { useEffect } from 'react';
@@ -76,6 +76,7 @@ export default function AdminLayout({ children }: PropsWithChildren) {
             { href: '/admin/users', label: 'Usuários e permissões', icon: Users },
             { href: '/admin/site-pages', label: 'Páginas institucionais', icon: FileText },
             { href: '/admin/contact-messages', label: 'Mensagens de contato', icon: Mail },
+            { href: '/admin/apoios', label: 'Apoio por Pix', icon: HandCoins },
             { href: '/admin/settings/portal', label: 'Configurações do portal', icon: Settings },
         ] }] : []),
     ] : [];

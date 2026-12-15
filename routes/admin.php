@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\SayingController;
 use App\Http\Controllers\Admin\SeriesController;
 use App\Http\Controllers\Admin\SitePageController;
 use App\Http\Controllers\Admin\StorySubmissionController;
+use App\Http\Controllers\Admin\SupportSettingsController;
 use App\Http\Controllers\Admin\TermsVersionController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
@@ -89,6 +90,8 @@ Route::middleware(['auth', 'active', 'players-out-of-admin', 'verified', 'can:ac
         Route::get('jogadores/{player}', [PlayerController::class, 'show'])->name('players.show');
         Route::post('jogadores/{player}/suspender', [PlayerController::class, 'suspend'])->middleware('throttle:30,1')->name('players.suspend');
         Route::post('jogadores/{player}/reativar', [PlayerController::class, 'reactivate'])->middleware('throttle:30,1')->name('players.reactivate');
+        Route::get('apoios', [SupportSettingsController::class, 'edit'])->name('support.edit');
+        Route::put('apoios', [SupportSettingsController::class, 'update'])->middleware('throttle:20,1')->name('support.update');
         Route::resource('users', UserController::class)->except(['show', 'destroy']);
         Route::post('users/{user}/password-reset', [UserController::class, 'sendPasswordReset'])->middleware('throttle:3,60')->name('users.password-reset');
     });

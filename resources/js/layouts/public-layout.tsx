@@ -1,10 +1,11 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ChevronDown, Fence, Menu, X } from 'lucide-react';
+import { ChevronDown, Fence, HandHeart, Menu, X } from 'lucide-react';
 import type { PropsWithChildren } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import AppLogoIcon from '@/components/app-logo-icon';
 import PortalSearch from '@/components/portal-search';
 import PortalLocation from '@/components/portal-location';
+import { useSupportAvailable } from '@/components/support-nudge';
 import { Toaster } from '@/components/ui/sonner';
 import { cultureLinks, freeAreaLinks, landLinks } from '@/lib/public-navigation';
 
@@ -14,6 +15,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
     const { props, url } = usePage<Props>();
     const settings = props.portalSettings ?? {};
     const currentUrl = url.split('?')[0];
+    const supportAvailable = useSupportAvailable();
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [openDesktopMenu, setOpenDesktopMenu] = useState<'culture' | 'land' | null>(null);
     const [openMobileGroup, setOpenMobileGroup] = useState<'culture' | 'land' | null>(null);
@@ -126,6 +128,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                     {freeAreaLinks.map(item => <Link key={item.href} href={item.href} onClick={() => setMobileMenuOpen(false)} aria-current={currentUrl === item.href ? 'page' : undefined} className={`rounded-lg px-3 py-3 text-sm font-semibold ${currentUrl === item.href || currentUrl.startsWith(`${item.href}/`) ? 'bg-[#e8dfcf] text-[#7e402b]' : 'hover:bg-[#e8dfcf]'}`}>{item.label}</Link>)}
                     <Link href="/sobre" onClick={() => setMobileMenuOpen(false)} aria-current={currentUrl === '/sobre' ? 'page' : undefined} className={`rounded-lg px-3 py-3 text-sm font-semibold ${currentUrl === '/sobre' ? 'bg-[#e8dfcf] text-[#7e402b]' : 'hover:bg-[#e8dfcf]'}`}>Sobre o Desgarrados</Link>
                     <Link href="/contribua" onClick={() => setMobileMenuOpen(false)} className="rounded-lg bg-[#a4532f] px-3 py-3 text-center text-sm font-semibold text-white">Compartilhe uma história</Link>
+                    {supportAvailable && <Link href="/apoie" onClick={() => setMobileMenuOpen(false)} aria-current={currentUrl === '/apoie' ? 'page' : undefined} className="inline-flex items-center gap-2 px-3 py-2 text-sm"><HandHeart aria-hidden="true" className="size-4 text-[#9a4a2a]"/>Apoie o Desgarrados</Link>}
                     <Link href="/login" onClick={() => setMobileMenuOpen(false)} className="inline-flex items-center gap-2 px-3 py-2 text-sm"><Fence aria-hidden="true" className="size-4 text-[#9a4a2a]"/>Acesso da redação</Link>
                 </nav>
             </div>
@@ -134,8 +137,8 @@ export default function PublicLayout({ children }: PropsWithChildren) {
         <footer className="mt-20 bg-[#31453b] px-5 py-10 text-sm text-[#f5f0e6]">
             <div className="mx-auto grid max-w-7xl gap-8 md:grid-cols-[1fr_auto] md:items-end">
                 <div><p className="font-serif text-xl font-bold">{settings.portal_name ?? 'Desgarrados'}</p><p className="mt-2 max-w-xl text-[#d2d9cd]">{settings.portal_description ?? 'Para quem partiu, para quem ficou e para quem nunca deixou de pertencer.'}</p><p className="mt-3 max-w-2xl text-xs leading-5 text-[#b8c3b6]">{settings.institutional_intro ?? 'Um espaço de encontro para quem carrega suas raízes por onde vai.'}</p></div>
-                <nav aria-label="Links institucionais" className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-[#e6d4b5] [&>a]:inline-flex [&>a]:min-h-8 [&>a]:items-center">
-                    <Link href="/sobre">Sobre</Link><Link href="/proposta-cultural">Proposta cultural</Link><Link href="/contato">Contato</Link><Link href="/termos-de-uso">Termos de Uso</Link><Link href="/politica-de-privacidade">Privacidade</Link><Link href="/politica-de-privacidade#cookies">Cookies e preferências</Link><Link href="/termos-de-contribuicao">Termos de envio</Link><Link href="/ditados">Ditados</Link><Link href="/ferramentas">Ferramentas</Link><Link href="/jogos">Jogos</Link>
+                <nav aria-label="Links institucionais" className="flex flex-wrap gap-x-5 md:max-w-2xl md:justify-end gap-y-1 text-sm text-[#e6d4b5] [&>a]:inline-flex [&>a]:min-h-8 [&>a]:items-center">
+                    <Link href="/sobre">Sobre</Link><Link href="/proposta-cultural">Proposta cultural</Link><Link href="/contato">Contato</Link><Link href="/termos-de-uso">Termos de Uso</Link><Link href="/politica-de-privacidade">Privacidade</Link><Link href="/politica-de-privacidade#cookies">Cookies e preferências</Link><Link href="/termos-de-contribuicao">Termos de envio</Link><Link href="/ditados">Ditados</Link><Link href="/ferramentas">Ferramentas</Link><Link href="/jogos">Jogos</Link>{supportAvailable && <Link href="/apoie">Apoie o Desgarrados</Link>}
                     {settings.instagram_url && <a href={settings.instagram_url} rel="noreferrer" target="_blank">Instagram ↗</a>}{settings.facebook_url && <a href={settings.facebook_url} rel="noreferrer" target="_blank">Facebook ↗</a>}{settings.youtube_url && <a href={settings.youtube_url} rel="noreferrer" target="_blank">YouTube ↗</a>}
                 </nav>
             </div>
