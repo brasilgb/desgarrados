@@ -2,7 +2,7 @@
 
 Data: 15/12/2026. Origem: novo `correio.md` (DESG-14), diferente do anterior (DESG-13). Trabalho só local: sem push, deploy ou VPS.
 
-**Situação:** implementada e homologada, no commit local `b61f857`. O salão e a classificação estão **desligados**. O texto de privacidade foi **aprovado por você em 15/12/2026** e já aparece na política.
+**Situação:** implementada e homologada, no commit local `b61f857`. O salão e a classificação foram **ligados no ambiente local** em 15/12/2026, com a sua autorização; nada foi publicado. O texto de privacidade foi **aprovado por você em 15/12/2026** e já aparece na política.
 
 ## 1. O que foi feito
 
@@ -114,7 +114,7 @@ Em `docs/imagens/desg-14/`: classificação em [320](docs/imagens/desg-14/rankin
 
 ## 9. Para você decidir
 
-1. **Abertura:** com o texto aprovado, o salão e a classificação podem ser abertos quando você autorizar.
+1. **Abertura ao público:** está tudo ligado só no ambiente local. No site publicado, depende de deploy e de ligar os dois na administração.
 2. **Aviso geral da política:** continua aparecendo "Revisão pendente antes da publicação em produção". Ele depende da identificação do responsável e do contato, não das mesas.
 3. **Ainda sem definição**, em `docs/privacidade-mesas-online.md`: se a declaração de 18 anos basta, prazos da lista de apelidos recusados e dos registros de acesso, e aviso a quem já tem conta.
 
