@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Actions\Games;
 
+use App\Actions\Games\Ranking\DetectSuspiciousResults;
 use App\Enums\GameEndReason;
 use App\Enums\GameMatchStatus;
 use App\Models\GameMatch;
 use App\Models\GameMatchEvent;
 use App\Models\GameRoom;
+use App\Models\RatingLadder;
+use App\Support\Games\RankingSettings;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -21,7 +24,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class CommitMatchProgress
 {
-    public function __construct(private readonly RecordMatchStats $stats) {}
+    public function __construct(private readonly RecordMatchStats $stats, private readonly DetectSuspiciousResults $detect, private readonly RankingSettings $ranking) {}
 
     /**
      * @param  list<array{match: string, entry?: array<string, mixed>, finish?: array<string, mixed>}>  $items
@@ -30,6 +33,9 @@ final class CommitMatchProgress
     public function handle(array $items): array
     {
         return DB::transaction(function () use ($items): array {
+            if (array_filter($items, fn (array $item): bool => isset($item['finish'])) !== [] && $this->ranking->enabled()) {
+                RatingLadder::lockAll();
+            }
             // Locked in the same order everywhere, so two batches cannot wait for each other.
             $matches = GameMatch::query()->whereIn('uuid', array_column($items, 'match'))->orderBy('id')->lockForUpdate()->get()->keyBy('uuid');
 
@@ -54,7 +60,12 @@ final class CommitMatchProgress
         }
         $reason = $finish === null ? null : GameEndReason::from($finish['reason']);
         if ($match->status !== GameMatchStatus::Playing) {
-            return $entry === null && $reason !== null && $match->end_reason === $reason && $match->winner_team === $finish['winner'] ? 'ok' : 'closed';
+            $same = $reason !== null && $match->end_reason === $reason && $match->winner_team === $finish['winner'];
+            if ($reason !== null && ! $same) {
+                $this->detect->conflictingResult($match);
+            }
+
+            return $entry === null && $same ? 'ok' : 'closed';
         }
 
         $changes = [];
@@ -80,6 +91,9 @@ final class CommitMatchProgress
         }
         $match->update($changes);
         $this->stats->handle($match);
+        if ($reason !== null) {
+            $this->detect->refusedActions($match, $finish['refused'] ?? []);
+        }
 
         return 'ok';
     }

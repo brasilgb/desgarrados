@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Club;
 
-use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\PlayerProfile;
 use App\Support\Nickname;
@@ -18,8 +17,7 @@ class PublicPlayerController extends Controller
     {
         $profile = PlayerProfile::query()
             ->where('nickname_key', Nickname::key($nickname))
-            ->where('is_public', true)
-            ->whereHas('user', fn ($users) => $users->where('role', UserRole::Player->value)->where('is_active', true)->whereNotNull('email_verified_at'))
+            ->shown()
             ->first();
 
         abort_if($profile === null, 404);

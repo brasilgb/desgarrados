@@ -103,7 +103,7 @@ export default function ClubProfile({ gameStats, historyDays, profile, states, m
                             <p className="mt-3 break-words font-serif text-xl font-bold text-[#31453b]">{data.nickname || profile.nickname}</p>
                             {joined && <p className="mt-1 text-sm text-stone-600">No Clube desde {joined}</p>}
                             {previewLocation && <p className="mt-1 text-sm text-stone-600">{previewLocation}</p>}
-                        </> : <p className="mt-4 text-sm leading-6 text-stone-600">Perfil oculto. A página pública do seu apelido não fica disponível.</p>}
+                        </> : <p className="mt-4 text-sm leading-6 text-stone-600">Perfil oculto. A página pública do seu apelido não fica disponível, e você não aparece na classificação.</p>}
                     </aside>
                 </div>
             </ClubSection>
@@ -113,7 +113,7 @@ export default function ClubProfile({ gameStats, historyDays, profile, states, m
                     <legend className="sr-only">Preferências de privacidade</legend>
                     <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#e2d9c9] bg-white p-4">
                         <input type="checkbox" checked={data.is_public} onChange={event => setData('is_public', event.target.checked)} className="mt-1 size-5 shrink-0 accent-[#31453b]" />
-                        <span><span className="block font-semibold text-[#31453b]">Perfil público visível</span><span className="block text-sm leading-6 text-stone-600">Outras pessoas podem abrir a página do seu apelido no Clube.</span></span>
+                        <span><span className="block font-semibold text-[#31453b]">Perfil público visível</span><span className="block text-sm leading-6 text-stone-600">Outras pessoas podem abrir a página do seu apelido no Clube e ver você na classificação dos jogos.</span></span>
                     </label>
                     <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#e2d9c9] bg-white p-4">
                         <input type="checkbox" checked={data.show_location} onChange={event => setData('show_location', event.target.checked)} className="mt-1 size-5 shrink-0 accent-[#31453b]" />

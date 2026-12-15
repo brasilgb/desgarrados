@@ -6,6 +6,7 @@ use App\Http\Controllers\Games\GameInviteController;
 use App\Http\Controllers\Games\GameRoomController;
 use App\Http\Controllers\Games\LobbyController;
 use App\Http\Controllers\Games\PlayerReportController;
+use App\Http\Controllers\Games\RankingController;
 use App\Http\Controllers\LegalDocumentController;
 use App\Http\Controllers\MyRegionController;
 use App\Http\Controllers\PortalController;
@@ -39,6 +40,7 @@ Route::prefix('jogos')->name('games.')->group(function () {
         Route::post('salao/mesas/{room}', [LobbyController::class, 'join'])->whereUuid('room')->name('lobby.join');
     });
     Route::post('mesas/{room}/denuncia', [PlayerReportController::class, 'store'])->whereUuid('room')->middleware('throttle:10,10,games-reports')->name('rooms.report');
+    Route::get('classificacao', [RankingController::class, 'show'])->middleware('throttle:60,1,games-ranking')->name('ranking');
     Route::get('mesas/nova', [GameRoomController::class, 'create'])->name('rooms.create');
     Route::post('mesas', [GameRoomController::class, 'store'])->middleware(['auth', 'verified', 'player', 'throttle:10,1,games-rooms-store'])->name('rooms.store');
     Route::get('mesas/{room}', [GameRoomController::class, 'show'])->whereUuid('room')->name('rooms.show');

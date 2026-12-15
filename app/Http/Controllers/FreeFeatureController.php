@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Support\FreeFeatures;
 use App\Support\Games\GameCatalog;
 use App\Support\Games\Multiplayer;
+use App\Support\Games\RankingSettings;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -30,10 +31,10 @@ class FreeFeatureController extends Controller
         return Inertia::render('portal/feature-directory', ['area' => 'jogos']);
     }
 
-    public function game(string $slug, Multiplayer $multiplayer): Response
+    public function game(string $slug, Multiplayer $multiplayer, RankingSettings $ranking): Response
     {
         abort_unless(in_array($slug, FreeFeatures::GAMES, true), 404);
 
-        return Inertia::render('portal/feature', ['area' => 'jogos', 'slug' => $slug, 'onlineTables' => in_array($slug, GameCatalog::slugs(), true) && $multiplayer->enabled(), 'hall' => in_array($slug, GameCatalog::slugs(), true) && $multiplayer->lobbyEnabled()]);
+        return Inertia::render('portal/feature', ['area' => 'jogos', 'slug' => $slug, 'onlineTables' => in_array($slug, GameCatalog::slugs(), true) && $multiplayer->enabled(), 'hall' => in_array($slug, GameCatalog::slugs(), true) && $multiplayer->lobbyEnabled(), 'ranking' => in_array($slug, GameCatalog::slugs(), true) && $ranking->enabled()]);
     }
 }

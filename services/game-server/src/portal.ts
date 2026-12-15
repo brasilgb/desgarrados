@@ -40,7 +40,7 @@ export type CommitItem = {
     match: string;
     entry?: { seq: number; seat: number; action_id: string; automatic: boolean; action: unknown; events: unknown[] };
     /** `winner` is a team; `left` is the seat whose absence ended the match. */
-    finish?: { reason: EndReason; winner: number | null; score: readonly number[] | null; left?: number | null };
+    finish?: { reason: EndReason; winner: number | null; score: readonly number[] | null; left?: number | null; /** By seat: actions refused that no page of the portal sends. */ refused?: number[] };
 };
 export type CommitResult = 'ok' | 'closed' | 'conflict';
 export type StartRequest = { room: string; match: string; rematch: boolean; seed: string; first_seat: number; module_version: string; /** Keys of who agreed, by seat: nobody starts with people or partners that changed meanwhile. */ players: string[] };

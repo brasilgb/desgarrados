@@ -17,6 +17,8 @@ type Props = {
     adultDeclared: boolean;
     /** Public table where this player already sits. */
     myTable: string | null;
+    /** Public matches are worth points now. */
+    ranking: boolean;
     reportReasons: ReportReason[];
     errors: Record<string, string>;
     flash?: { error?: string | null; success?: string | null };
@@ -35,7 +37,7 @@ const count = (value: number, one: string, many: string) => `${value} ${value ==
 
 /** The hall of Truco: anyone looks, player accounts sit. The list arrives by itself. */
 export default function Lobby() {
-    const { status, access, adultDeclared, myTable, reportReasons, errors, flash } = usePage<Props>().props;
+    const { status, access, adultDeclared, myTable, ranking, reportReasons, errors, flash } = usePage<Props>().props;
     const { feed, state } = useLobby(status !== 'disabled');
     const { hall, connection, attempts, offset } = state;
     const [target, setTarget] = useState<Target>('any');
@@ -107,6 +109,8 @@ export default function Lobby() {
                     : open.length === 0 ? <Empty title="Ninguém esperando agora" text="Crie uma mesa, e quem chegar ao salão já vê que você está esperando. Ou treine contra o computador enquanto isso."><Button asChild className={primaryButton}><Link href={format === 'duplas' ? `${CREATE}&modo=duplas` : CREATE}>Criar mesa pública</Link></Button></Empty>
                         : <OpenTables tables={open} now={now + offset} onSit={allowed ? choose : null} asking={asking?.room ?? null} disabled={asking !== null || connection !== 'online' || myTable !== null} reasons={reportReasons} />}
         </section>
+
+        {ranking && <p className="rounded-xl bg-[#f3ede1] px-4 py-3 text-sm leading-6 text-[#31453b]"><strong>As partidas do salão valem pontos.</strong> <Link href="/jogos/classificacao" className="font-semibold underline underline-offset-4">Ver a classificação</Link></p>}
 
         {others.length > 0 && <section aria-labelledby="others-title"><h2 id="others-title" className="mb-3 font-serif text-xl font-bold text-[#31453b]">Movimento do salão</h2><OtherTables tables={others} now={now + offset} /></section>}
 

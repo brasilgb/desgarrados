@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Games;
 
+use App\Actions\Games\Ranking\RecordRankedResult;
 use App\Enums\GameEndReason;
 use App\Models\GameMatch;
 use App\Models\GameMatchPlayer;
@@ -12,9 +13,12 @@ use Illuminate\Support\Facades\DB;
 /**
  * Adds an ended match to the totals of its registered players, exactly once. Call it inside the
  * transaction that ended the match, or with the row locked. Matches without a winner only get the mark.
+ * The classification has rules of its own (RecordRankedResult) and follows in the same transaction.
  */
 final class RecordMatchStats
 {
+    public function __construct(private readonly RecordRankedResult $ranking) {}
+
     public function handle(GameMatch $match): void
     {
         if ($match->status->isActive() || $match->stats_recorded_at !== null) {
@@ -45,5 +49,6 @@ final class RecordMatchStats
             DB::table('player_game_stats')->insertOrIgnore([...$row, 'created_at' => now(), 'updated_at' => now()]);
             DB::table('player_game_stats')->where($row)->incrementEach($totals, ['updated_at' => now()]);
         }
+        $this->ranking->handle($match, $players);
     }
 }

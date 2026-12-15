@@ -35,6 +35,9 @@ class CommitMatchProgressRequest extends FormRequest
             'items.*.finish.reason' => ['required_with:items.*.finish', Rule::enum(GameEndReason::class)],
             'items.*.finish.winner' => ['present_with:items.*.finish', 'nullable', 'integer', 'between:0,1'],
             'items.*.finish.left' => ['sometimes', 'nullable', 'integer', 'between:0,5'],
+            // By seat: actions that no page of the portal sends, refused during the match.
+            'items.*.finish.refused' => ['sometimes', 'array', 'list', 'max:6'],
+            'items.*.finish.refused.*' => ['integer', 'min:0'],
             'items.*.finish.score' => ['present_with:items.*.finish', 'nullable', 'array', 'list'],
             'items.*.finish.score.*' => ['integer'],
         ];

@@ -14,7 +14,7 @@
 import { randomInt } from 'node:crypto';
 import { FORMATS, teamOf, type Seat, type Team } from '../../../packages/games-core/core/contracts.ts';
 import { newSeed } from '../../../packages/games-core/core/secure-random.ts';
-import { GameTable, type Submission } from '../../../packages/games-core/core/table.ts';
+import { GameTable, type Rejection, type Submission } from '../../../packages/games-core/core/table.ts';
 import { CLOSE, EXPRESSION_INTERVAL_MS, type ClientMessage, type RoomSnapshot, type ServerMessage } from '../../../packages/games-core/transports/protocol.ts';
 import { gameModule, type AnyTable } from './games.ts';
 import { errorName, type Log } from './log.ts';
@@ -57,10 +57,15 @@ type Player = {
     returnBy: number | null;
     /** Times the server had to play for this seat: in a row and in the whole match. */
     missed: { row: number; total: number };
+    /** Actions of this match that no page of the portal sends. */
+    refused: number;
     lastExpression: number;
 };
 
 type Match = RoomData['match'];
+
+/** Late or repeated clicks end in other reasons: these need someone writing messages by hand. */
+const FORGED: ReadonlySet<Rejection> = new Set(['malformed', 'idReused', 'notYourTurn', 'illegal']);
 
 export class Room {
     readonly id: string;
@@ -111,6 +116,7 @@ export class Room {
                 seat, key, nickname, kind, connection: current?.connection ?? null, seen: current?.seen ?? 0,
                 ready: sameMatch ? current?.ready ?? false : false, wantsRematch: false, returnBy: current?.returnBy ?? null,
                 missed: { row: moves.length - 1 - moves.findLastIndex(entry => !entry.automatic), total: moves.filter(entry => entry.automatic).length },
+                refused: sameMatch ? current?.refused ?? 0 : 0,
                 lastExpression: current?.lastExpression ?? 0,
             };
         });
@@ -238,13 +244,14 @@ export class Room {
 
         const submission: Submission = { actionId: message.actionId, expectedSeq: message.expectedSeq, action: message.action };
         const prepared = this.table.prepare(seat, submission);
+        if (!automatic && prepared.status === 'rejected' && FORGED.has(prepared.reason)) this.player(seat).refused += 1;
         if (prepared.status === 'duplicate') return reply('duplicate', prepared.seq);
         if (prepared.status === 'rejected') return reply('rejected', prepared.seq, prepared.reason);
         // Ended by absence or by an administrator: the engine does not know about it.
         if (this.match.status !== 'playing') return reply('rejected', prepared.seq - 1, 'matchOver');
 
         const { entry, result } = prepared;
-        const finish: CommitItem['finish'] = result ? { reason: 'completed', winner: result.winner, score: result.score } : undefined;
+        const finish: CommitItem['finish'] = result ? { reason: 'completed', winner: result.winner, score: result.score, ...this.refused() } : undefined;
         const stored = await this.context.portal.commit({
             match: this.match.id,
             entry: { seq: entry.seq, seat, action_id: entry.actionId, automatic, action: entry.action, events: entry.events },
@@ -304,11 +311,17 @@ export class Room {
     /** Ends the match outside the rules of the game. */
     private async finish(reason: EndReason, winner: Team | null, left: Seat | null) {
         const score = this.table ? scoreOf(this.table, FORMATS[this.data.format].teams.length) : null;
-        const stored = await this.context.portal.commit({ match: this.match.id, finish: { reason, winner, score, left } });
+        const stored = await this.context.portal.commit({ match: this.match.id, finish: { reason, winner, score, left, ...this.refused() } });
         if (stored !== 'ok') return this.reload(stored);
         this.end(reason, winner, score, left);
         this.saveClock();
         this.broadcast();
+    }
+
+    /** For Laravel to take note of; only when there is something to tell. */
+    private refused(): { refused?: number[] } {
+        if (this.players.every(player => player.refused === 0)) return {};
+        return { refused: Array.from({ length: this.seatCount }, (_, seat) => this.players.find(player => player.seat === seat)?.refused ?? 0) };
     }
 
     private end(reason: EndReason, winner: Team | null, score: readonly number[] | null, left: Seat | null) {
@@ -388,7 +401,7 @@ export class Room {
                 current.nickname = nickname;
                 continue;
             }
-            this.players.push({ seat, key, nickname, kind, connection: null, seen: 0, ready: false, wantsRematch: false, returnBy: null, missed: { row: 0, total: 0 }, lastExpression: 0 });
+            this.players.push({ seat, key, nickname, kind, connection: null, seen: 0, ready: false, wantsRematch: false, returnBy: null, missed: { row: 0, total: 0 }, refused: 0, lastExpression: 0 });
         }
         this.players.sort((a, b) => a.seat - b.seat);
         this.data = { ...this.data, players: data.players, kept: data.kept };

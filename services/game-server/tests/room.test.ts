@@ -75,6 +75,25 @@ test('a problem at the start is told and clears the marks', async () => {
     assert.ok(clients[0].state.room.players.every(player => !player.ready));
 });
 
+test('actions that no page sends are counted by seat and told with the result', async () => {
+    const portal = new MemoryPortal();
+    const { hub } = makeHub(portal);
+    const { room, clients } = await startMatch(portal, hub);
+    const turn = acting(clients);
+    const other = clients.find(client => client !== turn)!;
+    other.act({ type: 'passo' });
+    turn.act({ type: 'win', points: 12 });
+    turn.act({ type: 'play', card: other.state.view!.myCards[0] });
+    // A late click is not a fault.
+    turn.say({ type: 'action', matchId: crypto.randomUUID(), actionId: 'f'.repeat(32), expectedSeq: 0, action: { type: 'passo' } });
+    other.say({ type: 'forfeit', matchId: other.state.room.match.id });
+    await room.settled();
+    const expected = [0, 0];
+    expected[turn.seat] = 2;
+    expected[other.seat] = 1;
+    assert.deepEqual(portal.commits.at(-1)!.finish!.refused, expected);
+});
+
 test('actions out of turn, stale, repeated, altered or of another match change nothing', async () => {
     const portal = new MemoryPortal();
     const { hub } = makeHub(portal);

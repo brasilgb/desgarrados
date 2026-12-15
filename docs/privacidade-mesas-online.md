@@ -10,6 +10,10 @@ Status: **preparado na DESG-12, aguardando aprovação jurídica**. O texto publ
 | Cada jogada, com horário | MySQL | 30 dias depois do fim | Ninguém pelo portal; só quem acessa o banco |
 | Semente das cartas, cifrada | MySQL | 30 dias depois do fim | Ninguém |
 | Totais por jogador com conta: partidas, vitórias, concluídas, abandonos e tentos | MySQL | Enquanto a conta existir | Só o próprio jogador, em `/clube/perfil` |
+| Pontuação por modalidade, partidas, vitórias e derrotas na classificação | MySQL | Enquanto a conta existir | Qualquer pessoa, com a classificação ligada, o perfil visível e o mínimo de partidas |
+| Pontos que cada partida somou ou tirou | MySQL | 30 dias depois do fim | O próprio jogador e a administração |
+| Ocorrências suspeitas: quem, o quê e quantas vezes | MySQL | 30 dias depois da última repetição | A administração |
+| Intervenções na classificação, com justificativa | MySQL (auditoria) | Sem prazo | A administração |
 | Data da declaração de 18 anos | MySQL | Conta: enquanto existir. Convidado: sai com a partida | Ninguém pelo portal |
 | Mesa no salão: apelido do anfitrião, modalidade, lugares ocupados, regras e situação | MySQL | Na lista enquanto existir e até 5 min depois do fim | Qualquer pessoa |
 | Presença no salão: código derivado da conta | Redis | 45 s sem renovação | Ninguém; a lista mostra só o total |
@@ -27,7 +31,7 @@ O servidor web e os provedores podem manter registros de acesso próprios. Os pr
 
 ## 2. Texto preparado para a Política de Privacidade
 
-Está em `resources/js/components/legal/online-tables-policy.tsx`. Para ler como ficará, ligue `LEGAL_ONLINE_TABLES_APPROVED=true` só no ambiente local e abra `/politica-de-privacidade#mesas-online`. Cobre: idade, dados da partida, lista pública, convidados, presença, prazo de 30 dias, totais, denúncias, exclusão da conta e ausência de apostas.
+Está em `resources/js/components/legal/online-tables-policy.tsx`. Para ler como ficará, ligue `LEGAL_ONLINE_TABLES_APPROVED=true` só no ambiente local e abra `/politica-de-privacidade#mesas-online`. Cobre: idade, dados da partida, lista pública, convidados, presença, prazo de 30 dias, totais, classificação, sinais de manipulação, denúncias, exclusão da conta e ausência de apostas. A parte da classificação entrou na DESG-14 e também precisa de aprovação.
 
 ## 3. Idade
 
@@ -45,6 +49,7 @@ Declaração não é verificação: uma pessoa mais nova pode marcar a caixa. A 
 | Apostas, créditos e prêmios | Decidido: não há |
 | Texto da política | **Pendente: aprovação jurídica** |
 | Se a declaração de idade é suficiente | **Pendente: aprovação jurídica** |
+| Classificação pública: quem oculta o perfil fica fora | Adotado na DESG-14; **pendente: aprovação jurídica** |
 | Prazo da lista de apelidos recusados | **Pendente** |
 | Prazo dos registros de acesso do servidor web | **Pendente** |
 | Avisar quem já tem conta sobre a mudança | **Pendente** |

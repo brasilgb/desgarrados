@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\UserRole;
 use App\Support\Nickname;
 use Carbon\CarbonInterface;
 use Database\Factories\PlayerProfileFactory;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -73,6 +76,18 @@ class PlayerProfile extends Model
     public function gameStats(): HasMany
     {
         return $this->hasMany(PlayerGameStat::class);
+    }
+
+    /**
+     * Who the portal may show to anyone: active player accounts, with the e-mail confirmed, that did not hide.
+     *
+     * @param  Builder<PlayerProfile>  $query
+     */
+    #[Scope]
+    protected function shown(Builder $query): void
+    {
+        $query->where('is_public', true)
+            ->whereHas('user', fn (Builder $users) => $users->where('role', UserRole::Player->value)->where('is_active', true)->whereNotNull('email_verified_at'));
     }
 
     /** The online tables are for adults; playing against the computer asks for nothing. Never asked twice. */

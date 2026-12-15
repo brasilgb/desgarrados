@@ -41,4 +41,27 @@ return [
 
     // A match with no action for this long is closed without a winner (the game server was off).
     'stale_match_hours' => (int) env('GAMES_STALE_MATCH_HOURS', 24),
+
+    // Classification (DESG-14). These are the first values; the administration changes them in "Classificação".
+    'ranking' => [
+        'initial_rating' => 1000,
+        'k_factor' => 32,
+        'min_matches' => 5,
+        // Matches worth points between the same two opponents in 24 hours. Null: no limit.
+        'opponent_limit' => null,
+
+        // What makes an occurrence for the administration to look at. Nothing here punishes anyone.
+        'alerts' => [
+            // Matches between the same two opponents in 24 hours.
+            'repeated_opponents' => 5,
+            // Victories of one over the other in 7 days, with no defeat.
+            'one_sided' => 5,
+            // Matches left by the same person in 24 hours.
+            'frequent_abandons' => 3,
+            // Left with fewer actions than this: points that nobody played for.
+            'early_actions' => 6,
+            // Actions of one seat that no page of the portal sends, refused by the game server in one match.
+            'refused_actions' => 3,
+        ],
+    ],
 ];

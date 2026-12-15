@@ -232,7 +232,9 @@ Um motor, um salão e um servidor para as duas modalidades. Operação: `docs/me
 
 ### Preparação para o ranking (DESG-14)
 
-Nada é classificado ainda. O que já fica registrado:
+> Implementada na DESG-14: veja a seção 17. O texto abaixo é o registro de antes dela.
+
+O que já ficava registrado:
 
 | Dado | Onde | Dura |
 |---|---|---|
@@ -250,3 +252,11 @@ Para a DESG-14:
 - `player_game_stats` não separa partidas públicas de privadas, então não serve de base para o ranking. A pontuação precisa de tabela própria, gravada no encerramento, na mesma transação de `RecordMatchStats`.
 - A pontuação é um dado novo: o texto de privacidade, que ainda aguarda aprovação, precisa citá-la.
 - Falta definir se haverá limite de partidas contra o mesmo adversário. Com 30 dias de histórico, ele só pode olhar esse período.
+
+## 17. Classificação (DESG-14)
+
+Operação e tabelas: `docs/mesas-online.md`. O que importa para os próximos jogos:
+
+- **Uma classificação é um par jogo e formato** (`rating_ladders`). Canastra entra cadastrando o jogo em `GameCatalog`; o cálculo só precisa do vencedor e das equipes. As páginas hoje mostram apenas o Truco e ganhariam um seletor de jogo. Jogo com mais de duas equipes exigiria outra fórmula em `Elo`.
+- **Regras do jogo não entram aqui.** `RecordRankedResult` lê só o resultado já gravado.
+- **Campeonatos** podem ler `ranked_matches` ou ter tabelas próprias. Nada foi criado para eles.

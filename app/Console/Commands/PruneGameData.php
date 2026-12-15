@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Actions\Games\EndGameMatch;
+use App\Actions\Games\Ranking\ConsolidateRankings;
 use App\Actions\Games\RecordMatchStats;
 use App\Enums\GameEndReason;
 use App\Enums\GameMatchStatus;
@@ -29,7 +30,7 @@ class PruneGameData extends Command
 
     protected $description = 'Encerra mesas esquecidas e apaga o histórico detalhado das partidas fora do prazo de guarda.';
 
-    public function handle(EndGameMatch $end, RecordMatchStats $stats): int
+    public function handle(EndGameMatch $end, RecordMatchStats $stats, ConsolidateRankings $rankings): int
     {
         // By id, never by page: each step takes rows out of its own query.
         $expired = 0;
@@ -52,11 +53,15 @@ class PruneGameData extends Command
                 DB::transaction(fn () => $stats->handle(GameMatch::query()->whereKey($match->id)->lockForUpdate()->firstOrFail()), 3);
             }, self::CHUNK);
 
+        // Before the matches go, their points enter the base of the classification.
+        $consolidated = $rankings->handle();
+
         // The whole match goes: nicknames, session hash, seed, actions and tickets (foreign keys cascade).
         // Only after it was counted, and a few at a time, so the tables being played are not held.
         $deleted = 0;
         do {
             $count = GameMatch::query()->whereNotNull('stats_recorded_at')
+                ->whereNotExists(fn ($ranked) => $ranked->from('ranked_matches')->whereColumn('ranked_matches.game_match_id', 'game_matches.id'))
                 ->where('ended_at', '<=', now()->subDays(config('games.retention_days')))
                 ->limit(self::CHUNK)->delete();
             $deleted += $count;
@@ -66,7 +71,7 @@ class PruneGameData extends Command
         PlayerReport::query()->where('status', '!=', PlayerReportStatus::Pending)->where('resolved_at', '<=', now()->subDays(config('games.retention_days')))->delete();
         GameConnectionTicket::query()->where('expires_at', '<=', now()->subHour())->delete();
 
-        $this->info("Mesas expiradas: {$expired}. Partidas paradas encerradas: {$stale}. Partidas apagadas: {$deleted}.");
+        $this->info("Mesas expiradas: {$expired}. Partidas paradas encerradas: {$stale}. Partidas apagadas: {$deleted}. Pontuações consolidadas: {$consolidated}.");
 
         return self::SUCCESS;
     }

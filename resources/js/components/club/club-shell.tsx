@@ -7,6 +7,7 @@ import PortalSeo from '@/components/portal-seo';
 
 const TABS = [
     { href: '/clube/perfil', label: 'Perfil' },
+    { href: '/clube/partidas', label: 'Minhas partidas' },
     { href: '/clube/conta', label: 'Conta e segurança' },
 ] as const;
 

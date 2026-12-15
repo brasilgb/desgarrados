@@ -106,6 +106,29 @@ Só quem causou o fim (`game_matches.left_seat`) soma um abandono. O parceiro so
 - Nada impede que parceiros combinem por telefone, nem que uma pessoa use duas contas. O serviço só não oferece um canal para isso.
 - Na mesa privada, quem sentou e sumiu antes do início segura o lugar até o anfitrião cancelar ou o prazo da mesa vencer.
 
+## Classificação (DESG-14)
+
+Pontos individuais por modalidade, em `/jogos/classificacao`. A administração fica em `/admin/classificacao`, e o histórico de cada jogador, em `/clube/partidas`. Começa **desligada**. Desligada, a página não mostra ninguém e nenhuma partida vale pontos, nem depois.
+
+**O que vale.** Partida de mesa pública, só entre contas, com vencedor: jogada até o fim, desistência, queda sem volta ou tempo esgotado. Não valem: mesa privada, convidado, computador, cancelada, encerrada pela administração, sem vencedor ou com conta suspensa ou excluída no meio.
+
+**Conta.** Elo, com a média de cada equipe: `K × (1 − 1 / (1 + 10^((média de quem perdeu − média de quem venceu) / 400)))`, arredondado. Cada vencedor ganha esse número e cada perdedor perde o mesmo.
+
+| Tabela | Guarda |
+|---|---|
+| `rating_ladders` | Uma linha por jogo e modalidade. É a trava: resultados e recálculos da mesma classificação nunca se misturam |
+| `player_ratings` | Pontos e totais de cada pessoa, mais a base consolidada |
+| `ranked_matches`, `ranked_match_players` | O que cada partida movimentou. Somem com a partida, em 30 dias |
+| `ranking_alerts` | Ocorrências para análise. Somem em 30 dias |
+
+- Os pontos são gravados na mesma transação do resultado, e `game_match_id` é único: repetir o envio não soma de novo.
+- `games:prune` soma as partidas vencidas à base antes de apagá-las. A chave estrangeira impede apagar uma partida ainda não somada.
+- **Anular** zera a partida e recalcula as seguintes a partir da base. Só dá para anular dentro dos 30 dias, e não há como desfazer.
+- **Reprocessar** refaz a conta com o K que cada partida tinha. Sem erro, nada muda. Enquanto roda, os resultados da modalidade esperam.
+- O limite por adversário vem desligado. Ligado, a partida acima do limite fica no histórico valendo zero.
+- Os limiares das ocorrências ficam em `config/games.php`, em `ranking.alerts`. Nenhuma ocorrência pune alguém.
+- O servidor de jogos conta, por assento, as jogadas que nenhuma página do portal envia e manda o total com o resultado (`finish.refused`, opcional).
+
 ## Ordem de cada jogada
 
 1. O Node valida: assento, partida, sequência, regra.

@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\PortalSetting;
 use App\Support\Games\Multiplayer;
+use App\Support\Games\RankingSettings;
 use App\Support\SupportPix;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -44,7 +45,7 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'appUrl' => rtrim((string) config('app.url'), '/'),
             'flash' => ['success' => fn () => $request->session()->get('success'), 'error' => fn () => $request->session()->get('error')],
-            'portalSettings' => PortalSetting::query()->whereNotIn('key', [...SupportPix::KEYS, ...Multiplayer::KEYS])->pluck('value', 'key'),
+            'portalSettings' => PortalSetting::query()->whereNotIn('key', [...SupportPix::KEYS, ...Multiplayer::KEYS, ...RankingSettings::KEYS])->pluck('value', 'key'),
             'auth' => [
                 'user' => $request->user()?->only(['id', 'name', 'email', 'role', 'is_active']),
                 // Players see their nickname in the club box of the games page.

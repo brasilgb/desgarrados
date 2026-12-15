@@ -10,11 +10,11 @@ import PortalSeo from '@/components/portal-seo';
 import { AREAS, KIND_LABELS, areaFeatures, featurePath, findFeature, relatedFeatures, type FeatureArea } from '@/lib/features/catalog';
 import { featureContent } from '@/lib/features/content';
 
-type Props = { area: FeatureArea; slug: string; onlineTables?: boolean; hall?: boolean; regionalTools?: { enabled: string[]; titles: Partial<Record<string, string>> }; appUrl?: string };
+type Props = { area: FeatureArea; slug: string; onlineTables?: boolean; hall?: boolean; ranking?: boolean; regionalTools?: { enabled: string[]; titles: Partial<Record<string, string>> }; appUrl?: string };
 
 /** Shared page of one free tool or game: header, interactive area, instructions, details and related links. */
 export default function FeaturePage() {
-    const { area, slug, onlineTables, hall = false, regionalTools, appUrl } = usePage<Props>().props;
+    const { area, slug, onlineTables, hall = false, ranking = false, regionalTools, appUrl } = usePage<Props>().props;
     const feature = findFeature(area, slug)!;
     const content = featureContent[slug];
     const section = AREAS[area];
@@ -35,7 +35,7 @@ export default function FeaturePage() {
         </header>
         <PortalBreadcrumb items={[{ label: 'Portal', href: '/' }, { label: section.title, href: section.path }, { label: feature.title }]} />
         <section aria-labelledby="feature-area-title" className="mx-auto max-w-5xl px-3 pb-8 pt-4 sm:px-5">
-            {onlineTables && <PlayModes hall={hall} />}
+            {onlineTables && <PlayModes hall={hall} ranking={ranking} />}
             <div className="rounded-3xl border border-[#ded5c5] bg-[#fbf8f1] p-3 sm:p-7">
                 <h2 id="feature-area-title" className="sr-only">{game ? 'Jogar' : 'Usar a ferramenta'}</h2>
                 <ClientWidget slug={slug} />

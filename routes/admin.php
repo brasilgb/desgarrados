@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\PortalSettingsController;
 use App\Http\Controllers\Admin\ProductionGuideAdminController;
 use App\Http\Controllers\Admin\PublicationController;
 use App\Http\Controllers\Admin\PublicationRevisionController;
+use App\Http\Controllers\Admin\RankingController;
 use App\Http\Controllers\Admin\RegionalEventAdminController;
 use App\Http\Controllers\Admin\RegionalIntegrationController;
 use App\Http\Controllers\Admin\RegionalToolSettingsController;
@@ -97,6 +98,14 @@ Route::middleware(['auth', 'active', 'players-out-of-admin', 'verified', 'can:ac
         Route::put('mesas/salao', [GameRoomController::class, 'configureLobby'])->middleware('throttle:20,1')->name('games.lobby.configure');
         Route::post('mesas/denuncias/{report}', [PlayerReportController::class, 'resolve'])->middleware('throttle:60,1')->name('games.reports.resolve');
         Route::post('mesas/{room}/encerrar', [GameRoomController::class, 'close'])->whereUuid('room')->middleware('throttle:30,1')->name('games.close');
+        Route::prefix('classificacao')->name('ranking.')->middleware('throttle:60,1,admin-ranking')->group(function () {
+            Route::get('/', [RankingController::class, 'index'])->name('index');
+            Route::put('ativacao', [RankingController::class, 'toggle'])->name('toggle');
+            Route::put('parametros', [RankingController::class, 'parameters'])->name('parameters');
+            Route::post('reprocessar', [RankingController::class, 'rebuild'])->name('rebuild');
+            Route::post('partidas/{ranked}/anular', [RankingController::class, 'invalidate'])->whereNumber('ranked')->name('invalidate');
+            Route::post('ocorrencias/{alert}', [RankingController::class, 'review'])->whereNumber('alert')->name('review');
+        });
         Route::get('apoios', [SupportSettingsController::class, 'edit'])->name('support.edit');
         Route::put('apoios', [SupportSettingsController::class, 'update'])->middleware('throttle:20,1')->name('support.update');
         Route::resource('users', UserController::class)->except(['show', 'destroy']);

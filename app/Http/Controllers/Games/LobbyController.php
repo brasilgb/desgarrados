@@ -17,6 +17,7 @@ use App\Support\Games\GameCatalog;
 use App\Support\Games\GameParticipant;
 use App\Support\Games\LobbyPass;
 use App\Support\Games\Multiplayer;
+use App\Support\Games\RankingSettings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -34,7 +35,7 @@ class LobbyController extends Controller
 
     public function __construct(private readonly Multiplayer $multiplayer) {}
 
-    public function show(Request $request, PlayerSeats $seats): Response
+    public function show(Request $request, PlayerSeats $seats, RankingSettings $ranking): Response
     {
         $user = $request->user();
         if ($user === null) {
@@ -48,6 +49,7 @@ class LobbyController extends Controller
             'access' => GameRoomController::access($user),
             'adultDeclared' => $player?->adult_declared_at !== null,
             'myTable' => $table?->uuid,
+            'ranking' => $ranking->enabled(),
             'reportReasons' => PlayerReportReason::options(),
         ]);
     }
