@@ -16,7 +16,7 @@ type ReportRow = { id: number; nickname: string; /** Nickname now, or null for a
 type Props = {
     matches: { data: MatchRow[]; links: { url: string | null; label: string; active: boolean }[]; total: number };
     filters: { q?: string; status?: string; visibility?: string; format?: string };
-    counts: Record<'waiting_public' | 'waiting_private' | 'playing_public' | 'playing_private' | 'finished' | 'abandoned' | 'active_individual' | 'active_pairs', number>;
+    counts: Record<'waiting_public' | 'waiting_private' | 'playing_public' | 'playing_private' | 'playing_tournament' | 'finished' | 'abandoned' | 'active_individual' | 'active_pairs', number>;
     /** Ended matches older than this are deleted, so the totals are of this period. */
     historyDays: number;
     reports: { total: number; items: ReportRow[] };
@@ -38,7 +38,7 @@ export default function GameRoomsIndex() {
     const tiles = [
         { label: 'Jogadores conectados', value: server ? server.players : '—', note: server ? `${server.connections} conexão(ões) no total` : 'Servidor sem resposta' },
         { label: 'Públicas aguardando', value: counts.waiting_public, note: `${counts.waiting_private} privada(s) aguardando` },
-        { label: 'Públicas em andamento', value: counts.playing_public },
+        { label: 'Públicas em andamento', value: counts.playing_public, note: `${counts.playing_tournament} de campeonato` },
         { label: 'Privadas em andamento', value: counts.playing_private },
         { label: 'Mesas em duplas', value: counts.active_pairs, note: `Abertas agora · ${counts.active_individual} individual(is)` },
         { label: 'Partidas finalizadas', value: counts.finished, note: `Últimos ${historyDays} dias · ${counts.abandoned} abandonada(s)` },
@@ -89,6 +89,7 @@ export default function GameRoomsIndex() {
             <select id="games-visibility" name="visibility" defaultValue={filters.visibility ?? ''} className="min-h-10 rounded-lg border-input">
                 <option value="">Públicas e privadas</option>
                 <option value="public">Públicas</option>
+                <option value="tournament">De campeonato</option>
                 <option value="private">Privadas</option>
             </select>
             <label className="sr-only" htmlFor="games-format">Filtrar por modalidade</label>

@@ -96,6 +96,7 @@ class GameRoomController extends Controller
                 'waiting_private' => $count(GameMatchStatus::Waiting, GameRoomVisibility::Private),
                 'playing_public' => $count(GameMatchStatus::Playing, GameRoomVisibility::Public),
                 'playing_private' => $count(GameMatchStatus::Playing, GameRoomVisibility::Private),
+                'playing_tournament' => $count(GameMatchStatus::Playing, GameRoomVisibility::Tournament),
                 'finished' => $count(GameMatchStatus::Finished),
                 'abandoned' => $count(GameMatchStatus::Abandoned),
                 'active_individual' => $active(GameCatalog::INDIVIDUAL),

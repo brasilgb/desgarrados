@@ -96,4 +96,17 @@ final class GameCatalog
             default => [],
         };
     }
+
+    /**
+     * The rules chosen for a table, in words.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    public static function configText(string $game, array $config): string
+    {
+        return match ($game) {
+            self::TRUCO => "Partidas de {$config['target']} tentos, ".($config['flor'] ? 'com flor' : 'sem flor').'.',
+            default => '',
+        };
+    }
 }

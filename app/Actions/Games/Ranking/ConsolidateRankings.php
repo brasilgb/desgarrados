@@ -55,6 +55,8 @@ final class ConsolidateRankings
             ]);
         }
         RankedMatch::query()->whereKey($matches->modelKeys())->delete();
+        // A recalculation that started from the previous base must start again.
+        $ladder->update(['revision' => $ladder->revision + 1]);
 
         return $matches->count();
     }

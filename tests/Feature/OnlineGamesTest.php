@@ -121,7 +121,8 @@ class OnlineGamesTest extends TestCase
     {
         $room = $this->openRoom($this->player('dono.da.mesa'), ['target' => 24, 'flor' => false]);
 
-        $this->assertSame(['target' => 24, 'flor' => false], $room->config);
+        // By key: MySQL keeps JSON objects in an order of its own.
+        $this->assertSame(['flor' => false, 'target' => 24], collect($room->config)->sortKeys()->all());
         $this->assertSame(['truco-gaucho-1x1', '2024.1', 'individual'], [$room->rules_id, $room->rules_version, $room->format]);
         $this->assertSame(43, strlen((string) $room->invite_code));
         $raw = DB::table('game_rooms')->first();
@@ -403,7 +404,7 @@ class OnlineGamesTest extends TestCase
 
         $this->actingAs($editor)->get('/admin/mesas')->assertForbidden();
         $this->actingAs($admin)->get('/admin/mesas')->assertOk()->assertInertia(fn ($page) => $page->component('admin/games/index')
-            ->where('counts', ['waiting_public' => 0, 'waiting_private' => 1, 'playing_public' => 0, 'playing_private' => 1, 'finished' => 0, 'abandoned' => 0, 'active_individual' => 2, 'active_pairs' => 0])
+            ->where('counts', ['waiting_public' => 0, 'waiting_private' => 1, 'playing_public' => 0, 'playing_private' => 1, 'playing_tournament' => 0, 'finished' => 0, 'abandoned' => 0, 'active_individual' => 2, 'active_pairs' => 0])
             ->where('server.connections', 3)->has('matches.data', 2)->missing('matches.data.0.entries'));
         $this->get('/admin/mesas?q=visit')->assertInertia(fn ($page) => $page->has('matches.data', 1)->where('matches.data.0.room', $room->uuid));
         $this->get('/admin/mesas?status=waiting')->assertInertia(fn ($page) => $page->has('matches.data', 1));

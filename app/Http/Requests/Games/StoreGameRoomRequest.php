@@ -29,7 +29,7 @@ class StoreGameRoomRequest extends FormRequest
             'game' => ['required', 'string', Rule::in(GameCatalog::slugs())],
             'format' => ['sometimes', 'string', Rule::in(is_string($game) && in_array($game, GameCatalog::slugs(), true) ? GameCatalog::formats($game) : [])],
             'partner' => ['sometimes', 'boolean'],
-            'visibility' => ['sometimes', Rule::enum(GameRoomVisibility::class)],
+            'visibility' => ['sometimes', Rule::enum(GameRoomVisibility::class)->except(GameRoomVisibility::Tournament)],
             ...$this->adultRules($this->user()?->playerProfile),
             ...(is_string($game) && in_array($game, GameCatalog::slugs(), true) ? GameCatalog::configRules($game) : []),
         ];

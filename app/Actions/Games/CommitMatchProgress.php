@@ -7,11 +7,14 @@ namespace App\Actions\Games;
 use App\Actions\Games\Ranking\DetectSuspiciousResults;
 use App\Enums\GameEndReason;
 use App\Enums\GameMatchStatus;
+use App\Events\GameMatchEnded;
+use App\Events\GameResultConflicted;
 use App\Models\GameMatch;
 use App\Models\GameMatchEvent;
 use App\Models\GameRoom;
 use App\Models\RatingLadder;
 use App\Support\Games\RankingSettings;
+use App\Support\Tournaments\TournamentTable;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -32,10 +35,15 @@ final class CommitMatchProgress
      */
     public function handle(array $items): array
     {
-        return DB::transaction(function () use ($items): array {
-            if (array_filter($items, fn (array $item): bool => isset($item['finish'])) !== [] && $this->ranking->enabled()) {
-                RatingLadder::lockAll();
-            }
+        // Read before the transaction, which must begin with the locks.
+        $ending = array_column(array_filter($items, fn (array $item): bool => isset($item['finish'])), 'match');
+        $rooms = ($ending === [] ? collect() : GameRoom::query()->whereHas('matches', fn ($query) => $query->whereIn('uuid', $ending))->get())->toBase();
+        $ranked = $this->ranking->enabled() ? $rooms->filter(fn (GameRoom $room): bool => $room->isPublic()) : collect();
+        $tournaments = TournamentTable::of($rooms);
+
+        return DB::transaction(function () use ($items, $ranked, $tournaments): array {
+            RatingLadder::lockFor($ranked);
+            TournamentTable::lock($tournaments);
             // Locked in the same order everywhere, so two batches cannot wait for each other.
             $matches = GameMatch::query()->whereIn('uuid', array_column($items, 'match'))->orderBy('id')->lockForUpdate()->get()->keyBy('uuid');
 
@@ -63,6 +71,7 @@ final class CommitMatchProgress
             $same = $reason !== null && $match->end_reason === $reason && $match->winner_team === $finish['winner'];
             if ($reason !== null && ! $same) {
                 $this->detect->conflictingResult($match);
+                event(new GameResultConflicted($match));
             }
 
             return $entry === null && $same ? 'ok' : 'closed';
@@ -93,6 +102,7 @@ final class CommitMatchProgress
         $this->stats->handle($match);
         if ($reason !== null) {
             $this->detect->refusedActions($match, $finish['refused'] ?? []);
+            event(new GameMatchEnded($match, $finish['refused'] ?? []));
         }
 
         return 'ok';

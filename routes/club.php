@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Club\PlayerAccountController;
 use App\Http\Controllers\Club\PlayerMatchesController;
 use App\Http\Controllers\Club\PlayerProfileController;
+use App\Http\Controllers\Club\PlayerTournamentsController;
 use App\Http\Controllers\Club\PublicPlayerController;
 use App\Http\Controllers\Club\RegistrationController;
 use Illuminate\Http\Request;
@@ -35,6 +36,8 @@ Route::prefix('clube')->name('club.')->group(function () {
         Route::get('perfil', [PlayerProfileController::class, 'edit'])->name('profile.edit');
         Route::patch('perfil', [PlayerProfileController::class, 'update'])->middleware('throttle:20,1')->name('profile.update');
         Route::get('partidas', [PlayerMatchesController::class, 'index'])->name('matches.index');
+        Route::get('campeonatos', [PlayerTournamentsController::class, 'index'])->name('tournaments.index');
+        Route::post('campeonatos/avisos', [PlayerTournamentsController::class, 'read'])->middleware('throttle:30,1')->name('tournaments.read');
         Route::get('conta', [PlayerAccountController::class, 'edit'])->name('account.edit');
         Route::patch('conta', [PlayerAccountController::class, 'update'])->middleware('throttle:10,1')->name('account.update');
         Route::put('conta/senha', [PlayerAccountController::class, 'updatePassword'])->middleware('throttle:6,1')->name('account.password');

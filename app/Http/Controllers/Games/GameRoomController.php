@@ -22,6 +22,7 @@ use App\Models\User;
 use App\Support\Games\GameCatalog;
 use App\Support\Games\GameParticipant;
 use App\Support\Games\Multiplayer;
+use App\Support\Tournaments\TournamentTable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -98,6 +99,7 @@ class GameRoomController extends Controller
                     : null,
             ],
             'seat' => $seat->seat,
+            'tournament' => TournamentTable::link($room),
             'reportReasons' => PlayerReportReason::options(),
         ]);
     }
@@ -119,7 +121,7 @@ class GameRoomController extends Controller
      */
     public function cancel(Request $request, GameRoom $room, EndGameMatch $end, ReleaseSeat $release): RedirectResponse
     {
-        $seat = $this->seat($request, $room);
+        $seat = $this->ownTable($request, $room);
         if ($room->currentMatch->status !== GameMatchStatus::Waiting) {
             return back()->with('error', 'A partida já começou. Para sair, use “Abandonar partida”.');
         }
@@ -138,7 +140,7 @@ class GameRoomController extends Controller
     /** Before a match of pairs: another free seat, which is how the partner is chosen. */
     public function move(Request $request, GameRoom $room, ChangeSeat $change): RedirectResponse
     {
-        $player = $this->seat($request, $room);
+        $player = $this->ownTable($request, $room);
         $seat = (int) $request->validate(['seat' => ['required', 'integer', 'between:1,3']])['seat'];
 
         return $change->handle($room, $player, $seat) ? back() : back()->with('error', 'Esse lugar não está livre. Escolha outro.');
@@ -147,10 +149,19 @@ class GameRoomController extends Controller
     /** The host of a public table of pairs keeps the seat in front for a partner, or opens it to anyone. */
     public function partner(Request $request, GameRoom $room, InvitePartner $invite): RedirectResponse
     {
-        abort_unless($this->seat($request, $room)->seat === 0, 404);
+        abort_unless($this->ownTable($request, $room)->seat === 0, 404);
         $keep = (bool) $request->validate(['keep' => ['required', 'boolean']])['keep'];
 
         return $invite->handle($room, $keep) ? back() : back()->with('error', 'O lugar do parceiro já foi ocupado.');
+    }
+
+    /** Nobody cancels, leaves or changes places at a table of a championship. */
+    private function ownTable(Request $request, GameRoom $room): GameMatchPlayer
+    {
+        $seat = $this->seat($request, $room);
+        abort_if($room->isTournament(), 403, 'Esta mesa é de um campeonato.');
+
+        return $seat;
     }
 
     /** A table exists only for who sits at it. */

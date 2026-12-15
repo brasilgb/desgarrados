@@ -6,6 +6,7 @@ namespace App\Support\Games;
 
 use App\Models\GameMatchPlayer;
 use App\Models\GameRoom;
+use App\Support\Tournaments\TournamentTable;
 
 /**
  * A room as the game server needs it. INTERNAL: it has the seed and every action, so it only travels in
@@ -47,6 +48,7 @@ final class GameRoomPayload
             ],
             // Seat only an invited partner may take, at a public table of pairs.
             'kept' => $room->isPublic() && $room->inviteIsOpen() ? GameCatalog::PARTNER_SEAT : null,
+            'series' => TournamentTable::series($room),
             'closed' => $room->closed_at !== null,
             'players' => $match->players->map(fn (GameMatchPlayer $player): array => [
                 'seat' => $player->seat,

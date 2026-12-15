@@ -119,6 +119,8 @@ Cada partida registra `game`, `mode`, `module_version` e `ruleset_version`. O ra
 
 ## 8. Campeonatos
 
+> Desenho inicial. O que foi implementado na DESG-15 está em `docs/campeonatos.md`.
+
 | Entidade | Campos principais |
 |---|---|
 | `tournaments` | game, modo, formato (`eliminatoria`, `dupla_eliminatoria`, `pontos_corridos`, `grupos+mata-mata`), datas, inscrições (abertura, fechamento, vagas), `ruleset_id` (versão congelada), organização, status |
@@ -259,4 +261,13 @@ Operação e tabelas: `docs/mesas-online.md`. O que importa para os próximos jo
 
 - **Uma classificação é um par jogo e formato** (`rating_ladders`). Canastra entra cadastrando o jogo em `GameCatalog`; o cálculo só precisa do vencedor e das equipes. As páginas hoje mostram apenas o Truco e ganhariam um seletor de jogo. Jogo com mais de duas equipes exigiria outra fórmula em `Elo`.
 - **Regras do jogo não entram aqui.** `RecordRankedResult` lê só o resultado já gravado.
-- **Campeonatos** podem ler `ranked_matches` ou ter tabelas próprias. Nada foi criado para eles.
+- **Campeonatos** têm tabelas próprias e não contam nesta classificação (seção 18).
+
+## 18. Campeonatos (DESG-15)
+
+Operação, regras e receita do sorteio: `docs/campeonatos.md`. Para os próximos jogos:
+
+- **Jogo novo entra por `GameCatalog`.** Inscrição, chave, presença, W.O. e conquistas só precisam de dois lados e um vencedor.
+- **O formulário do painel é do Truco** (tentos e flor). Outro jogo precisa dos campos dele e do texto da configuração em `GameCatalog::configText()`.
+- **Só eliminatória simples.** Pontos corridos e grupos exigiriam outra forma de montar rodadas e uma tabela de classificação.
+- **Jogo com empate** exigiria critério de desempate; hoje, partida sem vencedor é jogada de novo.

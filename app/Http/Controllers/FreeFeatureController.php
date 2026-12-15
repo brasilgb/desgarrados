@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Models\Tournament;
 use App\Support\FreeFeatures;
 use App\Support\Games\GameCatalog;
 use App\Support\Games\Multiplayer;
@@ -35,6 +36,6 @@ class FreeFeatureController extends Controller
     {
         abort_unless(in_array($slug, FreeFeatures::GAMES, true), 404);
 
-        return Inertia::render('portal/feature', ['area' => 'jogos', 'slug' => $slug, 'onlineTables' => in_array($slug, GameCatalog::slugs(), true) && $multiplayer->enabled(), 'hall' => in_array($slug, GameCatalog::slugs(), true) && $multiplayer->lobbyEnabled(), 'ranking' => in_array($slug, GameCatalog::slugs(), true) && $ranking->enabled()]);
+        return Inertia::render('portal/feature', ['area' => 'jogos', 'slug' => $slug, 'onlineTables' => in_array($slug, GameCatalog::slugs(), true) && $multiplayer->enabled(), 'hall' => in_array($slug, GameCatalog::slugs(), true) && $multiplayer->lobbyEnabled(), 'ranking' => in_array($slug, GameCatalog::slugs(), true) && $ranking->enabled(), 'tournaments' => in_array($slug, GameCatalog::slugs(), true) && Tournament::query()->visible()->where('game', $slug)->exists()]);
     }
 }

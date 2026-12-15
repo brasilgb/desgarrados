@@ -1,5 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { Archive, BookOpen, CalendarDays, CalendarRange, Calculator, ChevronDown, ExternalLink, FileText, FolderOpen, Gamepad2, HandCoins, Home, Images, Library, LogOut, Mail, MessageSquareText, Moon, Palette, Radio, Settings, Spade, Trophy, Sprout, Sun, Tags, Users } from 'lucide-react';
+import { Archive, BookOpen, CalendarDays, CalendarRange, Calculator, ChevronDown, ExternalLink, FileText, FolderOpen, Gamepad2, HandCoins, Home, Images, Library, LogOut, Mail, MessageSquareText, Moon, Palette, Radio, Settings, Spade, Swords, Trophy, Sprout, Sun, Tags, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { PropsWithChildren } from 'react';
 import { useEffect } from 'react';
@@ -60,7 +60,7 @@ export default function AdminLayout({ children }: PropsWithChildren) {
         { label: 'Conteúdo editorial', items: contentItems },
         { label: 'Comunidade', items: [
             { href: '/admin/submissions', label: 'Relatos e moderação', icon: MessageSquareText },
-            ...(capabilities.manageUsers ? [{ href: '/admin/jogadores', label: 'Jogadores', icon: Gamepad2 }, { href: '/admin/mesas', label: 'Mesas de jogos', icon: Spade }, { href: '/admin/classificacao', label: 'Classificação', icon: Trophy }] : []),
+            ...(capabilities.manageUsers ? [{ href: '/admin/jogadores', label: 'Jogadores', icon: Gamepad2 }, { href: '/admin/mesas', label: 'Mesas de jogos', icon: Spade }, { href: '/admin/classificacao', label: 'Classificação', icon: Trophy }, { href: '/admin/campeonatos', label: 'Campeonatos', icon: Swords }] : []),
         ] },
         { label: 'Central Campeira', items: [
             { href: '/admin/rural-calendar', label: 'Calendário rural', icon: CalendarDays },

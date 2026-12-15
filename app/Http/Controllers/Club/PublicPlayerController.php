@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Club;
 use App\Http\Controllers\Controller;
 use App\Models\PlayerProfile;
 use App\Support\Nickname;
+use App\Support\Tournaments\TournamentViews;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -23,6 +24,7 @@ class PublicPlayerController extends Controller
         abort_if($profile === null, 404);
 
         return Inertia::render('portal/club/player', [
+            'achievements' => TournamentViews::achievements($profile),
             'player' => $profile->publicCard() + ['initials' => Nickname::initials($profile->nickname)],
         ]);
     }

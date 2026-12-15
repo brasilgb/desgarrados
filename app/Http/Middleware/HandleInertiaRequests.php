@@ -49,7 +49,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user()?->only(['id', 'name', 'email', 'role', 'is_active']),
                 // Players see their nickname in the club box of the games page.
-                'player' => fn () => $request->user()?->isPlayer() ? ['nickname' => $request->user()->playerProfile?->nickname] : null,
+                'player' => fn () => $request->user()?->isPlayer() ? ['nickname' => $request->user()->playerProfile?->nickname, 'notices' => $request->user()->unreadNotifications()->count()] : null,
             ],
             'capabilities' => [
                 'accessAdmin' => $request->user() ? Gate::allows('access-admin') : false,

@@ -3,12 +3,14 @@ import { Gamepad2 } from 'lucide-react';
 import PlayerAvatar from '@/components/club/player-avatar';
 import PortalBreadcrumb from '@/components/portal-breadcrumb';
 import PortalSeo from '@/components/portal-seo';
+import Achievements from '@/components/tournaments/achievements';
 import { joinedLabel } from '@/lib/club/nickname';
+import type { Achievement } from '@/lib/games/tournaments';
 
-type Props = { player: { nickname: string; joined_at: string | null; location: string | null } };
+type Props = { achievements: Achievement[]; player: { nickname: string; joined_at: string | null; location: string | null } };
 
 /** Public card of a player. Carries only what the player chose to show: never name or e-mail. */
-export default function PublicPlayer({ player }: Props) {
+export default function PublicPlayer({ player, achievements }: Props) {
     const joined = joinedLabel(player.joined_at);
 
     return <>
@@ -26,6 +28,7 @@ export default function PublicPlayer({ player }: Props) {
         <PortalBreadcrumb items={[{ label: 'Portal', href: '/' }, { label: 'Jogos', href: '/jogos' }, { label: player.nickname }]} />
         <section className="mx-auto max-w-4xl px-5 pb-14 pt-4">
             <p className="leading-7 text-[#3c3a31]">Este é o perfil público de um jogador do Clube Desgarrados.</p>
+            {achievements.length > 0 && <div className="mt-6"><h2 className="mb-3 font-serif text-2xl font-bold text-[#31453b]">Conquistas</h2><Achievements items={achievements} /></div>}
             <Link href="/jogos" className="mt-6 inline-flex min-h-11 items-center rounded-full bg-[#31453b] px-5 text-sm font-semibold text-white">Ver os jogos</Link>
         </section>
     </>;

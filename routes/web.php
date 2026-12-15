@@ -19,6 +19,8 @@ use App\Http\Controllers\SeoController;
 use App\Http\Controllers\SitePageController;
 use App\Http\Controllers\StoryContributionController;
 use App\Http\Controllers\SupportController;
+use App\Http\Controllers\Tournaments\EntryController as TournamentEntryController;
+use App\Http\Controllers\Tournaments\TournamentController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -50,6 +52,20 @@ Route::prefix('jogos')->name('games.')->group(function () {
     Route::post('mesas/{room}/parceiro', [GameRoomController::class, 'partner'])->whereUuid('room')->middleware('throttle:10,1,games-rooms-partner')->name('rooms.partner');
     Route::get('convite/{code}', [GameInviteController::class, 'show'])->where('code', '[A-Za-z0-9]{43}')->middleware('throttle:30,1,games-invites-show')->name('invites.show');
     Route::post('convite/{code}', [GameInviteController::class, 'join'])->where('code', '[A-Za-z0-9]{43}')->middleware('throttle:10,1,games-invites-join')->name('invites.join');
+});
+// Championships (DESG-15).
+Route::prefix('jogos/campeonatos')->name('tournaments.')->group(function () {
+    Route::get('/', [TournamentController::class, 'index'])->name('index');
+    Route::middleware(['auth', 'verified', 'player', 'throttle:30,1,tournaments-player'])->group(function () {
+        Route::post('convites/{invitation}/aceitar', [TournamentEntryController::class, 'accept'])->whereNumber('invitation')->name('invitations.accept');
+        Route::post('convites/{invitation}/recusar', [TournamentEntryController::class, 'decline'])->whereNumber('invitation')->name('invitations.decline');
+        Route::post('confrontos/{pairing}/presenca', [TournamentEntryController::class, 'present'])->whereNumber('pairing')->name('present');
+        Route::post('{tournament}/inscricao', [TournamentEntryController::class, 'store'])->name('entries.store');
+        Route::put('{tournament}/parceiro', [TournamentEntryController::class, 'partner'])->middleware('throttle:10,10,tournaments-partner')->name('entries.partner');
+        Route::delete('{tournament}/inscricao', [TournamentEntryController::class, 'destroy'])->name('entries.destroy');
+    });
+    Route::get('{tournament}', [TournamentController::class, 'show'])->name('show');
+    Route::get('{tournament}/regulamento/{version}', [TournamentController::class, 'rules'])->whereNumber('version')->name('rules');
 });
 Route::get('/jogos/{slug}', [FreeFeatureController::class, 'game'])->name('games.show');
 Route::get('/busca/sugestoes', SearchSuggestionController::class)->middleware('throttle:60,1')->name('search.suggestions');

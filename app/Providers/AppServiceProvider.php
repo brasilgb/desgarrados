@@ -2,16 +2,22 @@
 
 namespace App\Providers;
 
+use App\Actions\Tournaments\RecordTournamentGame;
+use App\Events\GameMatchEnded;
+use App\Events\GameResultConflicted;
 use App\Http\Middleware\AddRobotsHeaders;
 use App\Models\GameRoom;
 use App\Models\PlayerProfile;
+use App\Models\Tournament;
 use App\Models\User;
 use App\Policies\GameRoomPolicy;
 use App\Policies\PlayerProfilePolicy;
+use App\Policies\TournamentPolicy;
 use App\Policies\UserPolicy;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -37,6 +43,11 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(PlayerProfile::class, PlayerProfilePolicy::class);
         Gate::policy(GameRoom::class, GameRoomPolicy::class);
+        Gate::policy(Tournament::class, TournamentPolicy::class);
+
+        // In the transaction of the result, never in a queue.
+        Event::listen(GameMatchEnded::class, [RecordTournamentGame::class, 'ended']);
+        Event::listen(GameResultConflicted::class, [RecordTournamentGame::class, 'conflicted']);
 
         $this->configureDefaults();
         $this->configureServerSideRendering();

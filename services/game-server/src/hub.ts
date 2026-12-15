@@ -55,6 +55,8 @@ export class Hub {
     people(onlyPublic: boolean): string[] { return [...this.rooms.values()].filter(room => room.isPublic || !onlyPublic).flatMap(room => room.present.map(({ key }) => key)); }
     /** Connected seats of each room. */
     get seats(): Record<string, number[]> { return Object.fromEntries([...this.rooms.values()].filter(room => room.connections > 0).map(room => [room.id, room.present.map(({ seat }) => seat)])); }
+    /** Seats that agreed to the next game, in the rooms where nothing is being played. */
+    get agreed(): Record<string, number[]> { return Object.fromEntries([...this.rooms.values()].filter(room => room.status !== 'playing').map(room => [room.id, room.agreed] as const).filter(([, seats]) => seats.length > 0)); }
     get playing(): number { return [...this.rooms.values()].filter(room => room.status === 'playing').length; }
 
     /** Takes back the matches that were being played and starts the periodic jobs. */

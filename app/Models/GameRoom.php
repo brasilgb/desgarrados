@@ -90,6 +90,12 @@ class GameRoom extends Model
         return $this->visibility === GameRoomVisibility::Public;
     }
 
+    /** Its players, its end and its next match belong to a championship. */
+    public function isTournament(): bool
+    {
+        return $this->visibility === GameRoomVisibility::Tournament;
+    }
+
     /** @return list<int> Seats anyone with access may take, in the order they are given. The one kept for an invited partner is not here. */
     public function freeSeats(GameMatch $match): array
     {

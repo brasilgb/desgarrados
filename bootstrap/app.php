@@ -1,6 +1,7 @@
 <?php
 
 use App\Console\Commands\PruneGameData;
+use App\Console\Commands\RunTournaments;
 use App\Console\Commands\SyncRegionalIntegrations;
 use App\Console\Commands\SyncScheduledMediaVisibility;
 use App\Http\Controllers\SitePageController;
@@ -31,11 +32,12 @@ return Application::configure(basePath: dirname(__DIR__))
         then: fn () => Route::middleware([VerifyGameServer::class, SubstituteBindings::class])
             ->prefix('internal/jogos')->name('internal.games.')->group(base_path('routes/internal.php')),
     )
-    ->withCommands([SyncRegionalIntegrations::class, SyncScheduledMediaVisibility::class, PruneGameData::class])
+    ->withCommands([SyncRegionalIntegrations::class, SyncScheduledMediaVisibility::class, PruneGameData::class, RunTournaments::class])
     ->withSchedule(function (Schedule $schedule): void {
         $schedule->command('campeira:sync ibge_locations')->monthlyOn(1, '02:00')->withoutOverlapping();
         $schedule->command('campeira:sync brasilapi_holidays')->yearlyOn(1, 1, '02:30')->withoutOverlapping();
         $schedule->command('media:sync-scheduled-visibility')->everyMinute()->withoutOverlapping();
+        $schedule->command('tournaments:run')->everyMinute()->withoutOverlapping(5);
         $schedule->command('games:prune')->everyTenMinutes()->withoutOverlapping(30);
     })
     ->withMiddleware(function (Middleware $middleware): void {

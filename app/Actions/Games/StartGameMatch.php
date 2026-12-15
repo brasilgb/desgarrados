@@ -10,6 +10,7 @@ use App\Models\GameMatchPlayer;
 use App\Models\GameRoom;
 use App\Support\Games\GameCatalog;
 use App\Support\Games\Multiplayer;
+use App\Support\Tournaments\TournamentTable;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -27,7 +28,10 @@ final class StartGameMatch
      */
     public function start(string $matchUuid, array $start, ?array $players = null): ?string
     {
-        return DB::transaction(function () use ($matchUuid, $start, $players): ?string {
+        $tournaments = $this->tournaments($matchUuid);
+
+        return DB::transaction(function () use ($matchUuid, $start, $players, $tournaments): ?string {
+            TournamentTable::lock($tournaments);
             $match = GameMatch::query()->where('uuid', $matchUuid)->lockForUpdate()->first();
             if ($match === null || ($match->status !== GameMatchStatus::Waiting && $match->status !== GameMatchStatus::Playing)) {
                 return 'closed';
@@ -46,6 +50,7 @@ final class StartGameMatch
                 return $problem;
             }
             $match->update($this->playing($start));
+            $this->started($match->room);
             $match->room->update(['invite_hash' => $match->room->isPublic() ? null : $match->room->invite_hash, 'invite_code' => null]);
 
             return null;
@@ -55,7 +60,10 @@ final class StartGameMatch
     /** @param array{seed: string, first_seat: int, module_version: string} $start */
     public function rematch(string $matchUuid, array $start): ?string
     {
-        return DB::transaction(function () use ($matchUuid, $start): ?string {
+        $tournaments = $this->tournaments($matchUuid);
+
+        return DB::transaction(function () use ($matchUuid, $start, $tournaments): ?string {
+            TournamentTable::lock($tournaments);
             $previous = GameMatch::query()->where('uuid', $matchUuid)->first();
             $room = $previous === null ? null : GameRoom::query()->whereKey($previous->game_room_id)->lockForUpdate()->first();
             if ($previous === null || $room === null || $room->closed_at !== null) {
@@ -65,7 +73,8 @@ final class StartGameMatch
             if ($current->id !== $previous->id) {
                 return $current->number === $previous->number + 1 && $current->status === GameMatchStatus::Playing ? null : 'closed';
             }
-            if ($previous->status->isActive() || $previous->ended_at === null || $previous->ended_at->lt(now()->subMinutes(config('games.rematch_minutes')))) {
+            // In a championship, the deadline of the pairing is what counts.
+            if ($previous->status->isActive() || $previous->ended_at === null || (! $room->isTournament() && $previous->ended_at->lt(now()->subMinutes(config('games.rematch_minutes'))))) {
                 return 'expired';
             }
             if (($problem = $this->problem($previous)) !== null) {
@@ -76,6 +85,7 @@ final class StartGameMatch
             foreach ($previous->players as $player) {
                 $match->players()->create($player->only(['seat', 'player_profile_id', 'guest_hash', 'is_guest', 'nickname', 'adult_declared_at']));
             }
+            $this->started($room);
 
             return null;
         }, 3);
@@ -89,8 +99,22 @@ final class StartGameMatch
             ! $this->multiplayer->enabled() => 'disabled',
             $players->count() !== GameCatalog::seats($match->room->game, $match->room->format) => 'closed',
             $players->contains(fn (GameMatchPlayer $player): bool => ! $player->is_guest && $player->profile?->user->is_active !== true) => 'player_removed',
+            $match->room->isTournament() => TournamentTable::problem($match->room),
             default => null,
         };
+    }
+
+    private function started(GameRoom $room): void
+    {
+        if ($room->isTournament()) {
+            TournamentTable::started($room);
+        }
+    }
+
+    /** @return list<int> */
+    private function tournaments(string $matchUuid): array
+    {
+        return TournamentTable::of(GameRoom::query()->whereHas('matches', fn ($query) => $query->where('uuid', $matchUuid))->get()->toBase());
     }
 
     /**

@@ -23,7 +23,8 @@ final class PlayerSeats
 
     public function ensureRoomForAnother(PlayerProfile $player): void
     {
-        if ($this->active($player)->count() >= config('games.max_active_rooms')) {
+        // The tables of a championship are opened by it, and cannot keep anyone from opening others.
+        if ($this->active($player)->whereHas('room', fn (Builder $room) => $room->where('visibility', '!=', GameRoomVisibility::Tournament))->count() >= config('games.max_active_rooms')) {
             throw ValidationException::withMessages(['game' => 'Você já tem '.config('games.max_active_rooms').' mesas abertas. Termine ou cancele uma delas antes de abrir outra.']);
         }
     }

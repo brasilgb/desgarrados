@@ -95,6 +95,8 @@ export class Room {
     get isPublic(): boolean { return this.data.visibility === 'public'; }
     /** Who is connected and who is ready, by seat. */
     get present(): { seat: Seat; key: string; ready: boolean }[] { return this.players.filter(player => player.connection).map(({ seat, key, ready }) => ({ seat, key, ready })); }
+    /** Who agreed to the next game, by seat: ready before the first one, asking for another after each one. */
+    get agreed(): Seat[] { return this.players.filter(player => player.connection && (this.match.status === 'waiting' ? player.ready : player.wantsRematch)).map(({ seat }) => seat); }
     get format(): RoomData['format'] { return this.data.format; }
     get full(): boolean { return this.players.length === this.seatCount; }
     private get seatCount(): number { return FORMATS[this.data.format].seats; }
@@ -404,7 +406,7 @@ export class Room {
             this.players.push({ seat, key, nickname, kind, connection: null, seen: 0, ready: false, wantsRematch: false, returnBy: null, missed: { row: 0, total: 0 }, refused: 0, lastExpression: 0 });
         }
         this.players.sort((a, b) => a.seat - b.seat);
-        this.data = { ...this.data, players: data.players, kept: data.kept };
+        this.data = { ...this.data, players: data.players, kept: data.kept, series: data.series };
     }
 
     /** The hall gives everybody a time to get ready. */
@@ -502,7 +504,7 @@ export class Room {
         const { id, number, status, end_reason, winner, score, left } = this.match;
         return {
             room: this.id, game: this.data.game, format: this.data.format, rules: this.data.rules, config: this.data.config,
-            public: this.isPublic, readyBy: status === 'waiting' ? this.readyBy : null, kept: status === 'waiting' ? this.data.kept : null,
+            public: this.isPublic, series: this.series(), readyBy: status === 'waiting' ? this.readyBy : null, kept: status === 'waiting' ? this.data.kept : null,
             match: { id, number, status, endReason: end_reason, winner, score, left },
             players: this.players.map(player => ({
                 seat: player.seat, nickname: player.nickname, kind: player.kind, online: player.connection !== null,
@@ -511,6 +513,11 @@ export class Room {
             clock: this.clock,
             paused: this.context.paused(),
         };
+    }
+
+    private series(): RoomSnapshot['series'] {
+        const series = this.data.series;
+        return series ? { title: series.title, bestOf: series.best_of, wins: series.wins, over: series.over, suspended: series.suspended, readyBy: this.match.status === 'playing' ? null : series.deadline } : null;
     }
 
     private sendState(player: Player, room = this.snapshot()) {

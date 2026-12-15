@@ -7,6 +7,7 @@ use App\Models\ProductionGuide;
 use App\Models\Publication;
 use App\Models\RegionalEvent;
 use App\Models\SitePage;
+use App\Models\Tournament;
 use App\Support\FreeFeatures;
 use App\Support\Games\Multiplayer;
 use App\Support\InstitutionalPages;
@@ -28,6 +29,11 @@ class SeoController extends Controller
         $urls = $urls->merge(array_map(fn (string $id) => ['loc' => RegionalHubController::toolPath($id)], RegionalHubController::publicTools()['enabled']));
         $urls = $urls->merge(array_map(fn (string $path) => ['loc' => $path], FreeFeatures::paths()));
         $urls = $urls->merge($multiplayer->lobbyEnabled() ? [['loc' => '/jogos/salao']] : []);
+
+        $tournaments = Tournament::query()->visible()->orderBy('id')->get(['slug', 'updated_at']);
+        if ($tournaments->isNotEmpty()) {
+            $urls = $urls->push(['loc' => '/jogos/campeonatos'])->merge($tournaments->map(fn (Tournament $tournament) => ['loc' => "/jogos/campeonatos/{$tournament->slug}", 'lastmod' => $tournament->updated_at]));
+        }
 
         $urls = $urls->merge(Publication::query()->publiclyVisible()->orderByDesc('published_at')->get(['slug', 'updated_at'])
             ->map(fn (Publication $publication) => ['loc' => "/publicacao/{$publication->slug}", 'lastmod' => $publication->updated_at]));

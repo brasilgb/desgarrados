@@ -64,4 +64,17 @@ return [
             'refused_actions' => 3,
         ],
     ],
+
+    // Championships (DESG-15). The other times belong to each championship.
+    'tournaments' => [
+        // Presence can be confirmed from this long before the time of the pairing.
+        'checkin_minutes' => 30,
+        // First values of the form.
+        'round_minutes' => 60,
+        'tolerance_minutes' => 10,
+        'interval_minutes' => 10,
+        'max_capacity' => 128,
+        // Internal notices are deleted after this.
+        'notice_days' => 90,
+    ],
 ];

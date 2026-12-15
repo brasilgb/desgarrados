@@ -13,7 +13,9 @@ const reason = z.enum(['completed', 'forfeit', 'inactivity', 'disconnected', 'bo
 
 const roomSchema = z.object({
     room: z.uuid(), game: z.string(), format: z.enum(['individual', 'duplas', 'trios']), rules: z.object({ id: z.string(), version: z.string() }), config: z.unknown(),
-    visibility: z.enum(['private', 'public']),
+    visibility: z.enum(['private', 'public', 'tournament']),
+    /** Only at tables of a championship: the score by team, and until when everybody must be ready. */
+    series: z.object({ title: z.string(), best_of: z.int(), wins: z.array(z.int()), over: z.boolean(), suspended: z.boolean(), deadline: z.number().nullable() }).nullish(),
     kept: seat.nullable(), closed: z.boolean(),
     match: z.object({
         id: z.uuid(), number: z.int(), status, end_reason: reason.nullable(), winner: z.int().min(0).max(1).nullable(), left: seat.nullable(), score: z.array(z.int()).nullable(),
@@ -44,7 +46,7 @@ export type CommitItem = {
 };
 export type CommitResult = 'ok' | 'closed' | 'conflict';
 export type StartRequest = { room: string; match: string; rematch: boolean; seed: string; first_seat: number; module_version: string; /** Keys of who agreed, by seat: nobody starts with people or partners that changed meanwhile. */ players: string[] };
-export type StartProblem = 'disabled' | 'expired' | 'closed' | 'player_removed' | 'changed';
+export type StartProblem = 'disabled' | 'expired' | 'closed' | 'player_removed' | 'suspended' | 'changed';
 
 /** What the rooms need from Laravel; tests use a version in memory. */
 export interface Portal {
@@ -128,7 +130,7 @@ export class HttpPortal implements Portal {
             try {
                 return z.object({ room: roomSchema }).parse(await this.request('POST', '/internal/jogos/start', request)).room;
             } catch (error) {
-                if (error instanceof PortalRefusal && error.status === 409) return z.object({ reason: z.enum(['disabled', 'expired', 'closed', 'player_removed', 'changed']) }).parse(error.data).reason;
+                if (error instanceof PortalRefusal && error.status === 409) return z.object({ reason: z.enum(['disabled', 'expired', 'closed', 'player_removed', 'suspended', 'changed']) }).parse(error.data).reason;
                 throw error;
             }
         });

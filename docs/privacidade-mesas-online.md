@@ -23,6 +23,11 @@ Status: **texto aprovado pelo responsável do projeto em 15/12/2026** e publicad
 | Sessões de reconexão e relógios | Redis | Temporário | Ninguém |
 | Endereço IP, para limitar conexões | Memória do servidor de jogos | Enquanto a conexão dura | Ninguém; não vai para o log do servidor de jogos |
 | Preferências da mesa: som, volume, modo silencioso e dicas | `localStorage` | Até a pessoa limpar | Só o navegador |
+| Campeonatos: apelido, inscrição, parceiro, confrontos, placares e colocação | MySQL | Sem prazo; com a conta excluída, a inscrição perde a ligação com a pessoa | Qualquer pessoa, na página do campeonato, mesmo com o perfil oculto |
+| Conquistas de campeonato | MySQL | Enquanto a conta existir | Qualquer pessoa, no perfil público |
+| Convites de dupla, presença e aceite do regulamento | MySQL | Com o campeonato | Quem participa e a administração |
+| Avisos internos de campeonato | MySQL | 90 dias | O próprio jogador |
+| Ocorrências e decisões de campeonato, com justificativa | MySQL | Sem prazo | A administração; a justificativa do cancelamento é pública |
 | Frases prontas | Não são guardadas | — | Quem está na mesa, na hora |
 
 Não há conversa livre, áudio, vídeo, localização nem dado de pagamento nas mesas. Quem exclui a conta perde os totais, as denúncias recebidas são apagadas, as denúncias feitas ficam sem ligação com a pessoa e o histórico que ainda existir também.
@@ -53,3 +58,10 @@ Declaração não é verificação: uma pessoa mais nova pode marcar a caixa. A 
 | Prazo da lista de apelidos recusados | **Pendente** |
 | Prazo dos registros de acesso do servidor web | **Pendente** |
 | Avisar quem já tem conta sobre a mudança | **Pendente** |
+| Texto sobre campeonatos (seção 5) | **Pendente: aprovação do responsável** |
+
+## 5. Texto proposto sobre campeonatos (DESG-15, não publicado)
+
+> Quem se inscreve em um campeonato aceita o regulamento dele e tem o apelido, a dupla, os confrontos, os placares e a colocação exibidos na página pública do campeonato, mesmo com o perfil oculto. O resultado fica guardado sem prazo, como registro da competição. As jogadas são apagadas 30 dias depois, como nas outras mesas. Campeão e vice recebem uma conquista simbólica no perfil. Os avisos sobre convites, horários e resultados ficam só dentro do portal e são apagados em 90 dias. As partidas de campeonato não valem pontos na classificação. Quem exclui a conta perde as conquistas, e a inscrição deixa de ter ligação com a pessoa.
+
+Enquanto não for aprovado, a página de inscrição avisa da exposição do apelido e dos resultados, junto do aceite do regulamento.

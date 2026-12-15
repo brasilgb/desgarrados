@@ -23,6 +23,7 @@ use App\Http\Controllers\Admin\SitePageController;
 use App\Http\Controllers\Admin\StorySubmissionController;
 use App\Http\Controllers\Admin\SupportSettingsController;
 use App\Http\Controllers\Admin\TermsVersionController;
+use App\Http\Controllers\Admin\TournamentController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -105,6 +106,21 @@ Route::middleware(['auth', 'active', 'players-out-of-admin', 'verified', 'can:ac
             Route::post('reprocessar', [RankingController::class, 'rebuild'])->name('rebuild');
             Route::post('partidas/{ranked}/anular', [RankingController::class, 'invalidate'])->whereNumber('ranked')->name('invalidate');
             Route::post('ocorrencias/{alert}', [RankingController::class, 'review'])->whereNumber('alert')->name('review');
+        });
+        Route::prefix('campeonatos')->name('tournaments.')->middleware('throttle:60,1,admin-tournaments')->group(function () {
+            Route::get('/', [TournamentController::class, 'index'])->name('index');
+            Route::get('novo', [TournamentController::class, 'create'])->name('create');
+            Route::post('/', [TournamentController::class, 'store'])->name('store');
+            Route::post('confrontos/{pairing}/remarcar', [TournamentController::class, 'reschedule'])->whereNumber('pairing')->name('pairings.reschedule');
+            Route::post('confrontos/{pairing}/wo', [TournamentController::class, 'walkover'])->whereNumber('pairing')->name('pairings.walkover');
+            Route::post('confrontos/{pairing}/corrigir', [TournamentController::class, 'correct'])->whereNumber('pairing')->name('pairings.correct');
+            Route::post('inscricoes/{entry}/retirar', [TournamentController::class, 'disqualify'])->whereNumber('entry')->name('entries.disqualify');
+            Route::post('ocorrencias/{incident}', [TournamentController::class, 'review'])->whereNumber('incident')->name('incidents.review');
+            Route::get('{tournament}', [TournamentController::class, 'show'])->name('show');
+            Route::get('{tournament}/editar', [TournamentController::class, 'edit'])->name('edit');
+            Route::put('{tournament}', [TournamentController::class, 'update'])->name('update');
+            Route::put('{tournament}/rodadas/{round}', [TournamentController::class, 'round'])->whereNumber('round')->name('rounds.update');
+            Route::post('{tournament}/{step}', [TournamentController::class, 'step'])->name('step');
         });
         Route::get('apoios', [SupportSettingsController::class, 'edit'])->name('support.edit');
         Route::put('apoios', [SupportSettingsController::class, 'update'])->middleware('throttle:20,1')->name('support.update');

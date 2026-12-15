@@ -11,8 +11,15 @@ enum GameRoomVisibility: string
     /** Listed in the hall; any player account may sit. */
     case Public = 'public';
 
+    /** Opened by a championship for the people of one pairing. Never listed, and nobody else can sit. */
+    case Tournament = 'tournament';
+
     public function label(): string
     {
-        return $this === self::Public ? 'Pública' : 'Privada';
+        return match ($this) {
+            self::Private => 'Privada',
+            self::Public => 'Pública',
+            self::Tournament => 'Campeonato',
+        };
     }
 }

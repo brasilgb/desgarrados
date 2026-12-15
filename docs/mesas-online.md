@@ -129,6 +129,12 @@ Pontos individuais por modalidade, em `/jogos/classificacao`. A administração 
 - Os limiares das ocorrências ficam em `config/games.php`, em `ranking.alerts`. Nenhuma ocorrência pune alguém.
 - O servidor de jogos conta, por assento, as jogadas que nenhuma página do portal envia e manda o total com o resultado (`finish.refused`, opcional).
 
+## Mesas de campeonato (DESG-15)
+
+Visibilidade `tournament`: não aparecem no salão, não valem pontos e só recebem os participantes do confronto. Abrem e fecham sozinhas; cancelar mesa, trocar lugar e trocar parceiro são recusados. Na melhor de 3, a mesma mesa segue até o fim do confronto. Detalhes: `docs/campeonatos.md`.
+
+O recálculo da classificação não segura mais a trava enquanto calcula: lê, calcula e só trava para gravar. Se algo mudou no meio, refaz.
+
 ## Ordem de cada jogada
 
 1. O Node valida: assento, partida, sequência, regra.

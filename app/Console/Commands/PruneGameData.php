@@ -69,6 +69,8 @@ class PruneGameData extends Command
         GameRoom::query()->whereDoesntHave('matches')->delete();
         // What was decided stays in the audit trail, without nicknames.
         PlayerReport::query()->where('status', '!=', PlayerReportStatus::Pending)->where('resolved_at', '<=', now()->subDays(config('games.retention_days')))->delete();
+        // Only the notices go: the championship and its results stay.
+        DB::table('notifications')->where('created_at', '<=', now()->subDays(config('games.tournaments.notice_days')))->delete();
         GameConnectionTicket::query()->where('expires_at', '<=', now()->subHour())->delete();
 
         $this->info("Mesas expiradas: {$expired}. Partidas paradas encerradas: {$stale}. Partidas apagadas: {$deleted}. Pontuações consolidadas: {$consolidated}.");

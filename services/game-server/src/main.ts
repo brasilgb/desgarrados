@@ -25,7 +25,7 @@ const internal = internalServer({
     secret: config.secret, ready: () => hub.ready, openTables: () => lobby.openTables(),
     refresh: (rooms, changed) => { hub.refresh(rooms); if (changed) lobby.changed(true); },
     stats: () => ({
-        present: hub.seats,
+        present: hub.seats, agreed: hub.agreed,
         ready: hub.ready, redis: store.ok, portal: hub.portalOk, connections: sockets.connections, players: new Set([...hub.people(false), ...lobby.people()]).size, lobby_viewers: lobby.viewers, rooms: hub.size, playing: hub.playing,
         refused_connections: sockets.refused, ...processStats(), commit_ms: commits.summary(), commit_batch: batches.summary(), counters: Object.fromEntries(hub.counters),
     }),

@@ -87,6 +87,8 @@ export type RoomSnapshot = {
     readyBy: number | null;
     /** Seat only an invited partner may take, at a public table of pairs. */
     kept: number | null;
+    /** Only at tables of a championship, where the next game of the pairing takes the place of the rematch. */
+    series: { title: string; bestOf: number; /** Per team. */ wins: readonly number[]; /** The pairing is decided. */ over: boolean; suspended: boolean; /** Until when everybody must be ready, in server time. */ readyBy: number | null } | null;
     match: { id: string; number: number; status: MatchStatus; endReason: EndReason | null; winner: Team | null; /** Per team. */ score: readonly number[] | null; /** Who left, when that ended the match. */ left: Seat | null };
     players: RoomPlayer[];
     /** Whose time is running and until when, in server time. `between` is the pause between hands. */
@@ -122,7 +124,7 @@ export type LobbySnapshot = {
     tables: LobbyTable[];
 };
 
-export type NoticeCode = 'disabled' | 'expired' | 'closed' | 'player_removed';
+export type NoticeCode = 'disabled' | 'expired' | 'closed' | 'player_removed' | 'suspended';
 
 export type ServerMessage<View extends PlayerView = PlayerView, Event extends GameEvent = GameEvent> =
     /** `reconnectMs`: how long the seat is kept for someone who loses the connection. */

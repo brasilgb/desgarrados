@@ -29,7 +29,7 @@ export class MemoryPortal implements Portal {
     gate: Promise<void> | null = null;
     onHealth: (ok: boolean) => void = () => undefined;
 
-    addRoom(players = 2, config = { target: 12, flor: true }, visibility: 'private' | 'public' = 'private', format: TrucoFormat = 'individual'): string {
+    addRoom(players = 2, config = { target: 12, flor: true }, visibility: RoomData['visibility'] = 'private', format: TrucoFormat = 'individual'): string {
         const room = randomUUID();
         this.rooms.set(room, {
             room, game: 'truco-gaucho', format, rules: { id: format === 'duplas' ? 'truco-gaucho-2x2' : 'truco-gaucho-1x1', version: '2024.1' }, config, visibility, kept: null, closed: false,
