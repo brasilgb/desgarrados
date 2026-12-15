@@ -83,7 +83,7 @@ O `composer audit` apontava 79 alertas em 16 pacotes. A pedido do responsável, 
 - `composer audit`: **nenhum alerta**.
 - Suíte PHP: 242 passaram, 2 ignorados. PHPStan e Pint sem erros.
 - Navegador: login, 26 telas do painel e 28 páginas públicas em quatro larguras, sem falha.
-- Pendente: `npm audit` aponta 2 pacotes JavaScript com gravidade alta (`vite` e `ws`), não alterados.
+- JavaScript: `vite` 8.3.2 → 8.4.4 e `ws` 8.22.0 → 8.23.2, com `npm audit fix`. Só o `package-lock.json` mudou. `npm audit`: **nenhum alerta**. Build, TypeScript, 91 testes JavaScript e 179 verificações no navegador sem falha.
 
 ## Histórico preservado
 
