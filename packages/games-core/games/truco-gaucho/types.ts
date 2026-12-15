@@ -1,7 +1,7 @@
 /*
  * Typed contracts of the Truco Gaúcho engine. Everything here is plain JSON (no classes, no functions),
- * so the same shapes can be stored in localStorage today and sent over a socket by an authoritative
- * server later. See docs/truco-gaucho.md for the adopted rules and the multiplayer plan.
+ * so the same shapes can be stored in localStorage today and sent by an authoritative
+ * server later. See docs/truco-gaucho.md for the adopted rules and docs/plataforma-jogos.md for the platform.
  */
 
 export type Suit = 'espadas' | 'paus' | 'copas' | 'ouros';
@@ -120,7 +120,7 @@ export type PlayerView = {
     /** The three cards this seat received, for its own envido/flor count. */
     myDealt: CardId[];
     opponentCardCount: number;
-    /** Opponent cards revealed only when the hand is over. */
+    /** Opponent cards left when the hand is over; always null at authoritative tables. */
     opponentReveal: CardId[] | null;
     mao: Seat;
     handNumber: number;

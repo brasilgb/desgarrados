@@ -1,12 +1,12 @@
 import { BarChart3, BookOpen, History, RotateCcw, Settings2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { cardName } from '@/lib/truco/cards';
+import { cardName } from '#games-core/games/truco-gaucho/cards.ts';
 import { widgetMinHeights } from '@/lib/features/widgets';
-import { HAND_VALUES, newMatch, TrucoError } from '@/lib/truco/engine';
+import { HAND_VALUES, newMatch, TrucoError } from '#games-core/games/truco-gaucho/engine.ts';
 import { defaultSave, loadTruco, saveTruco, type TrucoPrefs, type TrucoSave } from '@/lib/truco/storage';
 import { actionLabel, describeEvent, pendingQuestion } from '@/lib/truco/text';
-import { LocalTrucoTable } from '@/lib/truco/transport';
-import type { CardId, Difficulty, PlayerView, TrickResult, TrucoAction, TrucoEvent, TrucoState } from '@/lib/truco/types';
+import { LocalTrucoTable } from '#games-core/games/truco-gaucho/local-table.ts';
+import type { CardId, Difficulty, PlayerView, TrickResult, TrucoAction, TrucoEvent, TrucoState } from '#games-core/games/truco-gaucho/types.ts';
 import SupportNudge from '@/components/support-nudge';
 import { ChoiceGroup, GameStatus } from '../game-ui';
 import { CardBack, CardFace, CardSlot } from './truco-card';

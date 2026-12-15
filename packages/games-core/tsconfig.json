@@ -1,0 +1,16 @@
+{
+    // No DOM and no Node types on purpose: anything from the environment fails to compile here.
+    "compilerOptions": {
+        "target": "ES2023",
+        "lib": ["ES2023"],
+        "types": [],
+        "module": "ESNext",
+        "moduleResolution": "bundler",
+        "strict": true,
+        "noEmit": true,
+        "isolatedModules": true,
+        "erasableSyntaxOnly": true,
+        "allowImportingTsExtensions": true
+    },
+    "include": ["core/**/*.ts", "games/**/*.ts", "transports/**/*.ts"]
+}

@@ -1,6 +1,6 @@
 import { useId } from 'react';
-import { parseCard } from '@/lib/truco/cards';
-import type { CardId, Suit } from '@/lib/truco/types';
+import { parseCard } from '#games-core/games/truco-gaucho/cards.ts';
+import type { CardId, Suit } from '#games-core/games/truco-gaucho/types.ts';
 
 /* Spanish-deck cards drawn in SVG: own artwork, no external images. */
 

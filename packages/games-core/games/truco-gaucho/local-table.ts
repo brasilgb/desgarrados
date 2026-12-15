@@ -1,37 +1,20 @@
 /*
- * Transport of actions between a seat and the table. The interface talks only to TrucoTransport:
- * today LocalTrucoTable runs the engine and the computer opponent in the browser; a future online
- * table would implement the same contract over a WebSocket, with the engine running on the server
- * (the client would send intentions and receive views already filtered for its seat).
+ * The table of the mode against the computer: engine and opponent in the same place, with no server.
+ * The interface talks to it only through TrucoTransport.
  */
-import { defaultRng, type Rng } from '../games/random.ts';
+import { defaultRng, type Rng } from '../../core/random.ts';
+import { clone, timerScheduler, type Scheduler } from '../../core/runtime.ts';
+import type { GameTransport } from '../../transports/transport.ts';
 import { chooseAction } from './bot.ts';
 import { actingSeat, apply, viewFor } from './engine.ts';
 import type { Difficulty, PlayerView, Seat, TrucoAction, TrucoEvent, TrucoState } from './types.ts';
 
-export type TrucoListener = (view: PlayerView, events: TrucoEvent[]) => void;
-
-export interface TrucoTransport {
-    /** The seat this client controls. */
-    readonly seat: Seat;
-    view(): PlayerView;
-    /** Sends an intention; throws TrucoError when it is not allowed. */
-    send(action: TrucoAction): void;
-    subscribe(listener: TrucoListener): () => void;
-    dispose(): void;
-}
-
-/** Delays the computer's moves; tests pass an immediate scheduler. Returns a cancel function. */
-export type Scheduler = (task: () => void, delay: number) => () => void;
-
-export const timerScheduler: Scheduler = (task, delay) => {
-    const id = setTimeout(task, delay);
-    return () => clearTimeout(id);
-};
+export type TrucoTransport = GameTransport<PlayerView, TrucoAction, TrucoEvent>;
+export type TrucoListener = Parameters<TrucoTransport['subscribe']>[0];
 
 export type LocalTableOptions = { seat?: Seat; difficulty: Difficulty; rng?: Rng; scheduler?: Scheduler; botDelay?: number };
 
-/** Human seat against the computer, entirely in this browser. */
+/** Human seat against the computer, entirely in this process. */
 export class LocalTrucoTable implements TrucoTransport {
     readonly seat: Seat;
     readonly difficulty: Difficulty;
@@ -57,7 +40,7 @@ export class LocalTrucoTable implements TrucoTransport {
     view(): PlayerView { return viewFor(this.state, this.seat); }
 
     /** Full state, for local saving only: never shown to the player. */
-    snapshot(): TrucoState { return structuredClone(this.state); }
+    snapshot(): TrucoState { return clone(this.state); }
 
     send(action: TrucoAction): void {
         this.commit(this.seat, action);

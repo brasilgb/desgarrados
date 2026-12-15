@@ -1,4 +1,4 @@
-import { defaultRng, shuffle, type Rng } from './random.ts';
+import { defaultRng, shuffle, type Rng } from '#games-core/core/random.ts';
 
 /** Pairs of the regional memory game: each card shows a word used in Rio Grande do Sul or its meaning elsewhere in Brazil. */
 export const REGIONAL_PAIRS: { term: string; meaning: string }[] = [

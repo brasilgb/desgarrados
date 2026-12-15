@@ -1,4 +1,4 @@
-import { defaultRng, shuffle, type Rng } from './random.ts';
+import { defaultRng, shuffle, type Rng } from '#games-core/core/random.ts';
 
 /** `answer` is always the first option in the bank; the game shuffles the options for display. */
 export type QuizQuestion = { question: string; options: [string, string, string, string]; explanation: string };

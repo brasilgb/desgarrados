@@ -83,14 +83,17 @@ Proposta original das divergências:
 ## 2. Arquitetura
 
 ```
+packages/games-core/games/truco-gaucho/   (desde a DESG-09)
+  types.ts        contratos JSON: estado, ações, eventos, visão por jogador
+  cards.ts        baralho, força das cartas, pontos de envido e flor, nomes
+  engine.ts       máquina de estados pura: newMatch, legalActions, apply, viewFor
+  bot.ts          adversário virtual: recebe só PlayerView
+  local-table.ts  LocalTrucoTable: motor e bot no navegador
+  state.ts        validação de uma partida vinda de fora (salva)
+  module.ts       adaptação ao contrato GameModule e regulamentos versionados
 resources/js/lib/truco/
-  types.ts      contratos JSON: estado, ações, eventos, visão por jogador
-  cards.ts      baralho, força das cartas, pontos de envido e flor, nomes
-  engine.ts     máquina de estados pura: newMatch, legalActions, apply, viewFor
-  bot.ts        adversário virtual: recebe só PlayerView
-  transport.ts  interface TrucoTransport + LocalTrucoTable (motor e bot no navegador)
-  storage.ts    localStorage versionado (preferências, partida, estatísticas)
-  text.ts       textos em português de ações, perguntas e histórico
+  storage.ts      localStorage versionado (preferências, partida, estatísticas)
+  text.ts         textos em português de ações, perguntas e histórico
 resources/js/components/features/games/truco/
   truco-game.tsx  mesa, ações contextuais, placar, histórico, regras, estatísticas
   truco-card.tsx  cartas em SVG próprio (frente, verso e lugar vazio)
@@ -101,11 +104,8 @@ resources/js/components/features/games/truco/
 - **Informação oculta.** `viewFor(state, seat)` devolve só as cartas do próprio jogador; do adversário, apenas a quantidade de cartas (elas só são reveladas no fim da mão). O bot recebe essa visão, nunca o estado completo: os testes verificam que as cartas ocultas não aparecem na visão e que trocá-las não muda a decisão do bot.
 - **Bot.** No nível fácil, joga quase ao acaso e só aposta com mãos muito claras. No médio, simula as chances contra mãos aleatórias (40 amostras, sem lembrar as cartas já jogadas) e considera o placar (não recusa o que daria a partida ao adversário). No difícil, lembra todas as cartas vistas e o que o adversário revelou (pontos de envido, flor), resolve o resto da mão por busca exaustiva em cada amostra (160 amostras) e blefa às vezes (cerca de 16% das mãos fracas). Em 200 partidas simuladas: médio × fácil 82%, difícil × fácil 85% e difícil × médio 59%, com cerca de 1,5 ms por decisão do nível difícil.
 
-## 3. Preparação para multiplayer (não implementado)
+## 3. Preparação para multiplayer
 
-O motor não depende de React, DOM ou armazenamento, e todo o estado é JSON. Por isso, o mesmo `engine.ts` pode rodar em um processo Node no servidor, sem alteração:
+Desde a DESG-09, `GameTable` (`packages/games-core/core/table.ts`) executa o motor com autoridade: valida, numera, ignora repetições e reconstrói a partida. Ainda não há servidor, conexão nem mesa online. A arquitetura está em `docs/plataforma-jogos.md`, seções 3 e 13.
 
-1. **Servidor autoritativo:** guarda `TrucoState` (em Redis, por exemplo), recebe `PlayerAction` (`{ seat, action }`) com `seq` monotônico, chama `apply`, grava os `TrucoEvent` em log append-only e envia a cada assento `viewFor(state, seat)` e os eventos. O baralho é embaralhado no servidor, com `rng` criptográfico, e a semente nunca vai ao cliente.
-2. **Cliente:** implementa `TrucoTransport` sobre WebSocket (`send` envia a intenção; `subscribe` recebe a visão filtrada). A interface (`truco-game.tsx`) já fala só com essa interface, então trocar `LocalTrucoTable` por um transporte remoto não exige reescrever a mesa.
-3. **Bot:** `chooseAction(view, level, rng)` pode ocupar um assento vago ou substituir um jogador desconectado no servidor, porque recebe a mesma visão filtrada.
-4. **Ainda faltam:** Reverb ou outro servidor WebSocket, lobby, salas, reconexão, tempo por jogada, duplas (2×2, que exigem generalizar `Seat` e a ordem de fala) e moderação. A proposta completa da plataforma (contas, salas, ranking, campeonatos, regulamentos versionados e antitrapaça) está em `docs/plataforma-jogos.md` (DESG-07).
+Nas mesas com autoridade, as cartas não jogadas continuam ocultas depois da mão. Contra o computador, elas são mostradas, como antes.

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { age, bmi, calendarDiff, dateDiff, discount, interest, length, parseDate, percentage, temperature, textStats, workHours } from '../../resources/js/lib/tools/calculators.ts';
 import { IncompleteInputError, parseNumber } from '../../resources/js/lib/tools/numbers.ts';
 import { CHARSETS, generatePassword, passwordEntropy, randomIndex } from '../../resources/js/lib/tools/password.ts';
-import { seededRng } from '../../resources/js/lib/games/random.ts';
+import { seededRng } from '#games-core/core/random.ts';
 
 const utc = (text) => new Date(`${text}T00:00:00Z`);
 

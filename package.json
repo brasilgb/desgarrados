@@ -2,12 +2,15 @@
   "$schema": "https://www.schemastore.org/package.json",
   "private": true,
   "type": "module",
+  "imports": {
+    "#games-core/*": "./packages/games-core/*"
+  },
   "scripts": {
     "build": "vite build",
     "build:ssr": "vite build && vite build --ssr",
     "dev": "vite",
-    "types:check": "tsc --noEmit",
-    "test:calculators": "node --test --test-reporter=spec tests/js/*.test.mjs"
+    "types:check": "tsc --noEmit && tsc -p packages/games-core",
+    "test:calculators": "node --test --test-reporter=spec tests/js/*.test.mjs packages/games-core/tests/*.test.mjs"
   },
   "dependencies": {
     "@inertiajs/react": "^3.0.0",

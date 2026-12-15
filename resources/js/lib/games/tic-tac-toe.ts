@@ -1,4 +1,4 @@
-import { pick, type Rng, defaultRng } from './random.ts';
+import { pick, type Rng, defaultRng } from '#games-core/core/random.ts';
 
 export type Mark = 'X' | 'O';
 export type Cell = Mark | null;

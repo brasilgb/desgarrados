@@ -1,0 +1,9 @@
+{
+  "name": "@desgarrados/games-core",
+  "description": "Motores de jogos do Desgarrados em TypeScript puro, para o navegador e para o Node.js.",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "exports": { "./*": "./*" }
+}

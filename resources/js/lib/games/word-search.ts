@@ -1,5 +1,5 @@
 import { baseLetter } from './hangman.ts';
-import { defaultRng, randomInt, shuffle, type Rng } from './random.ts';
+import { defaultRng, randomInt, shuffle, type Rng } from '#games-core/core/random.ts';
 
 /** Original themed word lists. Words are placed without accents, as is usual in printed word searches. */
 export const WORD_SEARCH_THEMES: Record<string, string[]> = {

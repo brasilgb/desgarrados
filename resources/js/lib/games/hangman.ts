@@ -1,4 +1,4 @@
-import { defaultRng, pick, type Rng } from './random.ts';
+import { defaultRng, pick, type Rng } from '#games-core/core/random.ts';
 
 /** Original word list of the portal. Accents are revealed by the base letter (guessing A reveals Á, Ã and Â). */
 export const HANGMAN_WORDS: Record<string, string[]> = {

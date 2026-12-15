@@ -7,7 +7,7 @@ import { flip, hideMismatch, memoryWon, newMemoryGame } from '../../resources/js
 import { answer, newQuiz, nextQuestion, quizFinished, quizScore } from '../../resources/js/lib/games/quiz.ts';
 import { GAUCHO_QUIZ } from '../../resources/js/lib/games/quiz-gaucho.ts';
 import { GENERAL_QUIZ } from '../../resources/js/lib/games/quiz-general.ts';
-import { seededRng } from '../../resources/js/lib/games/random.ts';
+import { seededRng } from '#games-core/core/random.ts';
 import { isBetter, readRecord, saveRecord } from '../../resources/js/lib/games/records.ts';
 import { bestMove, computerMove, emptyBoard, isDraw, play, winner } from '../../resources/js/lib/games/tic-tac-toe.ts';
 import { buildWordSearch, findSelection, lineCells, WORD_SEARCH_THEMES } from '../../resources/js/lib/games/word-search.ts';

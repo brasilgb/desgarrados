@@ -1,3 +1,86 @@
+# DESG-09 — Fundação da plataforma multiplayer de jogos
+
+Data: 15/12/2026. Origem: novo `correio.md` (DESG-09), diferente do anterior (DESG-08.1). Trabalho só local: sem push, deploy, VPS ou serviço externo, e sem alteração nos arquivos Docker.
+
+**Situação:** DESG-08.1 consolidada em commit. **DESG-09 aprovada e consolidada em commit local em 15/12/2026.**
+
+## 1. DESG-08.1 consolidada (`c03e16d`)
+
+- O portal agora **gera o QR Code a partir do código copia e cola**. O envio de imagem saiu do painel, e os dois não podem mais divergir.
+- Foi usada a `bacon/bacon-qr-code`, que o Fortify já instalava. Ela passou a constar no `composer.json`; nenhum pacote foi instalado ou atualizado.
+- No navegador, o QR Code foi decodificado no painel e em `/apoie`, nas quatro larguras, e sempre devolveu o código salvo.
+- O convite ao fim das partidas aparece no Truco, no jogo da velha e nos desafios matemáticos, não aparece durante o jogo e some com o apoio desativado. Forca, memória, caça-palavras e quizzes usam o mesmo componente e não foram jogados até o fim.
+- Não há integração financeira antiga no código, nas rotas, nas tabelas nem no `.env`.
+- O apoio ficou desativado e sem código.
+- Já existia um commit local com o mesmo título (`6fa5bc3`). Criei um segundo em vez de reescrever o histórico.
+
+## 2. Motor compartilhado: `packages/games-core/`
+
+| Pasta | Conteúdo |
+|---|---|
+| `core/` | Contratos, mesa com autoridade (`GameTable`) e geradores de números |
+| `games/truco-gaucho/` | Regras, cartas, bot, mesa local, validação de partida salva e adaptação ao contrato |
+| `transports/` | Contrato `GameTransport` |
+| `tests/` | Regras, simulações, autoridade, replay, isolamento e independência |
+
+- O motor do Truco foi **movido, não copiado**. No portal ficaram só o `localStorage`, os textos e a interface.
+- O pacote não tem dependências. Um `tsconfig` próprio, sem DOM nem Node, impede o uso de recursos do navegador.
+- Os dez contratos pedidos existem. `FORMATS` já descreve duplas e trios, mas o Truco só aceita o formato individual.
+
+## 3. Segurança e autoridade
+
+| Pedido | Como ficou |
+|---|---|
+| Validação e turnos | Toda entrada é conferida e limpa. Recusas têm motivo: `malformed`, `notYourTurn`, `illegal`, `stale`, `idReused` ou `matchOver`. |
+| Sequência e repetição | Ações numeradas sem lacunas. Reenviar a mesma ação não tem efeito. |
+| Estado e replay | Tudo é JSON. O registro reconstrói a partida em qualquer ponto, e registros alterados são recusados. |
+| Eventos internos e públicos | O registro com a semente fica no servidor. Cada assento recebe só a própria visão e os eventos liberados. |
+| Semente | 256 bits, com ChaCha20. A do gerador antigo, de 32 bits, poderia ser descoberta por tentativa a partir das próprias cartas. |
+| Regulamentos | `truco-gaucho-1x1`, versão `2024.1`, gravado em cada partida. |
+
+**Diferença intencional:** nas mesas com autoridade, as cartas não jogadas continuam ocultas depois da mão. Contra o computador, continuam aparecendo, como antes.
+
+## 4. Validação
+
+| Verificação | Resultado |
+|---|---|
+| Suíte PHP | 242 passaram, 2 ignorados (eram 243; os testes do envio de imagem saíram e entrou um do QR gerado) |
+| JavaScript | 91 passaram (eram 74) |
+| TypeScript (portal e pacote), PHPStan, Pint | Sem erros |
+| Build do cliente e SSR | OK, SSR reiniciado |
+| Motor antigo × novo | 300 partidas e 34.626 ações, nos três níveis: idênticas |
+| Node.js | O pacote, copiado sozinho para outra pasta, joga uma partida inteira em um processo separado |
+| Navegador: apoio (320, 390, 768 e 1440 px) | 50 verificações sem falha |
+| Navegador: jogos e regressão (mesmas larguras) | 199 verificações válidas sem falha |
+
+A regressão jogou 12 partidas completas de Truco (três níveis em quatro larguras) e abriu todas as ferramentas, os jogos e as páginas do clube. Outras quatro partidas, salvas antes da migração, abriram e foram até o fim. Quatro verificações extras falharam porque o script usou um endereço que não existe no portal (`/nossa-terra/ferramentas`); as rotas reais foram testadas em seguida.
+
+O usuário e o código Pix de teste foram removidos. Ficaram os registros de auditoria, que não podem ser apagados.
+
+## 5. Limitações
+
+- Não há servidor, conexão, Redis, tabelas nem mesa online.
+- Duplas e trios têm contratos, mas não regras. O estado do Truco ainda é para dois assentos.
+- Prazos, presença e abandono são do futuro servidor, não do motor.
+- Mudar regras exige nova versão do motor, e partidas em andamento precisam terminar na versão antiga.
+
+## 6. Preparação da DESG-10
+
+A arquitetura da mesa privada está em `docs/plataforma-jogos.md`, seção 13: papéis de Laravel, Node.js, WebSocket e Redis, convites, convidados, mensagens, reconexão, abandono e tabelas.
+
+Decisões do responsável:
+
+1. Prazos por jogada e para reconectar (sugestão: 60 s e 2 min) e se o abandono é derrota.
+2. Manter ocultas as cartas não jogadas nas mesas online.
+3. Tempo de guarda das partidas de convidados.
+4. Incluir Node e Redis no `compose.yaml`, que é um arquivo particular.
+
+## 7. Atenção: dependências PHP com alertas
+
+O `composer audit` aponta **79 alertas em 16 pacotes**, alguns de gravidade alta (`laravel/framework`, `symfony/*`, `web-auth/webauthn-lib`). Eles já existiam e não foram tratados, por estarem fora do escopo. Recomendo uma etapa de atualização antes do próximo deploy.
+
+## Histórico preservado
+
 # DESG-08.1 — Simplificação do apoio voluntário (Pix estático do Mercado Pago)
 
 Data: 15/12/2026. Origem: `correio.md` revisado, com duas seções. A segunda ("Simplificação") pede Pix estático **sem API** e prevalece sobre a primeira (API do Mercado Pago) onde divergem. Da primeira foram mantidos o texto ao visitante e a validação. Trabalho só local: sem commit, push, deploy ou VPS.

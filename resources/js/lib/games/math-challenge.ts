@@ -1,4 +1,4 @@
-import { defaultRng, pick, randomInt, type Rng } from './random.ts';
+import { defaultRng, pick, randomInt, type Rng } from '#games-core/core/random.ts';
 
 export type MathLevel = 'easy' | 'medium' | 'hard';
 export type MathProblem = { text: string; answer: number };

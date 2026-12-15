@@ -24,7 +24,7 @@ Detalhes técnicos em `docs/plataforma-jogos.md` (seção 12).
 
 ## Sustentação
 
-- **Apoio voluntário por Pix (DESG-08.1):** implementado com um Pix estático do Mercado Pago, desativado até o QR Code e o código serem cadastrados em `/admin/apoios`. Detalhes e pendências em `docs/apoio-financeiro.md`.
+- **Apoio voluntário por Pix (DESG-08.1):** implementado com um Pix estático do Mercado Pago, desativado até o código ser cadastrado em `/admin/apoios`. Detalhes e pendências em `docs/apoio-financeiro.md`.
 - **Patrocínios regionais:** empresas e entidades da região apoiando seções (ex.: calendário rural) ou campeonatos, com identificação clara de "patrocínio", sem interferência editorial e sem rastreadores de terceiros. Precisa de política editorial de patrocínio, contrato e decisão fiscal antes de qualquer implementação.
 
 ## Infraestrutura

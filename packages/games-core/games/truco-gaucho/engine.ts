@@ -1,8 +1,8 @@
 /*
  * Truco Gaúcho rules engine (1 × 1). Pure and deterministic: `apply(state, action, rng)` validates the
  * intention against `legalActions` and returns a new state plus the events it produced; randomness is
- * used only to deal, through the injected `rng`. No React, no DOM, no storage: the same module can run
- * in the browser today and inside an authoritative Node worker in a future multiplayer mode.
+ * used only to deal, through the injected `rng`. No React, no DOM, no storage: the same module runs
+ * in the browser and in Node.js.
  *
  * State machine (phase → actions → phase):
  *   playing    → canto round first: envido/real/falta | flor | passo | ir ao baralho (mão, then pé)
@@ -11,13 +11,15 @@
  *   handOver   → nextHand → playing
  *   matchOver  → (nothing; start a new match)
  */
-import { defaultRng, shuffle, type Rng } from '../games/random.ts';
+import { defaultRng, shuffle, type Rng } from '../../core/random.ts';
+import { GameRuleError } from '../../core/contracts.ts';
+import { clone } from '../../core/runtime.ts';
 import { DECK, envidoPoints, envidoTiebreak, florPoints, hasFlor, strength } from './cards.ts';
 import type {
     CardId, EnvidoCall, HandState, PlayerAction, PlayerView, Seat, TrickResult, TrucoAction, TrucoCall, TrucoConfig, TrucoEvent, TrucoState,
 } from './types.ts';
 
-export class TrucoError extends Error {}
+export class TrucoError extends GameRuleError {}
 
 export const DEFAULT_CONFIG: TrucoConfig = { target: 12, flor: true };
 
@@ -312,7 +314,7 @@ function singFlor(draft: Draft, seat: Seat) {
  */
 export function apply(current: TrucoState, input: PlayerAction, rng: Rng = defaultRng): { state: TrucoState; events: TrucoEvent[] } {
     if (!isLegal(current, input)) throw new TrucoError(`Ação não permitida: ${input.action.type}.`);
-    const draft: Draft = { state: structuredClone(current), events: [] };
+    const draft: Draft = { state: clone(current), events: [] };
     const { state } = draft;
     const { seat, action } = input;
     const pending = state.pending;
@@ -405,15 +407,18 @@ export function apply(current: TrucoState, input: PlayerAction, rng: Rng = defau
 
 /* ---------- Views ---------- */
 
-/** The state as one seat may see it: own cards, table, score and history; the opponent's hand only as a count. */
-export function viewFor(state: TrucoState, seat: Seat): PlayerView {
+/**
+ * The state as one seat may see it: own cards, table, score and history; the opponent's hand only as a count.
+ * Against the computer, the cards it did not play are shown when the hand is over (`revealAfterHand`).
+ */
+export function viewFor(state: TrucoState, seat: Seat, { revealAfterHand = true } = {}): PlayerView {
     const { hand } = state;
     const opponent = other(seat);
-    const over = state.phase === 'handOver' || state.phase === 'matchOver';
-    return structuredClone({
+    const reveal = revealAfterHand && (state.phase === 'handOver' || state.phase === 'matchOver');
+    return clone({
         seat, config: state.config, score: state.score, phase: state.phase, turn: state.turn, pending: state.pending,
         myCards: hand.hands[seat], myDealt: hand.dealt[seat], opponentCardCount: hand.hands[opponent].length,
-        opponentReveal: over ? hand.hands[opponent] : null, mao: hand.mao, handNumber: hand.number,
+        opponentReveal: reveal ? hand.hands[opponent] : null, mao: hand.mao, handNumber: hand.number,
         tricks: hand.tricks, results: hand.results, leader: hand.leader, trucoLevel: hand.trucoLevel, raiseRight: hand.raiseRight,
         envidoDone: hand.envidoDone, canto: hand.canto, florDone: hand.florDone, suspended: hand.suspended, handWinner: hand.winner,
         matchWinner: state.matchWinner, log: state.log, legal: legalActions(state, seat),

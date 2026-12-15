@@ -1,6 +1,6 @@
 /* Portuguese wording of the calls, buttons and history lines. Pure, so it can be tested and reused online. */
-import { cardName } from './cards.ts';
-import type { PendingBet, Seat, TrucoAction, TrucoEvent } from './types.ts';
+import { cardName } from '#games-core/games/truco-gaucho/cards.ts';
+import type { PendingBet, Seat, TrucoAction, TrucoEvent } from '#games-core/games/truco-gaucho/types.ts';
 
 export const CALL_LABELS = {
     truco: 'Truco', retruco: 'Retruco', valeQuatro: 'Vale-quatro',

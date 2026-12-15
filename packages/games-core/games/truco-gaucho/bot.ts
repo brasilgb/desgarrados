@@ -1,6 +1,6 @@
 /*
  * Computer opponent. It decides from a PlayerView only, the same filtered view a human seat gets, so
- * it cannot read the player's hidden cards (tests/js/truco.test.mjs checks this). Randomness comes
+ * it cannot read the player's hidden cards (tests/truco-gaucho.test.mjs checks this). Randomness comes
  * from the injected rng, which keeps simulations reproducible.
  *
  *   easy   – basic choices: plays almost at random, bets only with very clear hands.
@@ -9,7 +9,7 @@
  *   hard   – remembers every card seen and what the opponent showed (envido points, flor), simulates
  *            the rest of the hand against the hands still possible and bluffs now and then.
  */
-import { pick, shuffle, type Rng } from '../games/random.ts';
+import { pick, shuffle, type Rng } from '../../core/random.ts';
 import { DECK, envidoPoints, hasFlor, strength } from './cards.ts';
 import { faltaValue, handWinner, HAND_VALUES, other, refusedEnvidoValue, TRUCO_CALLS, trickResult } from './engine.ts';
 import type { CardId, Difficulty, EnvidoCall, PlayerView, Seat, TrickResult, TrucoAction, TrucoCall } from './types.ts';

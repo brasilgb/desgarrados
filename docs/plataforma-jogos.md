@@ -1,6 +1,6 @@
 # Plataforma compartilhada de jogos: proposta de arquitetura
 
-Status: **proposta (DESG-07), com a identidade dos jogadores implementada na DESG-08** (seção 4) e o planejamento revisto na DESG-08.1 (seção 12). O resto continua sem implementação. O ponto de partida é o motor do Truco Gaúcho (`resources/js/lib/truco/`), que já é puro, serializável e separado da interface por `TrucoTransport` (ver `docs/truco-gaucho.md`). A plataforma deve atender ao Truco Gaúcho e à Canastra, e a outros jogos de mesa depois, sem duplicar lobby, contas, ranking e campeonatos.
+Status: **proposta (DESG-07), com a identidade dos jogadores (DESG-08, seção 4) e o motor compartilhado (DESG-09, seção 3) implementados**. O planejamento foi revisto na DESG-08.1 (seção 12) e a primeira mesa online está desenhada na seção 13. O resto continua sem implementação. A plataforma deve atender ao Truco Gaúcho e à Canastra, e a outros jogos de mesa depois, sem duplicar lobby, contas, ranking e campeonatos.
 
 ## 1. Princípios
 
@@ -31,30 +31,28 @@ Laravel 13 (API + Inertia) ←→ MySQL 8.4
 ```
 
 - **Por que um servidor Node separado e não o Laravel Reverb sozinho.** O Reverb resolve broadcast, mas a mesa precisa executar o motor TypeScript a cada ação, com latência baixa e estado em memória. Um processo Node que importa o mesmo `engine.ts` evita reescrever as regras em PHP, e com isso evita ter duas implementações divergentes. O Reverb continua útil para notificações fora da mesa (convite recebido, sala cheia, chave do campeonato atualizada).
-- **Pacote compartilhado.** Mover `resources/js/lib/truco` (e o futuro `lib/canastra`) para um pacote interno (`packages/games-core`) usado pelo Vite e pelo servidor de jogo. Os testes `node --test` atuais já rodam sem DOM.
+- **Pacote compartilhado (feito na DESG-09).** `packages/games-core`, usado pelo Vite e, no futuro, pelo servidor de jogo.
 
-## 3. Contrato comum dos jogos
+## 3. Contrato comum dos jogos (implementado na DESG-09)
 
-```ts
-interface GameModule<State, Action, View, Config> {
-  id: 'truco-gaucho' | 'canastra';
-  version: string;                 // muda quando a regra muda; partidas guardam a versão
-  seats: { min: number; max: number; teams?: number[][] };
-  newMatch(config: Config, rng: Rng, firstDealer: number): State;
-  legalActions(state: State, seat: number): Action[];
-  apply(state: State, input: { seat: number; action: Action }, rng: Rng): { state: State; events: GameEvent[] };
-  viewFor(state: State, seat: number | 'spectator'): View;
-  result(state: State): null | { winners: number[]; score: number[] };
-}
-```
+| Contrato | Arquivo em `packages/games-core` | Papel |
+|---|---|---|
+| `GameModule` | `core/contracts.ts` | O que cada jogo implementa: `parseConfig`, `parseAction`, `newMatch`, `waitingFor`, `legalActions`, `apply`, `result`, `viewFor`, `publicEvent`. |
+| `GameState`, `GameAction`, `GameEvent`, `PlayerView`, `GameResult` | `core/contracts.ts` | Bases em JSON puro, especializadas por jogo. |
+| `GameRules` | `core/contracts.ts` | Regulamento imutável com `id` e `version`. |
+| `Seat`, `Team`, `MatchFormat`, `FORMATS` | `core/contracts.ts` | Assentos e equipes de partidas individuais, duplas e trios. |
+| `GameTransport` | `transports/transport.ts` | Como a interface fala com a mesa, local ou remota. |
+| `GameTable` | `core/table.ts` | Mesa com autoridade, igual para todos os jogos. |
 
-Generalizações necessárias no Truco atual:
-- `Seat` de `0 | 1` para `0..5`, com equipes: duplas 2×2 e trios 3×3, que é o formato do MTG.
-- Ordem de fala e de jogo pela direita.
-- "Mão" por assento, e a regra de que o mão não defende a mão do companheiro.
-- `viewFor(…, 'spectator')`, para torneios com transmissão atrasada.
+Decisões:
 
-A Canastra entra com o mesmo contrato: duplas, compra do monte ou do lixo, jogos baixados visíveis a todos e a mão oculta.
+- **Dois tipos de dados.** `MatchRecord` é interno: semente, ações e eventos completos. `TableUpdate` é público: a visão do assento e os eventos filtrados por `publicEvent`. Só o segundo pode ser enviado a um cliente.
+- **Uma ação por vez.** O cliente envia `{ actionId, expectedSeq, action }`. `expectedSeq` é o último `seq` que ele viu: se a mesa já andou, a ação é recusada (`stale`). Repetir o mesmo `actionId` devolve `duplicate`, sem efeito.
+- **Semente de 256 bits com ChaCha20.** Quem vê as próprias cartas poderia testar todas as sementes de um gerador de 32 bits até achar a da partida e, com ela, as cartas do adversário. Cada ação usa um fluxo próprio da semente, então não há posição do gerador a guardar.
+- **Reconstrução pelo registro.** `GameTable.replay` joga de novo as ações e confere os eventos. Registro alterado ou de outra versão do motor é recusado.
+- **Versões.** Qualquer mudança que altere o resultado das mesmas ações exige nova `version` do módulo. Regra nova exige nova versão do regulamento.
+
+Duplas e trios ainda exigem, no Truco: estado para mais de dois assentos, ordem de fala e de jogo pela direita e a regra de que o mão não defende a mão do companheiro. O tipo `Seat` do Truco continua `0 | 1`. Espectadores também ficam para depois.
 
 ## 4. Identidade: jogadores, convidados e perfis
 
@@ -161,7 +159,7 @@ Cada partida registra `game`, `mode`, `module_version` e `ruleset_version`. O ra
 ## 11. Fases sugeridas
 
 0. **Contas e perfis de jogador (feito na DESG-08).**
-1. **Fundação:** pacote `games-core`, contrato `GameModule`, Truco com assentos N e equipes (2×2, 3×3), testes de motor no Node.
+1. **Fundação (feito na DESG-09, sem as regras de equipes):** pacote `games-core`, contrato `GameModule`, mesa com autoridade, testes de motor no Node.
 2. **Mesa online privada:** convidados, salas privadas por link, servidor Node + Redis, reconexão, sem ranking.
 3. **Salas públicas, lobby e partidas classificatórias com ranking Glicko-2.** As contas já existem.
 4. **Canastra** com o mesmo contrato.
@@ -187,3 +185,66 @@ Regras que continuam valendo para toda a plataforma:
 - **Apoio financeiro não compra vantagem.** As contribuições de `/apoie` (DESG-08.1) não têm relação com partidas, ranking, campeonatos, salas ou perfis: não há créditos, fichas, itens, prioridade em filas nem selo de apoiador. O portal não registra quem apoia, então não há dado de apoio que a plataforma de jogos possa usar.
 - **Sem apostas.** Nenhum jogo terá aposta em dinheiro, prêmio em dinheiro ou crédito comprável.
 - **Patrocínio regional** pode aparecer em campeonatos (nome do torneio, página do evento), nunca na mesa durante a partida e nunca como vantagem a jogadores.
+
+## 13. Primeira mesa multiplayer privada (preparação da DESG-10)
+
+Nada desta seção foi implementado. Escopo: Truco 1×1, entre duas pessoas, por link. Ficam fora lobby público, ranking, campeonatos, duplas, trios e Canastra. Onde divergir das seções 5 e 6, vale esta.
+
+### Responsabilidades
+
+| Peça | Faz | Não faz |
+|---|---|---|
+| Laravel | Cria a mesa e o convite, identifica jogador ou convidado, emite o token de conexão, grava o registro e o resultado | Não executa regras do jogo |
+| Node.js | Mantém a `GameTable`, valida as ações, controla prazos, envia `updateFor(seat)` | Não acessa o MySQL nem conhece e-mail ou senha |
+| WebSocket | Transporta as mensagens | Não decide nada: o assento vem do token, nunca da mensagem |
+| Redis | Registro da partida em andamento, trava por mesa, presença, fila de gravação | Não é o histórico definitivo |
+
+### Entrada por convite
+
+1. Quem cria a mesa escolhe alvo e flor. O Laravel grava a mesa e devolve um link com código aleatório de 128 bits. O banco guarda só o hash do código.
+2. O primeiro visitante que **confirmar** a entrada ocupa o segundo assento, e o link deixa de valer. Abrir o link não basta, porque aplicativos de mensagem abrem links sozinhos para gerar a prévia.
+3. Jogador com conta usa o apelido do perfil. Convidado recebe um apelido gerado e um cookie `HttpOnly` assinado, que guarda o assento dele naquela mesa.
+4. O Laravel emite um token assinado de 60 s e uso único (mesa, assento, tipo de jogador). O cliente o envia na primeira mensagem da conexão, e não na URL, para não aparecer em logs. O servidor confere também a origem.
+
+### Mensagens
+
+| Sentido | Mensagem |
+|---|---|
+| Cliente | `auth { token, since }`, `action { actionId, expectedSeq, action }`, `ping` |
+| Servidor | `update { seq, view, events }`, `result { actionId, status, reason?, seq }`, `presence { seat, online, deadline }`, `closed { reason }` |
+
+O servidor limita o tamanho (2 KB) e a frequência das mensagens. Todo `update` traz a visão completa, então perder uma mensagem não deixa a tela errada.
+
+### Estado e concorrência
+
+- Um processo Node basta no início. Cada mesa tem uma fila própria, e as ações são tratadas uma a uma.
+- A trava por mesa no Redis (`SET NX PX`, renovada) vem com um número crescente de dono. A gravação confere esse número, para um processo antigo não sobrescrever o novo.
+- Ordem de cada ação: validar, gravar no Redis e só então avisar os clientes. Se a gravação falhar, a mesa é refeita a partir do último registro e ninguém recebe a ação.
+- Se o processo reiniciar, `GameTable.replay` refaz a mesa. O registro expira 24 h depois da última ação.
+- Atualizar o motor com mesas abertas exige manter a versão anterior até elas acabarem ou encerrar essas mesas sem vencedor.
+
+### Reconexão e abandono
+
+- Ao cair, o cliente tenta de novo com intervalos crescentes, pede outro token e envia `since`. `updateFor(seat, since)` devolve a visão atual e os eventos perdidos. Ações sem resposta são reenviadas com o mesmo `actionId`.
+- Uma conexão nova do mesmo assento derruba a anterior.
+- Sugestão de prazos: 60 s por jogada e 2 min para voltar. O relógio é do servidor.
+- Prazo esgotado: derrota por abandono. Com os dois ausentes, a mesa é encerrada sem vencedor. Substituir por um bot fica para depois.
+- O fim por abandono não é uma ação do jogo: é registrado na partida, fora da `GameTable`.
+
+### Persistência
+
+| Tabela | Conteúdo |
+|---|---|
+| `game_tables` | jogo, configuração, situação, hash do convite, validade, criador |
+| `game_table_seats` | mesa, assento, perfil ou convidado, entrada |
+| `game_matches` | mesa, versões do motor e do regulamento, formato, primeiro assento, semente cifrada, início, fim, motivo do fim, resultado |
+| `game_match_entries` | partida, `seq`, assento, `actionId`, ação, eventos, horário. Único por partida + `seq`. |
+
+O Node entrega o registro ao Laravel no fim da partida, por requisição assinada e repetível. A semente só pode ser revelada depois do fim e, mesmo assim, mostraria as cartas que não foram jogadas. Por isso, a publicação para auditoria fica para os campeonatos.
+
+### Decisões do responsável antes da DESG-10
+
+1. Prazos e consequência do abandono.
+2. Cartas não jogadas: continuar ocultas depois da mão (padrão atual das mesas online) ou mostrar, como no jogo contra o computador.
+3. Tempo de guarda das partidas de convidados.
+4. Onde rodar Node e Redis em produção. O ambiente local precisará dos dois serviços no `compose.yaml`, que é um arquivo particular e não foi alterado.
