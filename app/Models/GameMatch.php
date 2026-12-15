@@ -33,6 +33,7 @@ use Illuminate\Support\Carbon;
  * @property CarbonInterface|null $started_at
  * @property CarbonInterface|null $last_action_at
  * @property CarbonInterface|null $ended_at
+ * @property CarbonInterface|null $stats_recorded_at
  * @property Carbon|null $created_at
  * @property-read GameRoom $room
  * @property-read Collection<int, GameMatchPlayer> $players
@@ -41,7 +42,7 @@ class GameMatch extends Model
 {
     use HasUuids;
 
-    protected $fillable = ['number', 'status', 'end_reason', 'module_version', 'first_seat', 'seed', 'last_seq', 'winner_seat', 'score', 'started_at', 'last_action_at', 'ended_at'];
+    protected $fillable = ['number', 'status', 'end_reason', 'module_version', 'first_seat', 'seed', 'last_seq', 'winner_seat', 'score', 'started_at', 'last_action_at', 'ended_at', 'stats_recorded_at'];
 
     protected $hidden = ['seed'];
 
@@ -61,6 +62,7 @@ class GameMatch extends Model
             'started_at' => 'datetime',
             'last_action_at' => 'datetime',
             'ended_at' => 'datetime',
+            'stats_recorded_at' => 'datetime',
         ];
     }
 

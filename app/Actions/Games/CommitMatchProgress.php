@@ -21,6 +21,8 @@ use Illuminate\Support\Facades\DB;
  */
 final class CommitMatchProgress
 {
+    public function __construct(private readonly RecordMatchStats $stats) {}
+
     /**
      * @param  list<array{match: string, entry?: array<string, mixed>, finish?: array<string, mixed>}>  $items
      * @return list<'ok'|'closed'|'conflict'>
@@ -76,6 +78,7 @@ final class CommitMatchProgress
             }
         }
         $match->update($changes);
+        $this->stats->handle($match);
 
         return 'ok';
     }

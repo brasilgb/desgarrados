@@ -20,6 +20,7 @@ use App\Models\User;
 use App\Support\Games\GameParticipant;
 use App\Support\Games\InternalSignature;
 use App\Support\Games\Multiplayer;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -436,16 +437,16 @@ class OnlineGamesTest extends TestCase
         $this->assertSame(0, GameRoom::query()->count());
     }
 
-    public function test_prune_expires_tables_and_deletes_old_matches_with_guests_only(): void
+    public function test_prune_ends_forgotten_tables_and_deletes_every_match_after_30_days(): void
     {
         $waiting = $this->openRoom($this->player('esquecido'));
         $members = $this->fullRoom();
         $guests = $this->fullRoom($this->player('dono.dois'), $this->player('visitante.dois'));
+        GameMatchPlayer::query()->where('nickname', 'visitante.dois')->update(['is_guest' => true, 'player_profile_id' => null, 'guest_hash' => hash('sha256', 'x')]);
         foreach ([$members, $guests] as $room) {
             $this->start($room);
             $this->commit($room->currentMatch()->first(), $this->entry(1), ['reason' => 'completed', 'winner' => 0, 'score' => [12, 1]]);
         }
-        GameMatchPlayer::query()->where('nickname', 'visitante.dois')->update(['is_guest' => true, 'player_profile_id' => null, 'guest_hash' => hash('sha256', 'x')]);
         $stuck = $this->fullRoom($this->player('dono.tres'), $this->player('visitante.tres'));
         $this->start($stuck);
         app(IssueConnectionTicket::class)->handle($stuck->currentMatch()->first()->players()->first());
@@ -457,10 +458,80 @@ class OnlineGamesTest extends TestCase
         $this->assertSame(0, GameConnectionTicket::query()->count());
         $this->assertSame(4, GameRoom::query()->count());
 
-        $this->travel(30)->days();
+        $this->travel(28)->days();
         $this->artisan('games:prune')->assertSuccessful();
-        $this->assertNull(GameRoom::query()->find($guests->id));
-        $this->assertNotNull(GameRoom::query()->find($members->id));
-        $this->assertSame(1, GameMatchEvent::query()->count());
+        $this->assertSame(2, GameMatchEvent::query()->count(), 'nothing leaves before 30 days');
+
+        $this->travel(2)->days();
+        $recent = $this->fullRoom($this->player('dono.novo'), $this->player('visitante.novo'));
+        $this->start($recent);
+        $this->travel(1)->hours();
+        $totals = fn () => DB::table('player_game_stats')->orderBy('id')->get()->toJson();
+        $before = $totals();
+        foreach ([1, 2] as $ignored) {
+            $this->artisan('games:prune')->assertSuccessful();
+            $this->assertSame([$recent->id], GameRoom::query()->pluck('id')->all(), 'a match being played is never deleted');
+            $this->assertSame([0, 1, 2], [GameMatchEvent::query()->count(), GameMatch::query()->count(), GameMatchPlayer::query()->count()]);
+            $this->assertSame($before, $totals(), 'the totals survive and repeating changes nothing');
+        }
+    }
+
+    public function test_prune_goes_through_more_rows_than_one_chunk(): void
+    {
+        $profile = $this->player('antigo')->playerProfile;
+        foreach (range(1, 230) as $i) {
+            $room = GameRoom::query()->create(['game' => 'truco-gaucho', 'format' => 'individual', 'rules_id' => 'x', 'rules_version' => '1', 'config' => [], 'created_by' => $profile->id, 'invite_hash' => hash('sha256', (string) $i), 'expires_at' => now()->subDays(40)]);
+            $room->matches()->create($i <= 115 ? ['number' => 1, 'status' => GameMatchStatus::Waiting] : ['number' => 1, 'status' => GameMatchStatus::Finished, 'end_reason' => GameEndReason::Completed, 'winner_seat' => 0, 'score' => [12, 2], 'ended_at' => now()->subDays(31)])
+                ->players()->create(['seat' => 0, 'player_profile_id' => $profile->id, 'nickname' => 'antigo']);
+        }
+
+        $this->artisan('games:prune')->expectsOutputToContain('Mesas expiradas: 115. Partidas paradas encerradas: 0. Partidas apagadas: 115.')->assertSuccessful();
+        $this->assertSame(115, GameRoom::query()->count());
+        // They ended before the totals existed: counted by the same run that deleted them.
+        $this->assertSame([115, 115], [(int) $profile->gameStats()->sum('played'), (int) $profile->gameStats()->sum('won')]);
+    }
+
+    public function test_prune_is_scheduled(): void
+    {
+        $this->artisan('schedule:list')->assertSuccessful();
+        $event = collect(app(Schedule::class)->events())->first(fn ($event) => str_contains((string) $event->command, 'games:prune'));
+        $this->assertNotNull($event);
+        $this->assertSame(['*/10 * * * *', true, 30], [$event->expression, $event->withoutOverlapping, $event->expiresAt]);
+    }
+
+    public function test_totals_count_each_result_once_and_keep_guests_apart(): void
+    {
+        [$host, $rival] = [$this->player('dono.da.mesa'), $this->player('visitante')];
+        $stats = fn (User $user, bool $guests = false) => $user->playerProfile->gameStats()->where('against_guests', $guests)->first()?->only(['played', 'won', 'abandoned', 'points_for', 'points_against']);
+
+        $room = $this->fullRoom($host, $rival);
+        $this->start($room);
+        $first = $room->currentMatch()->first();
+        $end = ['reason' => 'completed', 'winner' => 0, 'score' => [12, 7]];
+        $this->commit($first, $this->entry(1), $end);
+        $this->commit($first, $this->entry(1), $end);
+        $this->assertSame(['played' => 1, 'won' => 1, 'abandoned' => 0, 'points_for' => 12, 'points_against' => 7], $stats($host));
+        $this->assertSame(['played' => 1, 'won' => 0, 'abandoned' => 0, 'points_for' => 7, 'points_against' => 12], $stats($rival));
+
+        $this->start($room, rematch: true);
+        $this->commit($room->currentMatch()->first(), null, ['reason' => 'inactivity', 'winner' => 1, 'score' => [3, 2]]);
+        $this->assertSame(['played' => 2, 'won' => 1, 'abandoned' => 1, 'points_for' => 15, 'points_against' => 9], $stats($host));
+        $this->assertSame(0, $stats($rival)['abandoned']);
+
+        // Without a winner, nothing is counted.
+        $this->start($room, rematch: true);
+        $this->commit($room->currentMatch()->first(), null, ['reason' => 'both_absent', 'winner' => null, 'score' => [3, 2]]);
+        $this->assertSame(2, $stats($host)['played']);
+
+        $guests = $this->fullRoom($host, $rival);
+        GameMatchPlayer::query()->whereBelongsTo($guests->currentMatch()->first(), 'match')->where('seat', 1)->update(['is_guest' => true, 'player_profile_id' => null]);
+        $this->start($guests);
+        $this->commit($guests->currentMatch()->first(), null, ['reason' => 'forfeit', 'winner' => 0, 'score' => [0, 0]]);
+        $this->assertSame([2, 1, 2], [$stats($host)['played'], $stats($host, true)['won'], $stats($rival)['played']]);
+
+        $this->actingAs($host)->get('/clube/perfil')->assertInertia(fn ($page) => $page->has('gameStats', 2)->where('gameStats.0.played', 2)->where('gameStats.0.game', 'Truco Gaúcho')->where('gameStats.1.against_guests', true)->where('historyDays', 30));
+        $this->get('/clube/jogadores/dono.da.mesa')->assertOk()->assertInertia(fn ($page) => $page->missing('gameStats'));
+        $this->actingAs($host)->delete('/clube/conta', ['password' => 'password']);
+        $this->assertSame(1, DB::table('player_game_stats')->count(), 'the totals leave with the account');
     }
 }

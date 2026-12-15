@@ -12,4 +12,4 @@ Servidor das mesas online. Node.js 22.18+ roda o TypeScript direto, sem build. A
 | `src/store.ts` | Redis |
 | `src/internal.ts` | Saúde, números e avisos do Laravel |
 
-`npm test` usa Laravel e Redis em memória; `npm run types:check` confere os tipos.
+`npm test` usa Laravel e Redis em memória; `npm run types:check` confere os tipos. `loadtest/run.sh` mede a carga em um ambiente separado.

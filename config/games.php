@@ -30,8 +30,9 @@ return [
     // A finished match can have a rematch for this long.
     'rematch_minutes' => (int) env('GAMES_REMATCH_MINUTES', 30),
 
-    // Matches with a guest are deleted after this. Pending the review of the privacy policy.
-    'guest_retention_days' => (int) env('GAMES_GUEST_RETENTION_DAYS', 30),
+    // The detailed history of a match (nicknames, actions, cards) is deleted after this, for guests and
+    // registered players alike. Only the totals of the players stay (player_game_stats).
+    'retention_days' => max(1, (int) env('GAMES_RETENTION_DAYS', 30)),
 
     // A match with no action for this long is closed without a winner (the game server was off).
     'stale_match_hours' => (int) env('GAMES_STALE_MATCH_HOURS', 24),

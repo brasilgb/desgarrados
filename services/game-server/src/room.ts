@@ -141,7 +141,7 @@ export class Room {
         this.idleSince = null;
         // The newest tab wins; the older one is told why it stopped.
         if (previous && previous !== connection) previous.close(CLOSE.replaced);
-        connection.send({ type: 'welcome', seat, resume });
+        connection.send({ type: 'welcome', seat, resume, reconnectMs: this.context.times.reconnectMs });
         this.arm();
         this.broadcast();
         this.saveClock();
@@ -352,7 +352,8 @@ export class Room {
         const seats = this.table?.waitingFor ?? [];
         if (seats.length === 0) return this.stopClock();
         const kind = seats.length > 1 ? 'between' : 'turn';
-        this.clock = { seats: [...seats], kind, deadline: now + (kind === 'between' ? this.context.times.betweenMs : this.context.times.actionMs) };
+        const total = kind === 'between' ? this.context.times.betweenMs : this.context.times.actionMs;
+        this.clock = { seats: [...seats], kind, deadline: now + total, total };
         this.arm();
     }
 

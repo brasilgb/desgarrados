@@ -6,9 +6,11 @@ namespace App\Http\Controllers\Club;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Club\UpdatePlayerProfileRequest;
+use App\Models\PlayerGameStat;
 use App\Models\PlayerProfile;
 use App\Models\TerritorialUnit;
 use App\Support\BrazilianStates;
+use App\Support\Games\GameCatalog;
 use App\Support\Nickname;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,6 +40,16 @@ class PlayerProfileController extends Controller
             'states' => BrazilianStates::options(),
             'municipalitiesAvailable' => TerritorialUnit::query()->where('unit_type', 'municipality')->exists(),
             'emailVerified' => $request->user()->hasVerifiedEmail(),
+            'gameStats' => $profile->gameStats()->orderBy('game')->orderBy('format')->orderBy('against_guests')->get()->map(fn (PlayerGameStat $stat): array => [
+                'game' => GameCatalog::name($stat->game),
+                'against_guests' => $stat->against_guests,
+                'played' => $stat->played,
+                'won' => $stat->won,
+                'abandoned' => $stat->abandoned,
+                'points_for' => $stat->points_for,
+                'points_against' => $stat->points_against,
+            ])->all(),
+            'historyDays' => config('games.retention_days'),
         ]);
     }
 

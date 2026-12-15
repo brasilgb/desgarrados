@@ -7,8 +7,8 @@
 @source not '../fonts';
 
 @custom-variant dark (&:is(.dark *));
-/* Small screens (short phones): card tables shrink a little so table, hand and actions fit together. */
-@custom-variant short (@media (max-height: 700px));
+/* Little height (small phones, notebooks of 768 px): card tables shrink so table, hand and actions fit together. */
+@custom-variant short (@media (max-height: 820px));
 /* Phones held sideways (declared after `short`, so it wins when both match): little height, so card tables switch to two columns. */
 @custom-variant landscape-short (@media (orientation: landscape) and (max-height: 500px));
 
@@ -377,6 +377,19 @@
 
 .portal-card {
     transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+}
+
+/* Card tables: cards are dealt one by one and land on the table. Only transform and opacity, and nothing when motion is reduced. */
+@media (prefers-reduced-motion: no-preference) {
+    .card-deal { animation: card-deal 320ms cubic-bezier(.2, .8, .3, 1) backwards; }
+    .card-land-mine { animation: card-land 260ms cubic-bezier(.2, .8, .3, 1) backwards; --from: 90%; --tilt: 8deg; }
+    .card-land-rival { animation: card-land 260ms cubic-bezier(.2, .8, .3, 1) backwards; --from: -90%; --tilt: -8deg; }
+}
+@keyframes card-deal {
+    from { opacity: 0; transform: translateY(-5rem) rotate(-14deg) scale(.8); }
+}
+@keyframes card-land {
+    from { opacity: 0; transform: translateY(var(--from)) rotate(var(--tilt)) scale(1.15); }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {

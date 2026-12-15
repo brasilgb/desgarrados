@@ -18,14 +18,15 @@ type Profile = {
     is_public: boolean;
     location: string | null;
 };
-type Props = { profile: Profile; states: { code: string; name: string }[]; municipalitiesAvailable: boolean };
+type GameStat = { game: string; against_guests: boolean; played: number; won: number; abandoned: number; points_for: number; points_against: number };
+type Props = { gameStats: GameStat[]; historyDays: number; profile: Profile; states: { code: string; name: string }[]; municipalitiesAvailable: boolean };
 type Municipality = { code: string; name: string };
 type LoadState = 'idle' | 'loading' | 'ready' | 'error';
 
 const fieldClass = 'min-h-12 w-full rounded-lg border border-[#cfc4b2] bg-white px-3.5 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#bb623e] disabled:cursor-not-allowed disabled:bg-stone-100';
 
 /** The player's own profile: public nickname, optional UF and municipality, and privacy choices. */
-export default function ClubProfile({ profile, states, municipalitiesAvailable }: Props) {
+export default function ClubProfile({ gameStats, historyDays, profile, states, municipalitiesAvailable }: Props) {
     const form = useForm({
         nickname: profile.nickname,
         state_code: profile.state_code ?? '',
@@ -130,5 +131,15 @@ export default function ClubProfile({ profile, states, municipalitiesAvailable }
                 {profile.is_public && <Link href={`/clube/jogadores/${encodeURIComponent(profile.nickname)}`} className="ml-auto inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-[#31453b] underline">Ver perfil público<ExternalLink aria-hidden="true" className="size-4" /></Link>}
             </div>
         </form>
+
+        <ClubSection id="online-games" title="Suas partidas online" description={`Só você vê estes totais. O histórico detalhado de cada partida é apagado depois de ${historyDays} dias; os totais ficam enquanto a conta existir.`}>
+            {gameStats.length === 0 ? <p className="text-sm leading-6 text-stone-700">Nenhuma partida terminada ainda. <Link href="/jogos/mesas/nova" className="font-semibold text-[#31453b] underline">Abra uma mesa de truco</Link> e chame um amigo.</p>
+                : <ul className="grid gap-3 sm:grid-cols-2">{gameStats.map(stat => <li key={`${stat.game}-${stat.against_guests}`} className="rounded-xl border border-[#e2d9c9] bg-white p-4">
+                    <p className="font-semibold text-[#31453b]">{stat.game}</p>
+                    <p className="text-sm text-stone-600">{stat.against_guests ? 'Contra convidados' : 'Contra jogadores do clube'}</p>
+                    <dl className="mt-3 grid grid-cols-3 gap-2 text-center">{[['Partidas', stat.played], ['Vitórias', stat.won], ['Derrotas', stat.played - stat.won]].map(([label, value]) => <div key={label} className="flex flex-col-reverse"><dt className="text-xs text-stone-600">{label}</dt><dd className="font-serif text-2xl font-bold tabular-nums text-[#31453b]">{value}</dd></div>)}</dl>
+                    <p className="mt-3 text-sm text-stone-700">Tentos: {stat.points_for} a favor, {stat.points_against} contra.{stat.abandoned > 0 && ` Abandonos: ${stat.abandoned}.`}</p>
+                </li>)}</ul>}
+        </ClubSection>
     </ClubShell>;
 }

@@ -7,6 +7,8 @@ import { COMPUTER } from '@/lib/truco/text';
 import { LocalTrucoTable } from '#games-core/games/truco-gaucho/local-table.ts';
 import type { Difficulty, PlayerView, TrucoAction, TrucoEvent, TrucoState } from '#games-core/games/truco-gaucho/types.ts';
 import SupportNudge from '@/components/support-nudge';
+import TableSettings from '@/components/games/table-settings';
+import { iconButton } from '@/components/games/table-shell';
 import { ChoiceGroup } from '../game-ui';
 import TrucoBoard, { TrucoHistory, TrucoHowTo } from './truco-board';
 
@@ -90,7 +92,7 @@ export default function TrucoGame() {
     const stats = save.stats[level];
 
     return <div className="space-y-3">
-        <TrucoBoard view={view} rival={COMPUTER} onSend={send} tools={<button type="button" onClick={() => ask('restart')} aria-label="Reiniciar partida" title="Reiniciar partida" className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl border border-[#cfc4b2] bg-white px-3 text-sm font-semibold text-[#31453b] hover:border-[#31453b]"><RotateCcw aria-hidden="true" className="h-4 w-4" /><span className="hidden sm:inline">Reiniciar</span></button>}>
+        <TrucoBoard view={view} rival={COMPUTER} onSend={send} tools={<><TableSettings /><button type="button" onClick={() => ask('restart')} aria-label="Reiniciar partida" title="Reiniciar partida" className={iconButton}><RotateCcw aria-hidden="true" className="h-5 w-5" /></button></>}>
             {confirming && <div role="alertdialog" aria-labelledby="truco-confirm" className="rounded-xl border-2 border-[#bb623e] bg-[#fbf3ec] p-4">
                 <p id="truco-confirm" className="text-sm font-semibold text-[#3c3a31]">{confirming === 'rules' ? 'Começar uma nova partida com as novas regras? A partida atual será abandonada.' : 'Abandonar a partida atual e começar outra?'}</p>
                 <div className="mt-3 flex flex-wrap gap-2">

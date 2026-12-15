@@ -1,19 +1,24 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { Check, Flag, LoaderCircle, MessageSquare, WifiOff } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { Check, Flag, LoaderCircle, MessageSquare, Wifi, WifiOff } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { EXPRESSION_INTERVAL_MS, EXPRESSIONS, type EndReason, type ExpressionId, type NoticeCode, type RoomPlayer } from '#games-core/transports/protocol.ts';
 import type { PlayerView, TrucoAction, TrucoEvent } from '#games-core/games/truco-gaucho/types.ts';
 import PlayerAvatar from '@/components/club/player-avatar';
-import TrucoBoard, { TrucoHistory, TrucoHowTo, trucoStatus } from '@/components/features/games/truco/truco-board';
+import TrucoBoard, { TrucoHistory, TrucoHowTo, trucoStatus, type Speech } from '@/components/features/games/truco/truco-board';
 import Countdown from '@/components/games/countdown';
 import InviteBox from '@/components/games/invite-box';
-import TableShell, { Notice, primaryButton, rulesLabel, secondaryButton } from '@/components/games/table-shell';
+import TableSettings from '@/components/games/table-settings';
+import TableShell, { iconButton, Notice, primaryButton, rulesLabel, secondaryButton } from '@/components/games/table-shell';
 import SupportNudge from '@/components/support-nudge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useOnlineRoom } from '@/hooks/use-online-room';
+import { useTablePrefs } from '@/hooks/use-table-prefs';
 import type { OnlineState } from '@/lib/games/online-room';
+import { playSound } from '@/lib/games/sounds';
+import { audibleVolume, getPrefs } from '@/lib/games/table-prefs';
+import { isMyTurn } from '@/lib/truco/cues';
 import { personRival } from '@/lib/truco/text';
 
 type Config = { target: number; flor: boolean };
@@ -54,12 +59,13 @@ export default function GameRoomPage() {
     const me = room?.players.find(player => player.seat === seat);
     const rival = room?.players.find(player => player.seat !== seat);
     const status = room?.match.status;
+    const inMatch = Boolean(state.view && me && rival && status !== 'waiting' && status !== 'cancelled');
     const title = !room ? 'Mesa online' : status === 'waiting' ? (rival ? 'Tudo pronto?' : 'Aguardando o adversário') : rival ? `Você × ${rival.nickname}` : 'Mesa online';
 
-    return <TableShell title={title} path="/jogos/mesas/nova">
-        <div className="space-y-4">
+    return <TableShell title={title} path="/jogos/mesas/nova" compact={inMatch}>
+        <div className="space-y-3 sm:space-y-4">
             {flash?.error && <Notice tone="warning">{flash.error}</Notice>}
-            <ConnectionNotice state={state} onReturn={online.connect} />
+            <ConnectionNotice state={state} inMatch={inMatch} onReturn={online.connect} />
             {state.notice && <Notice tone="warning">{NOTICES[state.notice]}</Notice>}
             {!room && connection === 'connecting' && <div aria-busy="true" className="grid min-h-72 place-items-center rounded-3xl border border-[#ded5c5] bg-[#fbf8f1] text-[#31453b]"><p role="status" className="flex items-center gap-3 font-semibold"><LoaderCircle aria-hidden="true" className="h-5 w-5 animate-spin" />Entrando na mesa…</p></div>}
             {room && me && status === 'waiting' && <Lobby page={page} me={me} rival={rival} connected={connection === 'online'} onReady={ready => online.ready(ready)} />}
@@ -69,7 +75,9 @@ export default function GameRoomPage() {
     </TableShell>;
 }
 
-function ConnectionNotice({ state: { connection, room }, onReturn }: { state: OnlineState<PlayerView>; onReturn: () => void }) {
+/** In a match, a lost connection is shown over the table itself (Reconnecting). */
+function ConnectionNotice({ state: { connection, room }, inMatch, onReturn }: { state: OnlineState<PlayerView>; inMatch: boolean; onReturn: () => void }) {
+    if (connection === 'reconnecting' && inMatch && room?.match.status === 'playing') return null;
     if (connection === 'reconnecting') return <Notice tone="warning"><WifiOff aria-hidden="true" className="mr-2 inline h-4 w-4" />Sem conexão com a mesa. Reconectando… O seu lugar está guardado.</Notice>;
     if (connection === 'replaced') return <div className="space-y-3"><Notice tone="warning">Esta mesa foi aberta em outra aba ou aparelho. Só uma delas joga por vez.</Notice><Button type="button" onClick={onReturn} className={primaryButton}>Jogar aqui</Button></div>;
     if (connection === 'refused') return <Ended title="Não foi possível entrar" text="A mesa foi encerrada ou a sessão deste navegador terminou." />;
@@ -79,8 +87,14 @@ function ConnectionNotice({ state: { connection, room }, onReturn }: { state: On
 }
 
 function Ended({ title, text, children }: { title: string; text: string; children?: ReactNode }) {
+    // It may appear out of sight, above a table being played: bring it into view and start reading from it.
+    const titleRef = useRef<HTMLHeadingElement>(null);
+    useEffect(() => {
+        titleRef.current?.focus({ preventScroll: true });
+        titleRef.current?.scrollIntoView({ block: 'center' });
+    }, []);
     return <div className="rounded-3xl border-2 border-[#31453b] bg-white p-5 text-center sm:p-7">
-        <h2 className="font-serif text-2xl font-bold text-[#31453b]">{title}</h2>
+        <h2 ref={titleRef} tabIndex={-1} className="font-serif text-2xl font-bold text-[#31453b] outline-none">{title}</h2>
         <p role="status" className="mt-2 leading-7 text-[#3c3a31]">{text}</p>
         <div className="mt-5 flex flex-wrap justify-center gap-3">
             {children}
@@ -110,6 +124,16 @@ function Lobby({ page, me, rival, connected, onReady }: { page: Props['room']; m
                     onConfirm={() => router.post(`/jogos/mesas/${page.uuid}/cancelar`)} />
             </div>
         </section>
+        <section aria-labelledby="first-time-title" className="rounded-3xl border border-[#ded5c5] bg-white p-5 sm:p-7">
+            <h2 id="first-time-title" className="font-serif text-xl font-bold text-[#31453b]">Primeira vez no truco?</h2>
+            <ol className="mt-3 list-decimal space-y-2 pl-5 leading-7 text-[#3c3a31]">
+                <li>Cada mão tem três cartas. Quem ganha duas vazas leva a mão.</li>
+                <li>Antes da primeira carta vem a rodada de cantos: peça <strong>envido</strong> se tiver duas cartas altas do mesmo naipe, ou diga <strong>passo</strong>.</li>
+                <li>Confia nas suas cartas, ou quer blefar? Peça <strong>truco</strong>, e a mão vale mais.</li>
+                <li>A mesa dá dicas quando é a sua vez. Você pode desligá-las nos ajustes.</li>
+            </ol>
+            <div className="mt-4"><TrucoHowTo /></div>
+        </section>
     </div>;
 }
 
@@ -138,6 +162,35 @@ function ConfirmDialog({ trigger, title, text, confirm, back, onConfirm }: { tri
 
 type MatchProps = { state: OnlineState<PlayerView>; view: PlayerView; me: RoomPlayer; rival: RoomPlayer; online: ReturnType<typeof useOnlineRoom<PlayerView, TrucoAction, TrucoEvent>>['online']; config: Config };
 
+/** True only when `active` lasts: quick answers should not make the status line blink. */
+function useLasting(active: boolean, ms: number): boolean {
+    const [lasting, setLasting] = useState(false);
+    useEffect(() => {
+        if (!active) return setLasting(false);
+        const id = setTimeout(() => setLasting(true), ms);
+        return () => clearTimeout(id);
+    }, [active, ms]);
+    return active && lasting;
+}
+
+/** With the page in the background, the name of the tab tells that it is the person's turn. */
+function useTurnInTitle(turn: boolean) {
+    useEffect(() => {
+        if (!turn) return;
+        const mark = '● Sua vez · ';
+        const update = () => {
+            const plain = document.title.startsWith(mark) ? document.title.slice(mark.length) : document.title;
+            document.title = document.hidden ? mark + plain : plain;
+        };
+        update();
+        document.addEventListener('visibilitychange', update);
+        return () => {
+            document.removeEventListener('visibilitychange', update);
+            if (document.title.startsWith(mark)) document.title = document.title.slice(mark.length);
+        };
+    }, [turn]);
+}
+
 function Match({ state, view, me, rival, online, config }: MatchProps) {
     const room = state.room!;
     const { match, clock } = room;
@@ -145,18 +198,28 @@ function Match({ state, view, me, rival, online, config }: MatchProps) {
     const playing = match.status === 'playing';
     const connected = state.connection === 'online';
     const won = match.winner === me.seat;
+    const away = playing && !rival.online && rival.returnBy !== null;
+    const sending = useLasting(state.pending !== null, 600);
+    const speech = useSpeech(state, me.seat);
+    const tableRef = useRef<HTMLDivElement>(null);
+    useTurnInTitle(playing && isMyTurn(view));
     // Both may ask for the next hand at the same time: the second request is not a mistake.
     const rejection = state.rejection?.action?.type === 'nextHand' ? null : state.rejection?.reason;
 
+    // The table of a match that starts (the first one or a rematch) goes to the top of the screen.
+    useEffect(() => {
+        if (playing) tableRef.current?.scrollIntoView({ block: 'start' });
+    }, [match.id, playing]);
+
     const timer = (seat: number) => playing && clock && !room.paused && clock.kind === 'turn' && clock.seats.includes(seat)
-        ? <Countdown key={clock.deadline} deadline={clock.deadline} offset={state.offset} label={seat === me.seat ? 'Seu tempo' : `Tempo de ${rival.nickname}`} announce={seat === me.seat} /> : null;
+        ? <Countdown key={clock.deadline} deadline={clock.deadline} total={clock.total} offset={state.offset} label={seat === me.seat ? 'Seu tempo' : `Tempo de ${rival.nickname}`} announce={seat === me.seat} onWarn={seat === me.seat ? () => playSound('hurry', audibleVolume(getPrefs())) : undefined} /> : null;
     const status = !playing && match.endReason !== 'completed' ? { tone: won ? 'win' as const : 'lose' as const, text: endText(match.endReason, won, rival.nickname) }
-        : state.pending ? { tone: 'info' as const, text: 'Enviando a sua jogada…' }
-            : trucoStatus(view, names);
+        : sending ? { tone: 'info' as const, text: 'Enviando a sua jogada…' }
+            : away ? { tone: 'lose' as const, text: `${rival.nickname} perdeu a conexão. Se não voltar a tempo, você vence por W.O.` }
+                : trucoStatus(view, names);
 
     return <>
-        {playing && !rival.online && rival.returnBy !== null && <div className="flex flex-wrap items-center gap-2 rounded-xl bg-[#7e402b] px-4 py-3 text-sm font-semibold text-white"><span role="status">{rival.nickname} perdeu a conexão. Se não voltar a tempo, você vence por W.O.</span>{!room.paused && <Countdown deadline={rival.returnBy} offset={state.offset} label="Prazo para voltar" />}</div>}
-        {!playing && <Ended title={match.winner === null ? 'Partida encerrada' : won ? 'Vitória!' : 'Não foi dessa vez.'} text={`${endText(match.endReason, won, rival.nickname)}${match.score ? ` Placar: você ${match.score[me.seat]} × ${match.score[rival.seat]} ${rival.nickname}.` : ''}`}>
+        {!playing && <Ended key={match.id} title={match.winner === null ? 'Partida encerrada' : won ? 'Vitória!' : 'Não foi dessa vez.'} text={`${endText(match.endReason, won, rival.nickname)}${match.score ? ` Placar: você ${match.score[me.seat]} × ${match.score[rival.seat]} ${rival.nickname}.` : ''}`}>
             {match.status !== 'cancelled' && connected && <Button type="button" disabled={me.wantsRematch || !rival.online} onClick={() => online.rematch()} className={primaryButton}>
                 {me.wantsRematch ? `Aguardando ${rival.nickname}…` : rival.wantsRematch ? 'Aceitar revanche' : rival.online ? 'Pedir revanche' : `${rival.nickname} saiu da mesa`}
             </Button>}
@@ -164,14 +227,18 @@ function Match({ state, view, me, rival, online, config }: MatchProps) {
         {!playing && rival.wantsRematch && !me.wantsRematch && <Notice>{rival.nickname} quer revanche.</Notice>}
         {!playing && <SupportNudge show />}
 
-        <div className="rounded-3xl border border-[#ded5c5] bg-[#fbf8f1] p-1.5 min-[360px]:p-3 sm:p-7">
-            <TrucoBoard view={view} rival={names} onSend={action => online.send(action)} pending={state.pending as TrucoAction | null} locked={!playing || !connected || room.paused} status={status}
-                myNote={timer(me.seat)} rivalNote={timer(rival.seat) ?? (playing && !rival.online ? 'sem conexão' : null)}>
-                <Expressions state={state} me={me} rival={rival} disabled={!connected} onSend={id => online.express(id)} />
-            </TrucoBoard>
+        <div ref={tableRef} className="relative scroll-mt-[4.75rem] sm:scroll-mt-[5.25rem] rounded-3xl border border-[#ded5c5] bg-[#fbf8f1] p-1.5 min-[360px]:p-2.5 sm:p-7 short:sm:p-3 landscape-short:scroll-mt-1">
+            <TrucoBoard view={view} rival={names} onSend={action => online.send(action)} pending={state.pending as TrucoAction | null} locked={!playing || !connected || room.paused} status={status} speech={speech}
+                myNote={playing ? timer(me.seat) : undefined}
+                rivalNote={playing ? (away ? (room.paused ? 'sem conexão' : <Countdown key={rival.returnBy} deadline={rival.returnBy!} total={state.reconnectMs ?? undefined} offset={state.offset} label="Prazo para voltar" />) : timer(rival.seat)) : undefined}
+                nextHandNote={playing && clock?.kind === 'between' && !room.paused ? <span className="[&_span]:!bg-transparent [&_span]:!p-0"><Countdown key={clock.deadline} deadline={clock.deadline} offset={state.offset} label="A próxima mão começa sozinha em" warnAt={0} /></span> : undefined}
+                tools={<><Phrases disabled={!connected} onSend={id => online.express(id)} /><TableSettings phrases /></>} />
+            <p role="status" className="sr-only">{speech && `${speech.seat === me.seat ? 'Você' : rival.nickname}: ${speech.text}`}</p>
+            {playing && state.connection === 'reconnecting' && <Reconnecting state={state} onRetry={online.connect} />}
+            <Restored at={state.restoredAt} />
             {rejection && <p role="alert" className="mt-3 text-sm font-semibold text-[#7e402b]">{rejection === 'stale' ? 'A mesa mudou antes da sua jogada. Confira e jogue de novo.' : rejection === 'matchOver' ? 'A partida já terminou.' : 'Essa jogada não é permitida agora.'}</p>}
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                <p className="text-xs text-[#625f55]">{match.number > 1 && `${match.number}ª partida da mesa · `}{rulesLabel(config)}{playing && clock?.kind === 'between' && !room.paused && ' · a próxima mão começa sozinha'}</p>
+                <p className="text-sm text-[#5c5a50]">{match.number > 1 && `${match.number}ª partida da mesa · `}{rulesLabel(config)}</p>
                 {playing && <ConfirmDialog trigger={<Button type="button" variant="outline" disabled={!connected} className="min-h-11 border-[#cfc4b2] bg-white text-[#7e402b] hover:bg-white"><Flag aria-hidden="true" />Abandonar partida</Button>}
                     title="Abandonar a partida?" text={`A vitória fica com ${rival.nickname}. Fechar a página também conta como abandono se você não voltar em 2 minutos.`} confirm="Abandonar" back="Continuar jogando" onConfirm={() => online.forfeit()} />}
             </div>
@@ -180,30 +247,60 @@ function Match({ state, view, me, rival, online, config }: MatchProps) {
     </>;
 }
 
-/** Ready-made phrases only. The last one stays on the screen for a few seconds. */
-function Expressions({ state, me, rival, disabled, onSend }: { state: OnlineState<PlayerView>; me: RoomPlayer; rival: RoomPlayer; disabled: boolean; onSend: (id: ExpressionId) => void }) {
-    const [shown, setShown] = useState<OnlineState<PlayerView>['expression']>(null);
-    const [resting, setResting] = useState(false);
+/** Over the table, so nothing moves: the attempts and how long the seat is still kept. */
+function Reconnecting({ state, onRetry }: { state: OnlineState<PlayerView>; onRetry: () => void }) {
+    const { lost, reconnectMs } = state;
+    return <div className="absolute inset-0 z-20 rounded-3xl bg-[#f5f0e6]/75 p-4 pt-40 motion-safe:animate-in motion-safe:fade-in">
+        <div className="mx-auto max-w-sm rounded-2xl border-2 border-[#bb623e] bg-[#fbf3ec] p-5 text-center text-[#5e2f1a] shadow-xl">
+            <p role="alert" className="text-lg font-bold"><WifiOff aria-hidden="true" className="mr-2 inline h-5 w-5" />Sem conexão com a mesa</p>
+            <p className="mt-2 flex items-center justify-center gap-2 font-semibold"><LoaderCircle aria-hidden="true" className="h-4 w-4 motion-safe:animate-spin" />Reconectando{lost && lost.attempts > 1 ? ` (tentativa ${lost.attempts})` : ''}…</p>
+            <p className="mt-3 leading-6">O seu lugar está guardado{lost && reconnectMs ? ' por mais' : '.'}</p>
+            {lost && reconnectMs && <p className="[&_span]:!bg-transparent [&_span]:!text-lg [&_span]:!text-inherit"><Countdown deadline={lost.since + reconnectMs} offset={0} label="Tempo para voltar" warnAt={0} /></p>}
+            <p className="mt-1 text-sm leading-6">O relógio da jogada continua correndo.</p>
+            <button type="button" onClick={onRetry} className="mt-3 min-h-11 rounded-full bg-[#8f2f1c] px-5 font-bold text-white hover:bg-[#74261a]">Tentar agora</button>
+        </div>
+    </div>;
+}
 
+function Restored({ at }: { at: number | null }) {
+    const [shown, setShown] = useState(false);
     useEffect(() => {
-        if (!state.expression) return;
-        setShown(state.expression);
-        const id = setTimeout(() => setShown(null), 5000);
+        setShown(at !== null);
+        if (at === null) return;
+        const id = setTimeout(() => setShown(false), 3000);
         return () => clearTimeout(id);
-    }, [state.expression]);
+    }, [at]);
+    return <p role="status" className="pointer-events-none absolute inset-x-0 top-2 z-30 text-center">{shown && <span className="inline-flex items-center gap-2 rounded-full bg-[#31453b] px-4 py-2 text-sm font-bold text-white shadow-lg"><Wifi aria-hidden="true" className="h-4 w-4" />Conexão restabelecida</span>}</p>;
+}
+
+/** The last phrase said at the table, for a few seconds. In silent mode, only the person's own. */
+function useSpeech(state: OnlineState<PlayerView>, me: number): Speech | null {
+    const prefs = useTablePrefs();
+    const [shown, setShown] = useState<OnlineState<PlayerView>['expression']>(null);
+    useEffect(() => {
+        const said = state.expression;
+        if (!said || (said.seat !== me && getPrefs().silent)) return;
+        setShown(said);
+        if (said.seat !== me) playSound('message', audibleVolume(getPrefs()));
+        const id = setTimeout(() => setShown(null), 4000);
+        return () => clearTimeout(id);
+    }, [state.expression, me]);
+    return shown && (shown.seat === me || !prefs.silent) ? { seat: shown.seat as Speech['seat'], text: EXPRESSIONS[shown.id] } : null;
+}
+
+/** Ready-made phrases only, with a pause between them. */
+function Phrases({ disabled, onSend }: { disabled: boolean; onSend: (id: ExpressionId) => void }) {
+    const [resting, setResting] = useState(false);
     useEffect(() => {
         if (!resting) return;
         const id = setTimeout(() => setResting(false), EXPRESSION_INTERVAL_MS);
         return () => clearTimeout(id);
     }, [resting]);
 
-    return <div className="flex min-h-11 items-center justify-between gap-3">
-        <p role="status" className="min-w-0 text-sm">{shown && <span className="inline-block rounded-2xl bg-[#e8dfcf] px-3 py-1.5 text-[#31453b]"><strong className="break-all">{shown.seat === me.seat ? 'Você' : rival.nickname}:</strong> {EXPRESSIONS[shown.id]}</span>}</p>
-        <DropdownMenu modal={false}>
-            <DropdownMenuTrigger asChild><Button type="button" variant="outline" disabled={disabled || resting} className="min-h-11 shrink-0 border-[#cfc4b2] bg-white text-[#31453b] hover:bg-white"><MessageSquare aria-hidden="true" />Dizer algo</Button></DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="border-[#ded5c5] bg-white text-[#3c3a31]">
-                {Object.entries(EXPRESSIONS).map(([id, text]) => <DropdownMenuItem key={id} className="min-h-11 text-base focus:bg-[#f3ede1] focus:text-[#31453b]" onSelect={() => { onSend(id as ExpressionId); setResting(true); }}>{text}</DropdownMenuItem>)}
-            </DropdownMenuContent>
-        </DropdownMenu>
-    </div>;
+    return <DropdownMenu modal={false}>
+        <DropdownMenuTrigger asChild><button type="button" disabled={disabled || resting} aria-label="Dizer algo" title="Dizer algo" className={iconButton}><MessageSquare aria-hidden="true" className="h-5 w-5" /></button></DropdownMenuTrigger>
+        <DropdownMenuContent align="end" collisionPadding={8} className="grid max-h-[min(26rem,var(--radix-dropdown-menu-content-available-height))] w-[min(22rem,calc(100vw-1rem))] grid-cols-2 gap-1 overflow-y-auto border-[#ded5c5] bg-white p-2 text-[#3c3a31]">
+            {Object.entries(EXPRESSIONS).map(([id, text]) => <DropdownMenuItem key={id} className="min-h-11 rounded-lg bg-[#f3ede1] px-3 text-sm font-semibold leading-5 focus:bg-[#31453b] focus:text-white" onSelect={() => { onSend(id as ExpressionId); setResting(true); }}>{text}</DropdownMenuItem>)}
+        </DropdownMenuContent>
+    </DropdownMenu>;
 }

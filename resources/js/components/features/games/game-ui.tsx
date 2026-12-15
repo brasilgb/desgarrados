@@ -10,9 +10,9 @@ export function GameBar({ stats, onRestart, restartLabel = 'Reiniciar' }: { stat
 }
 
 /** Live status line read by screen readers: turn, hits, victory or defeat. */
-export function GameStatus({ tone = 'info', children }: { tone?: 'info' | 'win' | 'lose'; children: ReactNode }) {
+export function GameStatus({ tone = 'info', className = '', children }: { tone?: 'info' | 'win' | 'lose'; className?: string; children: ReactNode }) {
     const colors = { info: 'bg-[#f3ede1] text-[#31453b]', win: 'bg-[#31453b] text-white', lose: 'bg-[#7e402b] text-white' };
-    return <p role="status" aria-live="polite" className={`rounded-xl px-4 py-3 text-sm font-semibold ${colors[tone]}`}>{children}</p>;
+    return <p role="status" aria-live="polite" className={`rounded-xl px-4 py-3 text-sm font-semibold ${colors[tone]} ${className}`}>{children}</p>;
 }
 
 export function ChoiceGroup<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: { value: T; label: string }[]; onChange: (value: T) => void }) {

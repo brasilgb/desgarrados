@@ -38,6 +38,24 @@ services:
       timeout: 4s
       retries: 20
 
+  # Agendador do Laravel. Sem ele a limpeza de 30 dias (games:prune) não acontece. Roda também as outras
+  # tarefas de bootstrap/app.php: ligue um só agendador por ambiente.
+  scheduler:
+    image: desgarrados-dev
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    init: true
+    restart: unless-stopped
+    environment:
+      HOME: /tmp
+    volumes:
+      - .:/app
+    command: php artisan schedule:work
+    networks: [desgarrados]
+    mem_limit: 256m
+    depends_on:
+      games-api:
+        condition: service_healthy
+
   game-server:
     build:
       context: .

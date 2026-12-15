@@ -57,6 +57,9 @@ test('configuration: a weak secret stops the service without being printed', () 
     assert.throws(() => readConfig(env), (error: Error) => error.message.includes('GAMES_INTERNAL_SECRET') && !error.message.includes('fraco'));
     const config = readConfig({ ...env, GAMES_INTERNAL_SECRET: 'x'.repeat(32), ACTION_SECONDS: '5' });
     assert.deepEqual([config.actionMs, config.reconnectMs], [5000, 120_000]);
+    // The rules approved for the tables (DESG-11).
+    const approved = readConfig({ ...env, GAMES_INTERNAL_SECRET: 'x'.repeat(32) });
+    assert.deepEqual([approved.actionMs, approved.reconnectMs, approved.maxConsecutiveTimeouts, approved.maxTimeouts], [60_000, 120_000, 2, 3]);
 });
 
 async function open(limits: { maxConnectionsPerIp?: number; maxNewConnectionsPerMinute?: number } = {}) {

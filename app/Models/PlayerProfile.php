@@ -10,6 +10,7 @@ use Database\Factories\PlayerProfileFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -64,6 +65,12 @@ class PlayerProfile extends Model
     public function municipality(): BelongsTo
     {
         return $this->belongsTo(TerritorialUnit::class, 'municipality_code', 'ibge_code');
+    }
+
+    /** @return HasMany<PlayerGameStat, $this> */
+    public function gameStats(): HasMany
+    {
+        return $this->hasMany(PlayerGameStat::class);
     }
 
     /** "Santa Maria/RS", "RS" or null, regardless of the privacy choice. */

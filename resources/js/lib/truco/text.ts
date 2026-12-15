@@ -1,11 +1,16 @@
 /* Portuguese wording of the calls, buttons and history lines. Pure, so it can be tested and reused online. */
 import { cardName } from '#games-core/games/truco-gaucho/cards.ts';
-import type { PendingBet, Seat, TrucoAction, TrucoEvent } from '#games-core/games/truco-gaucho/types.ts';
+import type { EnvidoCall, PendingBet, Seat, TrucoAction, TrucoCall, TrucoEvent } from '#games-core/games/truco-gaucho/types.ts';
 
 export const CALL_LABELS = {
     truco: 'Truco', retruco: 'Retruco', valeQuatro: 'Vale-quatro',
     envido: 'Envido', realEnvido: 'Real envido', faltaEnvido: 'Falta envido', flor: 'Flor',
 } as const;
+
+/** The same calls said out loud. */
+export const CALL_SHOUTS: Record<TrucoCall | EnvidoCall | 'flor', string> = {
+    truco: 'Truco!', retruco: 'Quero retruco!', valeQuatro: 'Quero vale-quatro!', envido: 'Envido!', realEnvido: 'Real envido!', faltaEnvido: 'Falta envido!', flor: 'Flor!',
+};
 
 /** Button label of an action, in the context of the bet on the table. */
 export function actionLabel(action: TrucoAction, pending: PendingBet | null): string {

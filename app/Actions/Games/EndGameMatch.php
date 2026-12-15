@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class EndGameMatch
 {
-    public function __construct(private readonly GameServer $server) {}
+    public function __construct(private readonly GameServer $server, private readonly RecordMatchStats $stats) {}
 
     /** False when the match had already ended. */
     public function handle(GameMatch $match, GameEndReason $reason, ?int $winnerSeat = null): bool
@@ -34,6 +34,7 @@ final class EndGameMatch
                 'winner_seat' => $played && $reason->hasWinner() ? $winnerSeat : null,
                 'ended_at' => now(),
             ]);
+            $this->stats->handle($match);
             $match->room->update(['closed_at' => now(), 'invite_code' => null]);
             $room = $match->room->uuid;
             DB::afterCommit(fn () => $this->server->refresh([$room]));

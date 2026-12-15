@@ -1,0 +1,5 @@
+# O mesmo PHP-FPM do Dockerfile de produção, só com as extensões que as mesas usam.
+FROM php:8.4-fpm
+RUN apt-get update && apt-get install -y --no-install-recommends libicu-dev libonig-dev \
+    && docker-php-ext-install -j4 pdo_mysql mbstring pcntl bcmath intl opcache && rm -rf /var/lib/apt/lists/*
+WORKDIR /app

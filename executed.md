@@ -1,3 +1,182 @@
+# DESG-11 — Homologação e aprimoramento da experiência multiplayer
+
+Data: 15/12/2026. Origem: novo `correio.md` (DESG-11), diferente do anterior (DESG-10). Trabalho só local: sem push, deploy, VPS ou infraestrutura compartilhada.
+
+**Situação:** implementada, homologada e consolidada em commit local, como pede o item 10 do `correio.md`. **A abertura ao público depende das decisões da seção 9.**
+
+## 1. Resumo
+
+- A mesa foi redesenhada e cabe na primeira tela do celular a partir de 390 px.
+- Partidas com mais de 30 dias são apagadas sozinhas. Os totais de quem tem conta ficam.
+- A auditoria de segurança não encontrou vazamento de cartas nem forma de alterar o resultado.
+- 200 mesas simultâneas (400 conexões) nesta máquina: nenhuma jogada perdida ou duplicada.
+- Os dois testes PHP pulados foram resolvidos: agora nenhum é pulado.
+
+## 2. Alterações realizadas
+
+**Mesa**
+
+| Pedido | Como ficou |
+|---|---|
+| Cartas e animações | Distribuição e descarte animados por CSS; desligam com "reduzir movimento" |
+| Vez e tempo | Contorno no placar e nas cartas de quem joga; barra que esvazia junto com o relógio |
+| Placar | Número e marcas de tentos |
+| Truco, retruco, vale-quatro | Balão com a fala e escala "Vale 1 2 3 4" |
+| Expressões | 12 frases prontas, com expressões regionais; uma a cada 4 s |
+| Som | Desligado por padrão, com volume. Sintetizado no navegador, sem arquivos nem dependências |
+| Modo silencioso | Sem som e sem as frases do adversário |
+| Reconexão | Aviso sobre a mesa, com número da tentativa, tempo em que o lugar fica guardado e "Tentar agora" |
+| Fim e revanche | O resultado vem para a tela e recebe o foco |
+| Novos jogadores | Dicas durante a partida, que podem ser desligadas, e orientação na sala de espera |
+| Toque acidental | "Ir ao baralho" pede dois toques |
+
+A partida contra o computador usa a mesma mesa e ganhou as mesmas melhorias.
+
+**Dados**
+
+- `games:prune` apaga **todas** as partidas encerradas há mais de 30 dias. Antes, só as que tinham convidado.
+- Os totais (partidas, vitórias, abandonos, tentos) aparecem em `/clube/perfil`. Partidas contra convidados são contadas à parte.
+- O `compose.games.yaml` ganhou o serviço `scheduler`, que faltava no ambiente local. Ele roda também as outras tarefas agendadas do portal.
+
+## 3. Arquivos modificados
+
+- **Migration** `2026_12_15_200000_create_player_game_stats`, já aplicada no banco local: tabela `player_game_stats` e coluna `game_matches.stats_recorded_at`.
+- **Laravel:** `RecordMatchStats` e `PlayerGameStat` (novos); `CommitMatchProgress`, `EndGameMatch`, `PruneGameData`, `PlayerProfileController`, `GameMatch`, `PlayerProfile`, `config/games.php`, `bootstrap/app.php`.
+- **Variável renomeada:** `GAMES_GUEST_RETENTION_DAYS` passou a `GAMES_RETENTION_DAYS`.
+- **Servidor e protocolo:** `services/game-server/src/room.ts`, `packages/games-core/transports/protocol.ts`. Em `engine.ts` mudou só um tipo; as regras são as mesmas.
+- **Interface:** `truco-board.tsx`, `truco-card.tsx`, `truco-game.tsx`, `game-ui.tsx`, `components/games/`, `lib/games/`, `lib/truco/`, `hooks/use-table-prefs.ts`, páginas da mesa, de criação e do perfil, `app.css`.
+- **Carga:** `services/game-server/loadtest/` (novo).
+- **Testes:** `OnlineGamesTest`, `RegistrationTest`, `online-room.test.mjs`, `truco-table.test.mjs` (novo), `room.test.ts`, `edges.test.ts`.
+- **Documentação:** `docs/mesas-online.md`, `docs/plataforma-jogos.md` (seção 14) e `docs/privacidade-mesas-online.md` (novo).
+
+## 4. Problemas encontrados e corrigidos
+
+| Problema | Correção |
+|---|---|
+| Com o servidor de jogos reiniciando, o navegador descartava a chave de reconexão e pedia um tíquete novo ao Laravel a cada tentativa, atrasando a volta de todos | A chave só é gasta quando é enviada. Com 200 mesas, o servidor voltou em 3 s (antes, 15 s) e os jogadores em 3,6 s de mediana (antes, 18,6 s) |
+| A limpeza percorria uma lista que ela mesma alterava e podia pular registros com mais de mil partidas | Percorre por identificador, em blocos de 100 |
+| Partidas só entre contas ficavam guardadas sem prazo | 30 dias para todas |
+| A mesa não cabia na tela do celular | Nova distribuição |
+| Aviso preso na tela, sobra lateral em 320 px, contraste, histórico sem acesso pelo teclado | Corrigidos |
+
+**Os dois testes pulados** verificavam o cadastro `/register` do Fortify, desligado de propósito desde a DESG-08 (o cadastro é `/clube/cadastro`). Foram trocados por dois que confirmam que `/register` continua desligado.
+
+## 5. Segurança
+
+Ataques contra o serviço em execução, com contas e conexões reais, mais testes automáticos do servidor:
+
+| Item | Resultado |
+|---|---|
+| Mensagens WebSocket alteradas, binárias ou acima de 2 KB | Conexão encerrada |
+| Tíquete e chave de reconexão reutilizados ou inventados | Recusados |
+| Jogar fora da vez, carta que não tem, partida errada | Recusados; a mesa não se move |
+| Resultado ou placar enviado pelo navegador, ou direto ao Laravel sem assinatura | Recusado |
+| Cartas do adversário, semente, e-mail ou identificadores no tráfego | Nenhuma ocorrência nos três navegadores |
+| Duas abas ou dispositivos | A mais nova assume; a anterior é avisada e pode retomar |
+| Convite usado, terceiro na mesa, adivinhação de convites | Recusados; bloqueio por excesso de tentativas |
+| Excesso de mensagens, frases ou conexões | Limitado ou encerrado |
+| Os dois lados enviando todas as ações possíveis ao mesmo tempo | Uma ação válida por posição, do assento certo |
+| Porta interna (8091) e rotas internas | Inacessíveis de fora |
+
+**Prazos aprovados** conferidos por teste: 60 s, 120 s, 2 seguidas ou 3 acumuladas.
+
+**Limpeza automática:** o agendador, sem intervenção, apagou uma partida de 31 dias, manteve uma de 29 e preservou os totais. Repetir o comando não mudou nada.
+
+## 6. Resultados dos testes
+
+| Verificação | Resultado |
+|---|---|
+| PHP | 266 aprovados, 0 pulados (eram 261 e 2) |
+| JavaScript do portal e do motor | 105 aprovados (eram 99) |
+| Servidor de jogos | 32 aprovados (eram 29) |
+| TypeScript, PHPStan, Pint | Sem erros |
+| Composer Audit e npm audit (portal e servidor) | Sem alertas |
+| Build do cliente e SSR | OK |
+| Chromium: mesa online | 48 de 48 |
+| Firefox: mesa online | 48 de 48 |
+| WebKit: mesa online | 48 de 49 |
+| Truco contra o computador, perfil e 6 páginas do portal em 5 larguras, nos três navegadores | OK |
+
+A falha do WebKit é do próprio teste: ele registra como erro de página o bloqueio de porta que usei para simular a queda. O total varia porque algumas verificações dependem do andamento da partida.
+
+Cada rodada cobre partida completa, queda e volta, segunda aba, revanche, abandono, sons, modo silencioso, jogo pelo teclado, áreas de toque de 44 px e acessibilidade automática (axe, WCAG 2.2 AA), em 320, 390, 768, 1024 e 1440 px.
+
+**Dependem de aparelho físico e não foram feitos:** Safari em iPhone, Chrome em Android, som com a tela bloqueada ou no modo silencioso do aparelho, troca entre Wi-Fi e rede móvel, leitor de tela (VoiceOver, TalkBack), consumo de bateria.
+
+## 7. Métricas de desempenho
+
+Ambiente separado, com PHP-FPM 8.4 (8 processos, opcache), nginx, MySQL e Redis próprios. Máquina de 4 núcleos e 8 GB, com os jogadores simulados e outros serviços nela. Cada jogador pensava de 0,5 a 2 s, muito mais rápido que uma pessoa. Medição de 120 s.
+
+| | 10 mesas | 50 | 100 | 200 |
+|---|---|---|---|---|
+| Conexões | 20 | 100 | 200 | 400 |
+| Jogadas processadas | 1.098 | 5.562 | 11.178 | 22.366 |
+| Latência p50 (ms) | 18 | 19 | 19 | 18 |
+| Latência p95 (ms) | 25 | 41 | 36 | 35 |
+| Latência p99 (ms) | 32 | 61 | 53 | 49 |
+| CPU do Node (% de um núcleo) | 4 | 13 | 20 | 24 |
+| CPU do PHP-FPM | 11 | 42 | 83 | 119 |
+| CPU do MySQL | 5 | 11 | 19 | 26 |
+| CPU do nginx / Redis | 0 / 0 | 1 / 0 | 2 / 0 | 3 / 1 |
+| Memória do Node (MB) | 93 | 106 | 107 | 141 |
+| Memória do PHP-FPM / MySQL (MB) | 60 / 231 | 72 / 240 | 63 / 253 | 63 / 241 |
+| Consultas ao banco por segundo | 76 | 368 | 703 | 1.232 |
+| Quedas provocadas / reconexões | 2 / 2 | 13 / 13 | 14 / 14 | 45 / 45 |
+| Recusas indevidas e erros | 0 | 0 | 0 | 0 |
+
+As colunas de 10 a 100 são de antes da correção da reconexão, que não afeta a medição normal. A de 200 é de depois.
+
+**Integridade:** após cada medição, reiniciei o Node e o Redis e parei o PHP por 8 s, com as partidas em andamento. Em todos os níveis:
+
+- todos os jogadores voltaram;
+- nenhuma jogada confirmada faltou no banco, nenhuma foi gravada em dobro, nenhuma partida ficou com lacuna;
+- todas as mesas abertas foram refeitas pelo registro, sem divergência.
+
+O PHP continua sendo o primeiro gargalo. **Os números valem para esta máquina e não estimam a capacidade de produção.**
+
+Para repetir: `KILL=1 services/game-server/loadtest/run.sh 120 10 50 100 200`.
+
+## 8. Capturas de tela
+
+Em `docs/imagens/desg-11/`:
+
+- partida em [320](docs/imagens/desg-11/match-320x568.png), [390](docs/imagens/desg-11/match-390x664.png), [768](docs/imagens/desg-11/match-768x1024.png), [1024](docs/imagens/desg-11/match-1024x768.png), [1440](docs/imagens/desg-11/match-1440x900.png) e [celular deitado](docs/imagens/desg-11/match-844x390.png)
+- [truco](docs/imagens/desg-11/truco-390.png), [retruco](docs/imagens/desg-11/retruco-390.png), [vale-quatro](docs/imagens/desg-11/valeQuatro-390.png)
+- [frases](docs/imagens/desg-11/phrases-390.png), [frase recebida](docs/imagens/desg-11/phrase-1440.png), [ajustes](docs/imagens/desg-11/settings-1440.png)
+- [reconectando](docs/imagens/desg-11/reconnecting-390.png), [conexão restabelecida](docs/imagens/desg-11/restored-390.png), [adversário caiu](docs/imagens/desg-11/opponent-away-1440.png), [outra aba](docs/imagens/desg-11/replaced-390.png)
+- [convite](docs/imagens/desg-11/invite-390.png), [sala de espera](docs/imagens/desg-11/lobby-390.png), [início](docs/imagens/desg-11/start-390.png), [fim](docs/imagens/desg-11/end-390.png), [revanche](docs/imagens/desg-11/rematch-390.png)
+- [contra o computador](docs/imagens/desg-11/computer-390.png), [totais no perfil](docs/imagens/desg-11/profile-390.png)
+
+## 9. Decisões pendentes
+
+1. **Política de Privacidade.** O texto publicado não fala das mesas online e **não foi alterado**. Há uma proposta pronta em `docs/privacidade-mesas-online.md`.
+2. **Menores de idade.** Hoje ninguém informa a idade. Sugiro contas a partir de 18 anos, por declaração, e aviso na entrada do convidado. Precisa de revisão jurídica.
+3. **Totais do jogador** guardados até a exclusão da conta: confirmar.
+
+Os itens 1 e 2 devem ser resolvidos antes de abrir as mesas ao público.
+
+## 10. Limitações
+
+- Em 320×568 (celulares muito pequenos), os botões de pedido ficam logo abaixo da primeira tela; é preciso rolar um pouco.
+- Um único servidor de jogos. Se ele cair, as mesas esperam a volta.
+- O teste de carga simulou jogadores, não páginas abertas: não mede o navegador nem o SSR.
+- Produção exigirá `wss://`, `TRUSTED_PROXIES` e **um** agendador do Laravel ativo, sem o qual a limpeza de 30 dias não acontece.
+
+## 11. Recomendações para a DESG-12
+
+A avaliação completa está na seção 14 de `docs/plataforma-jogos.md`.
+
+1. Resolver as decisões da seção 9 e testar em celulares reais.
+2. Salão de Truco com mesas públicas 1×1. A base já serve; faltam visibilidade da mesa, lista e denúncia de apelido.
+3. Duplas em etapa própria: exigem mudar o motor e o conceito de vencedor, de assento para equipe.
+4. Ranking depois do salão, com tabela própria. Os totais atuais não servem de ranking.
+
+## 12. Estado do ambiente
+
+As mesas estão ligadas e os serviços no ar. Contas e partidas de teste foram apagadas, e o ambiente de carga foi desmontado. Fora do commit: `correio.md` e os arquivos Docker locais (`compose.yaml`, `compose.lan.yaml`, `Dockerfile.dev`, `setup-docker.sh`, `README.md`).
+
+## Histórico preservado
+
 # DESG-10 — Truco Gaúcho multiplayer: mesas privadas 1×1
 
 Data: 15/12/2026. Origem: novo `correio.md` (DESG-10), diferente do anterior (DESG-09). Trabalho só local: sem push, deploy ou VPS.

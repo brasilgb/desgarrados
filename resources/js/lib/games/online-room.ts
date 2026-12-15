@@ -31,6 +31,12 @@ export type OnlineState<View> = {
     rejection: { reason: Rejection; action: GameAction | null } | null;
     notice: NoticeCode | null;
     expression: { seat: number; id: ExpressionId; at: number } | null;
+    /** While the connection is lost: since when, and how many times it was tried. */
+    lost: { since: number; attempts: number } | null;
+    /** When the last loss ended, to say that everything is back. */
+    restoredAt: number | null;
+    /** How long the server keeps the seat of someone who lost the connection. */
+    reconnectMs: number | null;
 };
 
 /** The portal says that this browser may not connect. */
@@ -53,7 +59,7 @@ const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), byte 
 export class OnlineRoom<View extends PlayerView = PlayerView, Action extends GameAction = GameAction, Event extends GameEvent = GameEvent> implements GameTransport<View, Action, Event> {
     readonly seat: number;
     private readonly options: Required<OnlineRoomOptions>;
-    private state: OnlineState<View> = { connection: 'connecting', room: null, view: null, seq: 0, offset: 0, pending: null, rejection: null, notice: null, expression: null };
+    private state: OnlineState<View> = { connection: 'connecting', room: null, view: null, seq: 0, offset: 0, pending: null, rejection: null, notice: null, expression: null, lost: null, restoredAt: null, reconnectMs: null };
     private readonly watchers = new Set<() => void>();
     private readonly listeners = new Set<(view: View, events: Event[]) => void>();
     private socket: SocketLike | null = null;
@@ -135,9 +141,9 @@ export class OnlineRoom<View extends PlayerView = PlayerView, Action extends Gam
     private async open(generation: number) {
         const stale = () => this.disposed || generation !== this.generation;
         this.update({ connection: this.state.room ? 'reconnecting' : 'connecting' });
-        // The key of the last session avoids the portal, which may be away; it works once.
+        // The key of the last session avoids the portal, which may be away. It works once, so it is spent only
+        // when it is really sent: while the server is down, the attempts keep it instead of asking for tickets.
         const session = this.resume;
-        this.resume = null;
         let auth: ClientMessage;
         let url: string;
         if (session) {
@@ -159,7 +165,10 @@ export class OnlineRoom<View extends PlayerView = PlayerView, Action extends Gam
         const socket = this.options.socket(url);
         this.socket = socket;
         this.listen(CONNECT_TIMEOUT);
-        socket.onopen = () => socket.send(JSON.stringify(auth));
+        socket.onopen = () => {
+            this.resume = null;
+            socket.send(JSON.stringify(auth));
+        };
         socket.onmessage = event => { if (!stale()) this.receive(String(event.data), url); };
         socket.onclose = ({ code }) => {
             if (stale()) return;
@@ -174,7 +183,8 @@ export class OnlineRoom<View extends PlayerView = PlayerView, Action extends Gam
     }
 
     private again() {
-        this.update({ connection: this.state.room ? 'reconnecting' : 'connecting' });
+        const { room, lost } = this.state;
+        this.update({ connection: room ? 'reconnecting' : 'connecting', lost: room ? { since: lost?.since ?? Date.now(), attempts: (lost?.attempts ?? 0) + 1 } : null });
         const delay = Math.min(MAX_DELAY, this.options.firstDelay * 2 ** this.attempts);
         this.attempts += 1;
         // Spread, so a restarted server does not receive everyone in the same instant.
@@ -215,12 +225,14 @@ export class OnlineRoom<View extends PlayerView = PlayerView, Action extends Gam
             case 'welcome':
                 this.attempts = 0;
                 this.resume = message.resume ? { key: message.resume, url } : null;
+                this.update({ reconnectMs: message.reconnectMs ?? null });
                 return;
             case 'state': {
                 const arrived = this.state.connection !== 'online';
                 const sameMatch = this.state.room?.match.id === message.room.match.id;
                 this.update({
                     connection: 'online', room: message.room, view: message.table?.view ?? null, seq: message.table?.seq ?? 0, offset: message.now - Date.now(),
+                    ...(arrived ? { lost: null, restoredAt: this.state.lost ? Date.now() : null } : {}),
                     ...(sameMatch ? {} : { rejection: null }),
                     ...(sameMatch && this.waiting ? {} : { pending: null }),
                 });

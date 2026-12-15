@@ -155,7 +155,7 @@ export function refusedEnvidoValue(chain: readonly EnvidoCall[]): number {
     return chain.slice(0, -1).reduce((sum, call) => sum + (call === 'faltaEnvido' ? 0 : ENVIDO_VALUES[call]), 0);
 }
 
-export function acceptedEnvidoValue(state: TrucoState, chain: readonly EnvidoCall[]): number {
+export function acceptedEnvidoValue(state: Pick<TrucoState, 'config' | 'score'>, chain: readonly EnvidoCall[]): number {
     if (chain.includes('faltaEnvido')) return faltaValue(state);
     return chain.reduce((sum, call) => sum + (call === 'faltaEnvido' ? 0 : ENVIDO_VALUES[call]), 0);
 }

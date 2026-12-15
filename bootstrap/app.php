@@ -36,7 +36,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('campeira:sync ibge_locations')->monthlyOn(1, '02:00')->withoutOverlapping();
         $schedule->command('campeira:sync brasilapi_holidays')->yearlyOn(1, 1, '02:30')->withoutOverlapping();
         $schedule->command('media:sync-scheduled-visibility')->everyMinute()->withoutOverlapping();
-        $schedule->command('games:prune')->everyTenMinutes()->withoutOverlapping();
+        $schedule->command('games:prune')->everyTenMinutes()->withoutOverlapping(30);
     })
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);

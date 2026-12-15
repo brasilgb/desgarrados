@@ -14,12 +14,17 @@ export const MAX_CLIENT_MESSAGE = 2048;
 /** Social expressions: fixed texts, with nothing that could pass for a call of the game. */
 export const EXPRESSIONS = {
     buenas: 'Buenas, tchê!',
-    boaSorte: 'Boa sorte!',
+    boaSorte: 'Boa sorte, vivente!',
     bemJogado: 'Bem jogado!',
     masBah: 'Mas bah!',
     barbaridade: 'Barbaridade!',
+    triBom: 'Tri legal essa!',
+    butias: 'Me caiu os butiá do bolso!',
+    teApruma: 'Te apruma, índio velho!',
+    naoAfrouxa: 'Não te afrouxa, tchê!',
+    mate: 'Vou cevar um mate.',
     jaVolto: 'Só um instante.',
-    gracias: 'Obrigado pela partida!',
+    gracias: 'Gracias pela partida!',
 } as const;
 export type ExpressionId = keyof typeof EXPRESSIONS;
 /** Minimum time between two expressions of the same seat. */
@@ -77,7 +82,7 @@ export type RoomSnapshot = {
     match: { id: string; number: number; status: MatchStatus; endReason: EndReason | null; winner: Seat | null; score: readonly number[] | null };
     players: RoomPlayer[];
     /** Whose time is running and until when, in server time. `between` is the pause between hands. */
-    clock: { seats: readonly Seat[]; deadline: number; kind: 'turn' | 'between' } | null;
+    clock: { seats: readonly Seat[]; deadline: number; kind: 'turn' | 'between'; /** Whole length of this clock, in milliseconds, to draw how much is left. */ total?: number } | null;
     /** The service has a failure: clocks are stopped and actions wait. */
     paused: boolean;
 };
@@ -85,7 +90,8 @@ export type RoomSnapshot = {
 export type NoticeCode = 'disabled' | 'expired' | 'closed' | 'player_removed';
 
 export type ServerMessage<View extends PlayerView = PlayerView, Event extends GameEvent = GameEvent> =
-    | { type: 'welcome'; seat: Seat; resume: string | null }
+    /** `reconnectMs`: how long the seat is kept for someone who loses the connection. */
+    | { type: 'welcome'; seat: Seat; resume: string | null; reconnectMs?: number }
     | { type: 'state'; now: number; room: RoomSnapshot; table: TableUpdate<View, Event> | null }
     | { type: 'result'; actionId: string; status: 'accepted' | 'duplicate' | 'rejected'; reason?: Rejection; seq: number }
     | { type: 'expression'; seat: Seat; id: ExpressionId }

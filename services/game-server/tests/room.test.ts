@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GameTable } from '../../../packages/games-core/core/table.ts';
+import { GameTable, sameJson } from '../../../packages/games-core/core/table.ts';
+import { DECK } from '../../../packages/games-core/games/truco-gaucho/cards.ts';
 import { trucoGaucho } from '../../../packages/games-core/games/truco-gaucho/module.ts';
 import type { TrucoEvent, TrucoAction } from '../../../packages/games-core/games/truco-gaucho/types.ts';
 import { CLOSE } from '../../../packages/games-core/transports/protocol.ts';
@@ -166,6 +167,60 @@ test('first time-out plays a cautious action, the second in a row ends the match
     const automatic = portal.rooms.get(id)!.match.entries.filter(entry => entry.automatic && entry.action.type !== 'nextHand');
     assert.equal(automatic.length, 1);
     assert.ok(['passo', 'naoQuero', 'play'].includes(automatic[0].action.type));
+});
+
+test('a third time-out in the match ends it, even with plays in between', async () => {
+    const portal = new MemoryPortal();
+    const { hub } = makeHub(portal, { times: { actionMs: 60, betweenMs: 60 } });
+    const { id, clients } = await startMatch(portal, hub, { target: 24, flor: false });
+    const lazy = acting(clients);
+    const entries = () => portal.rooms.get(id)!.match.entries.filter(entry => entry.seat === lazy.seat && entry.action.type !== 'nextHand');
+    const playing = () => clients[0].state.room.match.status === 'playing';
+    while (playing()) {
+        const turn = acting(clients);
+        const skips = turn === lazy && entries().at(-1)?.automatic !== true;
+        if (turn.state.room.clock!.kind === 'turn' && !skips) {
+            const { legal } = turn.state.view!;
+            turn.act(legal.find(action => ['passo', 'naoQuero', 'play'].includes(action.type)));
+        }
+        const { seq } = turn.state;
+        await until(() => !playing() || turn.state.seq > seq);
+    }
+    const { match } = clients[0].state.room;
+    assert.deepEqual([match.endReason, match.winner], ['inactivity', 1 - lazy.seat]);
+    assert.equal(entries().filter(entry => entry.automatic).length, 2);
+});
+
+test('hostile browsers: everything that is sent at every moment, and only legal actions of the right seat get in', async () => {
+    const portal = new MemoryPortal();
+    const { hub } = makeHub(portal);
+    const { id, room, clients } = await startMatch(portal, hub, { target: 12, flor: true });
+    const everything = [...DECK.map(card => ({ type: 'play', card })), ...['truco', 'retruco', 'valeQuatro', 'envido', 'realEnvido', 'faltaEnvido', 'flor', 'quero', 'naoQuero', 'irAoBaralho', 'passo', 'nextHand'].map(type => ({ type })),
+        { type: 'play', card: '8-copas' }, { type: 'score', value: 12 }, { type: 'win' }, { type: '__proto__' }];
+    for (let round = 0; round < 400 && clients[0].state.room.match.status === 'playing'; round += 1) {
+        const before = clients.map(client => client.state);
+        const accepted = clients.map(client => client.results.filter(result => result.status === 'accepted').length);
+        const order = [...everything].sort(() => Math.random() - 0.5);
+        // Two connections shouting at the same time, with the winner of the match forged in the same breath.
+        for (const action of order) for (const client of clients) client.act({ ...action, winner: client.seat, seat: 1 - client.seat });
+        await room.settled();
+        const gained = clients.map((client, seat) => client.results.filter(result => result.status === 'accepted').length - accepted[seat]);
+        assert.equal(gained[0] + gained[1], 1, 'one action per position');
+        const entry = portal.rooms.get(id)!.match.entries.at(-1)!;
+        assert.equal(gained[entry.seat], 1);
+        assert.ok(before[entry.seat].view!.legal.some(legal => sameJson(legal, entry.action)), JSON.stringify(entry.action));
+    }
+    const seqs = portal.rooms.get(id)!.match.entries.map(entry => entry.seq);
+    assert.deepEqual(seqs, seqs.map((_, index) => index + 1));
+    replayed(portal, id);
+});
+
+test('the browser is told how long each clock is and for how long its seat is kept', async () => {
+    const portal = new MemoryPortal();
+    const { hub } = makeHub(portal, { times: { actionMs: 4321, reconnectMs: 8765 } });
+    const { clients } = await startMatch(portal, hub);
+    assert.equal(clients[0].state.room.clock!.total, 4321);
+    assert.ok(clients[0].messages.some(message => message.type === 'welcome' && message.reconnectMs === 8765));
 });
 
 test('the pause between hands moves on by itself and is nobody\'s fault', async () => {

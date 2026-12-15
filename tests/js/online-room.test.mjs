@@ -14,18 +14,23 @@ const state = (seq = 0, match = 'm1') => ({
 function setup(ticket = async () => ({ ticket: 't'.repeat(64), url: 'ws://x/mesa' })) {
     const sockets = [];
     let tickets = 0;
+    let serverDown = false;
     const room = new OnlineRoom({
         seat: 0, firstDelay: 5, ticket: () => { tickets += 1; return ticket(); },
         socket: () => {
             const socket = { readyState: 0, sent: [], send(text) { this.sent.push(JSON.parse(text)); }, close() { this.readyState = 3; }, onopen: null, onmessage: null, onclose: null };
             sockets.push(socket);
-            queueMicrotask(() => { socket.readyState = 1; socket.onopen?.(); });
+            queueMicrotask(() => {
+                if (serverDown) return socket.onclose?.({ code: 1006 });
+                socket.readyState = 1;
+                socket.onopen?.();
+            });
             return socket;
         },
     });
     const say = message => sockets.at(-1).onmessage({ data: JSON.stringify(message) });
     const cut = code => sockets.at(-1).onclose({ code });
-    return { room, sockets, say, cut, get tickets() { return tickets; } };
+    return { room, sockets, say, cut, stopServer(value) { serverDown = value; }, get tickets() { return tickets; } };
 }
 
 test('online room: an action only counts after the server confirms, one at a time', async () => {
@@ -70,6 +75,52 @@ test('online room: after a drop it resumes and repeats the unanswered action wit
     assert.equal(t.sockets[1].sent.at(-1).actionId, id);
     t.say({ type: 'result', actionId: id, status: 'duplicate', seq: 2 });
     assert.equal(t.room.getState().pending, null);
+    t.room.dispose();
+});
+
+test('online room: attempts against a stopped server keep the session key and ask the portal for nothing', async () => {
+    const t = setup();
+    t.room.start();
+    await sleep(5);
+    t.say({ type: 'welcome', seat: 0, resume: 'r'.repeat(64) });
+    t.say(state(1));
+    t.stopServer(true);
+    t.cut(1006);
+    await sleep(60);
+    assert.ok(t.sockets.length >= 4);
+    assert.equal(t.tickets, 1);
+    t.stopServer(false);
+    await sleep(250);
+    assert.equal(t.sockets.at(-1).sent[0].resume, 'r'.repeat(64));
+    t.say({ type: 'welcome', seat: 0, resume: 's'.repeat(64) });
+    t.say(state(1));
+    assert.deepEqual([t.room.getState().connection, t.tickets], ['online', 1]);
+    t.room.dispose();
+});
+
+test('online room: while the connection is lost it counts the attempts, and tells when it is back', async () => {
+    let offline = false;
+    const t = setup(async () => { if (offline) throw new Error('offline'); return { ticket: 't'.repeat(64), url: 'ws://x/mesa' }; });
+    t.room.start();
+    await sleep(5);
+    t.say({ type: 'welcome', seat: 0, resume: null, reconnectMs: 120_000 });
+    t.say(state(1));
+    assert.deepEqual([t.room.getState().lost, t.room.getState().restoredAt, t.room.getState().reconnectMs], [null, null, 120_000]);
+    offline = true;
+    const before = Date.now();
+    t.cut(1006);
+    await sleep(40);
+    const { lost, connection } = t.room.getState();
+    assert.equal(connection, 'reconnecting');
+    assert.ok(lost.attempts >= 2);
+    assert.ok(lost.since >= before && lost.since < before + 20, 'the start of the loss does not move');
+    offline = false;
+    t.room.connect();
+    await sleep(5);
+    t.say({ type: 'welcome', seat: 0, resume: null, reconnectMs: 120_000 });
+    t.say(state(1));
+    assert.equal(t.room.getState().lost, null);
+    assert.ok(t.room.getState().restoredAt >= before);
     t.room.dispose();
 });
 

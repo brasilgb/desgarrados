@@ -200,3 +200,20 @@ O que mudou em relação ao planejado:
 - As tabelas são `game_rooms`, `game_matches`, `game_match_players`, `game_match_events` e `game_connection_tickets`.
 
 Continuam fora: lobby público, espectadores, ranking, campeonatos, duplas, trios e Canastra.
+
+## 14. Avaliação para as próximas etapas (DESG-11)
+
+Só avaliação: nada desta seção foi implementado. A pergunta foi o que a estrutura atual já suporta e o que precisa mudar.
+
+| Futuro | Já serve | Falta |
+|---|---|---|
+| Salão e mesas públicas | Salas, assentos, tíquetes, presença e prazos não dependem do convite | Coluna de visibilidade em `game_rooms`; `invite_hash` opcional; consulta paginada das mesas abertas; limite de mesas por conta; denúncia de apelido |
+| Partidas individuais | Completo | — |
+| Duplas | `FORMATS`, `GameTable` com vários assentos e `waitingFor` com mais de um; `unique(partida, assento)` | Motor do Truco (`Seat` é `0 \| 1`); `Room.opponent()` e o vencedor por assento, que devem passar a equipe; `JoinGameRoom` e `StartGameMatch`, que exigem 2 jogadores; o que fazer quando só um da dupla cai; desenho da mesa com 4 lugares |
+| Perfis | `player_profiles` e `player_game_stats` | Decidir o que será público |
+| Rankings e temporadas | Totais por jogo e formato, separados quando há convidado | Tabela própria de rating por temporada, alimentada ao fim da partida. `player_game_stats` é um total da vida toda e **não** serve de ranking. As partidas somem em 30 dias: o que o ranking precisar deve ser gravado no encerramento |
+| Campeonatos | Regulamento com versão e registro reproduzível de cada partida | Tabelas da seção 8; guardar o registro das partidas oficiais por mais de 30 dias, para recursos, o que muda a política de privacidade |
+| Canastra | Contrato `GameModule`, catálogo e servidor sem nada de Truco além do registro do módulo | O módulo e a mesa. Visões maiores: medir o tráfego, porque cada estado é enviado completo |
+| Mais de um servidor de jogos | O banco barra gravação dupla; o Redis guarda o dono da mesa | Levar cada jogador ao servidor que tem a mesa dele. Só vale a pena quando um processo não bastar |
+
+**Ajustes feitos agora:** nenhum além do que a própria etapa exigia. `player_game_stats` separa as partidas com convidados porque, depois de somadas, não seria possível separá-las. Generalizar assentos para equipes sem as regras das duplas seria adivinhação; deve ser o primeiro passo da etapa de duplas.

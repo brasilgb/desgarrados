@@ -37,7 +37,7 @@ export default function CreateRoom() {
                     <legend className="mb-2 font-semibold text-[#31453b]">Flor</legend>
                     <ChoiceGroup label="Flor" value={form.data.flor ? 'on' : 'off'} options={[{ value: 'on', label: 'Com flor' }, { value: 'off', label: 'Sem flor' }]} onChange={value => form.setData('flor', value === 'on')} />
                 </fieldset>
-                <p className="text-sm leading-6 text-[#5c5a50]">Partida individual (1×1), pelo regulamento do MTG de 2024 adaptado. São 60 segundos por jogada e 2 minutos para voltar se a conexão cair.</p>
+                <p className="text-sm leading-6 text-[#5c5a50]">Partida individual (1×1), pelo regulamento do MTG de 2024 adaptado. São 60 segundos por jogada e 2 minutos para voltar se a conexão cair. O histórico da partida é apagado depois de 30 dias. Não há apostas nem prêmios.</p>
                 {errors.length > 0 && <Notice tone="warning">{errors.join(' ')}</Notice>}
                 <Button type="submit" disabled={form.processing} className={`w-full sm:w-auto ${primaryButton}`}>{form.processing && <LoaderCircle aria-hidden="true" className="animate-spin" />}{form.processing ? 'Abrindo a mesa…' : 'Abrir mesa e criar convite'}</Button>
             </form>}
