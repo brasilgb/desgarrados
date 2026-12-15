@@ -2,7 +2,7 @@
 
 Data: 15/12/2026. Origem: novo `correio.md` (DESG-14), diferente do anterior (DESG-13). Trabalho só local: sem push, deploy ou VPS.
 
-**Situação:** implementada e homologada, no commit local `b61f857`. O salão e a classificação estão **desligados**. Antes de abrir ao público, falta a aprovação jurídica do texto de privacidade.
+**Situação:** implementada e homologada, no commit local `b61f857`. O salão e a classificação estão **desligados**. O texto de privacidade foi **aprovado por você em 15/12/2026** e já aparece na política.
 
 ## 1. O que foi feito
 
@@ -13,7 +13,7 @@ Data: 15/12/2026. Origem: novo `correio.md` (DESG-14), diferente do anterior (DE
 | Página pública | `/jogos/classificacao`: posição, apelido, pontos, partidas, vitórias, derrotas, aproveitamento, a sua posição, filtro e busca |
 | Histórico | `/clube/partidas`: últimos 30 dias, com parceiro, adversários, resultado, pontos de antes e variação |
 | Administração | `/admin/classificacao`: ligar e desligar, parâmetros, jogadores, partidas, ocorrências, anular, reprocessar e últimas intervenções |
-| Privacidade | Texto preparado, ainda oculto, e `docs/privacidade-mesas-online.md` atualizado |
+| Privacidade | Texto aprovado e publicado na política (no ambiente local), e `docs/privacidade-mesas-online.md` atualizado |
 
 Os pontos são gravados na mesma transação do resultado. Depois de 30 dias os detalhes são apagados, e a pontuação e os totais ficam.
 
@@ -114,7 +114,9 @@ Em `docs/imagens/desg-14/`: classificação em [320](docs/imagens/desg-14/rankin
 
 ## 9. Para você decidir
 
-1. **Texto de privacidade:** precisa de aprovação jurídica antes de abrir o salão e a classificação.
+1. **Abertura:** com o texto aprovado, o salão e a classificação podem ser abertos quando você autorizar.
+2. **Aviso geral da política:** continua aparecendo "Revisão pendente antes da publicação em produção". Ele depende da identificação do responsável e do contato, não das mesas.
+3. **Ainda sem definição**, em `docs/privacidade-mesas-online.md`: se a declaração de 18 anos basta, prazos da lista de apelidos recusados e dos registros de acesso, e aviso a quem já tem conta.
 
 ## 10. Estado do ambiente
 

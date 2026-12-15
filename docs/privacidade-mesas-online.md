@@ -1,6 +1,6 @@
-# Mesas online: privacidade e menores de idade (proposta)
+# Mesas online: privacidade e menores de idade
 
-Status: **preparado na DESG-12, aguardando aprovação jurídica**. O texto publicado não mudou. A seção nova está pronta no código e só aparece com `LEGAL_ONLINE_TABLES_APPROVED=true`. Não abra as mesas ao público antes dessa aprovação.
+Status: **texto aprovado pelo responsável do projeto em 15/12/2026** e publicado na Política de Privacidade, com a parte da classificação. `LEGAL_ONLINE_TABLES_APPROVED=false` esconde a seção. Mudar o que o texto diz exige nova aprovação.
 
 ## 1. O que a aplicação guarda hoje
 
@@ -29,9 +29,9 @@ Não há conversa livre, áudio, vídeo, localização nem dado de pagamento nas
 
 O servidor web e os provedores podem manter registros de acesso próprios. Os prazos deles não dependem deste código.
 
-## 2. Texto preparado para a Política de Privacidade
+## 2. Texto da Política de Privacidade
 
-Está em `resources/js/components/legal/online-tables-policy.tsx`. Para ler como ficará, ligue `LEGAL_ONLINE_TABLES_APPROVED=true` só no ambiente local e abra `/politica-de-privacidade#mesas-online`. Cobre: idade, dados da partida, lista pública, convidados, presença, prazo de 30 dias, totais, classificação, sinais de manipulação, denúncias, exclusão da conta e ausência de apostas. A parte da classificação entrou na DESG-14 e também precisa de aprovação.
+Está em `resources/js/components/legal/online-tables-policy.tsx`. Aparece em `/politica-de-privacidade#mesas-online`. Cobre: idade, dados da partida, lista pública, convidados, presença, prazo de 30 dias, totais, classificação, sinais de manipulação, denúncias, exclusão da conta e ausência de apostas. A parte da classificação entrou na DESG-14.
 
 ## 3. Idade
 
@@ -47,9 +47,9 @@ Declaração não é verificação: uma pessoa mais nova pode marcar a caixa. A 
 | Histórico detalhado | Decidido: 30 dias |
 | Totais | Decidido: enquanto a conta existir |
 | Apostas, créditos e prêmios | Decidido: não há |
-| Texto da política | **Pendente: aprovação jurídica** |
+| Texto da política | Aprovado em 15/12/2026 |
 | Se a declaração de idade é suficiente | **Pendente: aprovação jurídica** |
-| Classificação pública: quem oculta o perfil fica fora | Adotado na DESG-14; **pendente: aprovação jurídica** |
+| Classificação pública: quem oculta o perfil fica fora | Decidido: aprovado com o texto |
 | Prazo da lista de apelidos recusados | **Pendente** |
 | Prazo dos registros de acesso do servidor web | **Pendente** |
 | Avisar quem já tem conta sobre a mudança | **Pendente** |

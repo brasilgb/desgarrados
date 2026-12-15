@@ -1,6 +1,6 @@
 /**
- * Section of the privacy policy about the online tables. Prepared in DESG-12 and shown only when
- * LEGAL_ONLINE_TABLES_APPROVED is on, which waits for the legal review (docs/privacidade-mesas-online.md).
+ * Section of the privacy policy about the online tables and the classification. Approved on 2026-12-15
+ * (docs/privacidade-mesas-online.md): changing what it says needs a new approval.
  */
 export default function OnlineTablesPolicy() {
     return <section id="mesas-online" className="space-y-3 rounded-2xl border border-[#ded5c5] bg-white p-5 text-sm leading-6">

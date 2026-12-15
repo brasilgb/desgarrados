@@ -88,10 +88,10 @@ class LegalDocumentsTest extends TestCase
         $this->assertStringContainsString('não recebe áudio ou vídeo', $body);
     }
 
-    public function test_the_section_about_online_tables_waits_for_the_legal_approval(): void
+    public function test_the_approved_section_about_online_tables_is_shown_and_can_be_hidden(): void
     {
-        $this->get('/politica-de-privacidade')->assertInertia(fn ($page) => $page->where('onlineTables', false));
-        config(['legal.online_tables_approved' => true]);
         $this->get('/politica-de-privacidade')->assertInertia(fn ($page) => $page->where('onlineTables', true));
+        config(['legal.online_tables_approved' => false]);
+        $this->get('/politica-de-privacidade')->assertInertia(fn ($page) => $page->where('onlineTables', false));
     }
 }
