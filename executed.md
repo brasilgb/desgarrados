@@ -32,7 +32,7 @@ Data: 15/12/2026. Origem: novo `correio.md` (DESG-13), diferente do anterior (DE
 | Abandono, queda de 120 s ou inatividade de um | A dupla perde, sem substituto nem computador. Só quem causou soma abandono |
 | Ninguém da outra dupla conectado quando o prazo de volta vence | Sem vencedor |
 
-**Confira se concorda** com a flor cantada pela mesa e com o "ir ao baralho" individual: são as duas decisões que mais mudam o jogo.
+A flor cantada pela mesa e o "ir ao baralho" individual, as duas decisões que mais mudam o jogo, foram **aprovadas por você em 15/12/2026**.
 
 ## 3. Problemas encontrados e corrigidos
 

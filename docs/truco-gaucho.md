@@ -114,7 +114,7 @@ Nas mesas com autoridade, as cartas não jogadas continuam ocultas depois da mã
 
 Regulamento `truco-gaucho-2x2`, versão `2024.1`. Usa o mesmo `engine.ts` do individual: o assento (0 a 3) joga, e a equipe (assento par ou ímpar) pontua. Tudo o que esta seção não cita é igual à seção 1.
 
-**Não existe regulamento oficial gaúcho de duplas.** O MTG/RS e a CBTG tratam de trios. A base são os textos de entidades da mesma tradição que descrevem a partida de quatro ou o jogo por equipe [8], [9], [10], completados pelas regras por equipe do art. 23 do MTG/RS [4]. Onde nenhum texto decide, a escolha é do projeto e está marcada como **decisão**.
+**Não existe regulamento oficial gaúcho de duplas.** O MTG/RS e a CBTG tratam de trios. A base são os textos de entidades da mesma tradição que descrevem a partida de quatro ou o jogo por equipe [8], [9], [10], completados pelas regras por equipe do art. 23 do MTG/RS [4]. Onde nenhum texto decide, a escolha é do projeto e está marcada como **decisão**. A flor cantada pela mesa e o "ir ao baralho" individual foram aprovados pelo responsável do projeto em 15/12/2026.
 
 ### 4.1 Mesa, vazas e mão
 
