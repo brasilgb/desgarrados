@@ -1,3 +1,110 @@
+# DESG-15 — Campeonatos de Truco Gaúcho
+
+Data: 15/12/2026. Origem: novo `correio.md` (DESG-15), diferente do anterior (DESG-14). Trabalho só local: sem push, deploy ou VPS.
+
+**Situação:** implementada e homologada no ambiente local, no commit `0fe4956`. Não há campeonato criado: a página pública está vazia até você publicar um em `/admin/campeonatos`. Salão e classificação continuam ligados localmente. **O texto de privacidade sobre campeonatos espera a sua aprovação** (seção 7).
+
+## 1. Preparação
+
+| Pedido | Resultado |
+|---|---|
+| Teste que falhava no MySQL pela ordem do JSON | Corrigido: compara o conteúdo, não a ordem |
+| Cinco partidas válidas para entrar na classificação | Confirmado: é o valor em vigor no ambiente local |
+| Bloqueio longo no reprocessamento | Existia. Com 10 mil partidas e 20 mil jogadores, uma partida chegava a esperar 3,9 s. Agora espera no máximo 0,12 s |
+| Arquivos privados do Docker | Não alterados e fora do commit |
+
+## 2. O que foi feito
+
+| Parte | Como ficou |
+|---|---|
+| Campeonatos | Individual ou em duplas, 12 ou 24 tentos, com ou sem flor, partida única ou melhor de 3, de 2 a 128 vagas |
+| Páginas públicas | `/jogos/campeonatos`: lista por situação, inscrição, participantes, chaves por rodada ou inteiras, regulamento, resultado e conferência do sorteio |
+| Jogador | `/clube/campeonatos`: convites, próximo confronto, presença, acesso à mesa, conquistas e avisos internos |
+| Administração | `/admin/campeonatos`: todas as ações pedidas, com justificativa e auditoria |
+| Partidas | Mesas exclusivas, fora do salão e da classificação. Resultado, avanço e W.O. automáticos |
+| Conquistas | Campeão e vice, com nome e edição, no perfil público |
+
+Arquitetura, regras e receita do sorteio: `docs/campeonatos.md`.
+
+## 3. Decisões que tomei
+
+Todas podem ser mudadas.
+
+| Assunto | Decisão |
+|---|---|
+| Presença | Abre 30 minutos antes. A mesa abre quando todos confirmam, mesmo antes do horário |
+| Os dois lados faltam | Ninguém avança, e o próximo adversário passa direto. Na final, não há campeão |
+| Dupla sem confirmação | Não ocupa vaga e fica de fora do sorteio |
+| Desistência ou suspensão de conta em duplas | A dupla inteira sai, e o adversário vence por W.O. |
+| Servidor de partidas fora do ar | O prazo recomeça; não vira W.O. |
+| Correção com a rodada seguinte já começada | Só marcando o rejogo. Os confrontos afetados voltam com pelo menos 30 minutos de aviso |
+| Perfil oculto | O apelido aparece no campeonato, com aviso na inscrição |
+| Resultados | Ficam sem prazo. As jogadas continuam saindo em 30 dias |
+
+## 4. Testes
+
+| Verificação | Resultado |
+|---|---|
+| PHP | 334 aprovados (eram 318) |
+| PHP no MySQL 8.4, em banco isolado | 333 aprovados e **1 falha antiga**, na agenda regional (seção 6) |
+| JavaScript do portal e do motor | 130 aprovados |
+| Servidor de jogos | 63 aprovados (eram 59) |
+| TypeScript, PHPStan, Pint, builds do cliente e SSR | Sem erros |
+| Composer Audit e npm audit (portal e servidor) | Sem alertas |
+
+**Processos simultâneos no MySQL isolado:**
+
+| Disputa | Resultado |
+|---|---|
+| 12 pessoas pela última vaga, 5 vezes | Sempre 1 entrou |
+| Mesma pessoa, 8 cliques | 1 inscrição |
+| 6 convites aceitos ao mesmo tempo pela mesma pessoa | 1 dupla |
+| 8 cliques para gerar chaves | 1 sorteio |
+| Melhor de 3 com 11 inscritos, cada resultado enviado 3 vezes, um deles contraditório | 10 confrontos, 26 partidas, nenhum errado |
+| Resultado, desistência, W.O. da administração e suspensão juntos, 15 vezes | Nenhuma chave incoerente |
+
+**No Chromium, com um administrador, até 8 jogadores e partidas reais:**
+
+| Cenário | Resultado |
+|---|---|
+| Individual com 5 inscritos | 3 folgas, 4 partidas e campeão, sem intervenção |
+| Queda de conexão durante a partida | Voltou e terminou |
+| Duplas, melhor de 3, com convites | A série seguiu na mesma mesa, com placar |
+| Abandono | Partida decidida em 120 s |
+| Ninguém voltou para a terceira partida, e os dois lados faltaram na outra semifinal | Dois W.O. duplos e encerramento sem campeão, como diz o regulamento |
+| Correção das semifinais depois do fim | Recusada sem o rejogo; com ele, a final foi remarcada |
+| Remarcar, suspender, retomar, cancelar | Funcionaram, com justificativa |
+| Mesa por quem não participa; painel por jogador | Recusados |
+| Sorteio refeito por um programa separado | Igual nos dois campeonatos |
+
+Sem rolagem lateral de 320 a 1280 px. As páginas novas não têm alertas próprios de acessibilidade. Capturas em `docs/imagens/desg-15/`.
+
+A homologação mostrou um defeito, já corrigido: depois de uma correção, a final refeita podia ficar marcada para dali a segundos.
+
+Os dados artificiais foram removidos. Restou a conta que já existia.
+
+## 5. O que não foi testado
+
+- No navegador, nenhuma melhor de 3 foi até a última partida na mesa, e a final de duplas foi decidida por W.O. A série completa foi verificada nos testes de PHP e nos processos simultâneos.
+- Teste de carga com muitas mesas de campeonato abertas no mesmo instante.
+- Celular físico e leitor de tela.
+
+## 6. Limitações e achados
+
+- **Avisos só dentro do portal**, como pedido. Quem não entra no site não fica sabendo do horário e pode perder por W.O.
+- **O W.O. automático depende do agendador**, que roda a cada minuto. Na publicação, ele precisa estar ativo.
+- **Agenda regional (anterior a esta etapa):** com mais de 18 eventos e datas iguais, um evento pode se repetir ou faltar entre as páginas no MySQL. Não mexi, por estar fora do pedido. A correção é uma linha.
+- **Acessibilidade em telas anteriores:** o menu da conta no painel e os botões das cartas têm nome acessível diferente do texto visível, e a mesa de duplas mostrou contraste de 3,9 onde o mínimo é 4,5. Não alterei.
+
+## 7. Pendente com você
+
+1. **Aprovar ou ajustar o texto de privacidade** sobre campeonatos, na seção 5 de `docs/privacidade-mesas-online.md`. Recomendo não publicar campeonato para o público antes disso.
+2. Dizer se quer a correção da agenda regional.
+
+A Canastra não foi iniciada.
+
+## Histórico preservado
+
 # DESG-14 — Ranking e classificação
 
 Data: 15/12/2026. Origem: novo `correio.md` (DESG-14), diferente do anterior (DESG-13). Trabalho só local: sem push, deploy ou VPS.
@@ -121,8 +228,6 @@ Em `docs/imagens/desg-14/`: classificação em [320](docs/imagens/desg-14/rankin
 ## 10. Estado do ambiente
 
 Serviços no ar com a versão nova e mesas online ligadas, como antes. Contas, partidas, registros e o MySQL de teste foram apagados. Fora do commit: `correio.md`, `README.md`, `compose.yaml`, `compose.lan.yaml`, `Dockerfile.dev` e `setup-docker.sh`.
-
-## Histórico preservado
 
 # DESG-13 — Truco Gaúcho em duplas (2×2)
 
