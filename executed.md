@@ -1,3 +1,129 @@
+# DESG-14 — Ranking e classificação
+
+Data: 15/12/2026. Origem: novo `correio.md` (DESG-14), diferente do anterior (DESG-13). Trabalho só local: sem push, deploy ou VPS.
+
+**Situação:** implementada e homologada, no commit local `b61f857`. O salão e a classificação estão **desligados**. Antes de abrir ao público, falta a aprovação jurídica do texto de privacidade.
+
+## 1. O que foi feito
+
+| Parte | Como ficou |
+|---|---|
+| Classificação | Individual e em duplas separadas. Os pontos são de cada pessoa, com qualquer parceiro |
+| Pontuação | Elo: começa em 1.000, K 32. Em duplas, usa a média de cada dupla. O que um lado ganha, o outro perde |
+| Página pública | `/jogos/classificacao`: posição, apelido, pontos, partidas, vitórias, derrotas, aproveitamento, a sua posição, filtro e busca |
+| Histórico | `/clube/partidas`: últimos 30 dias, com parceiro, adversários, resultado, pontos de antes e variação |
+| Administração | `/admin/classificacao`: ligar e desligar, parâmetros, jogadores, partidas, ocorrências, anular, reprocessar e últimas intervenções |
+| Privacidade | Texto preparado, ainda oculto, e `docs/privacidade-mesas-online.md` atualizado |
+
+Os pontos são gravados na mesma transação do resultado. Depois de 30 dias os detalhes são apagados, e a pontuação e os totais ficam.
+
+## 2. Decisões que tomei
+
+Todas podem ser mudadas. As três primeiras são as que mais afetam os jogadores.
+
+| Assunto | Decisão |
+|---|---|
+| Abandono | Conta como derrota. Se não contasse, bastaria sair para não perder pontos |
+| Parceiro de quem abandona | Também perde pontos, como já perde a partida |
+| Perfil oculto | Joga e pontua, mas não aparece na lista nem ocupa posição |
+| Conta suspensa ou excluída no meio da partida | Ninguém ganha nem perde pontos |
+| Classificação desligada | As partidas não valem pontos, nem depois que ela for ligada |
+| Empate em pontos | Mesma posição |
+| Mudar o K ou a pontuação inicial | Vale dali em diante; o passado não muda |
+| Página nos buscadores | Não é indexada, como os perfis dos jogadores |
+
+## 3. Proteção contra manipulação
+
+Nada pune sozinho: cada sinal vira uma ocorrência para a administração descartar ou confirmar.
+
+| Sinal | Quando aparece |
+|---|---|
+| Partidas repetidas entre os mesmos adversários | 5 em 24 h |
+| Vitórias sempre do mesmo lado | 5 em 7 dias, sem derrota |
+| Abandonos frequentes | 3 em 24 h |
+| Abandono no começo | Menos de 6 jogadas |
+| Jogadas forjadas pelo navegador | 3 recusadas na mesma partida |
+| Segundo resultado diferente para a mesma partida | Sempre; vale o primeiro |
+
+O limite de partidas contra o mesmo adversário está pronto e **desligado**. Anular exige justificativa e recalcula as partidas seguintes.
+
+## 4. Testes
+
+| Verificação | Resultado |
+|---|---|
+| PHP | 317 aprovados (eram 296) |
+| JavaScript do portal e do motor | 130 aprovados |
+| Servidor de jogos | 59 aprovados (eram 58) |
+| TypeScript, PHPStan, Pint, builds do cliente e SSR | Sem erros |
+| Composer Audit e npm audit (portal e servidor) | Sem alertas |
+
+**Quatro jogadores e um administrador no Chromium, com partidas reais:**
+
+- Individual até o fim, depois de recarregar a página e perder a rede: +16 e −16.
+- Duplas até o fim, troca de parceiros e abandono.
+- Quatro jogadas forjadas, todas recusadas e anotadas.
+- Mesa privada até o fim: sem pontos. Página do jogo contra o computador: nenhum envio ao servidor.
+- Anulação, aviso ao jogador, reprocessamento e análise de ocorrência.
+
+**Só nos testes automatizados:** limite por adversário, limpeza de 30 dias, exclusão de conta e resultado contraditório.
+
+**Telas:** classificação e histórico em 320, 360, 390, 768 e 1366 px, administração em 390 e 1366. Sem rolagem lateral e sem alertas do axe. Carregamento, busca vazia, falta de rede e erro 500 conferidos. A lista pública também abriu no Firefox e no WebKit.
+
+**Resultados simultâneos, em MySQL separado:** seis processos enviaram ao mesmo tempo os mesmos 200 resultados, com recálculos no meio, duas vezes. Nenhum se perdeu nem contou em dobro.
+
+**Testes de jogos em MySQL:** 53 de 54 passaram. O que falhou é antigo e compara a ordem das chaves de um JSON, que o MySQL muda; não é defeito do portal.
+
+**Desempenho, com 20 mil jogadores e 10 mil partidas:**
+
+| Operação | Tempo |
+|---|---|
+| Abrir a lista (consulta) | 240 ms |
+| Posição própria | 50 ms |
+| Reprocessar ou anular | 4 a 6 s |
+
+Enquanto reprocessa, os resultados daquela modalidade esperam.
+
+## 5. Problemas encontrados e corrigidos
+
+| Problema | Correção |
+|---|---|
+| Travamentos entre lotes com partidas das duas modalidades (o banco refazia, sem perda) | As travas passaram a ter ordem fixa: de 86 repetições para 3 no mesmo teste, com a saída de um dos 12 processos não registrada |
+| Recálculo de 10 mil partidas levava 19 s | Gravação em lote: 6 s |
+| Administração passava 64 px da tela no celular | Corrigido |
+| "Vitória por 0 a 0" em desistência | O placar só aparece em partida concluída |
+
+## 6. Arquivos
+
+- **Migration** `2026_12_15_500000_create_player_rankings`, já aplicada no banco local: cinco tabelas novas.
+- **Laravel:** `app/Actions/Games/Ranking/`, `Elo`, `RankingSettings`, `Standings`, cinco modelos, três controladores; alterações em `CommitMatchProgress`, `RecordMatchStats` e `PruneGameData`.
+- **Interface:** `portal/games/ranking.tsx`, `portal/club/matches.tsx`, `admin/games/ranking.tsx`; avisos e links no salão, no Truco e no perfil.
+- **Servidor de jogos:** `room.ts` e `portal.ts` passam a contar jogadas forjadas. O motor e as regras não mudaram.
+- **Testes:** `GamesRankingTest.php` e um caso em `room.test.ts`.
+- **Documentação:** `docs/mesas-online.md`, `docs/plataforma-jogos.md` (seção 17, com Canastra e campeonatos) e `docs/privacidade-mesas-online.md`.
+
+## 7. Capturas
+
+Em `docs/imagens/desg-14/`: classificação em [320](docs/imagens/desg-14/ranking-320.png), [390](docs/imagens/desg-14/ranking-390.png) e [1366](docs/imagens/desg-14/ranking-1366.png), [duplas](docs/imagens/desg-14/duplas-390.png), [histórico](docs/imagens/desg-14/historico-390.png), [erro](docs/imagens/desg-14/erro.png), [salão](docs/imagens/desg-14/salao-390.png), administração em [390](docs/imagens/desg-14/admin-390.png) e [1366](docs/imagens/desg-14/admin-1366.png).
+
+## 8. Limitações
+
+- Anular não tem volta e só vale dentro dos 30 dias.
+- Uma pessoa com duas contas não é identificada; só o padrão das partidas aparece.
+- Ocorrência não analisada some em 30 dias, junto com o histórico.
+- Não testei leitor de tela, aparelhos físicos nem a carga do servidor com a classificação ligada. Continua pendente, da DESG-13, a carga de 50, 100 e 200 mesas em duplas.
+
+## 9. Para você decidir
+
+1. **Texto de privacidade:** precisa de aprovação jurídica antes de abrir o salão e a classificação.
+2. **Limite contra o mesmo adversário:** continua desligado. Sugiro 5 partidas em 24 h: deixa amigos jogarem e dificulta combinar resultados.
+3. **Parceiro de quem abandona:** confirma que ele também perde pontos?
+
+## 10. Estado do ambiente
+
+Serviços no ar com a versão nova e mesas online ligadas, como antes. Contas, partidas, registros e o MySQL de teste foram apagados. Fora do commit: `correio.md`, `README.md`, `compose.yaml`, `compose.lan.yaml`, `Dockerfile.dev` e `setup-docker.sh`.
+
+## Histórico preservado
+
 # DESG-13 — Truco Gaúcho em duplas (2×2)
 
 Data: 15/12/2026. Origem: novo `correio.md` (DESG-13), diferente do anterior (DESG-12). Trabalho só local: sem push, deploy, VPS ou infraestrutura compartilhada.
