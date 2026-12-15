@@ -239,9 +239,14 @@ Nada é classificado ainda. O que já fica registrado:
 | Partidas, vitórias, derrotas, concluídas e abandonos, por jogo e modalidade, separadas quando há convidado | `player_game_stats` | Enquanto a conta existir |
 | Quem jogou com quem e contra quem, equipe, placar, motivo do fim | `game_matches` e `game_match_players` | 30 dias |
 
-A DESG-14 precisa decidir antes de começar:
+Decidido em 15/12/2026 pelo responsável do projeto, ainda não implementado:
 
-1. **Histórico de parceiros e adversários além de 30 dias.** Guardar isso é um dado pessoal novo e muda o texto de privacidade, que ainda aguarda aprovação.
-2. **Dupla como entidade** (as mesmas duas pessoas) ou só a pontuação individual em duplas.
-3. Quais partidas contam: só públicas, só entre contas, limite por adversário repetido.
-4. Gravar o resultado do ranking no encerramento, na mesma transação de `RecordMatchStats`.
+1. **Classifica-se cada pessoa**, separada por modalidade. Não há dupla fixa como entidade.
+2. **Contam só partidas públicas entre contas.** Mesas privadas e partidas com convidados ficam fora.
+3. **O histórico de parceiros e adversários continua em 30 dias.** O ranking guarda a pontuação, não com quem cada um jogou.
+
+Para a DESG-14:
+
+- `player_game_stats` não separa partidas públicas de privadas, então não serve de base para o ranking. A pontuação precisa de tabela própria, gravada no encerramento, na mesma transação de `RecordMatchStats`.
+- A pontuação é um dado novo: o texto de privacidade, que ainda aguarda aprovação, precisa citá-la.
+- Falta definir se haverá limite de partidas contra o mesmo adversário. Com 30 dias de histórico, ele só pode olhar esse período.

@@ -138,11 +138,13 @@ Em `docs/imagens/desg-13/`:
 
 ## 10. Preparação para a DESG-14 (Ranking e classificação)
 
-Os totais por pessoa e modalidade já são guardados. Antes de começar, decida:
+Decidido por você em 15/12/2026:
 
-1. Guardar o histórico de parceiros e adversários por mais de 30 dias? É um dado pessoal novo e muda a política de privacidade.
-2. Classificar a dupla fixa ou só cada pessoa no modo em duplas?
-3. Quais partidas contam: só públicas, só entre contas, com limite contra o mesmo adversário?
+1. Classificar cada pessoa, por modalidade, sem dupla fixa.
+2. Contar só partidas públicas entre contas.
+3. Manter em 30 dias o histórico de parceiros e adversários.
+
+Os totais atuais não separam partidas públicas de privadas, então o ranking terá tabela própria. A política de privacidade precisará citar a pontuação. Falta definir se haverá limite contra o mesmo adversário.
 
 Detalhes em `docs/plataforma-jogos.md`, seção 16.
 
