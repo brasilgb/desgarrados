@@ -75,9 +75,15 @@ Decisões do responsável:
 3. Tempo de guarda das partidas de convidados.
 4. Incluir Node e Redis no `compose.yaml`, que é um arquivo particular.
 
-## 7. Atenção: dependências PHP com alertas
+## 7. Dependências PHP com alertas: atualizadas depois da DESG-09
 
-O `composer audit` aponta **79 alertas em 16 pacotes**, alguns de gravidade alta (`laravel/framework`, `symfony/*`, `web-auth/webauthn-lib`). Eles já existiam e não foram tratados, por estarem fora do escopo. Recomendo uma etapa de atualização antes do próximo deploy.
+O `composer audit` apontava 79 alertas em 16 pacotes. A pedido do responsável, em 15/12/2026, esses pacotes e as dependências deles foram atualizados, sem troca de versão principal. Só o `composer.lock` mudou.
+
+- Principais: Laravel 13.36 → 13.46, Symfony 8.1 → 8.2, Guzzle 8.2 → 8.7, webauthn-lib 5.3.9 → 5.3.19.
+- `composer audit`: **nenhum alerta**.
+- Suíte PHP: 242 passaram, 2 ignorados. PHPStan e Pint sem erros.
+- Navegador: login, 26 telas do painel e 28 páginas públicas em quatro larguras, sem falha.
+- Pendente: `npm audit` aponta 2 pacotes JavaScript com gravidade alta (`vite` e `ws`), não alterados.
 
 ## Histórico preservado
 
