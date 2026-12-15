@@ -42,14 +42,22 @@ class GameServerController extends Controller
             return response()->json(['reason' => 'invalid'], 403);
         }
 
-        $ticket = GameConnectionTicket::query()->with('match.room')->findOrFail($hash);
+        $ticket = GameConnectionTicket::query()->with('match.room', 'player')->find($hash);
+        // Who asked for it may have left the table in this very moment.
+        if ($ticket === null) {
+            return response()->json(['reason' => 'invalid'], 403);
+        }
         $room = $ticket->match->room;
         // A ticket belongs to one match: after a rematch, the page asks for another.
         if ($room->closed_at !== null || $room->currentMatch->id !== $ticket->game_match_id) {
             return response()->json(['reason' => 'outdated'], 403);
         }
 
-        return response()->json(['seat' => $ticket->seat, 'room' => GameRoomPayload::make($room)]);
+        // The seat comes from the same reading as the rest, by person: places may change until the match starts.
+        $payload = GameRoomPayload::make($room);
+        $seat = array_column($payload['players'], 'seat', 'key')[$ticket->player->key()] ?? null;
+
+        return $seat === null ? response()->json(['reason' => 'invalid'], 403) : response()->json(['seat' => $seat, 'room' => $payload]);
     }
 
     public function room(GameRoom $room): JsonResponse

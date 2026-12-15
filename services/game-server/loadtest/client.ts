@@ -16,6 +16,7 @@ import { PROTOCOL_VERSION, type ClientMessage, type RoomSnapshot, type ServerMes
 import { gameModule } from '../src/games.ts';
 import { HttpPortal } from '../src/portal.ts';
 import { opensslRng } from '../src/rng.ts';
+import { SIGNATURE_HEADER, sign, TIMESTAMP_HEADER } from '../src/signature.ts';
 
 const PORTAL = process.env.PORTAL_INTERNAL_URL!;
 const SERVER = 'ws://game-server:8090/mesa';
@@ -112,6 +113,15 @@ class Player {
     }
 
     get online() { return this.lostAt === null && this.socket?.readyState === WebSocket.OPEN; }
+
+    /** The network of everybody falls: back after the same first pause as the page of the table. */
+    fall() {
+        if (!this.online) return;
+        this.lostAt = performance.now();
+        const { socket } = this;
+        this.away(this.delay());
+        socket!.terminate();
+    }
 
     drop() {
         if (!this.online) return;
@@ -277,6 +287,15 @@ for (const limit = Date.now() + 60_000; players.some(player => player.room?.matc
 }
 await sleep(2000);
 
+/** What the server says about itself, as the administration sees it. */
+async function server() {
+    const timestamp = String(Math.floor(Date.now() / 1000));
+    const path = '/internal/stats';
+    const answer = await fetch(`http://game-server:8091${path}`, { headers: { [TIMESTAMP_HEADER]: timestamp, [SIGNATURE_HEADER]: sign(process.env.GAMES_INTERNAL_SECRET!, timestamp, 'GET', path, '') } });
+    const { agreed: _, present: __, ...numbers } = await answer.json() as Record<string, unknown>;
+    return numbers;
+}
+
 loop.enable();
 loop.reset();
 const cpu = process.cpuUsage();
@@ -294,6 +313,17 @@ const normal = {
     client_cpu_percent: Math.round((used.user + used.system) / 10 / (performance.now() - began)), client_loop_p99_ms: Math.round(loop.percentile(99) / 1e5) / 10,
 };
 writeFileSync('/out/measured', '');
+const stats = await server();
+
+// Everybody loses the connection in the same instant, as when the proxy of the site restarts.
+await sleep(3000);
+back = [];
+const fallen = players.filter(player => player.online).length;
+const fell = performance.now();
+for (const player of players) player.fall();
+while (players.some(player => !player.online) && performance.now() - fell < 60_000) await sleep(20);
+const together = { fallen, all_back_ms: Math.round(performance.now() - fell), still_away: players.filter(player => !player.online).length, back_ms: summary(back) };
+writeFileSync('/out/regrouped', '');
 
 // Everybody keeps playing while run.sh stops one service after the other.
 back = [];
@@ -320,5 +350,5 @@ for (const id of rooms) {
     } catch (error) { broken.push(`${id}: ${String(error)}`); }
 }
 writeFileSync('/out/accepted.txt', `${acceptedIds.join('\n')}\n`);
-writeFileSync('/out/client.json', JSON.stringify({ tables: rooms.length, seats: SEATS, normal, failures, whole_run: all, refusals, closes, replayed, broken }, null, 1));
+writeFileSync('/out/client.json', JSON.stringify({ tables: rooms.length, seats: SEATS, normal, server: stats, together, failures, whole_run: all, refusals, closes, replayed, broken }, null, 1));
 process.exit(0);

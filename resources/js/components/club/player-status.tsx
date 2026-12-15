@@ -12,5 +12,7 @@ export function PlayerStatusBadge({ status }: { status: PlayerStatus }) {
     return <span className={`inline-flex shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${STYLES[status]}`}>{LABELS[status]}</span>;
 }
 
-export const formatDate = (value: string | null) => value ? new Date(value).toLocaleDateString('pt-BR') : '—';
-export const formatDateTime = (value: string | null) => value ? new Date(value).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : 'Sem registro';
+/** Always the time of Brasília: the server, which draws the page first, runs in UTC. */
+const timeZone = 'America/Sao_Paulo';
+export const formatDate = (value: string | null) => value ? new Date(value).toLocaleDateString('pt-BR', { timeZone }) : '—';
+export const formatDateTime = (value: string | null) => value ? new Date(value).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone }) : 'Sem registro';

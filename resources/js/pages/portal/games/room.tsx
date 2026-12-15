@@ -29,6 +29,8 @@ type Props = {
     seat: number;
     /** The championship this table belongs to. */
     tournament: { title: string; url: string } | null;
+    /** Matches of this table are worth points. */
+    ranked: boolean;
     reportReasons: ReportReason[];
     flash?: { error?: string | null };
 };
@@ -130,9 +132,9 @@ function Series({ tournament, series, team }: { tournament: NonNullable<Props['t
     </div>;
 }
 
-function Ended({ title, text, hall = false, children }: { title: string; text: string; /** Came from the hall: that is where one goes back to. */ hall?: boolean; children?: ReactNode }) {
+function Ended({ title, text, hall = false, decided = false, children }: { title: string; text: string; /** Came from the hall: that is where one goes back to. */ hall?: boolean; /** A match with a winner. */ decided?: boolean; children?: ReactNode }) {
     // It may appear out of sight, above a table being played: bring it into view and start reading from it.
-    const { tournament } = usePage<Props>().props;
+    const { tournament, ranked } = usePage<Props>().props;
     const titleRef = useRef<HTMLHeadingElement>(null);
     useEffect(() => {
         titleRef.current?.focus({ preventScroll: true });
@@ -145,7 +147,8 @@ function Ended({ title, text, hall = false, children }: { title: string; text: s
             {children}
             {tournament ? <Button asChild variant="outline" className={secondaryButton}><Link href={tournament.url}>Voltar ao campeonato</Link></Button> : <>
                 <Button asChild variant="outline" className={secondaryButton}><Link href={hall ? '/jogos/salao' : '/jogos/mesas/nova'}>{hall ? 'Voltar ao salão' : 'Abrir outra mesa'}</Link></Button>
-                <Button asChild variant="outline" className={secondaryButton}><Link href="/jogos/truco-gaucho">Jogar contra o computador</Link></Button>
+                {decided && ranked ? <Button asChild variant="outline" className={secondaryButton}><Link href="/clube/partidas">Ver os meus pontos</Link></Button>
+                    : <Button asChild variant="outline" className={secondaryButton}><Link href="/jogos/truco-gaucho">Jogar contra o computador</Link></Button>}
             </>}
         </div>
     </div>;
@@ -294,7 +297,10 @@ function Match({ state, view, me, rival, others, online, page, reasons }: MatchP
 
     // The table of a match that starts (the first one or a rematch) goes to the top of the screen.
     useEffect(() => {
-        if (playing) tableRef.current?.scrollIntoView({ block: 'start' });
+        if (!playing) return;
+        tableRef.current?.scrollIntoView({ block: 'start' });
+        // The button that started it is gone: the keyboard and the screen reader go on from the table.
+        if (document.activeElement === document.body) tableRef.current?.focus({ preventScroll: true });
     }, [match.id, playing]);
 
     const timer = (seat: number) => playing && clock && !room.paused && clock.kind === 'turn' && clock.seats.includes(seat)
@@ -305,7 +311,7 @@ function Match({ state, view, me, rival, others, online, page, reasons }: MatchP
                 : trucoStatus(view, names);
 
     return <>
-        {!playing && <Ended key={match.id} hall={page.public} title={match.winner === null ? 'Partida encerrada' : won ? 'Vitória!' : 'Não foi dessa vez.'} text={`${ended}${!match.score ? '' : pairs ? ` Placar: nós ${match.score[team]} × ${match.score[1 - team]} eles.` : ` Placar: você ${match.score[me.seat]} × ${match.score[rival.seat]} ${rival.nickname}.`}`}>
+        {!playing && <Ended key={match.id} hall={page.public} decided={match.winner !== null} title={match.winner === null ? 'Partida encerrada' : won ? 'Vitória!' : 'Não foi dessa vez.'} text={`${ended}${!match.score ? '' : pairs ? ` Placar: nós ${match.score[team]} × ${match.score[1 - team]} eles.` : ` Placar: você ${match.score[me.seat]} × ${match.score[rival.seat]} ${rival.nickname}.`}`}>
             {series && !series.over && series.readyBy !== null && !series.suspended && <p className="flex basis-full flex-wrap items-center justify-center gap-2 text-sm text-[#5c5a50]">Tempo para a próxima partida do confronto: <span className="[&_span]:!bg-[#e8dfcf] [&_span]:!text-[#31453b]"><Countdown key={series.readyBy} deadline={series.readyBy} offset={state.offset} label="Tempo para a próxima partida" warnAt={30} announce={!me.wantsRematch} /></span></p>}
             {series ? !series.over && match.winner !== null && connected && <Button type="button" disabled={me.wantsRematch || series.suspended} onClick={() => online.rematch()} className={primaryButton}>{me.wantsRematch ? `Pronto. Aguardando ${listed(others.filter(player => !player.wantsRematch).map(player => player.nickname))}…` : 'Estou pronto para a próxima'}</Button>
                 : match.status !== 'cancelled' && connected && <Button type="button" disabled={me.wantsRematch || others.some(player => !player.online)} onClick={() => online.rematch()} className={primaryButton}>
@@ -315,7 +321,7 @@ function Match({ state, view, me, rival, others, online, page, reasons }: MatchP
         {!playing && !series && !me.wantsRematch && others.some(player => player.wantsRematch) && <Notice>{listed(others.filter(player => player.wantsRematch).map(player => player.nickname))} {others.filter(player => player.wantsRematch).length > 1 ? 'querem' : 'quer'} revanche.</Notice>}
         {!playing && <SupportNudge show />}
 
-        <div ref={tableRef} className="relative scroll-mt-[4.75rem] sm:scroll-mt-[5.25rem] min-[768px]:max-[849px]:scroll-mt-[8.5rem]! rounded-3xl border border-[#ded5c5] bg-[#fbf8f1] p-1.5 min-[360px]:p-2.5 tiny:p-1.5 sm:p-7 short:sm:p-3 landscape-short:scroll-mt-1">
+        <div ref={tableRef} role="region" aria-label="Mesa de jogo" tabIndex={-1} className="relative outline-none scroll-mt-[4.75rem] sm:scroll-mt-[5.25rem] min-[768px]:max-[849px]:scroll-mt-[8.5rem]! rounded-3xl border border-[#ded5c5] bg-[#fbf8f1] p-1.5 min-[360px]:p-2.5 tiny:p-1.5 sm:p-7 short:sm:p-3 landscape-short:scroll-mt-1">
             <TrucoBoard view={view} rival={names} onSend={action => online.send(action)} pending={state.pending as TrucoAction | null} locked={!playing || !connected || room.paused} status={status} speech={speech}
                 myNote={playing ? timer(me.seat) : undefined}
                 seats={pairs ? Object.fromEntries(others.map(player => [player.seat, { offline: playing && !player.online, note: playing && !player.online && player.returnBy !== null && !room.paused ? <Countdown key={player.returnBy} deadline={player.returnBy} offset={state.offset} label={`Prazo para ${player.nickname} voltar`} /> : timer(player.seat) }])) : undefined}
@@ -385,14 +391,16 @@ function useSpeech(state: OnlineState<PlayerView>, me: number): Speech | null {
 /** Ready-made phrases only, with a pause between them. */
 function Phrases({ disabled, onSend }: { disabled: boolean; onSend: (id: ExpressionId) => void }) {
     const [resting, setResting] = useState(false);
+    const [open, setOpen] = useState(false);
     useEffect(() => {
         if (!resting) return;
         const id = setTimeout(() => setResting(false), EXPRESSION_INTERVAL_MS);
         return () => clearTimeout(id);
     }, [resting]);
 
-    return <DropdownMenu modal={false}>
-        <DropdownMenuTrigger asChild><button type="button" disabled={disabled || resting} aria-label="Dizer algo" title="Dizer algo" className={iconButton}><MessageSquare aria-hidden="true" className="h-5 w-5" /></button></DropdownMenuTrigger>
+    // While resting it stays focusable: the focus comes back to it when the menu closes.
+    return <DropdownMenu modal={false} open={open} onOpenChange={next => setOpen(next && !resting)}>
+        <DropdownMenuTrigger asChild><button type="button" disabled={disabled} aria-disabled={resting || undefined} aria-label="Dizer algo" title="Dizer algo" className={`${iconButton} aria-disabled:opacity-50`}><MessageSquare aria-hidden="true" className="h-5 w-5" /></button></DropdownMenuTrigger>
         <DropdownMenuContent align="end" collisionPadding={8} className="grid max-h-[min(26rem,var(--radix-dropdown-menu-content-available-height))] w-[min(22rem,calc(100vw-1rem))] grid-cols-2 gap-1 overflow-y-auto border-[#ded5c5] bg-white p-2 text-[#3c3a31]">
             {Object.entries(EXPRESSIONS).map(([id, text]) => <DropdownMenuItem key={id} className="min-h-11 rounded-lg bg-[#f3ede1] px-3 text-sm font-semibold leading-5 focus:bg-[#31453b] focus:text-white" onSelect={() => { onSend(id as ExpressionId); setResting(true); }}>{text}</DropdownMenuItem>)}
         </DropdownMenuContent>

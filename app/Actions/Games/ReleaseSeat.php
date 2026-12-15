@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Actions\Games;
 
 use App\Enums\GameMatchStatus;
-use App\Models\GameConnectionTicket;
 use App\Models\GameMatchPlayer;
 use App\Models\GameRoom;
 use App\Services\GameServer;
@@ -36,9 +35,8 @@ final class ReleaseSeat
             if ($room === null || $match === null || $visitor === null || $match->status !== GameMatchStatus::Waiting || ! self::keepsTheTable($room)) {
                 return false;
             }
+            // The connection tickets of this person go along (cascade).
             $visitor->delete();
-            // A ticket names the seat, not the person: none may survive for whoever sits there next.
-            GameConnectionTicket::query()->where('game_match_id', $match->id)->where('seat', $visitor->seat)->delete();
             if ($room->invite_used_at !== null) {
                 $room->update(['invite_used_at' => null]);
             }

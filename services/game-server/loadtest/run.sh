@@ -2,7 +2,9 @@
 # Teste de carga das mesas online, em ambiente próprio e descartável.
 #   services/game-server/loadtest/run.sh [segundos] [mesas...]        padrão: 120 s com 10, 50, 100 e 200 mesas
 # Com FORMAT=duplas, quatro pessoas por mesa; sem ele, duas.
-# Com KILL=1, depois de cada medição reinicia o Node e o Redis e para o PHP por 8 s.
+# Depois de cada medição, todos perdem a conexão no mesmo instante, e campeonatos com o mesmo número de
+# confrontos abrem mesas, aplicam W.O. e recebem resultados enquanto as outras mesas seguem jogando.
+# Com KILL=1, em seguida de cada medição reinicia o Node e o Redis e para o PHP por 8 s.
 # Exige Linux com cgroup v2. Os resultados valem para a máquina em que rodam, não para a produção.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -23,7 +25,7 @@ docker compose up -d --build --wait mysql fpm nginx redis game-server >/dev/null
 for n in "${tables[@]}"; do
     # Um diretório novo por medição, guardado em /tmp para conferência.
     out=$(mktemp -d /tmp/desgarrados-bench.XXXXXX); chmod 777 "$out"; export BENCH_OUT=$out
-    sql 'delete from game_rooms'; docker compose restart redis game-server >/dev/null 2>&1; sleep 3
+    sql 'set foreign_key_checks=0; truncate tournament_pairings; delete from tournaments; set foreign_key_checks=1; delete from game_rooms'; docker compose restart redis game-server >/dev/null 2>&1; sleep 3
     docker compose exec -T fpm php /app/services/game-server/loadtest/seed.php "$n" "$BENCH_FORMAT" > "$out/rooms.json"
     client=$(docker compose run -d client node loadtest/client.ts "$seconds" 2>/dev/null)
     client=$(docker inspect -f '{{.Id}}' "$client")
@@ -35,6 +37,8 @@ for n in "${tables[@]}"; do
     echo "== $n mesas, $BENCH_FORMAT ($out)"
     for s in "${services[@]}"; do echo "$s cpu=$(( ($(cpu "$s") - ${before[$s]}) * 100000 / (t1 - t0) ))% memoria=$(memory "$s")MB"; done
     echo "consultas=$((q1 - q0)) por_segundo=$(( (q1 - q0) * 1000000000 / (t1 - t0) ))"
+    wait_for regrouped
+    echo "campeonatos: $(docker compose exec -T fpm php /app/services/game-server/loadtest/championship.php "$n" 2>&1)"
     if [ "${KILL:-0}" = 1 ]; then
         docker compose restart game-server >/dev/null 2>&1; sleep 25
         docker compose logs --no-log-prefix --tail 400 game-server | grep -oE '"time":"[^"]+"|"event":"(stopping|matches_recovered|listening)"' | grep -B1 event | sed 's/"[a-z]*":"\(.*\)"/\1/' | grep -v '^--' | paste -d' ' - - | tail -3

@@ -104,7 +104,7 @@ export default function AdminLayout({ children }: PropsWithChildren) {
 
     return <TooltipProvider delayDuration={0}><SidebarProvider defaultOpen={page.props.sidebarOpen ?? true} className="admin-theme">
         <Head><meta head-key="robots" name="robots" content="noindex, nofollow" /></Head>
-        <Sidebar collapsible="icon" variant="inset" className="admin-sidebar">
+        <Sidebar role="navigation" aria-label="Administração" collapsible="icon" variant="inset" className="admin-sidebar">
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>
@@ -143,7 +143,7 @@ export default function AdminLayout({ children }: PropsWithChildren) {
                 </Link>
                 {auth.user && <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="h-10 shrink-0 gap-2 px-2" aria-label={`Abrir menu da conta de ${auth.user.name}`}>
+                        <Button variant="ghost" className="h-10 shrink-0 gap-2 px-2">
                             <Avatar className="size-8">
                                 <AvatarFallback className="bg-primary text-xs font-semibold text-primary-foreground">{initials(auth.user.name)}</AvatarFallback>
                             </Avatar>
@@ -151,6 +151,7 @@ export default function AdminLayout({ children }: PropsWithChildren) {
                                 <span className="truncate text-sm font-semibold">{auth.user.name}</span>
                                 <span className="text-xs text-muted-foreground">{roleLabel}</span>
                             </span>
+                            <span className="sr-only sm:hidden">{auth.user.name}</span><span className="sr-only">, menu da conta</span>
                             <ChevronDown className="size-4 text-muted-foreground" aria-hidden="true" />
                         </Button>
                     </DropdownMenuTrigger>
@@ -189,7 +190,7 @@ export default function AdminLayout({ children }: PropsWithChildren) {
                     </DropdownMenuContent>
                 </DropdownMenu>}
             </header>
-            <main className="admin-content min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
+            <div className="admin-content min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</div>
         </SidebarInset>
         <Toaster />
     </SidebarProvider></TooltipProvider>;

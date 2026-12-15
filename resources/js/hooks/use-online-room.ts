@@ -13,9 +13,11 @@ export function useOnlineRoom<View extends PlayerView, Action extends GameAction
         const check = () => { if (document.visibilityState === 'visible' && !['replaced', 'refused'].includes(online.getState().connection)) online.connect(); };
         document.addEventListener('visibilitychange', check);
         window.addEventListener('online', check);
+        window.addEventListener('offline', online.networkLost);
         return () => {
             document.removeEventListener('visibilitychange', check);
             window.removeEventListener('online', check);
+            window.removeEventListener('offline', online.networkLost);
             online.dispose();
         };
     }, [online]);

@@ -89,8 +89,8 @@ export default function Lobby() {
                 <div className={filter}><p className={filterLabel}>Flor</p><ChoiceGroup<Flor> label="Flor" value={flor} onChange={setFlor} options={[{ value: 'any', label: 'Tanto faz' }, { value: 'on', label: 'Com' }, { value: 'off', label: 'Sem' }]} /></div>
             </div>
             <Button type="button" onClick={quick} disabled={asking !== null || !hall} className={`mt-4 w-full ${primaryButton}`}>{asking?.room === null ? <LoaderCircle aria-hidden="true" className="animate-spin" /> : <Search aria-hidden="true" />}{asking?.room === null ? 'Procurando mesa…' : 'Encontrar uma mesa'}</Button>
-            <OtherWays />
-        </section> : <div><SignIn access={access} /><OtherWays /></div>}
+            <OtherWays format={format} />
+        </section> : <div><SignIn access={access} /><OtherWays format={format} /></div>}
 
         <section aria-labelledby="tables-title">
             <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -106,7 +106,7 @@ export default function Lobby() {
             {hall && (connection !== 'online' || hall.stale) && <p role="status" className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#7e402b]"><LoaderCircle aria-hidden="true" className="h-4 w-4 motion-safe:animate-spin" />Reconectando ao salão. A lista pode estar desatualizada.</p>}
             {unreachable ? <Empty alert title="Não foi possível chegar ao salão" text="O servidor de jogos não respondeu. Continuamos tentando, e a lista aparece aqui assim que ele voltar."><Button type="button" onClick={feed.connect} className={primaryButton}>Tentar agora</Button><ComputerLink /></Empty>
                 : !hall ? <TablesSkeleton />
-                    : open.length === 0 ? <Empty title="Ninguém esperando agora" text="Crie uma mesa, e quem chegar ao salão já vê que você está esperando. Ou treine contra o computador enquanto isso."><Button asChild className={primaryButton}><Link href={format === 'duplas' ? `${CREATE}&modo=duplas` : CREATE}>Criar mesa pública</Link></Button></Empty>
+                    : open.length === 0 ? <Empty title="Ninguém esperando agora" text={myTable ? 'Assim que alguém abrir outra mesa, ela aparece aqui.' : 'Crie uma mesa pública, e quem chegar ao salão já vê que você está esperando. Ou treine contra o computador enquanto isso.'} />
                         : <OpenTables tables={open} now={now + offset} onSit={allowed ? choose : null} asking={asking?.room ?? null} disabled={asking !== null || connection !== 'online' || myTable !== null} reasons={reportReasons} />}
         </section>
 
@@ -134,9 +134,9 @@ const filter = 'max-sm:min-[350px]:flex max-sm:min-[350px]:items-center max-sm:m
 const filterLabel = 'mb-1.5 text-sm font-semibold text-[#5c5a50] max-sm:min-[350px]:mb-0 max-sm:min-[350px]:w-12';
 
 /** The three ways that do not depend on finding someone now. Side by side even on a phone, so the tables stay near. */
-function OtherWays() {
+function OtherWays({ format }: { format: Format }) {
     const ways = [
-        { href: CREATE, icon: Armchair, title: 'Criar mesa pública', text: 'Quem chegar ao salão pode sentar' },
+        { href: format === 'duplas' ? `${CREATE}&modo=duplas` : CREATE, icon: Armchair, title: 'Criar mesa pública', text: 'Quem chegar ao salão pode sentar' },
         { href: CREATE_PRIVATE, icon: MailPlus, title: 'Criar mesa privada', text: 'Só para quem receber o convite' },
         { href: COMPUTER, icon: Bot, title: 'Contra o computador', text: 'Na hora e sem cadastro' },
     ];
@@ -153,12 +153,12 @@ function ComputerLink({ primary = false }: { primary?: boolean }) {
     return <Button asChild variant={primary ? undefined : 'outline'} className={primary ? primaryButton : secondaryButton}><Link href={COMPUTER}><Bot aria-hidden="true" />Jogar contra o computador</Link></Button>;
 }
 
-function Empty({ title, text, alert = false, children }: { title: string; text: string; alert?: boolean; children: ReactNode }) {
+function Empty({ title, text, alert = false, children }: { title: string; text: string; alert?: boolean; children?: ReactNode }) {
     return <div role={alert ? 'alert' : undefined} className="rounded-2xl border-2 border-dashed border-[#cfc4b2] bg-[#fbf8f1] px-5 py-8 text-center">
         {!alert && <Mate />}
         <h3 className="font-serif text-xl font-bold text-[#31453b]">{title}</h3>
         <p className="mx-auto mt-2 max-w-md leading-7 text-[#5c5a50]">{text}</p>
-        <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">{children}</div>
+        {children && <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">{children}</div>}
     </div>;
 }
 

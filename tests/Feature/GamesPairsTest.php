@@ -8,7 +8,6 @@ use App\Actions\Games\IssueConnectionTicket;
 use App\Enums\GameEndReason;
 use App\Enums\GameMatchStatus;
 use App\Enums\UserRole;
-use App\Models\GameConnectionTicket;
 use App\Models\GameMatch;
 use App\Models\GameMatchPlayer;
 use App\Models\GameRoom;
@@ -161,12 +160,10 @@ class GamesPairsTest extends TestCase
         $this->actingAs($first)->post("/jogos/salao/mesas/{$room->uuid}");
         $this->actingAs($second)->post("/jogos/salao/mesas/{$room->uuid}");
         $seat = $this->match($room)->players()->where('seat', 2)->firstOrFail();
-        app(IssueConnectionTicket::class)->handle($seat);
-
         $move = fn (User $user, mixed $to): TestResponse => $this->actingAs($user)->post("/jogos/mesas/{$room->uuid}/lugar", ['seat' => $to]);
         $move($first, 3)->assertSessionMissing('error');
         $this->assertSame([0 => 'dono', 1 => 'segundo', 3 => 'primeiro'], $this->seats($room));
-        $this->assertSame([1, 0], [$seat->refresh()->team, GameConnectionTicket::query()->count()]);
+        $this->assertSame(1, $seat->refresh()->team);
         $move($first, 1)->assertSessionHas('error');
         $move($host, 2)->assertSessionHas('error');
         $move($second, 0)->assertSessionHasErrors('seat');
@@ -332,5 +329,28 @@ class GamesPairsTest extends TestCase
         $this->assertSame([1, 0], DB::table('game_matches')->orderBy('id')->pluck('winner_seat')->all());
         Artisan::call('migrate', ['--path' => $path]);
         $this->assertEquals($before, [DB::table('game_matches')->get(), DB::table('game_match_players')->get(), DB::table('player_game_stats')->get()]);
+    }
+
+    /** DESG-16: a ticket asked for in the same instant as a change of place must not open the seat for whoever sits there next. */
+    public function test_a_ticket_belongs_to_the_person_and_never_opens_the_seat_of_someone_else(): void
+    {
+        [$room, $people] = $this->fullTable();
+        $redeem = fn (string $ticket): TestResponse => $this->internal('POST', '/internal/jogos/tickets', ['ticket' => $ticket]);
+        // The page read who was at seat 1 just before the person left it, and wrote the ticket just after.
+        $read = $this->match($room)->players()->where('seat', 1)->firstOrFail();
+        $this->actingAs($people[3])->post("/jogos/mesas/{$room->uuid}/cancelar");
+        $this->actingAs($people[1])->post("/jogos/mesas/{$room->uuid}/lugar", ['seat' => 3])->assertSessionMissing('error');
+        $ticket = app(IssueConnectionTicket::class)->handle($read);
+        $this->actingAs($people[3])->post("/jogos/salao/mesas/{$room->uuid}");
+        $this->assertSame([0 => 'dono', 1 => 'rival.dois', 2 => 'parceiro', 3 => 'rival.um'], $this->seats($room));
+        // It still works, but only for the person who asked, wherever that person sits now.
+        $redeem($ticket)->assertOk()->assertJsonPath('seat', 3);
+
+        // Who left the table has no ticket left, not even one that was on its way.
+        $unused = app(IssueConnectionTicket::class)->handle($read->refresh());
+        $this->actingAs($people[1])->post("/jogos/mesas/{$room->uuid}/cancelar");
+        $this->actingAs($people[1])->postJson("/jogos/mesas/{$room->uuid}/conexao")->assertNotFound();
+        $this->actingAs($this->player('novato'))->post("/jogos/salao/mesas/{$room->uuid}");
+        $redeem($unused)->assertForbidden();
     }
 }

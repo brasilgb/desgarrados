@@ -1,6 +1,6 @@
 import { BookOpen, History, Lightbulb } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { cardName } from '#games-core/games/truco-gaucho/cards.ts';
+import { cardName, parseCard } from '#games-core/games/truco-gaucho/cards.ts';
 import { HAND_VALUES, other, teamOf } from '#games-core/games/truco-gaucho/engine.ts';
 import type { CardId, PlayerView, Seat, TrickResult, TrucoAction } from '#games-core/games/truco-gaucho/types.ts';
 import { useTablePrefs } from '@/hooks/use-table-prefs';
@@ -41,6 +41,13 @@ export function trucoStatus(view: PlayerView, rival: Rival): TrucoStatus {
     const latest = last[0];
     const prefix = latest && (latest.type === 'envido' || latest.type === 'flor' || latest.type === 'answered') ? `${describeEvent(latest, me, rival)} ` : '';
     return { tone: 'info', text: `${prefix}Sua vez: jogue ou faça um pedido.` };
+}
+
+/** Name of the button of a card. It begins with what is printed on it, so it can be asked for by voice: "12, rei de ouros". */
+function cardLabel(id: CardId): string {
+    const name = cardName(id);
+    const { rank } = parseCard(id);
+    return name.startsWith(String(rank)) ? name : `${rank}, ${name.charAt(0).toLowerCase()}${name.slice(1)}`;
 }
 
 const resultLabel = (result: TrickResult | undefined, me: Seat, rival: Rival) => (result === undefined ? '' : result === 'parda' ? 'Parda' : result === me ? 'Sua' : rival.mark);
@@ -144,7 +151,7 @@ type BoardProps = {
 export default function TrucoBoard({ view, rival, onSend, pending = null, locked = false, status = trucoStatus(view, rival), seats, turns, myNote, rivalNote, nextHandNote, tools, speech = null, children }: BoardProps) {
     const prefs = useTablePrefs();
     const rootRef = useRef<HTMLDivElement>(null);
-    /** Keyboard players keep their place: set when a move is sent from inside the game. */
+    /** Keyboard players keep their place: true while the focus is in the game, even if the button that had it goes away. */
     const keepFocus = useRef(false);
 
     // The button that had focus may vanish (a played card, an answered bet): move focus to the next useful control.
@@ -186,7 +193,6 @@ export default function TrucoBoard({ view, rival, onSend, pending = null, locked
 
     function send(action: TrucoAction) {
         if (action.type === 'irAoBaralho' && !folding) return setFolding(true);
-        keepFocus.current = Boolean(rootRef.current?.contains(document.activeElement));
         onSend(action);
     }
 
@@ -207,7 +213,7 @@ export default function TrucoBoard({ view, rival, onSend, pending = null, locked
     const rivalCards = { role: 'img', 'aria-label': view.opponentReveal ? `Cartas que sobraram (${rival.label}): ${view.opponentReveal.map(cardName).join(', ') || 'nenhuma'}` : `Cartas na mão ${rival.of}: ${view.opponentCardCount}` } as const;
     const dealt = (index: number) => ({ className: 'card-deal', style: { animationDelay: `${index * 90}ms` } });
 
-    return <div ref={rootRef} className="space-y-2 sm:space-y-3 tiny:space-y-1">
+    return <div ref={rootRef} onFocus={() => { keepFocus.current = true; }} onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) keepFocus.current = false; }} className="space-y-2 sm:space-y-3 tiny:space-y-1">
         {/* Score: always on top of the table, with the target and whose turn it is. */}
         <dl className="flex items-stretch gap-2" aria-label="Placar">
             <ScoreTile name={pairs ? 'Nós' : 'Você'} value={view.score[teamOf(me)]} target={view.config.target} color="bg-[#31453b]" mark={pairs ? <TeamMark ours /> : null} active={mine} mao={view.mao === me} note={myNote} />
@@ -271,7 +277,7 @@ export default function TrucoBoard({ view, rival, onSend, pending = null, locked
                 <div className="mt-2 flex justify-center gap-2 sm:gap-3 short:mt-0">
                     {view.myCards.map((card, index) => {
                         const playable = canPlay(card);
-                        return <span key={`${view.handNumber}-${card}`} {...dealt(index)}><button type="button" disabled={!playable || busy} aria-busy={sending === card || undefined} onClick={() => send({ type: 'play', card })} aria-label={`Jogar ${cardName(card)}`}
+                        return <span key={`${view.handNumber}-${card}`} {...dealt(index)}><button type="button" disabled={!playable || busy} aria-busy={sending === card || undefined} onClick={() => send({ type: 'play', card })} aria-label={`Jogar ${cardLabel(card)}`}
                             className={`block touch-manipulation rounded-lg focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#ecd2b4] ${sending === card ? '-translate-y-2 opacity-70' : playable ? 'cursor-pointer motion-safe:transition-transform motion-safe:hover:-translate-y-1 motion-safe:active:-translate-y-2' : 'cursor-default'}`}>
                             <CardFace id={card} size="lg" />
                         </button></span>;

@@ -271,3 +271,51 @@ Operação, regras e receita do sorteio: `docs/campeonatos.md`. Para os próximo
 - **O formulário do painel é do Truco** (tentos e flor). Outro jogo precisa dos campos dele e do texto da configuração em `GameCatalog::configText()`.
 - **Só eliminatória simples.** Pontos corridos e grupos exigiriam outra forma de montar rodadas e uma tabela de classificação.
 - **Jogo com empate** exigiria critério de desempate; hoje, partida sem vencedor é jogada de novo.
+
+## 19. Preparação para a Canastra (avaliação da DESG-16)
+
+Só avaliação: **nada da Canastra foi implementado e nada foi refatorado por causa dela**. Cada linha foi conferida no código de hoje.
+
+### O que já serve
+
+| Parte | Situação | Por quê |
+|---|---|---|
+| Autenticação e contas | Serve como está | Conta, apelido e bloqueio não sabem qual é o jogo. O tíquete de conexão vale por pessoa e partida |
+| Mesas, convites e lugares | Serve como está | `game_rooms` guarda jogo, formato, regulamento e configuração. Individual e duplas já têm lugares e equipes |
+| Presença e reconexão | Serve como está | Servidor e navegador só trocam estado completo e número de sequência |
+| Gravação, repetição e recuperação | Serve como está | O registro é uma lista de jogadas em JSON, e `GameTable` refaz qualquer módulo |
+| Classificação | Servidor serve; páginas não | `rating_ladders` é por jogo e formato. Os dois `RankingController` fixam `GameCatalog::TRUCO` |
+| Campeonatos | Chaves servem; formulário e regulamento não | Só precisam de dois lados e um vencedor. O painel pede tentos e flor, e `RulesText` fala em tentos |
+| Salão | Lista serve; procura não | A lista leva jogo e configuração. `JoinPublicTableRequest` e os filtros da página conhecem só tentos e flor |
+| Servidor de jogos | Serve, com os dois ajustes abaixo | O único ponto que cita o Truco é o registro do módulo, em `services/game-server/src/games.ts` |
+| Mesa desenhada, regras, robô | Nada se aproveita | São do Truco. Moldura, placar de conexão, frases e diálogos da página da mesa se aproveitam |
+
+### O que precisa mudar antes
+
+1. **Jogada com lista de cartas.** `services/game-server/src/messages.ts` só aceita texto, número ou sim/não em cada campo da jogada. Baixar um jogo na Canastra leva várias cartas. É preciso aceitar também uma lista curta de textos; o módulo continua conferindo o conteúdo. O limite de 2 KB por mensagem é suficiente.
+2. **Relógio por vez, não por jogada.** Hoje o tempo recomeça a cada jogada, e cada prazo esgotado conta como uma falta: a segunda seguida é derrota. No Truco, uma vez é uma jogada. Na Canastra, uma vez é comprar, baixar e descartar. Sem mudança, quem perdesse uma única vez poderia perder a partida, e quem jogasse devagar teria 60 s por carta baixada. O contrato precisa dizer quando a vez terminou.
+3. **Tamanho do estado.** Cada jogada manda a visão inteira a todos. Mão e jogos baixados da Canastra são maiores que três cartas. Medir com `loadtest/` antes de pensar em enviar só diferenças.
+4. **Cartas repetidas.** São dois baralhos: cada carta precisa de identificador próprio, e a visão não pode deixar deduzir a do adversário por ele.
+
+### Arquitetura recomendada
+
+```
+packages/games-core/games/canastra/        motor, regulamento e robô próprios; não importa nada do Truco
+services/game-server/src/games.ts          + uma linha de registro
+app/Support/Games/GameCatalog.php          + nome, formatos, regulamento, configuração e texto
+resources/js/components/features/games/canastra/   mesa própria, dentro da página da mesa que já existe
+```
+
+- **Motores independentes.** Cada jogo implementa `GameModule` e só importa `core/`. `packages/games-core/tests/independence.test.mjs` já impede `core` de conhecer um jogo; ao criar o segundo, acrescentar que um jogo não importa o outro.
+- **Regras nunca saem do motor.** Laravel, salão, classificação e campeonatos recebem só vencedor, placar e motivo do fim.
+- **Sem "jogo de cartas genérico".** Vaza, aposta e flor são do Truco; compra, lixo e canastra são da Canastra. O que parecer comum só vira código comum quando os dois existirem.
+- **O que depende do jogo na tela entra por um ponto só:** um registro jogo → mesa, filtros e textos, criado junto com a Canastra, quando houver dois casos reais para desenhá-lo.
+
+### Ordem sugerida
+
+1. Fechar o regulamento com o responsável: individual ou duplas, pontos, mortos, canastra limpa e suja, batida. Sem ele, o motor seria adivinhação.
+2. Motor e robô, jogando contra o computador.
+3. Os dois ajustes do servidor (jogada com lista e relógio por vez), com os testes do Truco intactos.
+4. Mesa privada, depois salão com filtros do jogo.
+5. Seletor de jogo na classificação e campos do jogo nos campeonatos.
+6. Carga com a Canastra, porque as mensagens são maiores.

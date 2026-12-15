@@ -35,13 +35,16 @@ export function CardFace({ id, size = 'md' }: { id: CardId; size?: CardSize }) {
     const { rank, suit } = parseCard(id);
     const color = SUIT_COLORS[suit];
     const figure = FIGURES[rank];
+    // The number in the lower corner repeats the drawing of the first one: as text it would be read twice.
+    const corner = `truco-rank-${useId().replace(/[^\w-]/g, '')}`;
+    const center = rank >= 10 ? 17 : 12.2;
     return <svg viewBox="0 0 60 90" aria-hidden="true" className={`${SIZES[size]} block h-auto drop-shadow-sm`}>
         <rect x="1" y="1" width="58" height="88" rx="6" fill="#fffdf7" stroke="#cfc4b2" strokeWidth="1.5" />
         <rect x="5" y="5" width="50" height="80" rx="3.5" fill="none" stroke={color} strokeOpacity=".35" strokeWidth="1" />
-        <text x="7" y="20" fontSize="17" fontWeight="800" fill={color} fontFamily="Georgia, serif">{rank}</text>
-        <text x="53" y="83" fontSize="17" fontWeight="800" fill={color} fontFamily="Georgia, serif" textAnchor="end">{rank}</text>
+        <text id={corner} x={center} y="20" fontSize="17" fontWeight="800" fill={color} fontFamily="Georgia, serif" textAnchor="middle">{rank}</text>
+        <use href={`#${corner}`} x={60 - 2 * center} y="63" />
         <g transform={figure ? 'translate(30 40) scale(1.05)' : 'translate(30 46) scale(1.3)'}><SuitShape suit={suit} /></g>
-        {figure && <text x="30" y="66" fontSize="7.5" fontWeight="700" letterSpacing=".6" fill={color} textAnchor="middle" fontFamily="system-ui, sans-serif">{figure}</text>}
+        {figure && <text x="30" y="66" fontSize="7.5" fontWeight="700" letterSpacing=".6" fill={color} textAnchor="middle" fontFamily="system-ui, sans-serif">{` ${figure}`}</text>}
     </svg>;
 }
 

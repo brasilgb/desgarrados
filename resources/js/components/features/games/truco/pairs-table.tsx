@@ -27,9 +27,9 @@ function Plate({ view, seat, place, rival, active, info }: { view: PlayerView; s
     const folded = view.folded[seat];
     const cards = view.cardCounts[seat];
     const label = [`${name}, ${ours ? 'seu parceiro' : 'da outra dupla'}`, view.mao === seat && 'é o mão', folded ? 'foi ao baralho' : `${cards} ${cards === 1 ? 'carta' : 'cartas'} na mão`, active && 'está na vez', info?.offline && 'sem conexão'].filter(Boolean).join(', ');
-    return <div role="group" aria-label={label} className={`flex min-w-0 items-center gap-1.5 rounded-xl border-2 p-1.5 text-center tiny:p-1 ${ours ? 'mx-auto w-full max-w-[17rem] justify-center' : 'flex-col justify-center gap-1'} ${active ? 'border-[#d4a476] bg-white/15' : 'border-transparent bg-white/5'} ${folded ? 'opacity-60' : ''}`}>
+    return <div role="group" aria-label={label} className={`flex min-w-0 items-center gap-1.5 rounded-xl border-2 p-1.5 text-center tiny:p-1 ${ours ? 'mx-auto w-full max-w-[17rem] justify-center' : 'flex-col justify-center gap-1'} ${active ? 'border-[#d4a476] bg-black/20' : folded ? 'border-transparent bg-black/10' : 'border-transparent bg-white/5'}`}>
         <div className={`min-w-0 ${ours ? 'flex-1 text-left' : 'w-full'}`}>
-            <p title={name} className={`flex min-w-0 items-center gap-1 text-xs font-semibold leading-4 text-white sm:text-sm ${ours ? '' : 'justify-center'}`}><TeamMark ours={ours} /><span className="truncate">{name}</span></p>
+            <p title={name} className={`flex min-w-0 items-center gap-1 text-xs font-semibold leading-4 sm:text-sm ${folded ? 'text-[#d4dccf]' : 'text-white'} ${ours ? '' : 'justify-center'}`}><TeamMark ours={ours} className={folded ? 'opacity-60' : ''} /><span className="truncate">{name}</span></p>
             <p aria-hidden="true" className={`flex min-h-4 flex-wrap items-center gap-x-1 text-[.6875rem] leading-4 text-[#d4dccf] ${ours ? '' : 'justify-center'}`}>{ours && <span>parceiro</span>}{view.mao === seat && <span className="rounded-full bg-white/20 px-1.5 font-semibold text-white">mão</span>}{info?.offline && <span className="inline-flex items-center gap-0.5 font-semibold text-[#f6c8b2]"><WifiOff className="h-3 w-3" />caiu</span>}</p>
             {info?.note && <div className={`mt-0.5 flex ${ours ? '' : 'justify-center'}`}>{info.note}</div>}
         </div>

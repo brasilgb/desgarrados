@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Actions\Games;
 
 use App\Enums\GameMatchStatus;
-use App\Models\GameConnectionTicket;
 use App\Models\GameMatchPlayer;
 use App\Models\GameRoom;
 use App\Services\GameServer;
@@ -29,8 +28,6 @@ final class ChangeSeat
             if ($current === null || $current->seat === 0 || $match->status !== GameMatchStatus::Waiting || ! in_array($seat, $room->freeSeats($match), true)) {
                 return false;
             }
-            // A ticket names the seat, not the person.
-            GameConnectionTicket::query()->where('game_match_id', $match->id)->whereIn('seat', [$current->seat, $seat])->delete();
             $current->update(['seat' => $seat]);
             [$uuid, $public] = [$room->uuid, $room->isPublic()];
             DB::afterCommit(fn () => $this->server->refresh([$uuid], lobby: $public));

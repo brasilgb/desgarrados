@@ -34,6 +34,9 @@ class TournamentController extends Controller
         abort_if($tournament->published_at === null, 404);
         $user = $request->user();
         $player = $user?->playerProfile;
+        if ($user === null) {
+            redirect()->setIntendedUrl(route('tournaments.show', $tournament));
+        }
 
         return Inertia::render('portal/tournaments/show', [
             'tournament' => TournamentViews::page($tournament),

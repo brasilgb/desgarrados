@@ -665,4 +665,13 @@ class TournamentsTest extends TestCase
         $this->assertSame(['Copa do Galpão', 'Nova descrição', 4], [$tournament->refresh()->name, $tournament->description, $tournament->capacity]);
         $this->assertSame('truco-gaucho', GameCatalog::TRUCO);
     }
+
+    public function test_signing_in_from_a_championship_comes_back_to_it(): void
+    {
+        $tournament = $this->published();
+        $player = $this->player('voltou');
+        auth()->logout();
+        $this->get("/jogos/campeonatos/{$tournament->slug}")->assertOk();
+        $this->post('/login', ['email' => $player->email, 'password' => 'password'])->assertRedirect("/jogos/campeonatos/{$tournament->slug}");
+    }
 }

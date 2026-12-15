@@ -1,3 +1,123 @@
+# DESG-16 — Homologação final da plataforma de Truco Gaúcho
+
+Data: 15/12/2026. Origem: novo `correio.md` (DESG-16), diferente do anterior (DESG-15). Trabalho só local: sem push, deploy, VPS ou mudança na infraestrutura compartilhada.
+
+**Situação:** homologada no ambiente local. A homologação encontrou **uma falha de segurança real**, já corrigida (seção 3). Salão, classificação e mesas online continuam ligados localmente. Nenhum campeonato foi publicado, e os dados de teste foram apagados.
+
+**Antes de publicar:** esta etapa tem uma migração nova (`2026_12_15_800000`). Ela apaga os tíquetes de conexão em aberto, que duram 60 s. Laravel e migração precisam subir juntos.
+
+## 1. Acessibilidade
+
+| Pedido | Resultado |
+|---|---|
+| Nomes dos botões de carta | Corrigidos: "Jogar 7 de espadas", "Jogar 12, rei de ouros" |
+| Nome do menu da conta | Corrigido |
+| Contraste da mesa de duplas | Corrigido. Estava entre 3,09 e 4,48; o mínimo do WCAG AA é 4,5 |
+| Teclado e foco | Partida inteira jogada só pelo teclado. Dois defeitos corrigidos: o foco sumia depois de enviar uma frase e ao começar a partida |
+| Identidade visual | Preservada: cores, cartas e mesa são as mesmas |
+
+Também corrigi, no painel, um contraste de 4,25 e as regiões da página para leitor de tela. A verificação automática (axe) não aponta nenhum problema nas 25 telas revisadas e nas mesas individual e de duplas.
+
+## 2. Campeonatos
+
+| Prova no navegador | Resultado |
+|---|---|
+| Melhor de três, individual, 4 pessoas | Semifinal 2×1 e final 2×1, com terceira partida nas duas |
+| Duplas, 4 duplas | Final jogada até o fim, 0×12, 12×6 e 5×12. Campeã decidida na mesa, sem W.O. |
+| Reconexão | Queda de rede no meio da final; voltou e terminou |
+| Abandono | Contou a partida e fechou o confronto em 2×0 |
+| Presença, remarcação e avanço | Funcionaram, com mesa e rodada seguintes automáticas |
+| Elo | Idêntico antes e depois do campeonato de duplas |
+
+## 3. Segurança
+
+**Falha corrigida.** O tíquete de conexão guardava o lugar, não a pessoa. Se alguém trocasse de lugar no instante exato em que o tíquete era emitido, ele podia abrir o lugar de outra pessoa **e mostrar as cartas dela**. Reproduzi com um teste; agora o tíquete é da pessoa. Só podia acontecer entre pessoas da mesma mesa, e numa janela muito curta.
+
+Fora isso, **44 verificações contra o servidor em execução passaram**, sem nenhum furo:
+
+- **Acesso:** outra origem, sem origem, tíquete inventado, repetido ou de outra mesa, e passe falso do salão.
+- **Jogadas:** carta do adversário, fora da vez, atrasada, a mesma seis vezes (valeu uma) e várias no mesmo instante (valeu uma).
+- **Resultado:** enviado pelo navegador (derruba a conexão) ou à rota interna sem assinatura (404).
+- **Isolamento:** comandos com a partida de outra mesa não mudam nada; mesa privada não abre pelo salão; mesa de campeonato só abre para quem está no confronto.
+- **Limites:** frases, mensagens, tíquetes, convites e conexões.
+
+Comparei mais de 3.700 mensagens recebidas pelos navegadores com as cartas dos outros jogadores: nenhuma carta oculta nem campo interno.
+
+## 4. Carga
+
+Máquina local de 4 núcleos, dividida com outros serviços. 120 s por medição, com robôs jogando bem mais rápido que gente. CPU em porcentagem de um núcleo.
+
+| Mesas | Conexões | CPU Node / PHP / MySQL | Memória Node / PHP / MySQL | Consultas/s | 95% das jogadas em até |
+|---|---|---|---|---|---|
+| 10 individuais | 30 | 5 / 12 / 6% | 94 / 59 / 228 MB | 87 | 25 ms |
+| 25 individuais | 75 | 8 / 24 / 8% | 98 / 62 / 235 MB | 212 | 22 ms |
+| 50 individuais | 150 | 13 / 45 / 12% | 108 / 63 / 248 MB | 426 | 23 ms |
+| 100 individuais | 300 | 20 / 84 / 19% | 116 / 66 / 286 MB | 808 | 31 ms |
+| 10 em duplas | 50 | 5 / 11 / 6% | 98 / 63 / 230 MB | 77 | 25 ms |
+| 25 em duplas | 125 | 8 / 23 / 8% | 102 / 61 / 238 MB | 186 | 25 ms |
+| 50 em duplas | 250 | 12 / 40 / 11% | 102 / 62 / 246 MB | 371 | 22 ms |
+| 100 em duplas | 500 | 19 / 73 / 17% | 118 / 63 / 264 MB | 720 | 27 ms |
+
+| Situação, com 100 mesas jogando | Resultado |
+|---|---|
+| Todos caem no mesmo instante | Todos de volta em 0,67 s (200 e 400 jogadores) |
+| Servidor de jogos reiniciado | De volta com as partidas em até 2,7 s |
+| Redis reiniciado e PHP parado por 8 s | Ninguém ficou de fora; a volta mais demorada levou 7,8 s |
+| Agendador abre 33 mesas de campeonato | 1,3 s |
+| Agendador aplica 33 W.O. | 0,8 s |
+| Resultado gravado, com avanço da chave | 95% em até 76 ms |
+| Jogadas perdidas ou em dobro | Nenhuma, em todas as medições |
+
+**Isto não garante a capacidade da VPS.** O que se pode levar daqui é a proporção: quem chega primeiro ao limite é o PHP, não o servidor de jogos.
+
+## 5. Jornada e visual
+
+Percorrida no celular e no computador, sem rolagem lateral de 320 a 1366 px. O que mudou:
+
+| Onde | Antes | Agora |
+|---|---|---|
+| Criar conta | Dizia que os campeonatos "estão por vir" | Diz que existem |
+| Página de jogos | Truco só "contra o computador" | Cita as mesas online |
+| Salão vazio | Dois botões iguais de criar mesa pública | Um |
+| Fim de partida que vale pontos | Sem caminho até a classificação | Botão "Ver os meus pontos" |
+| Campeonato, ao entrar na conta | Não voltava para o campeonato | Volta |
+| Campeonato encerrado | Quadro "Participar" sem utilidade | Some para quem não participou |
+| Datas das páginas do clube | Apareciam 3 h adiantadas por um instante | Sempre no horário de Brasília |
+| Sem rede no meio da jogada | "Enviando…" por até 30 s | Avisa na hora e se reconecta |
+
+## 6. Canastra
+
+Avaliação em `docs/plataforma-jogos.md`, seção 19. Nada foi implementado nem refatorado.
+
+- **Servem como estão:** contas, mesas, convites, presença, reconexão, gravação e chaves dos campeonatos.
+- **Precisam de ajuste:** filtros do salão, páginas da classificação e formulário dos campeonatos, que só conhecem o Truco.
+- **Dois pontos do servidor impedem a Canastra hoje:** a jogada não aceita uma lista de cartas, e o relógio conta por jogada, não por vez.
+- Recomendo motor e regras próprios, sem um "jogo de cartas genérico".
+
+## 7. Testes
+
+| Verificação | Resultado |
+|---|---|
+| PHP | 336 aprovados (eram 334) |
+| PHP no MySQL 8.4, em banco isolado | 336 aprovados |
+| JavaScript do portal e do motor | 132 aprovados (eram 130) |
+| Servidor de jogos | 63 aprovados |
+| TypeScript, PHPStan, Pint, builds do cliente e SSR | Sem erros |
+| Composer Audit e npm audit (portal e servidor) | Sem alertas |
+
+## 8. Limitações e pendências
+
+- **Sem celular físico nem leitor de tela de verdade:** usei o Chromium em tamanho de celular e verificação automática. Vale uma partida sua num celular.
+- **Campeonato grande com pessoas:** no navegador, o maior teve 8. Os de até 128 vagas foram só simulados, na carga.
+- **Melhor de três individual:** as duas terceiras partidas terminaram cedo, por falta envido. Na final de duplas, a terceira foi longa.
+- **Carga curta:** 2 minutos por medição. Não mede um dia inteiro de uso.
+- **Avisos de campeonato** continuam só dentro do portal, sem e-mail.
+- **Regulamento da Canastra:** depende de você, antes de qualquer código.
+
+Imagens: `docs/imagens/desg-16/`.
+
+## Histórico preservado
+
 # DESG-15 — Campeonatos de Truco Gaúcho
 
 Data: 15/12/2026. Origem: novo `correio.md` (DESG-15), diferente do anterior (DESG-14). Trabalho só local: sem push, deploy ou VPS.

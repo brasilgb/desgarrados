@@ -24,11 +24,14 @@ export default function TournamentShow() {
     useFresh(tournament.phase === 'running' || (mine !== null && !['finished', 'cancelled'].includes(tournament.phase)), ['tournament', 'mine', 'now']);
     const title = titleOf(tournament);
     const free = tournament.capacity - tournament.confirmed;
+    // Over and without this person, there is nothing left to join.
+    const joining = mine !== null || !['finished', 'cancelled'].includes(tournament.phase);
     const facts: [string, ReactNode][] = [
         ['Modalidade', `${tournament.game}, ${tournament.formatLabel.toLowerCase()}`],
         ['Partidas', `${tournament.config} ${seriesLabel(tournament.bestOf).replace(/^./, letter => letter.toUpperCase())}.`],
         ['Inscrições', `De ${moment(tournament.registrationOpensAt)} a ${moment(tournament.registrationClosesAt)}`],
         ['Início', moment(tournament.startsAt)],
+        ...(tournament.finishedAt ? [['Encerrado em', day(tournament.finishedAt)] as [string, ReactNode]] : []),
         [tournament.pairs ? 'Duplas' : 'Vagas', `${tournament.confirmed} de ${tournament.capacity}${tournament.phase === 'open' ? (free > 0 ? ` (${free} ${free === 1 ? 'livre' : 'livres'})` : ' (lotado)') : ''}`],
     ];
 
@@ -44,7 +47,7 @@ export default function TournamentShow() {
 
             {tournament.phase === 'finished' && <Podium champion={tournament.champion} runnerUp={tournament.runnerUp} pairs={tournament.pairs} />}
 
-            <div className="grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
+            <div className={`grid items-start gap-6 ${joining ? 'lg:grid-cols-[1fr_22rem]' : ''}`}>
                 <section aria-labelledby="about-title" className="min-w-0 rounded-3xl border border-[#ded5c5] bg-white p-5 sm:p-7">
                     <p><span className={`inline-flex rounded-full px-3 py-1 text-sm font-semibold ${tournament.phase === 'open' && !tournament.suspended ? 'bg-[#31453b] text-white' : 'bg-[#e8dfcf] text-[#31453b]'}`}>{phaseLabel(tournament)}</span></p>
                     <h2 id="about-title" className="mt-3 font-serif text-xl font-bold text-[#31453b]">Sobre o campeonato</h2>
@@ -52,10 +55,10 @@ export default function TournamentShow() {
                     <dl className="mt-4 grid gap-3 sm:grid-cols-2">{facts.map(([term, value]) => <div key={term}><dt className="text-sm text-[#5c5a50]">{term}</dt><dd className="font-semibold text-[#31453b]">{value}</dd></div>)}</dl>
                     <p className="mt-4 text-sm text-[#5c5a50]">Horários de Brasília. Inscrição gratuita, sem prêmio e sem aposta.</p>
                 </section>
-                <section aria-labelledby="mine-title" className="rounded-3xl border-2 border-[#31453b] bg-[#fbf8f1] p-5">
+                {joining && <section aria-labelledby="mine-title" className="rounded-3xl border-2 border-[#31453b] bg-[#fbf8f1] p-5">
                     <h2 id="mine-title" className="font-serif text-xl font-bold text-[#31453b]">{mine ? 'A sua participação' : 'Participar'}</h2>
                     <div className="mt-3">{mine && mine.status !== 'withdrawn' ? <MySituation tournament={tournament} mine={mine} now={now} /> : mine ? <p>Você saiu deste campeonato.</p> : <Enter tournament={tournament} access={access} adultDeclared={adultDeclared} full={free <= 0} />}</div>
-                </section>
+                </section>}
             </div>
 
             {tournament.rounds.length > 0 && <section aria-labelledby="bracket-title">
@@ -121,7 +124,7 @@ function Enter({ tournament, access, adultDeclared, full }: { tournament: Tourna
     const changed = shown !== tournament.rules.version;
     const problem = (form.errors as Record<string, string>).tournament;
     if (tournament.phase === 'scheduled') return <p className="leading-7">As inscrições abrem em <strong>{moment(tournament.registrationOpensAt)}</strong>.</p>;
-    if (tournament.phase !== 'open' || tournament.suspended) return <p className="leading-7">As inscrições não estão abertas{tournament.finishedAt ? `. Encerrado em ${day(tournament.finishedAt)}` : ''}.</p>;
+    if (tournament.phase !== 'open' || tournament.suspended) return <p className="leading-7">As inscrições não estão abertas.</p>;
     if (access === 'guest') return <div className="grid gap-3"><p className="leading-7">Para se inscrever, entre com a sua conta do Clube Desgarrados. É grátis.</p><Button asChild className={primaryButton}><Link href="/login">Entrar</Link></Button><Button asChild variant="outline" className={secondaryButton}><Link href="/clube/cadastro">Criar conta</Link></Button></div>;
     if (access === 'unverified') return <div className="grid gap-3"><p className="leading-7">Confirme o seu e-mail para se inscrever.</p><Button asChild className={primaryButton}><Link href="/email/verify">Confirmar o e-mail</Link></Button></div>;
     if (access === 'not_player') return <p className="leading-7">Só contas de jogador do Clube Desgarrados podem se inscrever.</p>;

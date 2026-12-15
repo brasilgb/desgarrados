@@ -57,6 +57,8 @@ export type OnlineRoomOptions = { seat: number; ticket: () => Promise<Ticket>; s
 
 const MAX_DELAY = 8000;
 const CONNECT_TIMEOUT = 10_000;
+/** With an action waiting, silence says sooner that the connection is dead: the clock of the turn is running. */
+const ANSWER_TIMEOUT = HEARTBEAT_MS + 2000;
 
 /** 32 hexadecimal digits. `crypto.randomUUID` does not exist on plain http, which the local network uses. */
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
@@ -109,6 +111,7 @@ export class OnlineRoom<View extends PlayerView = PlayerView, Action extends Gam
         this.waiting = { type: 'action', matchId: room.match.id, actionId: newId(), expectedSeq: seq, action };
         this.update({ pending: action, rejection: null, notice: null });
         this.write(this.waiting);
+        this.listen(ANSWER_TIMEOUT);
     }
 
     ready(ready: boolean) { this.update({ notice: null }); this.write({ type: 'ready', ready }); }
@@ -125,6 +128,11 @@ export class OnlineRoom<View extends PlayerView = PlayerView, Action extends Gam
         this.drop();
         this.generation += 1;
         void this.open(this.generation);
+    };
+
+    /** The browser says that the network is gone: shows it at once, instead of waiting for the silence. */
+    networkLost = (): void => {
+        if (this.state.connection === 'online') this.lose();
     };
 
     /** React may mount, unmount and mount again: starting after `dispose` is allowed. */
@@ -200,11 +208,13 @@ export class OnlineRoom<View extends PlayerView = PlayerView, Action extends Gam
     /** A connection that says nothing for too long is dead, even if the browser has not noticed. */
     private listen(limit: number) {
         if (this.silence) clearTimeout(this.silence);
-        this.silence = setTimeout(() => {
-            this.drop();
-            this.generation += 1;
-            this.again();
-        }, limit);
+        this.silence = setTimeout(() => this.lose(), limit);
+    }
+
+    private lose() {
+        this.drop();
+        this.generation += 1;
+        this.again();
     }
 
     private drop() {

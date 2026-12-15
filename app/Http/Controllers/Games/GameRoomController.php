@@ -22,6 +22,7 @@ use App\Models\User;
 use App\Support\Games\GameCatalog;
 use App\Support\Games\GameParticipant;
 use App\Support\Games\Multiplayer;
+use App\Support\Games\RankingSettings;
 use App\Support\Tournaments\TournamentTable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -78,7 +79,7 @@ class GameRoomController extends Controller
         return to_route('games.rooms.show', $room);
     }
 
-    public function show(Request $request, GameRoom $room): Response
+    public function show(Request $request, GameRoom $room, RankingSettings $ranking): Response
     {
         $seat = $this->seat($request, $room);
         $match = $room->currentMatch;
@@ -100,6 +101,8 @@ class GameRoomController extends Controller
             ],
             'seat' => $seat->seat,
             'tournament' => TournamentTable::link($room),
+            // Where to see what the match was worth, once it ends.
+            'ranked' => $room->isPublic() && $ranking->enabled(),
             'reportReasons' => PlayerReportReason::options(),
         ]);
     }

@@ -32,7 +32,7 @@ export default function Register({ passwordRules }: Props) {
                 <div>
                     <p className="text-xs font-bold uppercase tracking-[.18em] text-[#9a4a2a]">Clube Desgarrados</p>
                     <h1 className="mt-2 font-serif text-3xl font-bold text-[#31453b]">Criar conta</h1>
-                    <p className="mt-2 text-sm leading-6 text-stone-600">A conta reserva o seu apelido para as mesas online, o ranking e os campeonatos que estão por vir. Para jogar contra o computador, não precisa de conta.</p>
+                    <p className="mt-2 text-sm leading-6 text-stone-600">A conta reserva o seu apelido para as mesas online, a classificação e os campeonatos. Para jogar contra o computador, não precisa de conta.</p>
                 </div>
 
                 <Form action="/clube/cadastro" method="post" resetOnError={['password', 'password_confirmation']} className="flex flex-col gap-5" disableWhileProcessing>

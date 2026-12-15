@@ -182,3 +182,45 @@ test('online room: a freed seat ends here, without trying to come back', async (
     assert.deepEqual([t.room.getState().connection, t.room.getState().room, t.sockets.length], ['released', null, 1]);
     t.room.dispose();
 });
+
+test('online room: when the network goes, it is shown at once, and the action waiting is repeated on the way back', async () => {
+    const t = setup();
+    t.room.start();
+    await sleep(5);
+    t.say({ type: 'welcome', seat: 0, resume: 'r'.repeat(64) });
+    t.say(state(1));
+    t.room.send({ type: 'passo' });
+    const id = t.sockets[0].sent.at(-1).actionId;
+    t.stopServer(true);
+    t.room.networkLost();
+    assert.equal(t.room.getState().connection, 'reconnecting');
+    assert.equal(t.room.getState().lost.attempts, 1);
+    t.room.networkLost();
+    assert.equal(t.room.getState().lost.attempts, 1, 'a second warning changes nothing');
+    await sleep(30);
+    t.stopServer(false);
+    t.room.connect();
+    await sleep(5);
+    t.say({ type: 'welcome', seat: 0, resume: 's'.repeat(64) });
+    t.say(state(1));
+    assert.equal(t.sockets.at(-1).sent.at(-1).actionId, id);
+    assert.deepEqual([t.room.getState().connection, t.tickets], ['online', 1]);
+    t.room.dispose();
+});
+
+test('online room: with an action waiting, silence is noticed soon after one heartbeat', async context => {
+    context.mock.timers.enable({ apis: ['setTimeout'] });
+    const t = setup();
+    t.room.start();
+    for (let i = 0; i < 5; i += 1) await Promise.resolve();
+    t.say({ type: 'welcome', seat: 0, resume: 'r'.repeat(64) });
+    t.say(state(1));
+    context.mock.timers.tick(20_000);
+    assert.equal(t.room.getState().connection, 'online');
+    t.room.send({ type: 'passo' });
+    context.mock.timers.tick(11_000);
+    assert.equal(t.room.getState().connection, 'online');
+    context.mock.timers.tick(1500);
+    assert.equal(t.room.getState().connection, 'reconnecting');
+    t.room.dispose();
+});

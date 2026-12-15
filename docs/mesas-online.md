@@ -163,11 +163,12 @@ O recálculo da classificação não segura mais a trava enquanto calcula: lê, 
 - 1º prazo esgotado: o servidor joga a opção mais conservadora (passo, não quero ou a carta mais fraca).
 - 2º seguido ou 3º na partida: derrota por inatividade.
 - Cair não para o relógio da jogada, então desconectar não serve para ganhar tempo.
+- Sem rede, o navegador avisa na hora; se uma jogada fica 12 s sem resposta, a página se reconecta e a reenvia com o mesmo `actionId`.
 - Não voltar em 120 s: derrota por W.O. Sem ninguém conectado do outro lado, não há vencedor.
 
 ## Segurança
 
-- A conexão usa um tíquete aleatório de uso único, válido por 60 s e preso à partida e ao assento. Ele vai na primeira mensagem, nunca no endereço.
+- A conexão usa um tíquete aleatório de uso único, válido por 60 s e preso à pessoa e à partida. O lugar é consultado na hora de usar o tíquete: quem troca de lugar com um tíquete na mão entra no lugar novo, nunca no de outra pessoa. Ele vai na primeira mensagem, nunca no endereço.
 - A semente fica cifrada no MySQL e só circula entre Laravel e Node, em respostas a pedidos assinados. Não vai para logs, administração nem navegador.
 - Cada navegador recebe só a visão do próprio assento. As cartas não jogadas continuam ocultas depois da mão.
 - Limites: 2 KB por mensagem; 20 mensagens seguidas e depois 4 por segundo; uma frase a cada 4 s; 40 conexões por IP e 60 novas por minuto. Atrás de um proxy, configure `TRUSTED_PROXIES` no Node; sem isso, todos os jogadores contam como um só IP.
@@ -182,4 +183,35 @@ docker compose exec -T app sh -c 'cd services/game-server && npm ci && npm test'
 
 ### Carga
 
-`services/game-server/loadtest/run.sh [segundos] [mesas...]` cria um ambiente próprio (`desgarrados-bench`: MySQL, Redis, PHP-FPM com opcache, nginx e servidor de jogos), mede e desmonta tudo. Não usa o banco local. Metade das mesas fica no salão, e há uma pessoa olhando o salão para cada mesa. Com `FORMAT=duplas`, são quatro pessoas por mesa, e os parceiros às vezes respondem no mesmo instante. Com `KILL=1`, também derruba o Node, o Redis e o PHP no meio das partidas. No fim, compara o que os navegadores viram com o banco e refaz cada partida pelo registro. Os números valem para a máquina em que o teste roda.
+`services/game-server/loadtest/run.sh [segundos] [mesas...]` cria um ambiente próprio (`desgarrados-bench`: MySQL, Redis, PHP-FPM com opcache, nginx e servidor de jogos), mede e desmonta tudo. Não usa o banco local. Metade das mesas fica no salão, e há uma pessoa olhando o salão para cada mesa. Com `FORMAT=duplas`, são quatro pessoas por mesa, e os parceiros às vezes respondem no mesmo instante. Depois da medição, todos perdem a conexão no mesmo instante, e `championship.php` cria campeonatos com tantos confrontos quantas são as mesas: presença, abertura pelo agendador, W.O. automático e resultado, com as outras partidas em andamento. Com `KILL=1`, também derruba o Node, o Redis e o PHP no meio das partidas. No fim, compara o que os navegadores viram com o banco e refaz cada partida pelo registro. Os números valem para a máquina em que o teste roda.
+
+#### Medição da DESG-16 (15/12/2026)
+
+Máquina local de 4 núcleos e 7,8 GB, dividida com outros serviços. 120 s por medição, jogadores de mentira jogando a cada 0,5 a 2 s, muito mais rápido que gente. CPU em porcentagem de **um** núcleo. **Não é a capacidade da VPS.**
+
+| Mesas | Conexões | CPU Node / PHP / MySQL | Memória Node / PHP / MySQL | Consultas/s | Jogada confirmada p50 / p95 / p99 |
+|---|---|---|---|---|---|
+| 10 individuais | 30 | 5 / 12 / 6% | 94 / 59 / 228 MB | 87 | 19 / 25 / 30 ms |
+| 25 individuais | 75 | 8 / 24 / 8% | 98 / 62 / 235 MB | 212 | 17 / 22 / 27 ms |
+| 50 individuais | 150 | 13 / 45 / 12% | 108 / 63 / 248 MB | 426 | 17 / 23 / 31 ms |
+| 100 individuais | 300 | 20 / 84 / 19% | 116 / 66 / 286 MB | 808 | 18 / 31 / 41 ms |
+| 10 em duplas | 50 | 5 / 11 / 6% | 98 / 63 / 230 MB | 77 | 20 / 25 / 29 ms |
+| 25 em duplas | 125 | 8 / 23 / 8% | 102 / 61 / 238 MB | 186 | 19 / 25 / 33 ms |
+| 50 em duplas | 250 | 12 / 40 / 11% | 102 / 62 / 246 MB | 371 | 17 / 22 / 27 ms |
+| 100 em duplas | 500 | 19 / 73 / 17% | 118 / 63 / 264 MB | 720 | 17 / 27 / 36 ms |
+
+Com as mesas ainda jogando, e tantos confrontos de campeonato quantas são as mesas:
+
+| Mesas e confrontos | Agendador abre 1/3 das mesas | Agendador aplica W.O. em 1/3 | Resultado gravado, com avanço: p50 / p95 |
+|---|---|---|---|
+| 10 | 96 ms (3) | 61 ms (3) | 46 / 55 ms |
+| 25 | 270 ms (8) | 146 ms (8) | 41 / 51 ms |
+| 50 | 513 ms (17) | 293 ms (16) | 43 / 57 ms |
+| 100 | 1.280 ms (33) | 763 ms (33) | 58 / 76 ms |
+
+Os tempos do campeonato são da carga individual; com duplas na carga, ficaram próximos.
+
+- **Queda de todos no mesmo instante:** todos de volta em até 0,67 s, até com 400 jogadores. Inclui a pausa proposital de 0,35 a 0,65 s do navegador.
+- **Node reiniciado, Redis reiniciado e PHP parado por 8 s:** o Node volta com as partidas em 1,7 a 2,7 s. Todos voltaram; o mais demorado levou 7,8 s.
+- **Integridade:** nenhuma jogada perdida, em dobro ou fora de ordem, e as 370 partidas em andamento foram refeitas pelo registro sem diferença.
+- **O primeiro limite é o PHP**, não o servidor de jogos: com 100 mesas, usa perto de um núcleo.
