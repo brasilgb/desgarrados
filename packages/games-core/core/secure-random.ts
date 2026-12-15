@@ -32,19 +32,27 @@ export function chacha20Block(key: Uint32Array, counter: number, nonce: readonly
     return x.map((word, i) => word + input[i]);
 }
 
+/** Where the numbers of one stream of a seed come from. Every implementation must give the same ones. */
+export type RngFactory = (seed: string, stream: number) => Rng;
+
 /** Reproducible numbers in [0, 1) for one stream of the seed. */
-export function secureRng(seed: string, stream: number): Rng {
+export const secureRng: RngFactory = (seed, stream) => {
     if (!isSeed(seed)) throw new Error('Semente inválida.');
     const key = new Uint32Array(8).map((_, i) => {
         const bytes = seed.slice(i * 8, i * 8 + 8).match(/../g)!;
         return parseInt(bytes.reverse().join(''), 16);
     });
+    return rngFromBlocks(counter => chacha20Block(key, counter, [stream, 0, 0]));
+};
+
+/** Turns blocks of 16 random words into numbers. The game server feeds it with the ChaCha20 of OpenSSL. */
+export function rngFromBlocks(blockAt: (counter: number) => Uint32Array): Rng {
     let counter = 0;
     let block = new Uint32Array(0);
     let next = 0;
     return () => {
         if (next >= block.length) {
-            block = new Uint32Array(chacha20Block(key, counter, [stream, 0, 0]));
+            block = new Uint32Array(blockAt(counter));
             counter += 1;
             next = 0;
         }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Console\Commands\PruneGameData;
 use App\Console\Commands\SyncRegionalIntegrations;
 use App\Console\Commands\SyncScheduledMediaVisibility;
 use App\Http\Controllers\SitePageController;
@@ -11,12 +12,15 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\KeepPlayersOutOfAdmin;
 use App\Http\Middleware\RedirectPlayersToClub;
 use App\Http\Middleware\TrackLastSeen;
+use App\Http\Middleware\VerifyGameServer;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -24,12 +28,15 @@ return Application::configure(basePath: dirname(__DIR__))
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        then: fn () => Route::middleware([VerifyGameServer::class, SubstituteBindings::class])
+            ->prefix('internal/jogos')->name('internal.games.')->group(base_path('routes/internal.php')),
     )
-    ->withCommands([SyncRegionalIntegrations::class, SyncScheduledMediaVisibility::class])
+    ->withCommands([SyncRegionalIntegrations::class, SyncScheduledMediaVisibility::class, PruneGameData::class])
     ->withSchedule(function (Schedule $schedule): void {
         $schedule->command('campeira:sync ibge_locations')->monthlyOn(1, '02:00')->withoutOverlapping();
         $schedule->command('campeira:sync brasilapi_holidays')->yearlyOn(1, 1, '02:30')->withoutOverlapping();
         $schedule->command('media:sync-scheduled-visibility')->everyMinute()->withoutOverlapping();
+        $schedule->command('games:prune')->everyTenMinutes()->withoutOverlapping();
     })
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
@@ -52,12 +59,12 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+            fn (Request $request) => $request->is('api/*') || $request->is('internal/*') || $request->expectsJson(),
         );
 
         // abort(404) and missing models should show the styled portal/admin page, not the bare framework error.
         $exceptions->render(function (NotFoundHttpException $exception, Request $request) {
-            if ($request->is('api/*') || $request->expectsJson()) {
+            if ($request->is('api/*') || $request->is('internal/*') || $request->expectsJson()) {
                 return null;
             }
 

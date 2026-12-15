@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Players;
 
+use App\Actions\Games\ReleasePlayerFromGames;
 use App\Models\User;
 use App\Services\AdminAudit;
 use Illuminate\Support\Facades\DB;
@@ -12,7 +13,7 @@ use InvalidArgumentException;
 /** Suspends or reactivates a player account and records who did it and why. */
 final class ChangePlayerStatus
 {
-    public function __construct(private readonly AdminAudit $audit) {}
+    public function __construct(private readonly AdminAudit $audit, private readonly ReleasePlayerFromGames $games) {}
 
     public function suspend(User $admin, User $player, ?string $reason): void
     {
@@ -22,6 +23,9 @@ final class ChangePlayerStatus
             $player->forceFill(['is_active' => false, 'remember_token' => null])->save();
             // End every open session at once; EnsureAccountIsActive also catches the next request.
             DB::table('sessions')->where('user_id', $player->id)->delete();
+            if ($player->playerProfile !== null) {
+                $this->games->leaveTables($player->playerProfile);
+            }
             $this->audit->record($admin, 'player.suspended', $player, array_filter(['reason' => $reason]));
         });
     }

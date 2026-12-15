@@ -54,7 +54,7 @@ class SeoController extends Controller
     public function robots(): Response
     {
         $lines = app()->isProduction()
-            ? ['User-agent: *', 'Disallow: /admin', 'Disallow: /settings', 'Disallow: /busca/', '', 'Sitemap: '.rtrim((string) config('app.url'), '/').'/sitemap.xml']
+            ? ['User-agent: *', 'Disallow: /admin', 'Disallow: /settings', 'Disallow: /busca/', 'Disallow: /jogos/mesas/', 'Disallow: /jogos/convite/', '', 'Sitemap: '.rtrim((string) config('app.url'), '/').'/sitemap.xml']
             : ['User-agent: *', 'Disallow: /'];
 
         return response(implode("\n", $lines)."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8', 'Cache-Control' => 'public, max-age=3600']);

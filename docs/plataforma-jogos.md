@@ -186,65 +186,17 @@ Regras que continuam valendo para toda a plataforma:
 - **Sem apostas.** Nenhum jogo terá aposta em dinheiro, prêmio em dinheiro ou crédito comprável.
 - **Patrocínio regional** pode aparecer em campeonatos (nome do torneio, página do evento), nunca na mesa durante a partida e nunca como vantagem a jogadores.
 
-## 13. Primeira mesa multiplayer privada (preparação da DESG-10)
+## 13. Primeira mesa multiplayer privada (implementada na DESG-10)
 
-Nada desta seção foi implementado. Escopo: Truco 1×1, entre duas pessoas, por link. Ficam fora lobby público, ranking, campeonatos, duplas, trios e Canastra. Onde divergir das seções 5 e 6, vale esta.
+Truco 1×1, entre duas pessoas, por convite. Funcionamento, prazos, falhas e operação: `docs/mesas-online.md`.
 
-### Responsabilidades
+O que mudou em relação ao planejado:
 
-| Peça | Faz | Não faz |
-|---|---|---|
-| Laravel | Cria a mesa e o convite, identifica jogador ou convidado, emite o token de conexão, grava o registro e o resultado | Não executa regras do jogo |
-| Node.js | Mantém a `GameTable`, valida as ações, controla prazos, envia `updateFor(seat)` | Não acessa o MySQL nem conhece e-mail ou senha |
-| WebSocket | Transporta as mensagens | Não decide nada: o assento vem do token, nunca da mensagem |
-| Redis | Registro da partida em andamento, trava por mesa, presença, fila de gravação | Não é o histórico definitivo |
+- **Cada jogada vai para o MySQL antes de ser mostrada**, e não só no fim da partida. O Redis deixou de guardar o registro, e perdê-lo não perde jogada.
+- A trava contra dois servidores é o índice único de partida e sequência no banco. A do Redis apenas evita o trabalho dobrado.
+- Todo estado enviado é completo, então não há `since`.
+- Prazo esgotado não é derrota imediata: a primeira vez gera uma jogada conservadora.
+- O convidado escolhe o apelido, com as mesmas regras do clube.
+- As tabelas são `game_rooms`, `game_matches`, `game_match_players`, `game_match_events` e `game_connection_tickets`.
 
-### Entrada por convite
-
-1. Quem cria a mesa escolhe alvo e flor. O Laravel grava a mesa e devolve um link com código aleatório de 128 bits. O banco guarda só o hash do código.
-2. O primeiro visitante que **confirmar** a entrada ocupa o segundo assento, e o link deixa de valer. Abrir o link não basta, porque aplicativos de mensagem abrem links sozinhos para gerar a prévia.
-3. Jogador com conta usa o apelido do perfil. Convidado recebe um apelido gerado e um cookie `HttpOnly` assinado, que guarda o assento dele naquela mesa.
-4. O Laravel emite um token assinado de 60 s e uso único (mesa, assento, tipo de jogador). O cliente o envia na primeira mensagem da conexão, e não na URL, para não aparecer em logs. O servidor confere também a origem.
-
-### Mensagens
-
-| Sentido | Mensagem |
-|---|---|
-| Cliente | `auth { token, since }`, `action { actionId, expectedSeq, action }`, `ping` |
-| Servidor | `update { seq, view, events }`, `result { actionId, status, reason?, seq }`, `presence { seat, online, deadline }`, `closed { reason }` |
-
-O servidor limita o tamanho (2 KB) e a frequência das mensagens. Todo `update` traz a visão completa, então perder uma mensagem não deixa a tela errada.
-
-### Estado e concorrência
-
-- Um processo Node basta no início. Cada mesa tem uma fila própria, e as ações são tratadas uma a uma.
-- A trava por mesa no Redis (`SET NX PX`, renovada) vem com um número crescente de dono. A gravação confere esse número, para um processo antigo não sobrescrever o novo.
-- Ordem de cada ação: validar, gravar no Redis e só então avisar os clientes. Se a gravação falhar, a mesa é refeita a partir do último registro e ninguém recebe a ação.
-- Se o processo reiniciar, `GameTable.replay` refaz a mesa. O registro expira 24 h depois da última ação.
-- Atualizar o motor com mesas abertas exige manter a versão anterior até elas acabarem ou encerrar essas mesas sem vencedor.
-
-### Reconexão e abandono
-
-- Ao cair, o cliente tenta de novo com intervalos crescentes, pede outro token e envia `since`. `updateFor(seat, since)` devolve a visão atual e os eventos perdidos. Ações sem resposta são reenviadas com o mesmo `actionId`.
-- Uma conexão nova do mesmo assento derruba a anterior.
-- Sugestão de prazos: 60 s por jogada e 2 min para voltar. O relógio é do servidor.
-- Prazo esgotado: derrota por abandono. Com os dois ausentes, a mesa é encerrada sem vencedor. Substituir por um bot fica para depois.
-- O fim por abandono não é uma ação do jogo: é registrado na partida, fora da `GameTable`.
-
-### Persistência
-
-| Tabela | Conteúdo |
-|---|---|
-| `game_tables` | jogo, configuração, situação, hash do convite, validade, criador |
-| `game_table_seats` | mesa, assento, perfil ou convidado, entrada |
-| `game_matches` | mesa, versões do motor e do regulamento, formato, primeiro assento, semente cifrada, início, fim, motivo do fim, resultado |
-| `game_match_entries` | partida, `seq`, assento, `actionId`, ação, eventos, horário. Único por partida + `seq`. |
-
-O Node entrega o registro ao Laravel no fim da partida, por requisição assinada e repetível. A semente só pode ser revelada depois do fim e, mesmo assim, mostraria as cartas que não foram jogadas. Por isso, a publicação para auditoria fica para os campeonatos.
-
-### Decisões do responsável antes da DESG-10
-
-1. Prazos e consequência do abandono.
-2. Cartas não jogadas: continuar ocultas depois da mão (padrão atual das mesas online) ou mostrar, como no jogo contra o computador.
-3. Tempo de guarda das partidas de convidados.
-4. Onde rodar Node e Redis em produção. O ambiente local precisará dos dois serviços no `compose.yaml`, que é um arquivo particular e não foi alterado.
+Continuam fora: lobby público, espectadores, ranking, campeonatos, duplas, trios e Canastra.

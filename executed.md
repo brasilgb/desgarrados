@@ -1,3 +1,155 @@
+# DESG-10 — Truco Gaúcho multiplayer: mesas privadas 1×1
+
+Data: 15/12/2026. Origem: novo `correio.md` (DESG-10), diferente do anterior (DESG-09). Trabalho só local: sem push, deploy ou VPS.
+
+**Situação:** implementada e testada. **DESG-10 aprovada e consolidada em commit local em 15/12/2026.**
+
+Para experimentar: as mesas online estão ligadas e os serviços estão no ar. Crie uma conta em `/clube/cadastro` (o link de confirmação sai em `storage/logs/laravel.log`), abra `/jogos/truco-gaucho`, escolha **Jogar com um amigo** e abra o convite em outro navegador ou celular da rede.
+
+## 1. Preparação
+
+- DESG-09 identificada em `593cf2e`.
+- Travas de segurança em commits separados: `e70845e` (PHP, já existia) e `a13578a` (JavaScript). O segundo levou junto uma linha pendente do `executed.md`. Nenhum commit foi reescrito.
+- Antes das mudanças: PHP com 242 aprovados e 2 pulados; auditorias sem alertas.
+
+## 2. Arquitetura
+
+| Peça | Papel |
+|---|---|
+| Laravel | Mesas, convites, identidade, tíquetes, gravação definitiva, administração |
+| `services/game-server/` (Node.js, `ws`, `redis`, `zod`) | Autoridade da partida: cartas, turnos, relógios, presença |
+| `packages/games-core/` | As mesmas regras do jogo contra o computador, sem cópia |
+| Redis | Dono da mesa, relógios e sessões de reconexão; pode ser perdido |
+| MySQL | Cada jogada, antes de ser mostrada |
+
+**Ordem da jogada:** validar, gravar no MySQL, aplicar na memória, avisar os dois. Nenhum jogador vê uma jogada que não esteja gravada.
+
+**ChaCha20:** não foi criada criptografia. O servidor usa a implementação do OpenSSL, que dá os mesmos números que a do `games-core`. A semente tem 256 bits e vem do gerador do sistema. O viés do embaralhamento é menor que 1 em 10¹⁴, e há um teste estatístico.
+
+## 3. Arquivos e migration
+
+- **Migration** `2026_12_15_100000_create_game_rooms_and_matches`: `game_rooms`, `game_matches`, `game_match_players`, `game_match_events`, `game_connection_tickets`. Já aplicada no banco local.
+- **Novos no Laravel:** `app/Actions/Games`, `app/Support/Games`, `app/Services/GameServer.php`, controllers em `Games`, `Internal` e `Admin`, models, política, requests, `games:prune`, `config/games.php`, `routes/internal.php`.
+- **Alterados no Laravel:** suspensão e exclusão de jogador (encerram as partidas; a exclusão anonimiza o histórico), SEO, SSR, rotas e `.env.example`.
+- **Interface:** `truco-board.tsx` (mesa extraída do jogo contra o computador e usada nos dois modos), `components/games`, `lib/games`, `pages/portal/games`, `pages/admin/games`.
+- **Docker:** `compose.games.yaml` e `services/game-server/Dockerfile`. O `compose.yaml` não foi tocado.
+- **`.env` local:** acrescentei `GAMES_INTERNAL_SECRET`, `GAMES_SERVER_INTERNAL_URL` e `GAMES_WS_URL`.
+- **Documentação:** `docs/mesas-online.md` (operação, falhas, prazos) e `docs/plataforma-jogos.md`.
+
+## 4. Protocolo
+
+Versão 1, em `packages/games-core/transports/protocol.ts`.
+
+| Sentido | Mensagens |
+|---|---|
+| Navegador | `auth`, `ready`, `action`, `forfeit`, `rematch`, `expression`, `resync` |
+| Servidor | `welcome`, `state`, `result`, `expression`, `notice`, `heartbeat` |
+
+O assento vem do tíquete (uso único, 60 s), nunca da mensagem. Cada `state` traz a visão completa daquele assento.
+
+Prazos: 60 s por jogada e 120 s para voltar. O 1º prazo esgotado gera uma jogada conservadora; o 2º seguido, ou o 3º na partida, é derrota por inatividade. Cair não para o relógio da jogada. Falha do Laravel para os relógios e devolve o tempo.
+
+## 5. Testes
+
+| Verificação | Resultado |
+|---|---|
+| PHP | 261 aprovados, 2 pulados |
+| JavaScript do portal e do motor | 99 aprovados |
+| Servidor de jogos | 29 aprovados |
+| TypeScript (portal, motor, servidor), PHPStan, Pint | Sem erros |
+| Composer Audit, npm audit (portal e servidor) | Sem alertas |
+| Build do cliente e SSR | OK |
+
+**Navegador, com contextos independentes:**
+
+| Cenário | Resultado |
+|---|---|
+| Jogador × jogador, 12 e 24 tentos, com e sem flor | Partidas completas, mesmo fim dos dois lados |
+| Jogador × convidado | OK |
+| Convite usado ou inexistente | Recusado |
+| Disputa pelo último lugar | Só um entrou |
+| Estranho no endereço da mesa | 404 |
+| Página recarregada | Mesmas cartas e sequência |
+| Queda no meio da jogada | Jogada confirmada uma vez, partida até o fim |
+| Segunda aba | Assume o lugar; a primeira pode retomá-lo |
+| Reinício do Node, reinício do Redis, Laravel fora | Partidas até o fim |
+| Abandono, W.O., inatividade, revanche | OK |
+| Encerramento pela administração | Os dois avisados; motivo exigido |
+| Servidor parado | Jogo contra o computador e portal funcionando |
+| Cartas do adversário ou semente no tráfego do navegador | Nenhuma ocorrência |
+| 320, 390, 768 e 1440 px; teclado | Sem rolagem lateral; jogável pelo teclado |
+
+O convite **expirado** foi testado só no PHP. W.O. e inatividade no navegador usaram prazos reduzidos (8 s e 15 s).
+
+**Defeitos achados e corrigidos nesses testes:**
+
+- Um segundo clique logo após a confirmação era recusado.
+- Reconectar gastava o limite de criar mesas, porque o Laravel usava um contador único.
+- A mesa passava da borda em 320 px.
+- "Abandonar" sem conexão não fazia nada; agora fica desativado.
+
+## 6. Carga e recursos
+
+Máquina de 4 núcleos e 8 GB, com os clientes simulados nela. Cada jogador pensava de 0,5 a 2 s, bem mais rápido que uma pessoa.
+
+| | 10 mesas | 50 mesas | 100 mesas |
+|---|---|---|---|
+| Conexões | 20 | 100 | 200 |
+| Jogadas em 60 s | 486 | 2.340 | 4.625 |
+| Recusadas | 0 | 0 | 0 |
+| Latência p50 / p95 / p99 (ms) | 21 / 25 / 28 | 20 / 27 / 37 | 21 / 40 / 55 |
+| CPU do Node (% de um núcleo) | 3 | 13 | 23 |
+| CPU do Laravel dos jogos | 9 | 46 | 90 |
+| CPU do MySQL | 3 | 8 | 12 |
+| Memória do Node (MB) | 67 | 67 | 79 |
+| Lacunas na sequência | 0 | 0 | 0 |
+
+**Recuperação com 99 mesas em jogo:** reiniciei o Node, depois o Redis, e deixei o Laravel 8 s fora. As 198 conexões voltaram, com mediana de 3,7 s e máximo de 6,3 s. Nenhuma das 6.516 jogadas se perdeu, e as 99 partidas abertas foram refeitas pelo registro sem divergência.
+
+A gravação pelo Laravel é o primeiro gargalo. Os números valem para esta máquina e para o servidor embutido do PHP; **não estimam a capacidade de produção**.
+
+## 7. Telas
+
+Em `docs/imagens/desg-10/`:
+
+- [modalidades](docs/imagens/desg-10/modes-390.png), [criar](docs/imagens/desg-10/create-390.png), [convite](docs/imagens/desg-10/invite-390.png), [entrada do convidado](docs/imagens/desg-10/guest-390.png), [pronto](docs/imagens/desg-10/lobby-390.png)
+- partida em [320](docs/imagens/desg-10/match-320.png), [768](docs/imagens/desg-10/match-768.png) e [1440](docs/imagens/desg-10/match-1440.png)
+- [reconectando](docs/imagens/desg-10/reconnecting-390.png), [adversário caiu](docs/imagens/desg-10/opponent-away-1440.png), [instabilidade](docs/imagens/desg-10/paused-390.png), [outra aba](docs/imagens/desg-10/replaced-390.png)
+- [abandono](docs/imagens/desg-10/forfeit-390.png), [fim e revanche](docs/imagens/desg-10/end-390.png)
+- administração em [1440](docs/imagens/desg-10/admin-1440.png) e [390](docs/imagens/desg-10/admin-390.png)
+
+## 8. Limitações e riscos
+
+- **Sem agendador local.** O `compose.yaml` não roda o agendador do Laravel, então a limpeza (`games:prune`) não acontece sozinha aqui. Convites vencidos são recusados mesmo assim. Em produção ele é obrigatório para a guarda de 30 dias.
+- **Um servidor de jogos.** Dois não corrompem uma partida, mas não há distribuição de mesas entre eles.
+- **Atualizar as regras com partidas abertas** exige esperar que terminem ou encerrá-las.
+- **Produção** exigirá `wss://`, proxy com `TRUSTED_PROXIES` e PHP-FPM no lugar do servidor embutido.
+- Os testes usaram só o Chromium. Safari e celulares reais não foram testados.
+
+## 9. Decisões para aprovação
+
+1. **DESG-10:** aprovada em 15/12/2026, com o `compose.games.yaml` no commit.
+2. **Regra de inatividade:** 2 prazos seguidos ou 3 na partida. O `correio.md` pedia uma regra documentada, sem fixar números.
+3. **Cartas não jogadas** continuam ocultas depois da mão. Manter?
+4. **Antes de abrir ao público:**
+   - incluir na Política de Privacidade o apelido, as jogadas, o cookie do convidado e a guarda de 30 dias;
+   - definir a regra para menores de idade, já que o convidado entra sem informar a idade;
+   - definir por quanto tempo guardar partidas entre jogadores com conta, hoje sem prazo.
+
+   Os textos publicados não foram alterados.
+
+## 10. Iniciar e parar
+
+```bash
+docker compose -f compose.games.yaml up -d --build
+docker compose -f compose.games.yaml ps
+docker compose -f compose.games.yaml down
+```
+
+Para desligar só a função, use **Administração > Mesas de jogos**. Os dados de teste foram apagados.
+
+## Histórico preservado
+
 # DESG-09 — Fundação da plataforma multiplayer de jogos
 
 Data: 15/12/2026. Origem: novo `correio.md` (DESG-09), diferente do anterior (DESG-08.1). Trabalho só local: sem push, deploy, VPS ou serviço externo, e sem alteração nos arquivos Docker.

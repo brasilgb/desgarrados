@@ -1,6 +1,6 @@
 /* Truco Gaúcho as a module of the platform. The rules live in engine.ts; this file only adapts them to the contract. */
 import type { GameModule, GameRules } from '../../core/contracts.ts';
-import { isCardId } from './cards.ts';
+import { isCardId, strength } from './cards.ts';
 import { actingSeat, apply, DEFAULT_CONFIG, legalActions, newMatch, viewFor } from './engine.ts';
 import type { ActionType, PlayerView, Seat, TrucoAction, TrucoConfig, TrucoEvent, TrucoState } from './types.ts';
 
@@ -48,6 +48,14 @@ export const trucoGaucho: GameModule<TrucoConfig, TrucoState, TrucoAction, Truco
     legalActions: (state, seat) => legalActions(state, seat as Seat),
     apply: (state, { seat, action }, rng) => apply(state, { seat: seat as Seat, action }, rng),
     result: state => (state.matchWinner === null ? null : { winner: state.matchWinner, winners: [state.matchWinner], score: [...state.score] }),
+
+    /** Passes, refuses, or plays the weakest card: it never raises and never gives the hand away. */
+    fallbackAction(view) {
+        const simple = (['nextHand', 'passo', 'naoQuero'] as const).find(type => view.legal.some(action => action.type === type));
+        if (simple) return { type: simple };
+        const cards = view.legal.flatMap(action => (action.type === 'play' ? [action.card] : []));
+        return cards.length === 0 ? null : { type: 'play', card: cards.reduce((weakest, card) => (strength(card) < strength(weakest) ? card : weakest)) };
+    },
 
     // Between people, cards that were never played stay hidden after the hand too.
     viewFor: (state, seat) => viewFor(state, seat as Seat, { revealAfterHand: false }),

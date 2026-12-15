@@ -24,6 +24,7 @@ class AddRobotsHeaders
     public const PRIVATE_PATHS = [
         'admin', 'admin/*', 'settings', 'settings/*', 'dashboard', 'login', 'logout', 'register', 'forgot-password', 'reset-password/*',
         'two-factor-challenge', 'email/verify', 'email/verify/*', 'user/*', 'passkeys/*', '.well-known/*', 'contribua/obrigado', 'busca/*',
+        'jogos/mesas/*', 'jogos/convite/*', 'internal/*',
     ];
 
     public function handle(Request $request, Closure $next): Response

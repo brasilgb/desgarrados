@@ -1,0 +1,78 @@
+# Mesas online (DESG-10): projeto Compose próprio, separado do ambiente principal, que já deve estar no ar.
+#   docker compose -f compose.games.yaml up -d --build
+#   docker compose -f compose.games.yaml down
+# Lê do .env: GAMES_INTERNAL_SECRET, APP_URL e LAN_IP (opcional). Detalhes em docs/mesas-online.md.
+name: desgarrados-games
+
+services:
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    # Só dados temporários: nada em disco, e nenhuma chave descartada em silêncio.
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "48mb", "--maxmemory-policy", "noeviction"]
+    networks: [interna]
+    mem_limit: 96m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # O mesmo Laravel, só para o servidor de jogos: as jogadas não disputam o processo único do `app`.
+  games-api:
+    image: desgarrados-dev
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    init: true
+    restart: unless-stopped
+    environment:
+      HOME: /tmp
+      PHP_CLI_SERVER_WORKERS: 4
+    volumes:
+      - .:/app
+    command: php artisan serve --host=0.0.0.0 --port=8000 --no-reload
+    networks: [desgarrados]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/up"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+
+  game-server:
+    build:
+      context: .
+      dockerfile: services/game-server/Dockerfile
+    image: desgarrados-game-server
+    # Nome estável: ao reiniciar, o servidor reconhece as próprias mesas sem esperar a trava vencer.
+    hostname: game-server
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 10s
+    depends_on:
+      redis:
+        condition: service_healthy
+      games-api:
+        condition: service_healthy
+    environment:
+      GAMES_INTERNAL_SECRET: ${GAMES_INTERNAL_SECRET:?defina no .env}
+      PORTAL_INTERNAL_URL: http://games-api:8000
+      REDIS_URL: redis://redis:6379
+      ALLOWED_ORIGINS: ${GAMES_ALLOWED_ORIGINS:-${APP_URL:?},http://localhost:8000}
+      ACTION_SECONDS: ${GAMES_ACTION_SECONDS:-60}
+      BETWEEN_HANDS_SECONDS: ${GAMES_BETWEEN_HANDS_SECONDS:-20}
+      RECONNECT_SECONDS: ${GAMES_RECONNECT_SECONDS:-120}
+      MAX_CONNECTIONS_PER_IP: ${GAMES_MAX_CONNECTIONS_PER_IP:-40}
+      MAX_NEW_CONNECTIONS_PER_MINUTE: ${GAMES_MAX_NEW_CONNECTIONS_PER_MINUTE:-60}
+    # Só a porta pública. A interna (8091) fica na rede do Docker.
+    ports:
+      - "127.0.0.1:8090:8090"
+      - "${LAN_IP:-127.0.0.2}:8090:8090"
+    networks: [interna, desgarrados]
+    mem_limit: 384m
+
+networks:
+  interna:
+    internal: true
+  desgarrados:
+    name: desgarrados_default
+    external: true

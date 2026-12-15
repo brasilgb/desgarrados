@@ -1,0 +1,112 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Games;
+
+use App\Actions\Games\CreateGameRoom;
+use App\Actions\Games\EndGameMatch;
+use App\Actions\Games\IssueConnectionTicket;
+use App\Enums\GameEndReason;
+use App\Enums\GameMatchStatus;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Games\StoreGameRoomRequest;
+use App\Models\GameMatchPlayer;
+use App\Models\GameRoom;
+use App\Support\Games\GameCatalog;
+use App\Support\Games\GameParticipant;
+use App\Support\Games\Multiplayer;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/** Private online tables: opening one, the page of the table and the ticket of each connection. */
+class GameRoomController extends Controller
+{
+    public function __construct(private readonly Multiplayer $multiplayer) {}
+
+    public function create(Request $request): Response
+    {
+        $user = $request->user();
+        if ($user === null) {
+            redirect()->setIntendedUrl(route('games.rooms.create'));
+        }
+
+        return Inertia::render('portal/games/create-room', [
+            'status' => $this->multiplayer->status(),
+            'access' => match (true) {
+                $user?->can('create', GameRoom::class) ?? false => 'allowed',
+                $user === null => 'guest',
+                $user->isPlayer() && ! $user->hasVerifiedEmail() => 'unverified',
+                default => 'not_player',
+            },
+            'inviteMinutes' => config('games.invite_minutes'),
+        ]);
+    }
+
+    public function store(StoreGameRoomRequest $request, CreateGameRoom $create): RedirectResponse
+    {
+        if ($this->multiplayer->status() !== 'available') {
+            return back()->with('error', 'As mesas online estão indisponíveis agora. Tente de novo mais tarde.');
+        }
+        $data = $request->validated();
+        $room = $create->handle($request->user()->playerProfile, $data['game'], GameCatalog::config($data['game'], $data));
+
+        return to_route('games.rooms.show', $room);
+    }
+
+    public function show(Request $request, GameRoom $room): Response
+    {
+        $seat = $this->seat($request, $room);
+        $match = $room->currentMatch;
+
+        return Inertia::render('portal/games/room', [
+            'room' => [
+                'uuid' => $room->uuid,
+                'game' => $room->game,
+                'gameName' => GameCatalog::name($room->game),
+                'config' => $room->config,
+                'status' => $match->status->value,
+                'expiresAt' => $room->expires_at->toIso8601String(),
+                'invite' => $seat->seat === 0 && $match->status === GameMatchStatus::Waiting && $room->inviteIsOpen() && $room->invite_code !== null
+                    ? route('games.invites.show', $room->invite_code)
+                    : null,
+            ],
+            'seat' => $seat->seat,
+        ]);
+    }
+
+    /** One ticket per connection: the page asks for another when it needs to connect again. */
+    public function ticket(Request $request, GameRoom $room, IssueConnectionTicket $issue): JsonResponse
+    {
+        $seat = $this->seat($request, $room);
+        if ($room->closed_at !== null) {
+            return response()->json(['reason' => 'closed'], 410);
+        }
+
+        return response()->json(['ticket' => $issue->handle($seat), 'url' => $this->multiplayer->publicUrl()])->header('Cache-Control', 'no-store');
+    }
+
+    /** Before the match starts, either player may give the table up. */
+    public function cancel(Request $request, GameRoom $room, EndGameMatch $end): RedirectResponse
+    {
+        $this->seat($request, $room);
+        if ($room->currentMatch->status !== GameMatchStatus::Waiting) {
+            return back()->with('error', 'A partida já começou. Para sair, use “Abandonar partida”.');
+        }
+        $end->handle($room->currentMatch, GameEndReason::Cancelled);
+
+        return redirect('/jogos/truco-gaucho')->with('success', 'Mesa cancelada.');
+    }
+
+    /** A table exists only for who sits at it. */
+    private function seat(Request $request, GameRoom $room): GameMatchPlayer
+    {
+        $seat = GameParticipant::fromRequest($request)->seatIn($room->currentMatch);
+        abort_if($seat === null, 404);
+
+        return $seat;
+    }
+}

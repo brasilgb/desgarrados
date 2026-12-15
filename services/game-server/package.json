@@ -1,0 +1,23 @@
+{
+  "name": "@desgarrados/game-server",
+  "description": "Servidor autoritativo das mesas online do Desgarrados.",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "start": "node src/main.ts",
+    "types:check": "tsc --noEmit",
+    "test": "node --test --test-force-exit --test-reporter=spec tests/*.test.ts"
+  },
+  "dependencies": {
+    "redis": "^6.4.0",
+    "ws": "^8.23.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.5",
+    "@types/ws": "^8.18.2",
+    "typescript": "^5.7.2"
+  }
+}

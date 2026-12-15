@@ -68,6 +68,11 @@ export interface GameModule<
     /** Pure: returns a new state and leaves the given one untouched. Throws GameRuleError for illegal actions. */
     apply(state: State, input: { seat: Seat; action: Action }, rng: Rng): { state: State; events: Event[] };
     result(state: State): GameResult | null;
+    /**
+     * What to do for a seat whose time ran out: legal, cautious and decided only from its own view, so it
+     * reveals nothing else. Null when the seat has nothing to do.
+     */
+    fallbackAction(view: View): Action | null;
 
     viewFor(state: State, seat: Seat): View;
     /** What `seat` may know of an internal event, or null when it must not learn of it. */

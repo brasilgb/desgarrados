@@ -9,7 +9,7 @@
  */
 import { FORMATS, type GameAction, type GameEvent, type GameModule, type GameResult, type GameState, type MatchFormat, type PlayerView, type Seat } from './contracts.ts';
 import { clone } from './runtime.ts';
-import { isSeed, newSeed, secureRng } from './secure-random.ts';
+import { isSeed, newSeed, secureRng, type RngFactory } from './secure-random.ts';
 
 /** What a client sends. The seat comes from its authenticated connection, never from the message. */
 export type Submission = {
@@ -32,6 +32,12 @@ export type Rejection =
 
 export type SubmissionResult =
     | { status: 'accepted' | 'duplicate'; seq: number }
+    | { status: 'rejected'; reason: Rejection; seq: number };
+
+/** A valid action that has not happened yet: `commit` makes it happen. */
+export type PreparedSubmission<Action, Event> =
+    | { status: 'ready'; seq: number; entry: MatchEntry<Action, Event>; result: GameResult | null; commit: () => void }
+    | { status: 'duplicate'; seq: number }
     | { status: 'rejected'; reason: Rejection; seq: number };
 
 export type MatchEntry<Action, Event> = { seq: number; seat: Seat; actionId: string; action: Action; events: Event[] };
@@ -58,6 +64,8 @@ export type TableOptions = {
     firstSeat?: Seat;
     /** Only for tests and replays: a new match draws its own. */
     seed?: string;
+    /** Same numbers as `secureRng`, from another implementation (the server uses the one of OpenSSL). */
+    rng?: RngFactory;
 };
 
 /** Equality of JSON values, whatever the order of the keys (databases may reorder them). */
@@ -73,12 +81,14 @@ export class GameTable<Config, State extends GameState, Action extends GameActio
     private readonly module: GameModule<Config, State, Action, Event, View>;
     private readonly match: MatchRecord<Config, Action, Event>;
     private readonly accepted = new Map<string, MatchEntry<Action, Event>>();
+    private readonly rng: RngFactory;
     private state: State;
 
-    private constructor(module: GameModule<Config, State, Action, Event, View>, match: MatchRecord<Config, Action, Event>) {
+    private constructor(module: GameModule<Config, State, Action, Event, View>, match: MatchRecord<Config, Action, Event>, rng: RngFactory) {
         this.module = module;
         this.match = match;
-        this.state = module.newMatch(match.config, match.format, match.firstSeat, secureRng(match.seed, 0));
+        this.rng = rng;
+        this.state = module.newMatch(match.config, match.format, match.firstSeat, rng(match.seed, 0));
     }
 
     static create<C, S extends GameState, A extends GameAction, E extends GameEvent, V extends PlayerView>(module: GameModule<C, S, A, E, V>, options: TableOptions = {}): GameTable<C, S, A, E, V> {
@@ -95,14 +105,14 @@ export class GameTable<Config, State extends GameState, Action extends GameActio
         return new GameTable(module, {
             recordVersion: 1, game: module.id, moduleVersion: module.version, rules: { id: rules.id, version: rules.version },
             config, format, firstSeat, seed, entries: [],
-        });
+        }, options.rng ?? secureRng);
     }
 
     /** Rebuilds a match by playing its record again. Throws if the record does not lead to the same events. */
-    static replay<C, S extends GameState, A extends GameAction, E extends GameEvent, V extends PlayerView>(module: GameModule<C, S, A, E, V>, record: MatchRecord<C, A, E>): GameTable<C, S, A, E, V> {
+    static replay<C, S extends GameState, A extends GameAction, E extends GameEvent, V extends PlayerView>(module: GameModule<C, S, A, E, V>, record: MatchRecord<C, A, E>, rng?: RngFactory): GameTable<C, S, A, E, V> {
         if (record.recordVersion !== 1 || record.game !== module.id || record.moduleVersion !== module.version) throw new Error('O registro é de outro jogo ou de outra versão do motor.');
         const table = GameTable.create(module, {
-            format: record.format, rulesVersion: record.rules.version, config: record.config, firstSeat: record.firstSeat, seed: record.seed,
+            format: record.format, rulesVersion: record.rules.version, config: record.config, firstSeat: record.firstSeat, seed: record.seed, rng,
         });
         if (table.match.rules.id !== record.rules.id) throw new Error('Regulamento desconhecido.');
         for (const entry of record.entries) {
@@ -120,8 +130,25 @@ export class GameTable<Config, State extends GameState, Action extends GameActio
     /** Seats the table is waiting for: whose clock runs, or where a substitute must play. */
     get waitingFor(): readonly Seat[] { return this.module.waitingFor(this.state); }
 
+    /** Cautious action for a seat whose time ran out, or null when it has nothing to do. */
+    fallbackFor(seat: Seat): Action | null {
+        return this.waitingFor.includes(seat) ? this.module.fallbackAction(this.module.viewFor(this.state, seat)) : null;
+    }
+
+    /** Validates and applies in one step. */
     submit(seat: Seat, submission: Submission): SubmissionResult {
-        const reject = (reason: Rejection): SubmissionResult => ({ status: 'rejected', reason, seq: this.seq });
+        const prepared = this.prepare(seat, submission);
+        if (prepared.status !== 'ready') return prepared;
+        prepared.commit();
+        return { status: 'accepted', seq: prepared.seq };
+    }
+
+    /**
+     * Validates without applying, for hosts that must store the action before anyone sees it: nothing changes
+     * until `commit`, and `updateFor` keeps answering with the previous state. Prepare one action at a time.
+     */
+    prepare(seat: Seat, submission: Submission): PreparedSubmission<Action, Event> {
+        const reject = (reason: Rejection): { status: 'rejected'; reason: Rejection; seq: number } => ({ status: 'rejected', reason, seq: this.seq });
         if (!Number.isInteger(seat) || seat < 0 || seat >= FORMATS[this.match.format].seats) throw new Error('Assento inválido.');
         if (typeof submission !== 'object' || submission === null) return reject('malformed');
         const { actionId, expectedSeq } = submission;
@@ -138,12 +165,17 @@ export class GameTable<Config, State extends GameState, Action extends GameActio
         if (!this.module.legalActions(this.state, seat).some(item => sameJson(item, action))) return reject('illegal');
 
         const seq = this.seq + 1;
-        const { state, events } = this.module.apply(this.state, { seat, action }, secureRng(this.match.seed, seq));
+        const { state, events } = this.module.apply(this.state, { seat, action }, this.rng(this.match.seed, seq));
         const entry = { seq, seat, actionId, action, events };
-        this.state = state;
-        this.match.entries.push(entry);
-        this.accepted.set(key, entry);
-        return { status: 'accepted', seq };
+        return {
+            status: 'ready', seq, entry: clone(entry), result: this.module.result(state),
+            commit: () => {
+                if (this.seq !== seq - 1) throw new Error('A mesa mudou depois da preparação.');
+                this.state = state;
+                this.match.entries.push(entry);
+                this.accepted.set(key, entry);
+            },
+        };
     }
 
     /** What `seat` may receive now: its view and the events after `since` (to catch up when it reconnects). */

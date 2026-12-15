@@ -23,35 +23,43 @@ export function actionLabel(action: TrucoAction, pending: PendingBet | null): st
     }
 }
 
-const who = (seat: Seat, me: Seat) => (seat === me ? 'Você' : 'Computador');
+/** How the other side is called in each position of a sentence. */
+export type Rival = { label: string; subject: string; of: string; mark: string };
+export const COMPUTER: Rival = { label: 'Computador', subject: 'o computador', of: 'do computador', mark: 'Do PC' };
+export const personRival = (nickname: string): Rival => ({ label: nickname, subject: nickname, of: `de ${nickname}`, mark: 'Do rival' });
+
+const start = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** One line of the hand history, from the point of view of `me`. */
-export function describeEvent(event: TrucoEvent, me: Seat): string {
+export function describeEvent(event: TrucoEvent, me: Seat, rival: Rival = COMPUTER): string {
+    const who = (seat: Seat) => (seat === me ? 'Você' : rival.label);
+    const inside = (seat: Seat) => (seat === me ? 'você' : rival === COMPUTER ? 'computador' : rival.label);
     switch (event.type) {
-        case 'dealt': return `Mão ${event.hand}: ${event.mao === me ? 'você é o mão e começa' : 'o computador é o mão e começa'}.`;
-        case 'played': return `${who(event.seat, me)} jogou ${cardName(event.card)}.`;
-        case 'called': return `${who(event.seat, me)}: ${event.call === 'retruco' ? 'quero retruco' : event.call === 'valeQuatro' ? 'quero vale-quatro' : CALL_LABELS[event.call].toLowerCase()}!`;
-        case 'answered': return `${who(event.seat, me)}: ${event.answer === 'quero' ? 'quero' : 'não quero'}.`;
-        case 'trick': return `${event.trick + 1}ª vaza: ${event.result === 'parda' ? 'empate (parda)' : event.result === me ? 'sua' : 'do computador'}.`;
+        case 'dealt': return `Mão ${event.hand}: ${event.mao === me ? 'você é o mão e começa' : `${rival.subject} é o mão e começa`}.`;
+        case 'played': return `${who(event.seat)} jogou ${cardName(event.card)}.`;
+        case 'called': return `${who(event.seat)}: ${event.call === 'retruco' ? 'quero retruco' : event.call === 'valeQuatro' ? 'quero vale-quatro' : CALL_LABELS[event.call].toLowerCase()}!`;
+        case 'answered': return `${who(event.seat)}: ${event.answer === 'quero' ? 'quero' : 'não quero'}.`;
+        case 'trick': return `${event.trick + 1}ª vaza: ${event.result === 'parda' ? 'empate (parda)' : event.result === me ? 'sua' : rival.of}.`;
         case 'envido': {
-            const shown = event.points ? ` (${event.points.map((value, seat) => `${who(seat as Seat, me).toLowerCase()} ${value ?? 'são boas'}`).join(', ')})` : '';
-            return `Envido para ${event.winner === me ? 'você' : 'o computador'}: +${event.amount}${shown}.`;
+            const shown = event.points ? ` (${event.points.map((value, seat) => `${inside(seat as Seat)} ${value ?? 'são boas'}`).join(', ')})` : '';
+            return `Envido para ${event.winner === me ? 'você' : rival.subject}: +${event.amount}${shown}.`;
         }
         case 'flor': {
-            const shown = event.points ? ` (${event.points.map((value, seat) => `${who(seat as Seat, me).toLowerCase()} ${value}`).join(', ')})` : '';
-            return `Flor para ${event.winner === me ? 'você' : 'o computador'}: +${event.amount}${shown}.`;
+            const shown = event.points ? ` (${event.points.map((value, seat) => `${inside(seat as Seat)} ${value}`).join(', ')})` : '';
+            return `Flor para ${event.winner === me ? 'você' : rival.subject}: +${event.amount}${shown}.`;
         }
-        case 'fold': return `${who(event.seat, me)} foi ao baralho.`;
-        case 'passed': return `${who(event.seat, me)}: passo.`;
-        case 'hand': return `${event.winner === me ? 'Você ganhou' : 'O computador ganhou'} a mão: +${event.amount}.`;
-        case 'match': return event.winner === me ? 'Você venceu a partida!' : 'O computador venceu a partida.';
+        case 'fold': return `${who(event.seat)} foi ao baralho.`;
+        case 'passed': return `${who(event.seat)}: passo.`;
+        case 'hand': return `${event.winner === me ? 'Você ganhou' : `${start(rival.subject)} ganhou`} a mão: +${event.amount}.`;
+        case 'match': return event.winner === me ? 'Você venceu a partida!' : `${start(rival.subject)} venceu a partida.`;
     }
 }
 
-/** What the computer is asking, shown above the answer buttons. */
-export function pendingQuestion(pending: PendingBet): string {
-    if (pending.kind === 'flor') return 'O computador cantou flor, e você também tem flor. Compara (contraflor) ou se achica?';
-    if (pending.kind === 'truco') return `O computador pediu ${pending.call === 'truco' ? 'truco' : pending.call === 'retruco' ? 'retruco' : 'vale-quatro'}. Quer?`;
+/** What the rival is asking, shown above the answer buttons. */
+export function pendingQuestion(pending: PendingBet, rival: Rival = COMPUTER): string {
+    const name = start(rival.subject);
+    if (pending.kind === 'flor') return `${name} cantou flor, e você também tem flor. Compara (contraflor) ou se achica?`;
+    if (pending.kind === 'truco') return `${name} pediu ${pending.call === 'truco' ? 'truco' : pending.call === 'retruco' ? 'retruco' : 'vale-quatro'}. Quer?`;
     const last = pending.chain[pending.chain.length - 1];
-    return `O computador cantou ${CALL_LABELS[last].toLowerCase()}. Quer?`;
+    return `${name} cantou ${CALL_LABELS[last].toLowerCase()}. Quer?`;
 }

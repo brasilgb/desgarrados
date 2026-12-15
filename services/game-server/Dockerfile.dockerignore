@@ -1,0 +1,6 @@
+*
+!packages/games-core
+packages/games-core/tests
+!services/game-server/package.json
+!services/game-server/package-lock.json
+!services/game-server/src

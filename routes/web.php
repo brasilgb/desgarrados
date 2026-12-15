@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\ContactMessageController;
 use App\Http\Controllers\FreeFeatureController;
+use App\Http\Controllers\Games\GameInviteController;
+use App\Http\Controllers\Games\GameRoomController;
 use App\Http\Controllers\LegalDocumentController;
 use App\Http\Controllers\MyRegionController;
 use App\Http\Controllers\PortalController;
@@ -26,6 +28,16 @@ Route::get('/nossa-terra/ferramentas/{slug}', [RegionalHubController::class, 'to
 Route::get('/ferramentas', [FreeFeatureController::class, 'tools'])->name('tools.index');
 Route::get('/ferramentas/{slug}', [FreeFeatureController::class, 'tool'])->name('tools.show');
 Route::get('/jogos', [FreeFeatureController::class, 'games'])->name('games.index');
+// Private online tables (DESG-10). Declared before /jogos/{slug}.
+Route::prefix('jogos')->name('games.')->group(function () {
+    Route::get('mesas/nova', [GameRoomController::class, 'create'])->name('rooms.create');
+    Route::post('mesas', [GameRoomController::class, 'store'])->middleware(['auth', 'verified', 'player', 'throttle:10,1,games-rooms-store'])->name('rooms.store');
+    Route::get('mesas/{room}', [GameRoomController::class, 'show'])->whereUuid('room')->name('rooms.show');
+    Route::post('mesas/{room}/conexao', [GameRoomController::class, 'ticket'])->whereUuid('room')->middleware('throttle:30,1,games-rooms-ticket')->name('rooms.ticket');
+    Route::post('mesas/{room}/cancelar', [GameRoomController::class, 'cancel'])->whereUuid('room')->middleware('throttle:20,1,games-rooms-cancel')->name('rooms.cancel');
+    Route::get('convite/{code}', [GameInviteController::class, 'show'])->where('code', '[A-Za-z0-9]{43}')->middleware('throttle:30,1,games-invites-show')->name('invites.show');
+    Route::post('convite/{code}', [GameInviteController::class, 'join'])->where('code', '[A-Za-z0-9]{43}')->middleware('throttle:10,1,games-invites-join')->name('invites.join');
+});
 Route::get('/jogos/{slug}', [FreeFeatureController::class, 'game'])->name('games.show');
 Route::get('/busca/sugestoes', SearchSuggestionController::class)->middleware('throttle:60,1')->name('search.suggestions');
 Route::get('/minha-regiao', MyRegionController::class)->name('my-region');

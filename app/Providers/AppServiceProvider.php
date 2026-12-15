@@ -3,8 +3,10 @@
 namespace App\Providers;
 
 use App\Http\Middleware\AddRobotsHeaders;
+use App\Models\GameRoom;
 use App\Models\PlayerProfile;
 use App\Models\User;
+use App\Policies\GameRoomPolicy;
 use App\Policies\PlayerProfilePolicy;
 use App\Policies\UserPolicy;
 use Carbon\CarbonImmutable;
@@ -34,6 +36,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-users', fn (User $user): bool => $user->canManageUsers());
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(PlayerProfile::class, PlayerProfilePolicy::class);
+        Gate::policy(GameRoom::class, GameRoomPolicy::class);
 
         $this->configureDefaults();
         $this->configureServerSideRendering();

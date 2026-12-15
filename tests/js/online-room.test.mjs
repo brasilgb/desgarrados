@@ -1,0 +1,121 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { OnlineRoom, TicketRefused } from '../../resources/js/lib/games/online-room.ts';
+import { personRival, describeEvent } from '../../resources/js/lib/truco/text.ts';
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const state = (seq = 0, match = 'm1') => ({
+    type: 'state', now: Date.now() + 60_000,
+    room: { match: { id: match, number: 1, status: 'playing', endReason: null, winner: null, score: null }, players: [], clock: null, paused: false },
+    table: { seq, view: { seq }, events: [] },
+});
+
+/** A room whose sockets are controlled by the test. */
+function setup(ticket = async () => ({ ticket: 't'.repeat(64), url: 'ws://x/mesa' })) {
+    const sockets = [];
+    let tickets = 0;
+    const room = new OnlineRoom({
+        seat: 0, firstDelay: 5, ticket: () => { tickets += 1; return ticket(); },
+        socket: () => {
+            const socket = { readyState: 0, sent: [], send(text) { this.sent.push(JSON.parse(text)); }, close() { this.readyState = 3; }, onopen: null, onmessage: null, onclose: null };
+            sockets.push(socket);
+            queueMicrotask(() => { socket.readyState = 1; socket.onopen?.(); });
+            return socket;
+        },
+    });
+    const say = message => sockets.at(-1).onmessage({ data: JSON.stringify(message) });
+    const cut = code => sockets.at(-1).onclose({ code });
+    return { room, sockets, say, cut, get tickets() { return tickets; } };
+}
+
+test('online room: an action only counts after the server confirms, one at a time', async () => {
+    const t = setup();
+    t.room.start();
+    await sleep(5);
+    assert.equal(t.sockets[0].sent[0].ticket.length, 64);
+    t.say({ type: 'welcome', seat: 0, resume: 'r'.repeat(64) });
+    t.say(state(3));
+    assert.ok(t.room.getState().offset > 59_000);
+    t.room.send({ type: 'passo' });
+    t.room.send({ type: 'passo' });
+    const actions = t.sockets[0].sent.filter(message => message.type === 'action');
+    assert.equal(actions.length, 1);
+    assert.match(actions[0].actionId, /^[0-9a-f]{32}$/);
+    assert.equal(actions[0].expectedSeq, 3);
+    assert.deepEqual([t.room.getState().pending, t.room.getState().seq], [{ type: 'passo' }, 3]);
+    t.say({ type: 'result', actionId: actions[0].actionId, status: 'accepted', seq: 4 });
+    t.room.send({ type: 'passo' });
+    assert.equal(t.sockets[0].sent.filter(message => message.type === 'action').length, 1, 'the old table is not playable');
+    t.say(state(4));
+    assert.deepEqual([t.room.getState().pending, t.room.view().seq], [null, 4]);
+    t.room.dispose();
+});
+
+test('online room: after a drop it resumes and repeats the unanswered action with the same id', async () => {
+    const t = setup();
+    t.room.start();
+    await sleep(5);
+    t.say({ type: 'welcome', seat: 0, resume: 'r'.repeat(64) });
+    t.say(state(1));
+    t.room.send({ type: 'passo' });
+    const id = t.sockets[0].sent.at(-1).actionId;
+    t.cut(1006);
+    assert.equal(t.room.getState().connection, 'reconnecting');
+    await sleep(40);
+    assert.equal(t.sockets.length, 2);
+    assert.equal(t.sockets[1].sent[0].resume, 'r'.repeat(64));
+    assert.equal(t.tickets, 1);
+    t.say({ type: 'welcome', seat: 0, resume: 's'.repeat(64) });
+    t.say(state(2));
+    assert.equal(t.sockets[1].sent.at(-1).actionId, id);
+    t.say({ type: 'result', actionId: id, status: 'duplicate', seq: 2 });
+    assert.equal(t.room.getState().pending, null);
+    t.room.dispose();
+});
+
+test('online room: a lost session asks for a new ticket; another match drops the pending action', async () => {
+    const t = setup();
+    t.room.start();
+    await sleep(5);
+    t.say({ type: 'welcome', seat: 0, resume: 'r'.repeat(64) });
+    t.say(state(1));
+    t.room.send({ type: 'passo' });
+    t.cut(1006);
+    await sleep(40);
+    t.cut(4003);
+    await sleep(40);
+    assert.equal(t.tickets, 2);
+    t.say({ type: 'welcome', seat: 0, resume: null });
+    t.say(state(0, 'm2'));
+    assert.equal(t.room.getState().pending, null);
+    assert.ok(!t.sockets.at(-1).sent.some(message => message.type === 'action'));
+    t.room.dispose();
+});
+
+test('online room: does not insist when replaced, closed or refused', async () => {
+    for (const [code, expected] of [[4001, 'replaced'], [4010, 'closed']]) {
+        const t = setup();
+        t.room.start();
+        await sleep(5);
+        t.say(state());
+        t.cut(code);
+        await sleep(30);
+        assert.deepEqual([t.room.getState().connection, t.sockets.length], [expected, 1]);
+        t.room.dispose();
+    }
+    const refused = setup(async () => { throw new TicketRefused(); });
+    refused.room.start();
+    await sleep(30);
+    assert.deepEqual([refused.room.getState().connection, refused.sockets.length], ['refused', 0]);
+    const away = setup(async () => { throw new Error('HTTP 500'); });
+    away.room.start();
+    await sleep(60);
+    assert.ok(away.tickets > 1);
+    away.room.dispose();
+});
+
+test('truco text: the rival is called by the nickname', () => {
+    const rival = personRival('tchê_bueno');
+    assert.equal(describeEvent({ type: 'match', winner: 1 }, 0, rival), 'Tchê_bueno venceu a partida.');
+    assert.equal(describeEvent({ type: 'match', winner: 1 }, 0), 'O computador venceu a partida.');
+});

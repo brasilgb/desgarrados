@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Actions\Games;
+
+use App\Enums\GameEndReason;
+use App\Enums\GameMatchStatus;
+use App\Models\GameMatch;
+use App\Services\GameServer;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Ends a match from the portal's side (cancelled, closed, account removed, expired) and closes its room.
+ * The game server is told afterwards; if it cannot be reached it finds out on its own.
+ */
+final class EndGameMatch
+{
+    public function __construct(private readonly GameServer $server) {}
+
+    /** False when the match had already ended. */
+    public function handle(GameMatch $match, GameEndReason $reason, ?int $winnerSeat = null): bool
+    {
+        return DB::transaction(function () use ($match, $reason, $winnerSeat): bool {
+            $match = GameMatch::query()->whereKey($match->id)->lockForUpdate()->firstOrFail();
+            if (! $match->status->isActive()) {
+                return false;
+            }
+            $played = $match->status === GameMatchStatus::Playing;
+
+            $match->update([
+                'status' => $played ? $reason->status() : GameMatchStatus::Cancelled,
+                'end_reason' => $reason,
+                'winner_seat' => $played && $reason->hasWinner() ? $winnerSeat : null,
+                'ended_at' => now(),
+            ]);
+            $match->room->update(['closed_at' => now(), 'invite_code' => null]);
+            $room = $match->room->uuid;
+            DB::afterCommit(fn () => $this->server->refresh([$room]));
+
+            return true;
+        }, 3);
+    }
+}

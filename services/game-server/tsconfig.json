@@ -1,0 +1,18 @@
+{
+    // Node.js runs the sources directly (type stripping): only erasable syntax, imports with the extension.
+    "compilerOptions": {
+        "target": "ES2023",
+        "lib": ["ES2023"],
+        "types": ["node"],
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "strict": true,
+        "noEmit": true,
+        "skipLibCheck": true,
+        "isolatedModules": true,
+        "erasableSyntaxOnly": true,
+        "verbatimModuleSyntax": true,
+        "allowImportingTsExtensions": true
+    },
+    "include": ["src/**/*.ts", "tests/**/*.ts", "loadtest/**/*.ts"]
+}

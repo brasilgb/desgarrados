@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createDecipheriv } from 'node:crypto';
 import { FORMATS, teamOf } from '../core/contracts.ts';
-import { seededRng, pick } from '../core/random.ts';
+import { seededRng, pick, shuffle } from '../core/random.ts';
 import { chacha20Block, newSeed, secureRng } from '../core/secure-random.ts';
 import { GameTable, sameJson } from '../core/table.ts';
 import { chooseAction } from '../games/truco-gaucho/bot.ts';
@@ -249,4 +249,55 @@ test('random play: thousands of arbitrary submissions never break a match', () =
         assert.equal(GameTable.replay(trucoGaucho, table.record()).seq, table.seq);
     }
     assert.equal(finished, 10);
+});
+
+/* ---------- Added for the online tables (DESG-10) ---------- */
+
+test('prepare: nothing changes before commit, and a stale preparation cannot be applied', () => {
+    const table = create();
+    const seat = table.waitingFor[0];
+    const before = JSON.stringify([table.updateFor(0), table.updateFor(1), table.record()]);
+    const submission = { actionId: 'p1', expectedSeq: 0, action: { type: 'passo' } };
+    const first = table.prepare(seat, submission);
+    const second = table.prepare(seat, { ...submission, actionId: 'p2' });
+    assert.equal(first.status, 'ready');
+    assert.equal(JSON.stringify([table.updateFor(0), table.updateFor(1), table.record()]), before);
+    first.commit();
+    assert.equal(table.seq, 1);
+    assert.deepEqual(table.record().entries.at(-1), wire(first.entry));
+    assert.throws(() => second.commit());
+    assert.throws(() => first.commit());
+    assert.equal(table.prepare(seat, submission).status, 'duplicate');
+    assert.equal(create().submit(seat, submission).status, 'accepted');
+});
+
+test('fallback: always legal and cautious, decided from the view alone, and it ends matches', () => {
+    for (let seed = 1; seed <= 20; seed += 1) {
+        const table = create({ seed: seed.toString(16).padStart(64, '0'), config: { target: 12, flor: seed % 2 === 0 } });
+        const rng = seededRng(seed);
+        while (!table.result) {
+            const seat = table.waitingFor[0];
+            const { view } = wire(table.updateFor(seat));
+            const action = seat === 0 ? table.fallbackFor(0) : chooseAction(view, 'easy', rng);
+            if (seat === 0) {
+                assert.deepEqual(action, trucoGaucho.fallbackAction(view));
+                assert.ok(['passo', 'naoQuero', 'nextHand', 'play'].includes(action.type), action.type);
+            }
+            assert.equal(send(table, seat, action).status, 'accepted');
+        }
+        assert.equal(table.fallbackFor(0), null);
+    }
+});
+
+test('shuffle: every card is equally likely in every position with the generator of the tables', () => {
+    const deals = 20000;
+    const counts = Array.from({ length: 6 }, () => new Map(DECK.map(card => [card, 0])));
+    for (let stream = 0; stream < deals; stream += 1) {
+        shuffle(DECK, secureRng(SEED, stream)).slice(0, 6).forEach((card, position) => counts[position].set(card, counts[position].get(card) + 1));
+    }
+    const expected = deals / DECK.length;
+    for (const position of counts) {
+        const chi = [...position.values()].reduce((sum, count) => sum + (count - expected) ** 2 / expected, 0);
+        assert.ok(chi < 80, `chi-square ${chi}`); // 39 degrees of freedom: p ≈ 0.0001 at 80.
+    }
 });

@@ -1,0 +1,86 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
+
+/**
+ * A private table: the rules and the invite. What happens in it belongs to its matches.
+ *
+ * @property int $id
+ * @property string $uuid
+ * @property string $game
+ * @property string $format
+ * @property string $rules_id
+ * @property string $rules_version
+ * @property array<string, mixed> $config
+ * @property int|null $created_by
+ * @property string $invite_hash
+ * @property string|null $invite_code
+ * @property CarbonInterface|null $invite_used_at
+ * @property CarbonInterface $expires_at
+ * @property CarbonInterface|null $closed_at
+ * @property Carbon|null $created_at
+ * @property-read GameMatch $currentMatch
+ */
+class GameRoom extends Model
+{
+    use HasUuids;
+
+    protected $fillable = ['game', 'format', 'rules_id', 'rules_version', 'config', 'created_by', 'invite_hash', 'invite_code', 'invite_used_at', 'expires_at', 'closed_at'];
+
+    protected $hidden = ['invite_hash', 'invite_code'];
+
+    protected function casts(): array
+    {
+        return [
+            'config' => 'array',
+            'invite_code' => 'encrypted',
+            'invite_used_at' => 'datetime',
+            'expires_at' => 'datetime',
+            'closed_at' => 'datetime',
+        ];
+    }
+
+    /** @return list<string> */
+    public function uniqueIds(): array
+    {
+        return ['uuid'];
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'uuid';
+    }
+
+    /** @return HasMany<GameMatch, $this> */
+    public function matches(): HasMany
+    {
+        return $this->hasMany(GameMatch::class);
+    }
+
+    /** @return HasOne<GameMatch, $this> */
+    public function currentMatch(): HasOne
+    {
+        return $this->hasOne(GameMatch::class)->ofMany('number', 'max');
+    }
+
+    /** @return BelongsTo<PlayerProfile, $this> */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(PlayerProfile::class, 'created_by');
+    }
+
+    public function inviteIsOpen(): bool
+    {
+        return $this->closed_at === null && $this->invite_used_at === null && $this->expires_at->isFuture();
+    }
+}
