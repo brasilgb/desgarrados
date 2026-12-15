@@ -1,3 +1,157 @@
+# DESG-13 — Truco Gaúcho em duplas (2×2)
+
+Data: 15/12/2026. Origem: novo `correio.md` (DESG-13), diferente do anterior (DESG-12). Trabalho só local: sem push, deploy, VPS ou infraestrutura compartilhada.
+
+**Situação:** implementada e testada com quatro navegadores simulados, no commit local `feacd20`. **Falta a carga de 50, 100 e 200 mesas em duplas:** só o nível de 10 mesas foi medido, porque a série foi encerrada a seu pedido. O salão está desligado.
+
+## 1. Implementações
+
+| Parte | Como ficou |
+|---|---|
+| Motor | O mesmo `packages/games-core` joga 1×1 e 2×2. Assento e equipe são separados. 400 partidas do motor antigo (38.904 jogadas) deram o mesmo resultado no novo |
+| Salão | Individual ou Em duplas, com os filtros de tentos e flor. Entrada rápida, mesa pública e privada |
+| Formar duplas | Quem chega senta sozinho ou com o parceiro; a mesa completa as duplas. Antes do início, dá para trocar para um lugar livre |
+| Convidar parceiro | Na mesa pública, o anfitrião guarda o lugar e manda um convite só para ele. Na privada, um convite serve aos três |
+| Início | Só com os quatro lugares ocupados e os quatro prontos |
+| Mesa | Você embaixo, parceiro em cima, adversários dos lados. As duplas têm cor, forma (círculo e losango) e nome (Nós e Eles) |
+| Administração | Modalidade, tipo, situação, lugares, conectados, quem abandonou, denúncias e suspensões |
+| Resultados | Por pessoa e por dupla: vitórias, derrotas, concluídas e abandonos, separados por modalidade |
+
+## 2. Regras adotadas
+
+**Não existe regulamento oficial gaúcho de duplas;** o MTG/RS trata de trios. Usei textos do MTG/SC, do MTG/PC e da CBTG, e marquei como decisão do projeto o que eles não resolvem. Tudo em `docs/truco-gaucho.md`, seção 4.
+
+| Situação | Regra |
+|---|---|
+| Resposta a truco, envido ou contraflor | A primeira resposta de qualquer um dos dois vale pela dupla; a segunda é recusada |
+| Aumentar | Só a dupla que aceitou a última aposta |
+| Parceiros empatam na vaza | A vaza é da dupla; abre quem jogou primeiro |
+| Envido | Vale o melhor da dupla; no empate, quem está mais perto do mão |
+| Flor | 3 por flor da dupla. Se alguém pede envido e há flor, a mesa a canta sozinha |
+| Ir ao baralho | Sai só quem foi; a mão termina quando os dois saem |
+| Abandono, queda de 120 s ou inatividade de um | A dupla perde, sem substituto nem computador. Só quem causou soma abandono |
+| Ninguém da outra dupla conectado quando o prazo de volta vence | Sem vencedor |
+
+**Confira se concorda** com a flor cantada pela mesa e com o "ir ao baralho" individual: são as duas decisões que mais mudam o jogo.
+
+## 3. Problemas encontrados e corrigidos
+
+| Problema | Correção |
+|---|---|
+| Entre 640 e 800 px, os apelidos quebravam letra por letra na formação das duplas | Corrigido |
+| Três botões de denúncia ocupavam meia tela no celular | Reunidos em "Denunciar apelido" |
+| Textos quebrados e filtros em linhas demais em telas de 320 e 360 px | Corrigido |
+| Em paisagem, os apelidos dos lados mostravam uma letra só | Coluna da mesa alargada; **não refiz a captura depois do ajuste** |
+| O jogador simulado da carga era desconectado por repetir "pronto" | Erro do teste, corrigido antes da medição |
+
+## 4. Testes
+
+| Verificação | Resultado |
+|---|---|
+| PHP | 296 aprovados (eram 285) |
+| JavaScript do portal e do motor | 130 aprovados (eram 111) |
+| Servidor de jogos | 58 aprovados (eram 46) |
+| TypeScript, PHPStan, Pint, builds do cliente e SSR | Sem erros |
+| Composer Audit e npm audit (portal e servidor) | Sem alertas |
+
+**Quatro navegadores (Chromium), contas separadas:**
+
+- Quatro pessoas disputando três lugares: entraram três, e a outra ficou no salão.
+- Partida completa, resultado para cada dupla e revanche com os quatro.
+- Nenhuma carta alheia encontrada nos dados recebidos, conferidos a cada lance.
+- Parceiros respondendo "quero" e "não quero" no mesmo instante: sempre uma só resposta valeu.
+- Os quatro recarregaram a página ao mesmo tempo e voltaram com as próprias cartas.
+- Queda de um, abandono e derrota da dupla.
+- Mesa privada com três convidados, do início ao fim; lugar guardado do parceiro; cancelamento pelo anfitrião.
+- Partida individual completa.
+
+**Ataques com a conexão de um jogador real, todos barrados:** tíquete inventado, estranho pedindo conexão ou lugar, tomar o lugar de outro, dois no mesmo lugar, jogar na vez ou com a carta do parceiro, outra partida, jogada repetida, assento forjado, texto inválido, mensagem grande e rajada de 60 mensagens.
+
+**Não feito:** Firefox e WebKit nas duplas, axe (acessibilidade automática), leitor de tela, aparelhos físicos e rede móvel.
+
+## 5. Desempenho
+
+**Duplas, 10 mesas e 40 jogadores** (mais 10 pessoas no salão), 120 s, jogadores muito mais rápidos que pessoas:
+
+| Métrica | Resultado |
+|---|---|
+| Jogadas aceitas | 979 |
+| Latência p50 / p95 / p99 | 17 / 23 / 27 ms |
+| Até os outros verem, p50 / p95 / p99 | 18 / 24 / 28 ms |
+| CPU (% de um núcleo): Node / PHP-FPM / MySQL / Redis | 4 / 9 / 5 / 0 |
+| Memória (MB): Node / PHP-FPM / MySQL / Redis | 90 / 58 / 223 / 10 |
+| Erros e recusas indevidas | 0 |
+| Desconexões | 4 provocadas, 4 voltas; nenhuma pelo servidor |
+| Parceiro respondeu antes (recusa correta) | 6 |
+
+Depois reiniciei o Node e o Redis e parei o PHP por 8 s: os 40 voltaram (p95 de 4 s). Em toda a execução foram 1.539 jogadas, 0 perdidas e 0 duplicadas, e as 10 mesas foram refeitas pelo registro.
+
+**Não medido:** 50, 100 e 200 mesas em duplas (200, 400 e 800 jogadores). **O limite de capacidade das duplas é desconhecido.** Na DESG-12, 200 mesas individuais (400 jogadores) já usavam 121% de um núcleo no PHP, o primeiro gargalo. Para medir:
+
+```bash
+KILL=1 FORMAT=duplas services/game-server/loadtest/run.sh 120 50 100 200
+```
+
+**Métricas que faltavam na DESG-12**, recuperadas dos arquivos daquela carga:
+
+| | 10 mesas | 50 | 100 | 200 |
+|---|---|---|---|---|
+| Desconexões provocadas na medição / voltas | 1 / 1 | 12 / 12 | 22 / 22 | 34 / 34 |
+| Desconexões pelo servidor na medição | 0 | 0 | 0 | 0 |
+| Jogadores derrubados pelas falhas provocadas / não voltaram | 20 / 0 | 100 / 0 | 200 / 0 | 400 / 0 |
+
+Memória do PHP-FPM e CPU e memória do Redis da DESG-12 não foram guardadas e não dá para recuperar.
+
+## 6. Arquivos alterados
+
+- **Migration** `2026_12_15_400000_add_teams_to_games`, já aplicada no banco local: `game_matches.winner_seat` vira `winner_team`, novos `left_seat`, `game_match_players.team` e `player_game_stats.completed`.
+- **Motor:** `engine.ts`, `types.ts`, `module.ts`, `state.ts`, `bot.ts`, `local-table.ts`, `table.ts`, `contracts.ts`, `protocol.ts`.
+- **Servidor de jogos:** `room.ts`, `lobby.ts`, `portal.ts`, `hub.ts`, `sockets.ts`, `main.ts` e `loadtest/`.
+- **Laravel:** `ChangeSeat` e `InvitePartner` (novos); ações de mesa, controladores, `GameCatalog`, `GameRoomPayload`, `LobbyTables`, modelos e rotas.
+- **Interface:** `pairs-table.tsx` e `pairs-seats.tsx` (novos); mesa, salão, criação, convite, perfil e administração.
+- **Testes novos:** `GamesPairsTest.php`, `duplas.test.ts`, dois `truco-duplas.test.mjs`.
+- **Documentação:** `docs/truco-gaucho.md`, `docs/mesas-online.md`, `docs/plataforma-jogos.md`, `docs/privacidade-mesas-online.md`.
+- **Texto jurídico não publicado:** o rascunho de privacidade passou a citar modalidade, lugares ocupados e partidas concluídas. Continua oculto, à espera de aprovação.
+
+## 7. Decisões arquiteturais
+
+1. O assento autoriza, recebe cartas e joga; a equipe pontua. Nada sobre equipe vem do navegador.
+2. O vencedor é gravado por equipe. **Laravel e servidor de jogos precisam ser atualizados juntos.**
+3. O servidor recusa o início se alguém trocou de lugar entre o "pronto" e o começo.
+4. As frases prontas são vistas pelos quatro. Não há canal só da dupla.
+
+## 8. Limitações reais
+
+- Nada impede parceiros de combinarem por telefone, nem uma pessoa de usar duas contas.
+- Em 320×568, ao responder um pedido, é preciso rolar um pouco para ver os botões inteiros.
+- Na mesa privada, quem sentou e sumiu antes do início segura o lugar até o anfitrião cancelar ou o prazo vencer.
+- Quem jogou com quem só fica registrado por 30 dias.
+- Continuam pendentes, da DESG-12: a aprovação jurídica da política de privacidade e o parecer sobre a declaração de idade.
+
+## 9. Capturas
+
+Em `docs/imagens/desg-13/`:
+
+- mesa em [320](docs/imagens/desg-13/mesa-320.png), [360](docs/imagens/desg-13/mesa-360.png), [390](docs/imagens/desg-13/mesa-390.png), [768](docs/imagens/desg-13/mesa-768.png) e [1366](docs/imagens/desg-13/mesa-1366.png)
+- [pedido de truco](docs/imagens/desg-13/truco-320.png), [o parceiro respondeu](docs/imagens/desg-13/parceiro-respondeu.png), [queda](docs/imagens/desg-13/queda.png), [abandono](docs/imagens/desg-13/abandono.png), [fim](docs/imagens/desg-13/fim-390.png)
+- salão em [360](docs/imagens/desg-13/salao-360.png) e [768](docs/imagens/desg-13/salao-768.png), [formando as duplas](docs/imagens/desg-13/formando-duplas.png), [convite](docs/imagens/desg-13/convite.png), [convite do parceiro](docs/imagens/desg-13/convite-parceiro.png), [administração](docs/imagens/desg-13/admin.png)
+
+## 10. Preparação para a DESG-14 (Ranking e classificação)
+
+Os totais por pessoa e modalidade já são guardados. Antes de começar, decida:
+
+1. Guardar o histórico de parceiros e adversários por mais de 30 dias? É um dado pessoal novo e muda a política de privacidade.
+2. Classificar a dupla fixa ou só cada pessoa no modo em duplas?
+3. Quais partidas contam: só públicas, só entre contas, com limite contra o mesmo adversário?
+
+Detalhes em `docs/plataforma-jogos.md`, seção 16.
+
+## 11. Estado do ambiente
+
+Serviços no ar com a versão nova; mesas online ligadas, como antes; salão desligado. Contas, partidas e ambiente de carga de teste foram apagados. Fora do commit: `correio.md`, `README.md`, `compose.yaml`, `compose.lan.yaml`, `Dockerfile.dev` e `setup-docker.sh`.
+
+## Histórico preservado
+
 # DESG-12 — Salão de Truco Gaúcho
 
 Data: 15/12/2026. Origem: novo `correio.md` (DESG-12), diferente do anterior (DESG-11). Trabalho só local: sem push, deploy, VPS ou infraestrutura compartilhada.
