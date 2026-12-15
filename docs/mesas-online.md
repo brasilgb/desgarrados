@@ -125,7 +125,7 @@ Pontos individuais por modalidade, em `/jogos/classificacao`. A administração 
 - `games:prune` soma as partidas vencidas à base antes de apagá-las. A chave estrangeira impede apagar uma partida ainda não somada.
 - **Anular** zera a partida e recalcula as seguintes a partir da base. Só dá para anular dentro dos 30 dias, e não há como desfazer.
 - **Reprocessar** refaz a conta com o K que cada partida tinha. Sem erro, nada muda. Enquanto roda, os resultados da modalidade esperam.
-- O limite por adversário vem desligado. Ligado, a partida acima do limite fica no histórico valendo zero.
+- Contra o mesmo adversário, valem até 5 partidas a cada 24 horas em cada modalidade (decidido em 15/12/2026; muda na administração). A partida acima do limite fica no histórico valendo zero.
 - Os limiares das ocorrências ficam em `config/games.php`, em `ranking.alerts`. Nenhuma ocorrência pune alguém.
 - O servidor de jogos conta, por assento, as jogadas que nenhuma página do portal envia e manda o total com o resultado (`finish.refused`, opcional).
 

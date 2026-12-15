@@ -48,7 +48,7 @@ return [
         'k_factor' => 32,
         'min_matches' => 5,
         // Matches worth points between the same two opponents in 24 hours. Null: no limit.
-        'opponent_limit' => null,
+        'opponent_limit' => 5,
 
         // What makes an occurrence for the administration to look at. Nothing here punishes anyone.
         'alerts' => [

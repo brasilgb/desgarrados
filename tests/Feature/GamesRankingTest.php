@@ -16,6 +16,7 @@ use App\Models\AdminAuditLog;
 use App\Models\GameMatch;
 use App\Models\GameRoom;
 use App\Models\PlayerRating;
+use App\Models\PortalSetting;
 use App\Models\RankedMatch;
 use App\Models\RankedMatchPlayer;
 use App\Models\RankingAlert;
@@ -48,6 +49,8 @@ class GamesRankingTest extends TestCase
         Http::fake(['*/internal/*' => Http::response(['ready' => true, 'ok' => true])]);
         Http::preventStrayRequests();
         app(RankingSettings::class)->setEnabled(true);
+        // Without the limit, except in the tests about it.
+        app(RankingSettings::class)->setParameters(self::NOTHING);
     }
 
     /** @return list<User> */
@@ -270,6 +273,18 @@ class GamesRankingTest extends TestCase
         $this->travel(25)->hours();
         $this->assertFalse($this->ranked($this->play([$ana, $bia]))->limited);
         $this->assertNotNull($first);
+    }
+
+    public function test_by_default_five_matches_between_the_same_opponents_count_in_a_day(): void
+    {
+        PortalSetting::query()->whereKey(RankingSettings::PARAMETERS)->delete();
+        $this->assertSame(5, app(RankingSettings::class)->parameters()['opponent_limit']);
+        [$ana, $bia] = $this->people('ana', 'bia');
+        for ($index = 0; $index < 6; $index++) {
+            $last = $this->play([$ana, $bia]);
+        }
+        $this->assertSame([5, 5], array_slice($this->rating($ana), 1));
+        $this->assertTrue($this->ranked($last)->limited);
     }
 
     public function test_invalidating_recalculates_what_came_after(): void

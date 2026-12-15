@@ -45,13 +45,13 @@ Nada pune sozinho: cada sinal vira uma ocorrência para a administração descar
 | Jogadas forjadas pelo navegador | 3 recusadas na mesma partida |
 | Segundo resultado diferente para a mesma partida | Sempre; vale o primeiro |
 
-O limite de partidas contra o mesmo adversário está pronto e **desligado**. Anular exige justificativa e recalcula as partidas seguintes.
+O limite contra o mesmo adversário está **ligado em 5 partidas a cada 24 h**, por modalidade, decidido por você em 15/12/2026. A partir da sexta, a partida aparece no histórico sem valer pontos. Em duplas, basta um par de adversários ter chegado ao limite para a partida não valer para ninguém da mesa. Anular exige justificativa e recalcula as partidas seguintes.
 
 ## 4. Testes
 
 | Verificação | Resultado |
 |---|---|
-| PHP | 317 aprovados (eram 296) |
+| PHP | 318 aprovados (eram 296) |
 | JavaScript do portal e do motor | 130 aprovados |
 | Servidor de jogos | 59 aprovados (eram 58) |
 | TypeScript, PHPStan, Pint, builds do cliente e SSR | Sem erros |
@@ -115,8 +115,7 @@ Em `docs/imagens/desg-14/`: classificação em [320](docs/imagens/desg-14/rankin
 ## 9. Para você decidir
 
 1. **Texto de privacidade:** precisa de aprovação jurídica antes de abrir o salão e a classificação.
-2. **Limite contra o mesmo adversário:** continua desligado. Sugiro 5 partidas em 24 h: deixa amigos jogarem e dificulta combinar resultados.
-3. **Parceiro de quem abandona:** confirma que ele também perde pontos?
+2. **Parceiro de quem abandona:** confirma que ele também perde pontos?
 
 ## 10. Estado do ambiente
 
