@@ -112,7 +112,7 @@ Pontos individuais por modalidade, em `/jogos/classificacao`. A administração 
 
 **O que vale.** Partida de mesa pública, só entre contas, com vencedor: jogada até o fim, desistência, queda sem volta ou tempo esgotado. Não valem: mesa privada, convidado, computador, cancelada, encerrada pela administração, sem vencedor ou com conta suspensa ou excluída no meio.
 
-**Conta.** Elo, com a média de cada equipe: `K × (1 − 1 / (1 + 10^((média de quem perdeu − média de quem venceu) / 400)))`, arredondado. Cada vencedor ganha esse número e cada perdedor perde o mesmo.
+**Conta.** Elo, com a média de cada equipe: `K × (1 − 1 / (1 + 10^((média de quem perdeu − média de quem venceu) / 400)))`, arredondado. Cada vencedor ganha esse número e cada perdedor perde o mesmo, inclusive o parceiro de quem abandonou (decidido em 15/12/2026).
 
 | Tabela | Guarda |
 |---|---|

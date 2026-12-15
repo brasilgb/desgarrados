@@ -24,7 +24,7 @@ Todas podem ser mudadas. As três primeiras são as que mais afetam os jogadores
 | Assunto | Decisão |
 |---|---|
 | Abandono | Conta como derrota. Se não contasse, bastaria sair para não perder pontos |
-| Parceiro de quem abandona | Também perde pontos, como já perde a partida |
+| Parceiro de quem abandona | Também perde pontos, como já perde a partida. **Aprovado por você em 15/12/2026** |
 | Perfil oculto | Joga e pontua, mas não aparece na lista nem ocupa posição |
 | Conta suspensa ou excluída no meio da partida | Ninguém ganha nem perde pontos |
 | Classificação desligada | As partidas não valem pontos, nem depois que ela for ligada |
@@ -115,7 +115,6 @@ Em `docs/imagens/desg-14/`: classificação em [320](docs/imagens/desg-14/rankin
 ## 9. Para você decidir
 
 1. **Texto de privacidade:** precisa de aprovação jurídica antes de abrir o salão e a classificação.
-2. **Parceiro de quem abandona:** confirma que ele também perde pontos?
 
 ## 10. Estado do ambiente
 
