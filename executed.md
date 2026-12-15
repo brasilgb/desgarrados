@@ -2,7 +2,7 @@
 
 Data: 15/12/2026. Origem: novo `correio.md` (DESG-16), diferente do anterior (DESG-15). Trabalho só local: sem push, deploy, VPS ou mudança na infraestrutura compartilhada.
 
-**Situação:** homologada no ambiente local. A homologação encontrou **uma falha de segurança real**, já corrigida (seção 3). Salão, classificação e mesas online continuam ligados localmente. Nenhum campeonato foi publicado, e os dados de teste foram apagados.
+**Situação:** homologada no ambiente local, no commit `c82183d`. A homologação encontrou **uma falha de segurança real**, já corrigida (seção 3). Salão, classificação e mesas online continuam ligados localmente. Nenhum campeonato foi publicado, e os dados de teste foram apagados.
 
 **Antes de publicar:** esta etapa tem uma migração nova (`2026_12_15_800000`). Ela apaga os tíquetes de conexão em aberto, que duram 60 s. Laravel e migração precisam subir juntos.
 
