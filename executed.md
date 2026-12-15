@@ -1,3 +1,144 @@
+# DESG-12 — Salão de Truco Gaúcho
+
+Data: 15/12/2026. Origem: novo `correio.md` (DESG-12), diferente do anterior (DESG-11). Trabalho só local: sem push, deploy, VPS ou infraestrutura compartilhada.
+
+**Situação:** implementada, homologada em navegadores simulados e consolidada no commit local `7b6a043`. **O salão está desligado** e só abre por decisão sua, em **Administração > Mesas de jogos**.
+
+O `correio.md` mudou durante a etapa. A primeira versão da DESG-12 já estava quase toda implementada quando o texto atual chegou. O trabalho foi conferido contra o texto atual e completado.
+
+## 1. Implementações
+
+**Salão** (`/jogos/salao`)
+
+| Pedido | Como ficou |
+|---|---|
+| Quatro opções | Encontrar uma mesa, Criar mesa pública, Criar mesa privada, Contra o computador |
+| Entrada rápida | Senta na mesa compatível que espera há mais tempo; filtros de tentos e flor |
+| Informações reais | Pessoas no salão, mesas livres e partidas em andamento vêm do servidor de jogos |
+| Tempo real | Uma conexão WebSocket; a página não consulta de tempos em tempos |
+| Última vaga | Trava no banco: um senta, o outro é avisado e continua no salão |
+| Jogadores fantasmas | Quem fecha a página deixa de ser contado; se o servidor cair, a presença vence em 45 s |
+| Anfitrião some | A mesa sai da lista em cerca de 10 a 15 s e termina em 2 min |
+| Alguém não fica pronto | 90 s; depois, o lugar volta para a lista |
+| Revanche, reconexão, abandono, inatividade | As mesmas regras da DESG-11, também nas mesas públicas |
+
+**Segurança e privacidade**
+
+- Mesa pública exige conta de jogador com e-mail confirmado. Convidados continuam nas privadas.
+- Declaração de 18 anos: uma vez por conta; a cada mesa para convidados. O servidor recusa quem não declarou. Contra o computador nada é perguntado.
+- Denúncia de apelido por motivo em lista, uma por pessoa e apelido.
+- A lista mostra só o apelido do anfitrião, as regras e a situação. Nunca mesas privadas, convites, placar ou cartas.
+- A seção nova da Política de Privacidade está pronta no código e **não aparece** até `LEGAL_ONLINE_TABLES_APPROVED=true`.
+- Sem apostas, moedas ou prêmios. O apoio via Mercado Pago não foi tocado.
+
+**Administração:** chave do salão, jogadores conectados, mesas públicas e privadas aguardando e em andamento, partidas finalizadas, denúncias (descartar, trocar apelido, suspender conta), encerramento de mesas e saúde do servidor.
+
+## 2. Problemas encontrados e corrigidos
+
+| Problema | Correção |
+|---|---|
+| Com 100 mesas ou mais, o salão podia mostrar "Reconectando" por até 1 s sem falha, quando uma mesa mudava durante a atualização da lista | Só uma falha real marca a lista. Há teste novo, e a repetição com 200 mesas teve 0 avisos falsos (antes, 172) |
+| Em 320×568, os botões de pedido ficavam abaixo da primeira tela (limitação da DESG-11) | Cabem na tela |
+| Entre 768 e 849 px, o cabeçalho do portal cobria o topo do placar | Corrigido |
+| Quem perdia o lugar poderia voltar com a sessão antiga | A sessão pertence à pessoa, não ao assento |
+
+## 3. Arquivos alterados
+
+- **Migration** `2026_12_15_300000_create_public_tables_and_player_reports`, já aplicada no banco local: `game_rooms.visibility`, `invite_hash` opcional, `adult_declared_at` em jogadores e assentos, tabelas `player_reports` e `blocked_nicknames`.
+- **Laravel:** `JoinPublicTable`, `PlayerSeats`, `ReleaseSeat`, `ReplaceNickname`, `RequiresAdult`, `LobbyController`, os dois `PlayerReportController`, `LobbyPass`, `LobbyTables` (novos); ajustes nas ações de mesa, `GameRoomController`, `Multiplayer`, `PruneGameData`, rotas e configuração.
+- **Servidor de jogos:** `lobby.ts` (novo); `hub.ts`, `room.ts`, `sockets.ts`, `store.ts`, `portal.ts`, `signature.ts`, `config.ts`; `protocol.ts` em `packages/games-core`. As regras do truco não mudaram.
+- **Interface:** `lobby.tsx`, `hall-tables.tsx`, `adult-check.tsx`, `report-dialog.tsx`, `use-lobby.ts`, `lobby-feed.ts`, `portal-post.ts`, `online-tables-policy.tsx` (novos); páginas de criação, convite, mesa e administração.
+- **Testes e carga:** `GamesLobbyTest`, `lobby.test.ts`, `lobby-feed.test.mjs` (novos); `loadtest/` agora inclui o salão.
+- **Variáveis novas, todas opcionais:** `GAMES_READY_SECONDS`, `GAMES_LOBBY_PASS_SECONDS`, `LEGAL_ONLINE_TABLES_APPROVED`.
+- **Documentação:** `docs/mesas-online.md`, `docs/plataforma-jogos.md` (seção 15), `docs/privacidade-mesas-online.md`.
+
+## 4. Resultados dos testes
+
+| Verificação | Resultado |
+|---|---|
+| PHP | 285 aprovados, 0 pulados (eram 266) |
+| JavaScript do portal e do motor | 111 aprovados (eram 105) |
+| Servidor de jogos | 46 aprovados (eram 32) |
+| TypeScript, PHPStan, Pint | Sem erros |
+| Composer Audit e npm audit (portal e servidor) | Sem alertas |
+| Build do cliente e SSR | OK |
+| Jornada do salão em Chromium, Firefox e WebKit | 19 de 19 em cada |
+| Partida pública até o fim, revanche e convidado em mesa privada, nos três | 6 de 6 em cada |
+| Falhas de Redis, Node e Laravel, denúncia, fechamento do salão (Chromium) | Tudo aprovado |
+| Layout em 320×568, 360×640, 390×844, 768×1024 e 1366×768 (Chromium) | Sem sobra lateral; botões com 44 px |
+| 12 contas disputando a mesma vaga, 10 rodadas | Sempre uma só entrou |
+
+- **Acessibilidade automática (axe):** sem alertas, com uma exceção conhecida. O nome falado das cartas ("Jogar 5 de copas") não repete literalmente o número impresso, e esse aviso foi ignorado na partida.
+- **Manipulação de resultado:** coberta pelos testes automáticos do servidor. Os ataques manuais da DESG-11 não foram repetidos.
+- **Não feito:** aparelhos físicos (iPhone, Android), leitor de tela, rede móvel.
+
+## 5. Métricas comparativas
+
+Mesma máquina e mesmo método da DESG-11: 120 s por nível, jogadores muito mais rápidos que pessoas. **Nesta etapa há mais carga:** metade das mesas é pública, e há uma pessoa olhando o salão para cada mesa. Cada célula traz DESG-11 → DESG-12.
+
+| | 10 mesas | 50 | 100 | 200 |
+|---|---|---|---|---|
+| Jogadores + pessoas no salão | 20 + 10 | 100 + 50 | 200 + 100 | 400 + 200 |
+| Jogadas processadas | 1.098 → 1.107 | 5.562 → 5.645 | 11.178 → 11.194 | 22.366 → 22.578 |
+| Latência p50 (ms) | 18 → 19 | 19 → 17 | 19 → 17 | 18 → 18 |
+| Latência p95 (ms) | 25 → 24 | 41 → 25 | 36 → 29 | 35 → 37 |
+| Latência p99 (ms) | 32 → 31 | 61 → 37 | 53 → 38 | 49 → 56 |
+| CPU do PHP-FPM (% de um núcleo) | 11 → 11 | 42 → 43 | 83 → 77 | 119 → 121 |
+| CPU do Node | 4 → 4 | 13 → 13 | 20 → 19 | 24 → 25 |
+| CPU do MySQL | 5 → 6 | 11 → 12 | 19 → 18 | 26 → 26 |
+| Memória do Node (MB) | 93 → 96 | 106 → 105 | 107 → 115 | 141 → 169 |
+| Memória do MySQL (MB) | 231 → 248 | 240 → 284 | 253 → 300 | 241 → 320 |
+| Consultas por segundo | 76 → 77 | 368 → 378 | 703 → 717 | 1.232 → 1.227 |
+| Recusas indevidas e erros | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 0 |
+
+- **O salão praticamente não aumentou a CPU do Laravel:** uma consulta atende todos que estão olhando. Diferenças pequenas entre as etapas são variação normal.
+- **Integridade:** em cada nível reiniciei o Node e o Redis e parei o PHP por 8 s. Todos voltaram; 0 jogadas perdidas, 0 duplicadas, 0 partidas com lacuna, e todas as mesas foram refeitas pelo registro.
+- Com 200 mesas houve um pico isolado de 1,1 s em uma jogada. Na repetição, depois da correção da seção 2 e sem as quedas, o máximo foi 0,11 s (p95 de 36 ms, p99 de 48 ms).
+- O PHP continua sendo o primeiro gargalo. **Os números não estimam a capacidade de produção.**
+
+## 6. Decisões arquiteturais
+
+1. O Laravel é dono das mesas; o Node sabe quem está presente. O Laravel avisa quando algo muda, e o Node junta os avisos de um segundo em uma pergunta.
+2. A presença fica no Redis com vencimento. Sem Redis, vale a memória do Node.
+3. Cada jogador ocupa uma mesa pública por vez.
+4. O salão tem chave própria. Fechá-lo encerra as mesas públicas que esperam; partidas em andamento e mesas privadas continuam.
+5. **Duplas:** nada foi implementado. A seção 15 de `docs/plataforma-jogos.md` lista o que já serve e o que muda.
+
+## 7. Capturas
+
+Em `docs/imagens/desg-12/`:
+
+- salão em [320](docs/imagens/desg-12/salao-320.png), [360](docs/imagens/desg-12/salao-360.png), [390](docs/imagens/desg-12/salao-390.png), [768](docs/imagens/desg-12/salao-768.png), [1366](docs/imagens/desg-12/salao-1366.png) e [vazio](docs/imagens/desg-12/salao-vazio-390.png)
+- partida em [320](docs/imagens/desg-12/mesa-320.png), [360](docs/imagens/desg-12/mesa-360.png), [390](docs/imagens/desg-12/mesa-390.png), [768](docs/imagens/desg-12/mesa-768.png), [1366](docs/imagens/desg-12/mesa-1366.png)
+- [criar mesa](docs/imagens/desg-12/abrir-390.png), [os dois prontos](docs/imagens/desg-12/pronto-390.png), [declaração de idade](docs/imagens/desg-12/idade.png), [convidado](docs/imagens/desg-12/convidado-idade.png), [denúncia](docs/imagens/desg-12/denuncia.png)
+- [vaga ocupada](docs/imagens/desg-12/ocupado.png), [reconectando](docs/imagens/desg-12/reconectando.png), [fora do ar](docs/imagens/desg-12/fora-do-ar.png), [fechado](docs/imagens/desg-12/fechado.png)
+- administração no [computador](docs/imagens/desg-12/admin.png) e no [celular](docs/imagens/desg-12/admin-390.png)
+
+## 8. Pendências reais
+
+**Dependem de você, antes de abrir ao público:**
+
+1. Aprovação jurídica do texto da Política de Privacidade.
+2. Parecer sobre a declaração de idade ser suficiente (Lei nº 15.211/2025).
+3. Prazo da lista de apelidos recusados e dos registros de acesso do servidor web.
+4. Avisar ou não quem já tem conta sobre a mudança da política.
+
+**Técnicas:**
+
+- Teste em celulares reais.
+- Em 320×568, as opções do salão exigem rolar um pouco.
+- Há um único servidor de jogos. A produção exigirá `wss://`, `TRUSTED_PROXIES` e o agendador do Laravel.
+
+## 9. Próxima etapa: DESG-13, duplas
+
+Começar pelo motor, separando assento de equipe, antes de qualquer tela. Conferir no regulamento do MTG a ordem dos cantos e quem responde por cada dupla. Decidir o que acontece quando só um da dupla cai.
+
+## 10. Estado do ambiente
+
+Serviços no ar com a versão nova; mesas online ligadas, como antes; salão desligado. Contas, partidas e denúncias de teste foram apagadas, e o ambiente de carga foi desmontado. Fora do commit: `correio.md`, `compose.yaml`, `compose.lan.yaml`, `Dockerfile.dev`, `setup-docker.sh` e `README.md`.
+
+## Histórico preservado
+
 # DESG-11 — Homologação e aprimoramento da experiência multiplayer
 
 Data: 15/12/2026. Origem: novo `correio.md` (DESG-11), diferente do anterior (DESG-10). Trabalho só local: sem push, deploy, VPS ou infraestrutura compartilhada.
@@ -174,8 +315,6 @@ A avaliação completa está na seção 14 de `docs/plataforma-jogos.md`.
 ## 12. Estado do ambiente
 
 As mesas estão ligadas e os serviços no ar. Contas e partidas de teste foram apagadas, e o ambiente de carga foi desmontado. Fora do commit: `correio.md` e os arquivos Docker locais (`compose.yaml`, `compose.lan.yaml`, `Dockerfile.dev`, `setup-docker.sh`, `README.md`).
-
-## Histórico preservado
 
 # DESG-10 — Truco Gaúcho multiplayer: mesas privadas 1×1
 
