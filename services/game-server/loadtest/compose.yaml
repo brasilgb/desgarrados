@@ -70,5 +70,5 @@ services:
     profiles: [client]
     init: true
     working_dir: /app/services/game-server
-    environment: *server
+    environment: { <<: *server, BENCH_FORMAT: "${BENCH_FORMAT:-individual}" }
     volumes: ["../../..:/app:ro", "${BENCH_OUT:-/tmp/desgarrados-bench}:/out"]

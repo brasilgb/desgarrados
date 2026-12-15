@@ -294,7 +294,7 @@ class OnlineGamesTest extends TestCase
         $this->assertSame(['closed'], $this->commit($match, $this->entry(3)));
 
         $match->refresh();
-        $this->assertSame([GameMatchStatus::Finished, 2, 1, [4, 12]], [$match->status, $match->last_seq, $match->winner_seat, $match->score]);
+        $this->assertSame([GameMatchStatus::Finished, 2, 1, [4, 12]], [$match->status, $match->last_seq, $match->winner_team, $match->score]);
         $this->assertSame([1, 2], $match->events()->pluck('seq')->all());
 
         $payload = $this->internal('GET', "/internal/jogos/rooms/{$room->uuid}")->assertOk();
@@ -346,7 +346,7 @@ class OnlineGamesTest extends TestCase
         $this->actingAs($admin)->post("/admin/jogadores/{$host->playerProfile->id}/suspender", ['reason' => 'Teste'])->assertSessionHas('success');
 
         $match = $playing->currentMatch()->first();
-        $this->assertSame([GameMatchStatus::Abandoned, GameEndReason::AccountRemoved, 1], [$match->status, $match->end_reason, $match->winner_seat]);
+        $this->assertSame([GameMatchStatus::Abandoned, GameEndReason::AccountRemoved, 1], [$match->status, $match->end_reason, $match->winner_team]);
         $this->assertSame(GameMatchStatus::Cancelled, $waiting->currentMatch()->first()->status);
         $this->assertSame(['closed'], $this->commit($match, $this->entry(1)));
         Http::assertSent(fn ($request) => str_ends_with($request->url(), '/internal/refresh') && $request['rooms'] === [$playing->uuid] && $request->hasHeader('X-Games-Signature'));
@@ -367,7 +367,7 @@ class OnlineGamesTest extends TestCase
         $this->assertSame([GameMatchPlayer::REMOVED, 'visitante'], $seats->pluck('nickname')->all());
         $this->assertNull($seats[0]->player_profile_id);
         $this->assertNull($room->refresh()->created_by);
-        $this->assertSame([0, [12, 5]], [$match->refresh()->winner_seat, $match->score]);
+        $this->assertSame([0, [12, 5]], [$match->refresh()->winner_team, $match->score]);
         $this->assertSame(1, $match->events()->count());
         $this->assertSame(0, PlayerProfile::query()->where('nickname', 'dono.da.mesa')->count());
     }
@@ -403,7 +403,7 @@ class OnlineGamesTest extends TestCase
 
         $this->actingAs($editor)->get('/admin/mesas')->assertForbidden();
         $this->actingAs($admin)->get('/admin/mesas')->assertOk()->assertInertia(fn ($page) => $page->component('admin/games/index')
-            ->where('counts', ['waiting_public' => 0, 'waiting_private' => 1, 'playing_public' => 0, 'playing_private' => 1, 'finished' => 0, 'abandoned' => 0])
+            ->where('counts', ['waiting_public' => 0, 'waiting_private' => 1, 'playing_public' => 0, 'playing_private' => 1, 'finished' => 0, 'abandoned' => 0, 'active_individual' => 2, 'active_pairs' => 0])
             ->where('server.connections', 3)->has('matches.data', 2)->missing('matches.data.0.entries'));
         $this->get('/admin/mesas?q=visit')->assertInertia(fn ($page) => $page->has('matches.data', 1)->where('matches.data.0.room', $room->uuid));
         $this->get('/admin/mesas?status=waiting')->assertInertia(fn ($page) => $page->has('matches.data', 1));
@@ -413,7 +413,7 @@ class OnlineGamesTest extends TestCase
         $this->actingAs($editor)->post("/admin/mesas/{$room->uuid}/encerrar", ['reason' => 'Partida travada'])->assertForbidden();
         $this->actingAs($admin)->post("/admin/mesas/{$room->uuid}/encerrar", ['reason' => 'Partida travada'])->assertSessionHas('success');
         $match = $room->currentMatch()->first();
-        $this->assertSame([GameMatchStatus::Cancelled, GameEndReason::Admin, null], [$match->status, $match->end_reason, $match->winner_seat]);
+        $this->assertSame([GameMatchStatus::Cancelled, GameEndReason::Admin, null], [$match->status, $match->end_reason, $match->winner_team]);
         $this->assertSame('Partida travada', AdminAuditLog::query()->where('action', 'games.match_closed')->firstOrFail()->properties['reason']);
         $this->post("/admin/mesas/{$room->uuid}/encerrar", ['reason' => 'De novo'])->assertSessionHas('error');
     }
@@ -481,7 +481,7 @@ class OnlineGamesTest extends TestCase
         $profile = $this->player('antigo')->playerProfile;
         foreach (range(1, 230) as $i) {
             $room = GameRoom::query()->create(['game' => 'truco-gaucho', 'format' => 'individual', 'rules_id' => 'x', 'rules_version' => '1', 'config' => [], 'created_by' => $profile->id, 'invite_hash' => hash('sha256', (string) $i), 'expires_at' => now()->subDays(40)]);
-            $room->matches()->create($i <= 115 ? ['number' => 1, 'status' => GameMatchStatus::Waiting] : ['number' => 1, 'status' => GameMatchStatus::Finished, 'end_reason' => GameEndReason::Completed, 'winner_seat' => 0, 'score' => [12, 2], 'ended_at' => now()->subDays(31)])
+            $room->matches()->create($i <= 115 ? ['number' => 1, 'status' => GameMatchStatus::Waiting] : ['number' => 1, 'status' => GameMatchStatus::Finished, 'end_reason' => GameEndReason::Completed, 'winner_team' => 0, 'score' => [12, 2], 'ended_at' => now()->subDays(31)])
                 ->players()->create(['seat' => 0, 'player_profile_id' => $profile->id, 'nickname' => 'antigo']);
         }
 
@@ -514,7 +514,7 @@ class OnlineGamesTest extends TestCase
         $this->assertSame(['played' => 1, 'won' => 0, 'abandoned' => 0, 'points_for' => 7, 'points_against' => 12], $stats($rival));
 
         $this->start($room, rematch: true);
-        $this->commit($room->currentMatch()->first(), null, ['reason' => 'inactivity', 'winner' => 1, 'score' => [3, 2]]);
+        $this->commit($room->currentMatch()->first(), null, ['reason' => 'inactivity', 'winner' => 1, 'left' => 0, 'score' => [3, 2]]);
         $this->assertSame(['played' => 2, 'won' => 1, 'abandoned' => 1, 'points_for' => 15, 'points_against' => 9], $stats($host));
         $this->assertSame(0, $stats($rival)['abandoned']);
 

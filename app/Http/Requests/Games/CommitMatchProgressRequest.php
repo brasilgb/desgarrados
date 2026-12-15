@@ -33,7 +33,8 @@ class CommitMatchProgressRequest extends FormRequest
             'items.*.entry.events' => ['present_with:items.*.entry', 'array', 'list'],
             'items.*.finish' => ['sometimes', 'array'],
             'items.*.finish.reason' => ['required_with:items.*.finish', Rule::enum(GameEndReason::class)],
-            'items.*.finish.winner' => ['present_with:items.*.finish', 'nullable', 'integer', 'between:0,5'],
+            'items.*.finish.winner' => ['present_with:items.*.finish', 'nullable', 'integer', 'between:0,1'],
+            'items.*.finish.left' => ['sometimes', 'nullable', 'integer', 'between:0,5'],
             'items.*.finish.score' => ['present_with:items.*.finish', 'nullable', 'array', 'list'],
             'items.*.finish.score.*' => ['integer'],
         ];

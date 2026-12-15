@@ -12,7 +12,7 @@ import type { Difficulty, PlayerView, Seat, TrucoAction, TrucoEvent, TrucoState 
 export type TrucoTransport = GameTransport<PlayerView, TrucoAction, TrucoEvent>;
 export type TrucoListener = Parameters<TrucoTransport['subscribe']>[0];
 
-export type LocalTableOptions = { seat?: Seat; difficulty: Difficulty; rng?: Rng; scheduler?: Scheduler; botDelay?: number };
+export type LocalTableOptions = { seat?: 0 | 1; difficulty: Difficulty; rng?: Rng; scheduler?: Scheduler; botDelay?: number };
 
 /** Human seat against the computer, entirely in this process. */
 export class LocalTrucoTable implements TrucoTransport {

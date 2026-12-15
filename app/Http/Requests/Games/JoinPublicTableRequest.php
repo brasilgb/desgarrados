@@ -25,6 +25,7 @@ class JoinPublicTableRequest extends FormRequest
     {
         return [
             'game' => ['sometimes', 'string', Rule::in(GameCatalog::slugs())],
+            'format' => ['nullable', 'string', Rule::in(GameCatalog::formats())],
             'target' => ['nullable', 'integer', Rule::in([12, 24])],
             'flor' => ['nullable', 'boolean'],
             ...$this->adultRules($this->user()?->playerProfile),

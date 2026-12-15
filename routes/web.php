@@ -44,6 +44,8 @@ Route::prefix('jogos')->name('games.')->group(function () {
     Route::get('mesas/{room}', [GameRoomController::class, 'show'])->whereUuid('room')->name('rooms.show');
     Route::post('mesas/{room}/conexao', [GameRoomController::class, 'ticket'])->whereUuid('room')->middleware('throttle:30,1,games-rooms-ticket')->name('rooms.ticket');
     Route::post('mesas/{room}/cancelar', [GameRoomController::class, 'cancel'])->whereUuid('room')->middleware('throttle:20,1,games-rooms-cancel')->name('rooms.cancel');
+    Route::post('mesas/{room}/lugar', [GameRoomController::class, 'move'])->whereUuid('room')->middleware('throttle:20,1,games-rooms-seat')->name('rooms.seat');
+    Route::post('mesas/{room}/parceiro', [GameRoomController::class, 'partner'])->whereUuid('room')->middleware('throttle:10,1,games-rooms-partner')->name('rooms.partner');
     Route::get('convite/{code}', [GameInviteController::class, 'show'])->where('code', '[A-Za-z0-9]{43}')->middleware('throttle:30,1,games-invites-show')->name('invites.show');
     Route::post('convite/{code}', [GameInviteController::class, 'join'])->where('code', '[A-Za-z0-9]{43}')->middleware('throttle:10,1,games-invites-join')->name('invites.join');
 });

@@ -1,11 +1,17 @@
 /* What changed between two views of the same seat, for the sounds and the speech bubbles. Pure. */
+import { teamOf } from '#games-core/games/truco-gaucho/engine.ts';
 import type { PlayerView, Seat, TrucoEvent } from '#games-core/games/truco-gaucho/types.ts';
 import type { SoundName } from '@/lib/games/sounds';
 import { CALL_SHOUTS } from './text.ts';
 
-export const isMyTurn = (view: PlayerView) => (view.phase === 'playing' && view.turn === view.seat) || (view.phase === 'responding' && view.pending !== null && view.pending.caller !== view.seat);
-/** The rival is the one expected to act. */
-export const isRivalTurn = (view: PlayerView) => (view.phase === 'playing' && view.turn !== view.seat) || (view.phase === 'responding' && view.pending?.caller === view.seat);
+/** In pairs, either partner may answer a bet; a flor, only who holds another one. */
+export const isMyTurn = (view: PlayerView) => (view.phase === 'playing' && view.turn === view.seat) || (view.phase === 'responding' && view.pending !== null && teamOf(view.pending.caller) !== teamOf(view.seat) && view.legal.length > 0);
+/** Someone else is expected to act: the rival or, in pairs, also the partner. */
+export const isRivalTurn = (view: PlayerView) => (view.phase === 'playing' && view.turn !== view.seat) || (view.phase === 'responding' && !isMyTurn(view));
+
+/** Seats expected to act, from what this seat can see. */
+export const seatsToAct = (view: PlayerView): number[] => (view.phase === 'playing' ? [view.turn] : view.phase === 'responding' && view.pending
+    ? view.cardCounts.map((_, seat) => seat).filter(seat => teamOf(seat as Seat) !== teamOf(view.pending!.caller) && !view.folded[seat]) : []);
 
 /** Events that arrived with `next`; nothing at the first view, so opening the page is silent. */
 export function newEvents(previous: PlayerView | null, next: PlayerView): TrucoEvent[] {
@@ -18,7 +24,7 @@ export function newEvents(previous: PlayerView | null, next: PlayerView): TrucoE
 export function soundsFor(previous: PlayerView | null, next: PlayerView): SoundName[] {
     const events = newEvents(previous, next);
     const match = events.find(event => event.type === 'match');
-    if (match) return [match.winner === next.seat ? 'win' : 'lose'];
+    if (match) return [match.winner === teamOf(next.seat) ? 'win' : 'lose'];
     const has = (type: TrucoEvent['type']) => events.some(event => event.type === type);
     const happened: SoundName | null = has('dealt') ? 'deal' : has('called') ? 'call' : has('answered') || has('fold') || has('passed') ? 'answer' : has('played') ? 'card' : null;
     const sounds = happened ? [happened] : [];

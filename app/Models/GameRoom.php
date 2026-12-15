@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\GameRoomVisibility;
+use App\Support\Games\GameCatalog;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -14,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
- * An online table: the rules and who may sit. Private ones have an invite; public ones are listed in the hall. What happens in it belongs to its matches.
+ * An online table: the rules and who may sit. Private ones have an invite; public ones are listed in the hall, and one of pairs may keep a seat for an invited partner. What happens in it belongs to its matches.
  *
  * @property int $id
  * @property string $uuid
@@ -89,8 +90,16 @@ class GameRoom extends Model
         return $this->visibility === GameRoomVisibility::Public;
     }
 
+    /** @return list<int> Seats anyone with access may take, in the order they are given. The one kept for an invited partner is not here. */
+    public function freeSeats(GameMatch $match): array
+    {
+        $reserved = $this->isPublic() && $this->inviteIsOpen() ? [GameCatalog::PARTNER_SEAT] : [];
+
+        return array_values(array_diff(GameCatalog::seatOrder(GameCatalog::seats($this->game, $this->format)), $match->players->pluck('seat')->all(), $reserved));
+    }
+
     public function inviteIsOpen(): bool
     {
-        return ! $this->isPublic() && $this->closed_at === null && $this->invite_used_at === null && $this->expires_at->isFuture();
+        return $this->invite_hash !== null && $this->closed_at === null && $this->invite_used_at === null && $this->expires_at->isFuture();
     }
 }

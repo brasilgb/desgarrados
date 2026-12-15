@@ -18,7 +18,7 @@ type Profile = {
     is_public: boolean;
     location: string | null;
 };
-type GameStat = { game: string; against_guests: boolean; played: number; won: number; abandoned: number; points_for: number; points_against: number };
+type GameStat = { game: string; format: string; against_guests: boolean; played: number; won: number; completed: number; abandoned: number; points_for: number; points_against: number };
 type Props = { gameStats: GameStat[]; historyDays: number; profile: Profile; states: { code: string; name: string }[]; municipalitiesAvailable: boolean };
 type Municipality = { code: string; name: string };
 type LoadState = 'idle' | 'loading' | 'ready' | 'error';
@@ -134,9 +134,9 @@ export default function ClubProfile({ gameStats, historyDays, profile, states, m
 
         <ClubSection id="online-games" title="Suas partidas online" description={`Só você vê estes totais. O histórico detalhado de cada partida é apagado depois de ${historyDays} dias; os totais ficam enquanto a conta existir.`}>
             {gameStats.length === 0 ? <p className="text-sm leading-6 text-stone-700">Nenhuma partida terminada ainda. <Link href="/jogos/mesas/nova" className="font-semibold text-[#31453b] underline">Abra uma mesa de truco</Link> e chame um amigo.</p>
-                : <ul className="grid gap-3 sm:grid-cols-2">{gameStats.map(stat => <li key={`${stat.game}-${stat.against_guests}`} className="rounded-xl border border-[#e2d9c9] bg-white p-4">
+                : <ul className="grid gap-3 sm:grid-cols-2">{gameStats.map(stat => <li key={`${stat.game}-${stat.format}-${stat.against_guests}`} className="rounded-xl border border-[#e2d9c9] bg-white p-4">
                     <p className="font-semibold text-[#31453b]">{stat.game}</p>
-                    <p className="text-sm text-stone-600">{stat.against_guests ? 'Contra convidados' : 'Contra jogadores do clube'}</p>
+                    <p className="text-sm text-stone-600">{stat.format} · {stat.against_guests ? 'com convidados na mesa' : 'só com jogadores do clube'}</p>
                     <dl className="mt-3 grid grid-cols-3 gap-2 text-center">{[['Partidas', stat.played], ['Vitórias', stat.won], ['Derrotas', stat.played - stat.won]].map(([label, value]) => <div key={label} className="flex flex-col-reverse"><dt className="text-xs text-stone-600">{label}</dt><dd className="font-serif text-2xl font-bold tabular-nums text-[#31453b]">{value}</dd></div>)}</dl>
                     <p className="mt-3 text-sm text-stone-700">Tentos: {stat.points_for} a favor, {stat.points_against} contra.{stat.abandoned > 0 && ` Abandonos: ${stat.abandoned}.`}</p>
                 </li>)}</ul>}

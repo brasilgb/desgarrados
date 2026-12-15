@@ -16,7 +16,7 @@ final class ReleasePlayerFromGames
 {
     public function __construct(private readonly EndGameMatch $end, private readonly ReleaseSeat $release) {}
 
-    /** Ends the open matches: the opponent wins the ones already being played. */
+    /** Ends the open matches: the other team wins the ones already being played. */
     public function leaveTables(PlayerProfile $player): void
     {
         GameMatchPlayer::query()
@@ -25,11 +25,11 @@ final class ReleasePlayerFromGames
             ->with('match.room')
             ->get()
             ->each(function (GameMatchPlayer $seat): void {
-                // At a public table that has not started, the host did nothing wrong: only the seat is freed.
-                if ($seat->seat === 1 && $seat->match->status === GameMatchStatus::Waiting && $this->release->handle($seat->match->room, $seat->key())) {
+                // At a table that can go on without this person, the host did nothing wrong: only the seat is freed.
+                if ($seat->seat !== 0 && $seat->match->status === GameMatchStatus::Waiting && $this->release->handle($seat->match->room, $seat->key())) {
                     return;
                 }
-                $this->end->handle($seat->match, GameEndReason::AccountRemoved, 1 - $seat->seat);
+                $this->end->handle($seat->match, GameEndReason::AccountRemoved, 1 - $seat->team);
             });
     }
 

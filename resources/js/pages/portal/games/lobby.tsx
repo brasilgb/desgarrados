@@ -23,8 +23,9 @@ type Props = {
 };
 type Target = 'any' | '12' | '24';
 type Flor = 'any' | 'on' | 'off';
+type Format = 'any' | 'individual' | 'duplas';
 /** Where to sit: a table of the list, or the first compatible one. */
-type Wish = { path: string; data: { target?: number; flor?: boolean }; room: string | null };
+type Wish = { path: string; data: { format?: Format; target?: number; flor?: boolean }; room: string | null };
 
 const CREATE = '/jogos/mesas/nova?tipo=publica';
 const CREATE_PRIVATE = '/jogos/mesas/nova?tipo=privada';
@@ -38,6 +39,7 @@ export default function Lobby() {
     const { feed, state } = useLobby(status !== 'disabled');
     const { hall, connection, attempts, offset } = state;
     const [target, setTarget] = useState<Target>('any');
+    const [format, setFormat] = useState<Format>('any');
     const [flor, setFlor] = useState<Flor>('any');
     const [asking, setAsking] = useState<Wish | null>(null);
     const [confirming, setConfirming] = useState<Wish | null>(null);
@@ -52,7 +54,7 @@ export default function Lobby() {
     const closed = status === 'disabled' || connection === 'closed' || hall?.open === false;
     const unreachable = !hall && attempts > 2;
     const allowed = access === 'allowed';
-    const open = hall?.tables.filter(table => table.room !== myTable && (table.status === 'waiting' || table.status === 'starting')) ?? [];
+    const open = hall?.tables.filter(table => table.room !== myTable && (table.status === 'waiting' || table.status === 'starting') && (format === 'any' || table.format === format)) ?? [];
     const free = open.filter(table => table.status === 'waiting').length;
     const others = hall?.tables.filter(table => table.status === 'playing' || table.status === 'ended') ?? [];
     const problems = Object.entries(errors).filter(([field]) => field !== 'adult').map(([, message]) => message);
@@ -62,7 +64,7 @@ export default function Lobby() {
         setAsking(wish);
         router.post(wish.path, { ...wish.data, ...(adult ? { adult: true } : {}) }, { preserveScroll: true, onFinish: () => setAsking(null), onSuccess: () => setConfirming(null), onError: () => setConfirming(null) });
     }
-    const quick = () => sit({ path: '/jogos/salao/entrada-rapida', room: null, data: { ...(target === 'any' ? {} : { target: Number(target) }), ...(flor === 'any' ? {} : { flor: flor === 'on' }) } });
+    const quick = () => sit({ path: '/jogos/salao/entrada-rapida', room: null, data: { ...(format === 'any' ? {} : { format }), ...(target === 'any' ? {} : { target: Number(target) }), ...(flor === 'any' ? {} : { flor: flor === 'on' }) } });
     const choose = (table: LobbyTable) => sit({ path: `/jogos/salao/mesas/${table.room}`, room: table.room, data: {} });
 
     if (closed) return <Shell>
@@ -80,6 +82,7 @@ export default function Lobby() {
         </section> : allowed ? <section aria-labelledby="quick-title" className="rounded-2xl border border-[#ded5c5] bg-[#fbf8f1] p-4 sm:p-5">
             <h2 id="quick-title" className="font-serif text-xl font-bold text-[#31453b]">Como você quer jogar?</h2>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <div className="sm:col-span-2"><FormatChoice value={format} onChange={setFormat} /></div>
                 <div className={filter}><p className={filterLabel}>Tentos</p><ChoiceGroup<Target> label="Tentos" value={target} onChange={setTarget} options={[{ value: 'any', label: 'Tanto faz' }, { value: '12', label: '12' }, { value: '24', label: '24' }]} /></div>
                 <div className={filter}><p className={filterLabel}>Flor</p><ChoiceGroup<Flor> label="Flor" value={flor} onChange={setFlor} options={[{ value: 'any', label: 'Tanto faz' }, { value: 'on', label: 'Com' }, { value: 'off', label: 'Sem' }]} /></div>
             </div>
@@ -89,18 +92,19 @@ export default function Lobby() {
 
         <section aria-labelledby="tables-title">
             <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h2 id="tables-title" className="font-serif text-2xl font-bold text-[#31453b]">Mesas livres</h2>
+                <h2 id="tables-title" className="font-serif text-2xl font-bold text-[#31453b]">Mesas livres{format === 'duplas' ? ' em duplas' : format === 'individual' ? ' individuais' : ''}</h2>
                 {hall && <p className="flex flex-wrap items-center gap-x-3 text-sm text-[#5c5a50]">
                     <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className={`size-2 rounded-full ${connection === 'online' && !hall.stale ? 'bg-[#4f7a3a]' : 'bg-[#b9ad97]'}`} />{count(hall.players, 'pessoa no salão', 'pessoas no salão')}</span>
                     <span>{count(hall.playing, 'partida em andamento', 'partidas em andamento')}</span>
                 </p>}
             </div>
+            {(!allowed || myTable) && <div className="mb-3 max-w-md"><FormatChoice value={format} onChange={setFormat} /></div>}
             {/* Only the number of tables is announced: the whole list would be read at each change. */}
             <p role="status" className="sr-only">{hall ? count(free, 'mesa livre', 'mesas livres') : ''}</p>
             {hall && (connection !== 'online' || hall.stale) && <p role="status" className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#7e402b]"><LoaderCircle aria-hidden="true" className="h-4 w-4 motion-safe:animate-spin" />Reconectando ao salão. A lista pode estar desatualizada.</p>}
             {unreachable ? <Empty alert title="Não foi possível chegar ao salão" text="O servidor de jogos não respondeu. Continuamos tentando, e a lista aparece aqui assim que ele voltar."><Button type="button" onClick={feed.connect} className={primaryButton}>Tentar agora</Button><ComputerLink /></Empty>
                 : !hall ? <TablesSkeleton />
-                    : open.length === 0 ? <Empty title="Ninguém esperando agora" text="Crie uma mesa, e quem chegar ao salão já vê que você está esperando. Ou treine contra o computador enquanto isso."><Button asChild className={primaryButton}><Link href={CREATE}>Criar mesa pública</Link></Button></Empty>
+                    : open.length === 0 ? <Empty title="Ninguém esperando agora" text="Crie uma mesa, e quem chegar ao salão já vê que você está esperando. Ou treine contra o computador enquanto isso."><Button asChild className={primaryButton}><Link href={format === 'duplas' ? `${CREATE}&modo=duplas` : CREATE}>Criar mesa pública</Link></Button></Empty>
                         : <OpenTables tables={open} now={now + offset} onSit={allowed ? choose : null} asking={asking?.room ?? null} disabled={asking !== null || connection !== 'online' || myTable !== null} reasons={reportReasons} />}
         </section>
 
@@ -113,9 +117,13 @@ export default function Lobby() {
 }
 
 function Shell({ children }: { children: ReactNode }) {
-    return <TableShell title="Salão do Truco" eyebrow="Truco Gaúcho" crumb="Salão" path="/jogos/salao" indexable description="Salão do Truco Gaúcho no Desgarrados: mesas 1×1 abertas, com 12 ou 24 tentos, com ou sem flor. Sem apostas." intro="Chegue, escolha uma mesa e puxe um banco.">
+    return <TableShell title="Salão do Truco" eyebrow="Truco Gaúcho" crumb="Salão" path="/jogos/salao" indexable description="Salão do Truco Gaúcho no Desgarrados: mesas individuais e em duplas abertas, com 12 ou 24 tentos, com ou sem flor. Sem apostas." intro="Chegue, escolha uma mesa e puxe um banco.">
         <div className="space-y-6">{children}</div>
     </TableShell>;
+}
+
+function FormatChoice({ value, onChange }: { value: Format; onChange: (value: Format) => void }) {
+    return <ChoiceGroup<Format> label="Modalidade" value={value} onChange={onChange} options={[{ value: 'any', label: 'Todas' }, { value: 'individual', label: 'Individual' }, { value: 'duplas', label: 'Em duplas' }]} />;
 }
 
 const filter = 'max-sm:min-[350px]:flex max-sm:min-[350px]:items-center max-sm:min-[350px]:gap-3';

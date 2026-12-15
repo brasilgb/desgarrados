@@ -7,6 +7,7 @@ namespace App\Support\Games;
 use App\Enums\GameMatchStatus;
 use App\Enums\GameRoomVisibility;
 use App\Models\GameMatch;
+use App\Models\GameMatchPlayer;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -62,11 +63,16 @@ final class LobbyTables
         return array_values($matches->map(fn (GameMatch $match): array => [
             'room' => $match->room->uuid,
             'game' => $match->room->game,
+            'format' => $match->room->format,
             'host' => (string) $match->players->firstWhere('seat', 0)?->nickname,
             'config' => $match->room->config,
             'status' => $match->status->isActive() ? $match->status->value : 'ended',
-            // Who took the free seat, for the game server only: it never reaches a browser.
-            'visitor' => $match->players->firstWhere('seat', 1)?->key(),
+            'seats' => GameCatalog::seats($match->room->game, $match->room->format),
+            'taken' => $match->players->count(),
+            // Seats for who is in the hall; one may be kept for an invited partner.
+            'open' => count($match->room->freeSeats($match)),
+            // Who took the other seats, for the game server only: it never reaches a browser.
+            'visitors' => array_values($match->players->where('seat', '!=', 0)->map(fn (GameMatchPlayer $player): string => $player->key())->all()),
             'since' => ($match->status->isActive() ? $match->started_at ?? $match->created_at : $match->ended_at)?->getTimestampMs(),
         ])->all());
     }

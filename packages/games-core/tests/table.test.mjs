@@ -56,11 +56,12 @@ test('secure generator: reproducible per stream, uniform and with a fresh seed p
 
 /* ---------- Contracts ---------- */
 
-test('formats: seats and teams are ready for pairs and trios, which Truco does not run yet', () => {
+test('formats: seats and teams of each format; Truco does not run trios yet', () => {
     for (const { seats, teams } of Object.values(FORMATS)) assert.deepEqual(teams.flat().sort(), Array.from({ length: seats }, (_, i) => i));
     assert.equal(teamOf('trios', 3), 1);
     assert.equal(teamOf('duplas', 2), 0);
-    for (const format of ['duplas', 'trios']) assert.throws(() => create({ format }), /Formato/);
+    assert.throws(() => create({ format: 'trios' }), /Formato/);
+    assert.deepEqual([create().record().rules.id, create({ format: 'duplas' }).record().rules.id], ['truco-gaucho-1x1', 'truco-gaucho-2x2']);
 });
 
 test('a table refuses unknown rules, bad configuration, seats and seeds', () => {

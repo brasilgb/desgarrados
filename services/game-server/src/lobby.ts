@@ -32,7 +32,11 @@ type Waiting = {
     /** The host was here at least once since this service knows the table. */
     arrived: boolean;
     awaySince: number;
-    visitor: string | null;
+    /** Who took the other seats, and since when each one is away (0: here). */
+    visitors: Map<string, number>;
+    /** Every seat is taken. */
+    full: boolean;
+    /** Until when everybody must be ready; 0 while there are free seats. */
     readyBy: number;
     /** Already asked Laravel to clear it. */
     clearing: boolean;
@@ -171,11 +175,11 @@ export class Lobby {
     private shown(now: number): LobbyTable[] {
         const tables: LobbyTable[] = [];
         let waiting = 0;
-        for (const { visitor, ...table } of this.listing?.tables ?? []) {
+        for (const { visitors: _, open, ...table } of this.listing?.tables ?? []) {
             if (table.status !== 'waiting') { tables.push(table as LobbyTable); continue; }
             const state = this.waiting.get(table.room);
             if (!state?.arrived || (state.awaySince > 0 && now - state.awaySince > BLINK_MS) || (waiting += 1) > SHOWN) continue;
-            tables.push({ ...table, status: visitor === null ? 'waiting' : 'starting' });
+            tables.push({ ...table, status: open > 0 ? 'waiting' : 'starting' });
         }
         return tables;
     }
@@ -187,15 +191,19 @@ export class Lobby {
         const tables = this.listing?.tables.filter(table => table.status === 'waiting') ?? [];
         const ids = new Set(tables.map(table => table.room));
         for (const id of this.waiting.keys()) if (!ids.has(id)) this.waiting.delete(id);
-        for (const { room: id, visitor } of tables) {
+        for (const { room: id, visitors, seats, taken } of tables) {
             const room = this.hub.peek(id);
+            const here = new Set(room?.present.map(({ key }) => key));
             const host = room?.present.some(({ seat }) => seat === 0) === true;
+            const full = taken === seats;
             let state = this.waiting.get(id);
-            if (!state) this.waiting.set(id, state = { arrived: false, awaySince: now, visitor: null, readyBy: 0, clearing: false });
+            if (!state) this.waiting.set(id, state = { arrived: false, awaySince: now, visitors: new Map(), full: false, readyBy: 0, clearing: false });
             if (host) Object.assign(state, { arrived: true, awaySince: 0 });
             else if (state.awaySince === 0) state.awaySince = now;
-            if (state.visitor !== visitor) Object.assign(state, { visitor, readyBy: visitor === null ? 0 : now + this.times.readyMs, clearing: false });
-            room?.waitReady(visitor === null ? null : state.readyBy);
+            const changed = full !== state.full || visitors.length !== state.visitors.size || visitors.some(key => !state.visitors.has(key));
+            state.visitors = new Map(visitors.map(key => [key, here.has(key) ? 0 : state.visitors.get(key) || now]));
+            if (changed) Object.assign(state, { full, readyBy: full ? now + this.times.readyMs : 0, clearing: false });
+            room?.waitReady(full ? state.readyBy : null);
         }
     }
 
@@ -205,23 +213,30 @@ export class Lobby {
             // Nobody loses a place because of a failure of the service: the times start again.
             for (const state of this.waiting.values()) {
                 if (state.awaySince > 0) state.awaySince = now;
-                if (state.visitor !== null) state.readyBy = now + this.times.readyMs;
+                for (const [key, since] of state.visitors) if (since > 0) state.visitors.set(key, now);
+                if (state.full) state.readyBy = now + this.times.readyMs;
             }
             return;
         }
         for (const [id, state] of this.waiting) {
             if (state.clearing) continue;
             const present = this.hub.peek(id)?.present ?? [];
-            const ready = (seat: number) => present.some(item => item.seat === seat && item.ready);
+            const ready = new Set(present.filter(item => item.ready).map(item => item.key));
+            const hostReady = present.some(item => item.seat === 0 && item.ready);
             const hostLeft = state.awaySince > 0 && now - state.awaySince >= this.times.reconnectMs;
-            const late = state.visitor !== null && now >= state.readyBy && !(ready(0) && ready(1));
-            if (!hostLeft && !late) continue;
-            // The one who kept the other waiting is who leaves. A visitor who never came is not the host's fault.
-            const visitorLeft = !hostLeft && (ready(0) || !present.some(item => item.seat === 1));
+            const visitors = [...state.visitors];
+            const late = state.full && now >= state.readyBy && !(hostReady && visitors.every(([key]) => ready.has(key)));
+            // With seats still free there is no time to get ready: who went away gives the place back.
+            let leaving = state.full ? [] : visitors.filter(([, since]) => since > 0 && now - since >= this.times.reconnectMs);
+            // Those who kept the others waiting leave. A visitor who never came is not the host's fault.
+            if (late) leaving = visitors.filter(([key, since]) => (hostReady ? !ready.has(key) : since > 0));
+            if (!hostLeft && !late && leaving.length === 0) continue;
+            const ends = hostLeft || leaving.length === 0;
             state.clearing = true;
             try {
-                await this.portal.abandoned(id, visitorLeft ? state.visitor : null);
-                this.log('info', visitorLeft ? 'seat_freed' : 'table_abandoned', { room: id });
+                if (ends) await this.portal.abandoned(id, null);
+                else for (const [key] of leaving) await this.portal.abandoned(id, key);
+                this.log('info', ends ? 'table_abandoned' : 'seat_freed', { room: id });
             } catch (error) {
                 state.clearing = false;
                 this.log('warn', 'lobby_clear_failed', { room: id, error: errorName(error) });

@@ -28,7 +28,8 @@ use Illuminate\Support\Carbon;
  * @property int|null $first_seat
  * @property string|null $seed
  * @property int $last_seq
- * @property int|null $winner_seat
+ * @property int|null $left_seat Who abandoned, when that ended the match.
+ * @property int|null $winner_team
  * @property list<int>|null $score
  * @property CarbonInterface|null $started_at
  * @property CarbonInterface|null $last_action_at
@@ -42,7 +43,7 @@ class GameMatch extends Model
 {
     use HasUuids;
 
-    protected $fillable = ['number', 'status', 'end_reason', 'module_version', 'first_seat', 'seed', 'last_seq', 'winner_seat', 'score', 'started_at', 'last_action_at', 'ended_at', 'stats_recorded_at'];
+    protected $fillable = ['number', 'status', 'end_reason', 'module_version', 'first_seat', 'seed', 'last_seq', 'left_seat', 'winner_team', 'score', 'started_at', 'last_action_at', 'ended_at', 'stats_recorded_at'];
 
     protected $hidden = ['seed'];
 
@@ -57,7 +58,8 @@ class GameMatch extends Model
             'first_seat' => 'integer',
             'seed' => 'encrypted',
             'last_seq' => 'integer',
-            'winner_seat' => 'integer',
+            'left_seat' => 'integer',
+            'winner_team' => 'integer',
             'score' => 'array',
             'started_at' => 'datetime',
             'last_action_at' => 'datetime',

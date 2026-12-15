@@ -7,16 +7,16 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 type MatchRow = {
-    id: string; room: string; game: string; visibility: string; number: number; target: number | null; flor: boolean | null;
-    players: { nickname: string; guest: boolean; winner: boolean }[];
+    id: string; room: string; game: string; format: string; seats: number; visibility: string; number: number; target: number | null; flor: boolean | null;
+    players: { nickname: string; guest: boolean; team: number; winner: boolean; /** Ended the match by leaving. */ left: boolean; online: boolean }[];
     status: string; status_label: string; end_reason: string | null; score: number[] | null;
     created_at: string | null; last_action_at: string | null; ended_at: string | null; can_close: boolean;
 };
 type ReportRow = { id: number; nickname: string; /** Nickname now, or null for a guest. */ current: string | null; player: number | null; suspended: boolean; reasons: { label: string; total: number }[]; since: string | null };
 type Props = {
     matches: { data: MatchRow[]; links: { url: string | null; label: string; active: boolean }[]; total: number };
-    filters: { q?: string; status?: string; visibility?: string };
-    counts: Record<'waiting_public' | 'waiting_private' | 'playing_public' | 'playing_private' | 'finished' | 'abandoned', number>;
+    filters: { q?: string; status?: string; visibility?: string; format?: string };
+    counts: Record<'waiting_public' | 'waiting_private' | 'playing_public' | 'playing_private' | 'finished' | 'abandoned' | 'active_individual' | 'active_pairs', number>;
     /** Ended matches older than this are deleted, so the totals are of this period. */
     historyDays: number;
     reports: { total: number; items: ReportRow[] };
@@ -25,7 +25,11 @@ type Props = {
 };
 
 const uptime = (seconds: number) => (seconds < 3600 ? `${Math.floor(seconds / 60)} min` : `${Math.floor(seconds / 3600)} h ${Math.floor((seconds % 3600) / 60)} min`);
-const names = (match: MatchRow) => match.players.map(player => `${player.nickname}${player.guest ? ' (convidado)' : ''}${player.winner ? ' ★' : ''}`).join(' × ');
+/** Partners together: "ana e bia ★ × caio e davi". */
+const names = (match: MatchRow) => [0, 1].map(team => match.players.filter(player => player.team === team)).filter(side => side.length > 0)
+    .map(side => `${side.map(player => `${player.nickname}${player.guest ? ' (convidado)' : ''}${player.left ? ' (saiu)' : ''}`).join(' e ')}${side.some(player => player.winner) ? ' ★' : ''}`).join(' × ');
+/** Of a table still open: places taken and who is really there. */
+const presence = (match: MatchRow) => (match.can_close ? `${match.players.length} de ${match.seats} lugares · ${match.players.filter(player => player.online).length} conectado(s)` : null);
 
 /** "Mesas de jogos": state of the online tables. It never shows cards, not even of ended matches. */
 export default function GameRoomsIndex() {
@@ -36,6 +40,7 @@ export default function GameRoomsIndex() {
         { label: 'Públicas aguardando', value: counts.waiting_public, note: `${counts.waiting_private} privada(s) aguardando` },
         { label: 'Públicas em andamento', value: counts.playing_public },
         { label: 'Privadas em andamento', value: counts.playing_private },
+        { label: 'Mesas em duplas', value: counts.active_pairs, note: `Abertas agora · ${counts.active_individual} individual(is)` },
         { label: 'Partidas finalizadas', value: counts.finished, note: `Últimos ${historyDays} dias · ${counts.abandoned} abandonada(s)` },
         { label: 'Denúncias pendentes', value: reports.total },
     ];
@@ -52,7 +57,7 @@ export default function GameRoomsIndex() {
             <button type="button" onClick={() => router.reload()} className="admin-button-secondary"><RefreshCw aria-hidden="true" className="size-4" />Atualizar</button>
         </header>
 
-        <dl className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        <dl className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-7">
             {tiles.map(tile => <div key={tile.label} className="rounded-xl border border-border bg-card p-4"><dt className="text-sm text-muted-foreground">{tile.label}</dt><dd className="mt-1 text-3xl font-semibold tabular-nums">{tile.value}</dd>{tile.note && <dd className="mt-1 text-xs text-muted-foreground">{tile.note}</dd>}</div>)}
         </dl>
 
@@ -68,7 +73,7 @@ export default function GameRoomsIndex() {
         </div>
         <Reports reports={reports} />
 
-        <form method="get" action="/admin/mesas" className="mt-6 grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-2 xl:grid-cols-[1fr_12rem_12rem_auto_auto]">
+        <form method="get" action="/admin/mesas" className="mt-6 grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-2 xl:grid-cols-[1fr_12rem_12rem_12rem_auto_auto]">
             <label className="sr-only" htmlFor="games-search">Buscar mesa</label>
             <input id="games-search" type="search" name="q" defaultValue={filters.q} placeholder="Apelido ou código da mesa" className="min-h-10 rounded-lg border-input" />
             <label className="sr-only" htmlFor="games-status">Filtrar por situação</label>
@@ -86,16 +91,23 @@ export default function GameRoomsIndex() {
                 <option value="public">Públicas</option>
                 <option value="private">Privadas</option>
             </select>
+            <label className="sr-only" htmlFor="games-format">Filtrar por modalidade</label>
+            <select id="games-format" name="format" defaultValue={filters.format ?? ''} className="min-h-10 rounded-lg border-input">
+                <option value="">Todas as modalidades</option>
+                <option value="individual">Individual</option>
+                <option value="duplas">Em duplas</option>
+            </select>
             <button className="admin-button">Buscar</button>
             <Link href="/admin/mesas" className="admin-button-secondary">Limpar</Link>
         </form>
         <p role="status" className="mt-4 text-sm text-muted-foreground">{matches.total} {matches.total === 1 ? 'partida encontrada' : 'partidas encontradas'}.</p>
 
-        {matches.data.length === 0 ? <div className="mt-3 rounded-xl border border-dashed border-border bg-card px-4 py-12 text-center text-muted-foreground">{filters.q || filters.status || filters.visibility ? 'Nenhuma partida corresponde a esses filtros.' : 'Ainda não há mesas.'}</div> : <>
+        {matches.data.length === 0 ? <div className="mt-3 rounded-xl border border-dashed border-border bg-card px-4 py-12 text-center text-muted-foreground">{filters.q || filters.status || filters.visibility || filters.format ? 'Nenhuma partida corresponde a esses filtros.' : 'Ainda não há mesas.'}</div> : <>
             <ul className="mt-3 grid gap-3 xl:hidden">
                 {matches.data.map(match => <li key={match.id} className="rounded-xl border border-border bg-card p-4 text-sm">
                     <div className="flex items-start justify-between gap-3"><p className="min-w-0 break-words font-semibold">{names(match)}</p><StatusBadge match={match} /></div>
-                    <p className="mt-1 text-muted-foreground">{match.game}, {match.target} tentos, {match.flor ? 'com' : 'sem'} flor · {match.visibility.toLowerCase()} · mesa {match.room.slice(0, 8)} · {match.number}ª partida</p>
+                    <p className="mt-1 text-muted-foreground">{match.game} · {match.format.toLowerCase()}, {match.target} tentos, {match.flor ? 'com' : 'sem'} flor · {match.visibility.toLowerCase()} · mesa {match.room.slice(0, 8)} · {match.number}ª partida</p>
+                    {presence(match) && <p className="mt-1 text-muted-foreground">{presence(match)}</p>}
                     <p className="mt-1 text-muted-foreground">{match.score ? `Placar ${match.score.join(' × ')}. ` : ''}{match.end_reason ?? `Última jogada: ${formatDateTime(match.last_action_at)}`}</p>
                     <div className="mt-3 empty:hidden">{closeButton(match)}</div>
                 </li>)}
@@ -105,9 +117,9 @@ export default function GameRoomsIndex() {
                     <caption className="sr-only">Partidas das mesas online</caption>
                     <thead className="border-b border-border bg-muted text-muted-foreground"><tr>{['Jogadores', 'Mesa', 'Regras', 'Situação', 'Placar', 'Criada', 'Última jogada', ''].map((head, index) => <th key={index} scope="col" className="px-4 py-3">{head || <span className="sr-only">Ações</span>}</th>)}</tr></thead>
                     <tbody>{matches.data.map(match => <tr key={match.id} className="border-b border-border last:border-0">
-                        <td className="max-w-72 break-words px-4 py-3 font-semibold">{names(match)}</td>
+                        <td className="max-w-72 break-words px-4 py-3 font-semibold">{names(match)}{presence(match) && <span className="block text-xs font-normal text-muted-foreground">{presence(match)}</span>}</td>
                         <td className="whitespace-nowrap px-4 py-3"><code>{match.room.slice(0, 8)}</code> · {match.number}ª<span className="block text-xs text-muted-foreground">{match.visibility}</span></td>
-                        <td className="whitespace-nowrap px-4 py-3">{match.target} · {match.flor ? 'com flor' : 'sem flor'}</td>
+                        <td className="whitespace-nowrap px-4 py-3">{match.target} · {match.flor ? 'com flor' : 'sem flor'}<span className="block text-xs text-muted-foreground">{match.format}</span></td>
                         <td className="px-4 py-3"><StatusBadge match={match} />{match.end_reason && <span className="mt-1 block text-xs text-muted-foreground">{match.end_reason}</span>}</td>
                         <td className="whitespace-nowrap px-4 py-3 tabular-nums">{match.score ? match.score.join(' × ') : '—'}</td>
                         <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">{formatDateTime(match.created_at)}</td>

@@ -1,6 +1,7 @@
 /*
- * Simulated players: two per table, thinking 0.5 to 2 s, far faster than people. Besides playing, they
+ * Simulated players: two or four per table, thinking 0.5 to 2 s, far faster than people. Besides playing, they
  * repeat actions, send stale ones, talk and lose the connection, so the numbers include the rough edges.
+ * In pairs, the partners often answer a call in the same instant: one answer must count and the other be refused.
  * One more person per table only watches the hall, where half of the tables are.
  *   node loadtest/client.ts <seconds>      reads /out/rooms.json and talks to run.sh through files in /out
  */
@@ -19,13 +20,14 @@ import { opensslRng } from '../src/rng.ts';
 const PORTAL = process.env.PORTAL_INTERNAL_URL!;
 const SERVER = 'ws://game-server:8090/mesa';
 const rooms = JSON.parse(readFileSync('/out/rooms.json', 'utf8')) as string[];
+const SEATS = process.env.BENCH_FORMAT === 'duplas' ? 4 : 2;
 const seconds = Number(process.argv[2] ?? 60);
 const sleep = (ms: number) => new Promise<void>(resolve => { setTimeout(resolve, ms); });
 const loop = monitorEventLoopDelay({ resolution: 10 });
 
 let measuring = false;
 let stopping = false;
-const zero = () => ({ accepted: 0, duplicates: 0, stale_refused: 0, refused_unexpected: 0, wrong_answers: 0, drops_on_purpose: 0, drops_by_server: 0, reconnections: 0, matches_finished: 0, errors: 0 });
+const zero = () => ({ accepted: 0, duplicates: 0, stale_refused: 0, partner_first: 0, refused_unexpected: 0, wrong_answers: 0, drops_on_purpose: 0, drops_by_server: 0, reconnections: 0, matches_finished: 0, errors: 0 });
 let counts = zero();
 const all = zero();
 const count = (name: keyof typeof all) => { all[name] += 1; if (measuring) counts[name] += 1; };
@@ -42,22 +44,23 @@ function summary(values: number[]) {
     return { total: sorted.length, p50: at(0.5), p95: at(0.95), p99: at(0.99), max: at(1) };
 }
 
-type Pending = { id: string; seq: number; match: string; action: unknown; at: number; stale: boolean; resent: boolean; seen: boolean };
+type Pending = { id: string; seq: number; match: string; action: unknown; at: number; stale: boolean; shared: boolean; resent: boolean; seen: Set<number> };
 
 class Player {
     socket: WebSocket | null = null;
     room: RoomSnapshot | null = null;
     view: PlayerView | null = null;
     seq = 0;
-    /** Last action sent, kept after the answer to time its arrival at the opponent. */
+    /** Last action sent, kept after the answer to time its arrival at the others. */
     last: Pending | null = null;
     pending: Pending | null = null;
     lostAt: number | null = null;
-    rival!: Player;
+    others: Player[] = [];
     readonly id: string;
     readonly seat: number;
     private resume: string | null = null;
     private attempts = 0;
+    private readyOn: WebSocket | null = null;
     private thinking: NodeJS.Timeout | null = null;
 
     constructor(id: string, seat: number) {
@@ -141,10 +144,11 @@ class Player {
         this.view = table?.view as unknown as PlayerView ?? null;
         this.seq = table?.seq ?? 0;
         if (this.view && this.view.seat !== this.seat) count('errors');
-        const { last } = this.rival;
-        if (last && !last.stale && !last.seen && last.match === room.match.id && this.seq > last.seq) {
-            last.seen = true;
-            if (measuring && this.online && !last.resent) seen.push(performance.now() - last.at);
+        for (const { last } of this.others) {
+            if (!last || last.stale || last.seen.has(this.seat) || last.match !== room.match.id || this.seq <= last.seq) continue;
+            last.seen.add(this.seat);
+            // Two answers in the same instant: the table moved because of only one of them.
+            if (measuring && this.online && !last.resent && !last.shared) seen.push(performance.now() - last.at);
         }
         if (this.lostAt !== null) {
             back.push(performance.now() - this.lostAt);
@@ -158,7 +162,11 @@ class Player {
         }
         const { match } = room;
         if (match.status === 'waiting') {
-            if (!room.players[this.seat].ready) this.say({ type: 'ready', ready: true });
+            // Once everybody is here and once per connection, as a person would press the button.
+            if (room.players.length === SEATS && !room.players[this.seat].ready && this.readyOn !== this.socket) {
+                this.readyOn = this.socket;
+                this.say({ type: 'ready', ready: true });
+            }
             return;
         }
         if (match.status !== 'playing') {
@@ -179,20 +187,24 @@ class Player {
 
     private think() {
         if (this.thinking || this.pending || !this.mine || stopping) return;
+        // Partners called to answer together share the pause in one of every three calls.
+        const shared = this.room!.clock!.seats.length > 1 && this.room!.clock!.kind === 'turn';
+        const pause = shared && this.seq % 3 === 0 ? 1000 : 500 + Math.random() * 1500;
         this.thinking = setTimeout(() => {
             this.thinking = null;
             if (this.pending || !this.mine || stopping) return;
             if (Math.random() < 0.02) this.say({ type: 'expression', id: 'masBah' });
             const stale = Math.random() < 0.01 && this.seq > 0;
+            const both = this.room!.clock!.kind === 'turn' && this.room!.clock!.seats.length > 1;
             this.pending = {
                 id: randomBytes(16).toString('hex'), seq: stale ? this.seq - 1 : this.seq, match: this.room!.match.id,
-                action: chooseAction(this.view!, 'easy', Math.random), at: performance.now(), stale, resent: false, seen: false,
+                action: chooseAction(this.view!, 'easy', Math.random), at: performance.now(), stale, shared: both, resent: false, seen: new Set(),
             };
             this.last = this.pending;
             this.send(this.pending);
             // Double click: the same action twice in the same instant.
             if (!stale && Math.random() < 0.02) this.send(this.pending);
-        }, 500 + Math.random() * 1500);
+        }, pause);
     }
 
     private send({ match, id, seq, action }: Pending) { this.say({ type: 'action', matchId: match, actionId: id, expectedSeq: seq, action }); }
@@ -201,7 +213,8 @@ class Player {
         const { pending, last } = this;
         if (status === 'duplicate') count('duplicates');
         if (last?.id !== actionId || last.stale !== (status === 'rejected')) {
-            if (status === 'rejected') {
+            if (status === 'rejected' && reason === 'stale' && last?.id === actionId && last.shared) count('partner_first');
+            else if (status === 'rejected') {
                 count('refused_unexpected');
                 refusals[reason ?? '?'] = (refusals[reason ?? '?'] ?? 0) + 1;
             } else count('wrong_answers');
@@ -250,10 +263,9 @@ class Viewer {
 const viewers = rooms.map(() => new Viewer());
 
 const players = rooms.flatMap(id => {
-    const pair = [new Player(id, 0), new Player(id, 1)];
-    pair[0].rival = pair[1];
-    pair[1].rival = pair[0];
-    return pair;
+    const table = Array.from({ length: SEATS }, (_, seat) => new Player(id, seat));
+    for (const player of table) player.others = table.filter(other => other !== player);
+    return table;
 });
 for (const player of players) {
     void player.connect();
@@ -278,7 +290,7 @@ clearInterval(drops);
 const used = process.cpuUsage(cpu);
 const normal = {
     seconds: Math.round((performance.now() - began) / 1000), connections: players.filter(player => player.online).length, viewers: viewers.filter(viewer => viewer.online).length, hall: { ...hall, per_viewer: Math.round(hall.messages / viewers.length * 10) / 10, players: viewers[0]?.last?.players, playing: viewers[0]?.last?.playing }, ...counts,
-    ack_ms: summary(ack), opponent_ms: summary(seen), back_ms: summary(back),
+    ack_ms: summary(ack), others_ms: summary(seen), back_ms: summary(back),
     client_cpu_percent: Math.round((used.user + used.system) / 10 / (performance.now() - began)), client_loop_p99_ms: Math.round(loop.percentile(99) / 1e5) / 10,
 };
 writeFileSync('/out/measured', '');
@@ -308,5 +320,5 @@ for (const id of rooms) {
     } catch (error) { broken.push(`${id}: ${String(error)}`); }
 }
 writeFileSync('/out/accepted.txt', `${acceptedIds.join('\n')}\n`);
-writeFileSync('/out/client.json', JSON.stringify({ tables: rooms.length, normal, failures, whole_run: all, refusals, closes, replayed, broken }, null, 1));
+writeFileSync('/out/client.json', JSON.stringify({ tables: rooms.length, seats: SEATS, normal, failures, whole_run: all, refusals, closes, replayed, broken }, null, 1));
 process.exit(0);

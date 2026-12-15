@@ -72,7 +72,7 @@ export class Sockets {
     }
 
     private accept(socket: WebSocket) {
-        let place: { room: Room; seat: number } | null = null;
+        let place: { room: Room } | null = null;
         let authenticating = false;
         let watching = false;
         let tokens = BURST;
@@ -93,7 +93,7 @@ export class Sockets {
         socket.on('error', () => socket.terminate());
         socket.on('close', () => {
             clearTimeout(limit);
-            place?.room.detach(place.seat, connection);
+            place?.room.detach(connection);
             if (watching) this.options.lobby.leave(connection);
         });
         socket.on('message', (data, binary) => {
@@ -116,7 +116,7 @@ export class Sockets {
             }
             if (message.type !== 'auth') {
                 if (!place) return socket.close(CLOSE.unauthorized);
-                return place.room.receive(place.seat, connection, message);
+                return place.room.receive(connection, message);
             }
             if (place || authenticating) return socket.close(CLOSE.protocol);
             authenticating = true;
@@ -125,10 +125,11 @@ export class Sockets {
                 if (typeof result === 'number') return socket.close(result);
                 if (socket.readyState !== socket.OPEN) return;
                 if (result.room.closed) return socket.close(CLOSE.closed);
-                // The seat may have been freed while the session was being saved.
-                if (!result.room.has(result.seat, result.player)) return socket.close(CLOSE.unauthorized);
+                // The seat may have been freed or changed while the session was being saved.
+                const seat = result.room.seatOf(result.player);
+                if (seat === null) return socket.close(CLOSE.unauthorized);
                 place = result;
-                result.room.attach(result.seat, connection, result.resume);
+                result.room.attach(seat, connection, result.resume);
             }).catch((error: unknown) => {
                 this.options.log('warn', 'auth_failed', { error: errorName(error) });
                 socket.close(CLOSE.unavailable);
@@ -137,7 +138,7 @@ export class Sockets {
     }
 
     /** The place this connection may take, or the code to close it with. */
-    private async authenticate(message: Extract<ClientMessage, { type: 'auth' }>): Promise<{ room: Room; seat: number; player: string; resume: string | null } | number> {
+    private async authenticate(message: Extract<ClientMessage, { type: 'auth' }>): Promise<{ room: Room; player: string; resume: string | null } | number> {
         const { hub, portal, store } = this.options;
         if (message.version !== PROTOCOL_VERSION) return CLOSE.protocol;
         try {
@@ -146,8 +147,9 @@ export class Sockets {
             const room = typeof found.room === 'string' ? await hub.open(found.room) : await hub.open(found.room.room, found.room);
             if (!room) return CLOSE.closed;
             const player = typeof found.room === 'string' ? (found as Session).player : found.room.players.find(({ seat }) => seat === found.seat)?.key;
-            if (!player || !room.has(found.seat, player)) return CLOSE.unauthorized;
-            return { room, seat: found.seat, player, resume: await store.openSession({ room: room.id, seat: found.seat, player }) };
+            const seat = player ? room.seatOf(player) : null;
+            if (!player || seat === null) return CLOSE.unauthorized;
+            return { room, player, resume: await store.openSession({ room: room.id, seat, player }) };
         } catch (error) {
             if (error instanceof RoomTaken) return CLOSE.unavailable;
             throw error;

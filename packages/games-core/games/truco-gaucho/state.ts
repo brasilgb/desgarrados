@@ -8,7 +8,7 @@ const isSeat = (value: unknown) => value === 0 || value === 1;
 const isCount = (value: unknown) => Number.isInteger(value) && (value as number) >= 0 && (value as number) < 1_000_000;
 const isCardList = (value: unknown, max: number): value is CardId[] => Array.isArray(value) && value.length <= max && value.every(isCardId);
 
-/** Structural and logical check of a stored match: cards are real and unique, the phase has someone to act. */
+/** Structural and logical check of a stored 1×1 match (the only kind kept outside the server): cards are real and unique, the phase has someone to act. */
 export function isValidState(value: unknown): value is TrucoState {
     try {
         if (!isObject(value) || value.version !== 1 || !isObject(value.config) || !isObject(value.hand)) return false;
@@ -25,6 +25,10 @@ export function isValidState(value: unknown): value is TrucoState {
         // Saves made before the canto round (DESG-07.1) have no `canto`: the round is considered over.
         if (hand.canto === undefined) hand.canto = null;
         if (hand.canto !== null && (!isSeat(hand.canto) || value.phase === 'handOver' || value.phase === 'matchOver')) return false;
+        // Nor do the ones made before the pairs (DESG-13) say the format or who went to the deck.
+        value.format ??= 'individual';
+        hand.folded ??= [false, false];
+        if (value.format !== 'individual' || !Array.isArray(hand.folded) || hand.folded.length !== 2) return false;
         const dealt = (hand.dealt as CardId[][]).flat();
         if (new Set(dealt).size !== 6 || !dealt.every(card => DECK.includes(card))) return false;
         // Every held or played card must come from the seat's own deal, and nothing can be both.

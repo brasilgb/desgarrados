@@ -25,6 +25,8 @@ export type ConnectionState =
 export type OnlineState<View> = {
     connection: ConnectionState;
     room: RoomSnapshot | null;
+    /** Where the server says this person sits: in pairs, people change places before the match. */
+    seat: number | null;
     view: View | null;
     seq: number;
     /** Server time minus the time of this device: clocks are counted with the server's. */
@@ -62,7 +64,7 @@ const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), byte 
 export class OnlineRoom<View extends PlayerView = PlayerView, Action extends GameAction = GameAction, Event extends GameEvent = GameEvent> implements GameTransport<View, Action, Event> {
     readonly seat: number;
     private readonly options: Required<OnlineRoomOptions>;
-    private state: OnlineState<View> = { connection: 'connecting', room: null, view: null, seq: 0, offset: 0, pending: null, rejection: null, notice: null, expression: null, lost: null, restoredAt: null, reconnectMs: null };
+    private state: OnlineState<View> = { connection: 'connecting', room: null, seat: null, view: null, seq: 0, offset: 0, pending: null, rejection: null, notice: null, expression: null, lost: null, restoredAt: null, reconnectMs: null };
     private readonly watchers = new Set<() => void>();
     private readonly listeners = new Set<(view: View, events: Event[]) => void>();
     private socket: SocketLike | null = null;
@@ -235,7 +237,7 @@ export class OnlineRoom<View extends PlayerView = PlayerView, Action extends Gam
                 const arrived = this.state.connection !== 'online';
                 const sameMatch = this.state.room?.match.id === message.room.match.id;
                 this.update({
-                    connection: 'online', room: message.room, view: message.table?.view ?? null, seq: message.table?.seq ?? 0, offset: message.now - Date.now(),
+                    connection: 'online', room: message.room, seat: message.seat, view: message.table?.view ?? null, seq: message.table?.seq ?? 0, offset: message.now - Date.now(),
                     ...(arrived ? { lost: null, restoredAt: this.state.lost ? Date.now() : null } : {}),
                     ...(sameMatch ? {} : { rejection: null }),
                     ...(sameMatch && this.waiting ? {} : { pending: null }),

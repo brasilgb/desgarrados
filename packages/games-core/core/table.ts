@@ -92,12 +92,13 @@ export class GameTable<Config, State extends GameState, Action extends GameActio
     }
 
     static create<C, S extends GameState, A extends GameAction, E extends GameEvent, V extends PlayerView>(module: GameModule<C, S, A, E, V>, options: TableOptions = {}): GameTable<C, S, A, E, V> {
-        const rules = options.rulesVersion === undefined ? module.rules.at(-1) : module.rules.find(item => item.version === options.rulesVersion);
+        const format = options.format ?? module.formats[0];
+        if (!module.formats.includes(format)) throw new Error('Formato não disponível neste jogo.');
+        const available = module.rules.filter(item => item.formats === undefined || item.formats.includes(format));
+        const rules = options.rulesVersion === undefined ? available.at(-1) : available.find(item => item.version === options.rulesVersion);
         if (!rules) throw new Error('Regulamento desconhecido.');
         const config = options.config === undefined ? clone(rules.defaults) : module.parseConfig(options.config);
         if (config === null) throw new Error('Configuração inválida.');
-        const format = options.format ?? module.formats[0];
-        if (!module.formats.includes(format)) throw new Error('Formato não disponível neste jogo.');
         const firstSeat = options.firstSeat ?? 0;
         if (!Number.isInteger(firstSeat) || firstSeat < 0 || firstSeat >= FORMATS[format].seats) throw new Error('Assento inválido.');
         const seed = options.seed ?? newSeed();

@@ -228,8 +228,8 @@ class GamesLobbyTest extends TestCase
         $this->start($playing);
 
         $answer = $this->internal('GET', '/internal/jogos/lobby')->assertOk()->assertJsonPath('open', true)->assertJsonPath('playing', 1)->assertJsonCount(2, 'tables')
-            ->assertJsonPath('tables.0.room', $waiting->uuid)->assertJsonPath('tables.0.host', 'esperando')->assertJsonPath('tables.0.visitor', null)
-            ->assertJsonPath('tables.1.status', 'playing')->assertJsonPath('tables.1.visitor', GameMatchPlayer::keyOf($visitor->playerProfile->id));
+            ->assertJsonPath('tables.0.room', $waiting->uuid)->assertJsonPath('tables.0.host', 'esperando')->assertJsonPath('tables.0.visitors', [])->assertJsonPath('tables.0.open', 1)
+            ->assertJsonPath('tables.1.status', 'playing')->assertJsonPath('tables.1.visitors', [GameMatchPlayer::keyOf($visitor->playerProfile->id)])->assertJsonPath('tables.1.open', 0);
         foreach (['seed', 'segredo', '@', 'score', 'invite'] as $private) {
             $this->assertStringNotContainsString($private, (string) $answer->getContent());
         }

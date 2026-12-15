@@ -53,6 +53,8 @@ export class Hub {
     peek(id: string): Room | undefined { return this.rooms.get(id); }
     /** Keys of the people connected to the tables. */
     people(onlyPublic: boolean): string[] { return [...this.rooms.values()].filter(room => room.isPublic || !onlyPublic).flatMap(room => room.present.map(({ key }) => key)); }
+    /** Connected seats of each room. */
+    get seats(): Record<string, number[]> { return Object.fromEntries([...this.rooms.values()].filter(room => room.connections > 0).map(room => [room.id, room.present.map(({ seat }) => seat)])); }
     get playing(): number { return [...this.rooms.values()].filter(room => room.status === 'playing').length; }
 
     /** Takes back the matches that were being played and starts the periodic jobs. */

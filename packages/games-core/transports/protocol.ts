@@ -3,7 +3,7 @@
  * authenticated connection, never from a message. The server sends whole snapshots: losing one never leaves
  * a wrong screen.
  */
-import type { GameEvent, MatchFormat, PlayerView, Seat } from '../core/contracts.ts';
+import type { GameEvent, MatchFormat, PlayerView, Seat, Team } from '../core/contracts.ts';
 import type { Rejection, TableUpdate } from '../core/table.ts';
 
 export const PROTOCOL_VERSION = 1;
@@ -83,9 +83,11 @@ export type RoomSnapshot = {
     config: unknown;
     /** A table of the hall, where a visitor who does not get ready loses the seat. */
     public: boolean;
-    /** Until when both must be ready, in server time; only at public tables with both seats taken. */
+    /** Until when everybody must be ready, in server time; only at public tables with every seat taken. */
     readyBy: number | null;
-    match: { id: string; number: number; status: MatchStatus; endReason: EndReason | null; winner: Seat | null; score: readonly number[] | null };
+    /** Seat only an invited partner may take, at a public table of pairs. */
+    kept: number | null;
+    match: { id: string; number: number; status: MatchStatus; endReason: EndReason | null; winner: Team | null; /** Per team. */ score: readonly number[] | null; /** Who left, when that ended the match. */ left: Seat | null };
     players: RoomPlayer[];
     /** Whose time is running and until when, in server time. `between` is the pause between hands. */
     clock: { seats: readonly Seat[]; deadline: number; kind: 'turn' | 'between'; /** Whole length of this clock, in milliseconds, to draw how much is left. */ total?: number } | null;
@@ -93,13 +95,16 @@ export type RoomSnapshot = {
     paused: boolean;
 };
 
-/** A public table as anyone sees it in the hall. Nothing from inside the match, nor who the visitor is. */
+/** A public table as anyone sees it in the hall. Nothing from inside the match, nor who the visitors are. */
 export type LobbyTable = {
     room: string;
     game: string;
+    format: MatchFormat;
     host: string;
     config: unknown;
-    /** `starting`: both seats are taken and the match is about to begin. */
+    seats: number;
+    taken: number;
+    /** `starting`: no seat is left for who is in the hall, and the match is about to begin. */
     status: 'waiting' | 'starting' | 'playing' | 'ended';
     /** Since when it is in this state (waiting and starting: since it was opened), in server time. */
     since: number;
@@ -122,7 +127,7 @@ export type NoticeCode = 'disabled' | 'expired' | 'closed' | 'player_removed';
 export type ServerMessage<View extends PlayerView = PlayerView, Event extends GameEvent = GameEvent> =
     /** `reconnectMs`: how long the seat is kept for someone who loses the connection. */
     | { type: 'welcome'; seat: Seat; resume: string | null; reconnectMs?: number }
-    | { type: 'state'; now: number; room: RoomSnapshot; table: TableUpdate<View, Event> | null }
+    | { type: 'state'; /** Seat of who receives it; it may change before the match. */ seat: Seat; now: number; room: RoomSnapshot; table: TableUpdate<View, Event> | null }
     | { type: 'result'; actionId: string; status: 'accepted' | 'duplicate' | 'rejected'; reason?: Rejection; seq: number }
     | { type: 'expression'; seat: Seat; id: ExpressionId }
     /** A request that could not be done (start or rematch). */

@@ -27,12 +27,12 @@ export function OpenTables({ tables, now, onSit, asking, disabled, reasons }: Pr
                 <PlayerAvatar nickname={table.host} size="sm" />
                 <div className="min-w-0 flex-1">
                     <h3 className="truncate font-semibold text-[#31453b]">{table.host}</h3>
-                    <p className="text-sm text-[#5c5a50]">{rulesLabel(table.config as { target: number; flor: boolean })}</p>
+                    <p className="text-sm text-[#5c5a50]"><strong className="font-semibold text-[#31453b]">{formatLabel(table.format)}</strong> · {rulesLabel(table.config as { target: number; flor: boolean })}</p>
                 </div>
                 {onSit && <ReportDialog compact room={table.room} seat={0} nickname={table.host} reasons={reasons} />}
             </div>
             <div className="flex items-center justify-between gap-3">
-                <p className="text-sm text-[#5c5a50]">{table.status === 'starting' ? 'Mesa completa, já vai começar' : `Aguardando jogador · ${since(table.since, now)}`}</p>
+                <p className="text-sm text-[#5c5a50]">{table.seats > 2 && <Places taken={table.taken} seats={table.seats} />}{table.status === 'starting' ? (table.taken < table.seats ? 'Só falta um convidado' : 'Mesa completa, já vai começar') : table.seats > 2 ? since(table.since, now) : `Aguardando jogador · ${since(table.since, now)}`}</p>
                 {table.status === 'waiting' && (onSit
                     ? <button type="button" disabled={disabled} aria-busy={asking === table.room || undefined} aria-label={`Sentar na mesa de ${table.host}`} onClick={() => onSit(table)} className={seat}><Armchair aria-hidden="true" className="h-4 w-4" />{asking === table.room ? 'Sentando…' : 'Sentar'}</button>
                     : <Link href="/login" aria-label={`Entrar na conta para sentar na mesa de ${table.host}`} className={seat}><Armchair aria-hidden="true" className="h-4 w-4" />Sentar</Link>)}
@@ -41,12 +41,19 @@ export function OpenTables({ tables, now, onSit, asking, disabled, reasons }: Pr
     </ul>;
 }
 
+/** Places taken at a table of pairs: the number and one mark each. */
+function Places({ taken, seats }: { taken: number; seats: number }) {
+    return <span className="mr-2 inline-flex items-center gap-1.5 font-semibold text-[#31453b]"><span aria-hidden="true" className="inline-flex gap-0.5">{Array.from({ length: seats }, (_, index) => <span key={index} className={`size-2.5 rounded-full border border-[#31453b] ${index < taken ? 'bg-[#31453b]' : ''}`} />)}</span>{taken} de {seats} lugares</span>;
+}
+
+export const formatLabel = (format: LobbyTable['format']) => (format === 'duplas' ? 'Em duplas' : 'Individual');
+
 /** Tables one can only see: being played or just ended. */
 export function OtherTables({ tables, now }: { tables: LobbyTable[]; now: number }) {
     return <ul className="divide-y divide-[#e2d9c9] rounded-2xl border border-[#ded5c5] bg-white">
         {tables.map(table => <li key={table.room} className="flex min-h-14 items-center gap-3 px-4 py-2">
             <PlayerAvatar nickname={table.host} size="sm" className="size-8 text-xs" />
-            <p className="min-w-0 flex-1 text-sm text-[#5c5a50]"><span className="block truncate font-semibold text-[#31453b]">Mesa de {table.host}</span>{rulesLabel(table.config as { target: number; flor: boolean })}</p>
+            <p className="min-w-0 flex-1 text-sm text-[#5c5a50]"><span className="block truncate font-semibold text-[#31453b]">Mesa de {table.host}</span>{formatLabel(table.format)} · {rulesLabel(table.config as { target: number; flor: boolean })}</p>
             <p className="shrink-0 text-right text-sm text-[#5c5a50]"><span className={`block font-semibold ${table.status === 'playing' ? 'text-[#31453b]' : ''}`}>{table.status === 'playing' ? 'Em andamento' : 'Encerrada'}</span>{since(table.since, now)}</p>
         </li>)}
     </ul>;

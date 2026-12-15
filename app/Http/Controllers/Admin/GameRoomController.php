@@ -42,15 +42,19 @@ class GameRoomController extends Controller
             'q' => ['nullable', 'string', 'max:60'],
             'status' => ['nullable', Rule::enum(GameMatchStatus::class)],
             'visibility' => ['nullable', Rule::enum(GameRoomVisibility::class)],
+            'format' => ['nullable', 'string', Rule::in(GameCatalog::formats())],
         ]);
         $counts = GameMatch::query()->toBase()->join('game_rooms', 'game_rooms.id', '=', 'game_matches.game_room_id')
-            ->selectRaw('visibility, status, count(*) as total')->groupBy('visibility', 'status')->get();
+            ->selectRaw('visibility, format, status, count(*) as total')->groupBy('visibility', 'format', 'status')->get();
         $count = fn (GameMatchStatus $status, ?GameRoomVisibility $kind = null): int => (int) $counts->where('status', $status->value)
             ->when($kind, fn (Collection $rows) => $rows->where('visibility', $kind->value))->sum('total');
+        $active = fn (string $format): int => (int) $counts->where('format', $format)->whereIn('status', [GameMatchStatus::Waiting->value, GameMatchStatus::Playing->value])->sum('total');
         $stats = $server->stats();
+        /** @var array<string, list<int>> $present Connected seats of each room, from the game server. */
+        $present = (array) ($stats['present'] ?? []);
 
         $matches = GameMatch::query()
-            ->with(['room:id,uuid,game,config,visibility', 'players:id,game_match_id,seat,nickname,is_guest'])
+            ->with(['room:id,uuid,game,format,config,visibility', 'players:id,game_match_id,seat,team,nickname,is_guest'])
             ->when(filled($filters['q'] ?? null), function (Builder $query) use ($filters): void {
                 $term = addcslashes((string) $filters['q'], '%_\\');
                 $query->where(fn (Builder $any) => $any
@@ -59,6 +63,7 @@ class GameRoomController extends Controller
             })
             ->when($filters['status'] ?? null, fn (Builder $query, string $status) => $query->where('status', $status))
             ->when($filters['visibility'] ?? null, fn (Builder $query, string $visibility) => $query->whereHas('room', fn (Builder $room) => $room->where('visibility', $visibility)))
+            ->when($filters['format'] ?? null, fn (Builder $query, string $format) => $query->whereHas('room', fn (Builder $room) => $room->where('format', $format)))
             ->latest('id')
             ->paginate(20)
             ->withQueryString()
@@ -66,11 +71,13 @@ class GameRoomController extends Controller
                 'id' => $match->uuid,
                 'room' => $match->room->uuid,
                 'game' => GameCatalog::name($match->room->game),
+                'format' => GameCatalog::formatLabel($match->room->game, $match->room->format),
+                'seats' => GameCatalog::seats($match->room->game, $match->room->format),
                 'visibility' => $match->room->visibility->label(),
                 'number' => $match->number,
                 'target' => $match->room->config['target'] ?? null,
                 'flor' => $match->room->config['flor'] ?? null,
-                'players' => $match->players->map(fn (GameMatchPlayer $player): array => ['nickname' => $player->nickname, 'guest' => $player->is_guest, 'winner' => $match->winner_seat === $player->seat])->all(),
+                'players' => $match->players->map(fn (GameMatchPlayer $player): array => ['nickname' => $player->nickname, 'guest' => $player->is_guest, 'team' => $player->team, 'winner' => $match->winner_team === $player->team, 'left' => $match->left_seat === $player->seat, 'online' => $match->status->isActive() && in_array($player->seat, $present[$match->room->uuid] ?? [], true)])->all(),
                 'status' => $match->status->value,
                 'status_label' => $match->status->label(),
                 'end_reason' => $match->end_reason?->label(),
@@ -91,6 +98,8 @@ class GameRoomController extends Controller
                 'playing_private' => $count(GameMatchStatus::Playing, GameRoomVisibility::Private),
                 'finished' => $count(GameMatchStatus::Finished),
                 'abandoned' => $count(GameMatchStatus::Abandoned),
+                'active_individual' => $active(GameCatalog::INDIVIDUAL),
+                'active_pairs' => $active(GameCatalog::PAIRS),
             ],
             'historyDays' => config('games.retention_days'),
             'reports' => $this->pendingReports(),

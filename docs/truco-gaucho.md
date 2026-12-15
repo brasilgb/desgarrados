@@ -1,6 +1,6 @@
 # Truco Gaúcho — regras adotadas, arquitetura e preparação para multiplayer
 
-Página: `/jogos/truco-gaucho`. Um contra um, contra o computador, inteiramente no navegador. Não há apostas, dinheiro nem prêmios.
+Página: `/jogos/truco-gaucho`. Um contra um, contra o computador, inteiramente no navegador. Com outras pessoas, individual ou em duplas (seção 4), em `docs/mesas-online.md`. Não há apostas, dinheiro nem prêmios.
 
 ## 1. Regras adotadas
 
@@ -22,7 +22,7 @@ O truco não tem um regulamento único: cada mesa combina os detalhes antes de c
 | Ir ao baralho | Desiste da mão e entrega ao adversário o valor atual dela. Quem passa as cartas sem ter jogado nem falado entrega 2 (envido + truco), ou 4 se o adversário tiver flor. | [2], [4] |
 | Fim da partida | A partida termina assim que alguém atinge o alvo, inclusive no meio da mão, por envido ou flor. O placar para no alvo. | [4] |
 
-**Variações deixadas de fora**, para manter as regras claras: o ponto extra do "não quero" no envido; a "contraflor ao resto"; o "pido flor" (penalidade por esconder a flor); as "malas e boas" na partida de 24; e o jogo em duplas ou trios com sinais.
+**Variações deixadas de fora**, para manter as regras claras: o ponto extra do "não quero" no envido; a "contraflor ao resto"; o "pido flor" (penalidade por esconder a flor); as "malas e boas" na partida de 24; o jogo em trios e os sinais combinados entre parceiros. As duplas entraram na DESG-13 (seção 4).
 
 ### Fontes
 
@@ -106,6 +106,56 @@ resources/js/components/features/games/truco/
 
 ## 3. Preparação para multiplayer
 
-Desde a DESG-09, `GameTable` (`packages/games-core/core/table.ts`) executa o motor com autoridade: valida, numera, ignora repetições e reconstrói a partida. Ainda não há servidor, conexão nem mesa online. A arquitetura está em `docs/plataforma-jogos.md`, seções 3 e 13.
+Desde a DESG-09, `GameTable` (`packages/games-core/core/table.ts`) executa o motor com autoridade: valida, numera, ignora repetições e reconstrói a partida. O servidor e as mesas vieram na DESG-10. A arquitetura está em `docs/plataforma-jogos.md`, seções 3 e 13.
 
 Nas mesas com autoridade, as cartas não jogadas continuam ocultas depois da mão. Contra o computador, elas são mostradas, como antes.
+
+## 4. Duplas (2×2, DESG-13)
+
+Regulamento `truco-gaucho-2x2`, versão `2024.1`. Usa o mesmo `engine.ts` do individual: o assento (0 a 3) joga, e a equipe (assento par ou ímpar) pontua. Tudo o que esta seção não cita é igual à seção 1.
+
+**Não existe regulamento oficial gaúcho de duplas.** O MTG/RS e a CBTG tratam de trios. A base são os textos de entidades da mesma tradição que descrevem a partida de quatro ou o jogo por equipe [8], [9], [10], completados pelas regras por equipe do art. 23 do MTG/RS [4]. Onde nenhum texto decide, a escolha é do projeto e está marcada como **decisão**.
+
+### 4.1 Mesa, vazas e mão
+
+| Tema | Regra adotada |
+|---|---|
+| Lugares | Parceiros frente a frente; as equipes se alternam. Joga-se para a direita. O mão anda um lugar a cada mão. |
+| Vaza | Vale a carta mais forte de cada dupla. Quem jogou a carta vencedora abre a próxima. |
+| Parceiros com cartas iguais | Não é parda: a vaza é da dupla, e abre quem jogou primeiro. |
+| Parda | Só entre duplas. Abre de novo quem abriu a vaza empatada. Três pardas: vence a dupla do mão. |
+| Placar | Por dupla, 12 ou 24 tentos. |
+
+### 4.2 Decisões da dupla
+
+| Situação | Regra |
+|---|---|
+| Responder truco, envido ou contraflor | **Decisão:** qualquer um dos dois responde, e a primeira resposta vale pelos dois. A segunda é recusada (`stale`) sem efeito, mesmo que chegue no mesmo instante. |
+| Aumentar | Só a dupla que aceitou a última aposta, por qualquer um dos dois. Na vez de jogar, pede quem está na vez. |
+| Ninguém responde | **Decisão:** o prazo é um só. O servidor responde "não quero". O aviso de inatividade conta para quem estava ausente; com os dois presentes, para o primeiro da ordem. |
+| Ir ao baralho | **Decisão:** quem vai ao baralho sai da mão, e o parceiro continua sozinho. As cartas já jogadas contam. A mão termina quando os dois saem. |
+
+### 4.3 Envido e flor
+
+| Tema | Regra adotada |
+|---|---|
+| Rodada de cantos | Os quatro, do mão ao pé. |
+| Envido | Vale o melhor de cada dupla. No empate, ganha quem está mais perto do mão. Os pontos são ditos na ordem, e só por quem supera o que está na mesa. |
+| Flor | Cada flor da dupla vale 3. Quem joga a primeira carta sem cantar perde a flor. |
+| Alguém pede envido e há flor na mesa | **Decisão:** a flor é obrigatória e vem antes, então a mesa a canta sozinha. Assim ninguém ganha um envido que não existia. |
+| Flor contra flor | Aceita a contraflor, a melhor flor leva 3 por flor em jogo. "Com flor me achico" vale as flores de quem cantou mais 1 por flor de quem desiste. |
+
+### 4.4 O que ficou de fora
+
+- Trios, "malos e buenos", melhor de três, Lei do Jogo, "contraflor e o resto".
+- Senhas. A prática existe nos trios, mas aqui toda frase é vista pelos quatro, e não há conversa entre parceiros.
+- A restrição do MTG/PC [9] de que, depois de um truco antes da primeira carta, os companheiros de quem pediu não podem chamar envido. No motor, quem responde ao truco é que pode colocar o envido na frente.
+- Jogar em duplas contra o computador.
+
+### 4.5 Fontes das duplas
+
+Acessadas em 15/12/2026. O Pagat e a cópia arquivada do MTG/RS não responderam nesta data; vale a leitura da DESG-07.
+
+8. MTG/SC, *Regulamento Esportivo: Jogos Tradicionalistas* (cita partidas de quatro): `https://www.mtgsc.com.br/wp-content/uploads/2022/08/Regulamento-Esportivo-Jogos-Tradicionalistas-MTG-SC.pdf`.
+9. MTG/PC, Anexo 05, art. 10: `https://www.mtgpc.com.br/documentos/11/20180926212658_7151.pdf`.
+10. CBTG (só trios): `https://www.cbtg.com.br/documentos/10/20190326033213_6119.pdf`.

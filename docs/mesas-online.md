@@ -1,6 +1,6 @@
 # Mesas online
 
-Truco Gaúcho 1×1 com outras pessoas: em mesa privada, por convite (DESG-10), ou no Salão do Truco, em mesa pública (DESG-12). O contrato dos jogos está em `docs/plataforma-jogos.md`, e a proposta de privacidade em `docs/privacidade-mesas-online.md`.
+Truco Gaúcho com outras pessoas, individual (1×1) ou em duplas (2×2, DESG-13): em mesa privada, por convite (DESG-10), ou no Salão do Truco, em mesa pública (DESG-12). O contrato dos jogos está em `docs/plataforma-jogos.md`, e a proposta de privacidade em `docs/privacidade-mesas-online.md`.
 
 ## Peças
 
@@ -60,7 +60,7 @@ O salão nasce fechado. Com ele fechado, o endereço continua no ar e oferece a 
 
 **De onde vem.** O Laravel é o dono das mesas e avisa o Node quando alguma muda (`POST /internal/refresh`, `lobby: true`). O Node junta os avisos de um segundo e faz uma só pergunta (`GET /internal/jogos/lobby`), qualquer que seja o número de pessoas olhando. A cada 30 s ele confere de novo, caso um aviso tenha se perdido.
 
-**O que aparece.** Apelido do anfitrião, tentos, flor, situação e há quanto tempo. Nunca mesas privadas, convites, o nome de quem sentou, placar ou cartas. Uma mesa que espera só aparece com o anfitrião conectado.
+**O que aparece.** Apelido do anfitrião, modalidade, lugares ocupados, tentos, flor, situação e há quanto tempo. Nunca mesas privadas, convites, o nome de quem sentou, placar ou cartas. Uma mesa que espera só aparece com o anfitrião conectado.
 
 **Presença.** O passe da página (`LobbyPass`) leva um código derivado da conta, assinado e válido por 10 minutos, e conta pessoas, não abas. No Redis é um conjunto ordenado em que cada pessoa vence em 45 s e é renovada a cada 15 s. Se o servidor morrer, ninguém fica como fantasma. Sem Redis, vale a contagem da memória.
 
@@ -78,11 +78,39 @@ O lugar pertence à pessoa: a sessão de reconexão guarda o código dela, e que
 
 **Denúncias.** Só de apelido, com motivo escolhido numa lista. Uma por pessoa e apelido. Em **Administração > Mesas de jogos** é possível descartar, trocar o apelido (recebe um neutro, e o antigo fica bloqueado) ou suspender a conta. Fechar o salão encerra as mesas públicas que esperam; as partidas em andamento e as mesas privadas continuam.
 
+## Duplas (DESG-13)
+
+O mesmo salão, as mesmas mesas e o mesmo servidor. `game_matches.format` diz a modalidade, e `GameCatalog` diz quantos lugares ela tem. Regras do jogo: `docs/truco-gaucho.md`, seção 4.
+
+**Lugares.** O assento 0 é de quem criou a mesa; o parceiro fica no 2, os adversários no 1 e no 3. Quem chega senta nesta ordem: 2, 1, 3. Antes de começar, qualquer pessoa, menos o anfitrião, pode mudar para um lugar livre (`POST /jogos/mesas/{mesa}/lugar`). Mudar desfaz o próprio "pronto". A partida só começa com os quatro prontos, e o servidor recusa o início se alguém mudou nesse meio-tempo.
+
+**Convites.** Na mesa privada, um convite serve até a mesa encher e volta a valer se alguém sai. Na pública, o anfitrião pode guardar o lugar do parceiro e mandar um convite só para ele; o convidado precisa de conta. "Abrir para qualquer pessoa" desfaz a reserva.
+
+**Encerramentos fora do normal**
+
+| Situação | Resultado | `end_reason` |
+|---|---|---|
+| Alguém abandona | A dupla dele perde. Não entra substituto nem computador | `forfeit` |
+| Alguém cai e não volta em 120 s | A dupla dele perde por W.O. | `disconnected` |
+| Alguém esgota o prazo duas vezes seguidas ou três na partida | A dupla dele perde | `inactivity` |
+| O prazo de volta vence e ninguém da outra dupla está conectado | Sem vencedor | `both_absent` |
+| A conta de alguém é excluída ou suspensa | A outra dupla vence | `account_removed` |
+| A administração encerra, ou a partida fica parada 24 h | Sem vencedor | `admin`, `expired` |
+
+Só quem causou o fim (`game_matches.left_seat`) soma um abandono. O parceiro soma a derrota.
+
+**Cartas.** Cada navegador recebe só as próprias cartas e a quantidade das outras, inclusive as do parceiro, mesmo depois da mão.
+
+**Limites conhecidos**
+
+- Nada impede que parceiros combinem por telefone, nem que uma pessoa use duas contas. O serviço só não oferece um canal para isso.
+- Na mesa privada, quem sentou e sumiu antes do início segura o lugar até o anfitrião cancelar ou o prazo da mesa vencer.
+
 ## Ordem de cada jogada
 
 1. O Node valida: assento, partida, sequência, regra.
 2. O Laravel grava no MySQL. `unique(partida, seq)` e `unique(partida, action_id)` tornam a repetição inofensiva e barram um segundo servidor.
-3. Só depois a mesa muda na memória, o relógio vai para o Redis e os dois jogadores recebem a jogada.
+3. Só depois a mesa muda na memória, o relógio vai para o Redis e todos na mesa recebem a jogada.
 
 | Falha | Efeito |
 |---|---|
@@ -99,14 +127,14 @@ O lugar pertence à pessoa: a sessão de reconexão guarda o código dela, e que
 | Jogada | 60 s | `GAMES_ACTION_SECONDS` |
 | Próxima mão automática, sem punição | 20 s | `GAMES_BETWEEN_HANDS_SECONDS` |
 | Voltar depois de cair | 120 s | `GAMES_RECONNECT_SECONDS` |
-| Os dois prontos, em mesa pública | 90 s | `GAMES_READY_SECONDS` |
+| Todos prontos, em mesa pública cheia | 90 s | `GAMES_READY_SECONDS` |
 | Convite | 60 min | `GAMES_INVITE_MINUTES` |
 | Guarda do histórico detalhado | 30 dias | `GAMES_RETENTION_DAYS` |
 
 - 1º prazo esgotado: o servidor joga a opção mais conservadora (passo, não quero ou a carta mais fraca).
 - 2º seguido ou 3º na partida: derrota por inatividade.
 - Cair não para o relógio da jogada, então desconectar não serve para ganhar tempo.
-- Não voltar em 120 s: derrota por W.O. Com os dois ausentes, não há vencedor.
+- Não voltar em 120 s: derrota por W.O. Sem ninguém conectado do outro lado, não há vencedor.
 
 ## Segurança
 
@@ -118,11 +146,11 @@ O lugar pertence à pessoa: a sessão de reconexão guarda o código dela, e que
 ## Testes
 
 ```bash
-docker compose exec -T app php artisan test --filter='OnlineGamesTest|GamesLobbyTest'
+docker compose exec -T app php artisan test --filter='OnlineGamesTest|GamesLobbyTest|GamesPairsTest'
 docker compose exec -T app npm run test:calculators
 docker compose exec -T app sh -c 'cd services/game-server && npm ci && npm test'
 ```
 
 ### Carga
 
-`services/game-server/loadtest/run.sh [segundos] [mesas...]` cria um ambiente próprio (`desgarrados-bench`: MySQL, Redis, PHP-FPM com opcache, nginx e servidor de jogos), mede e desmonta tudo. Não usa o banco local. Metade das mesas fica no salão, e há uma pessoa olhando o salão para cada mesa. Com `KILL=1`, também derruba o Node, o Redis e o PHP no meio das partidas. No fim, compara o que os navegadores viram com o banco e refaz cada partida pelo registro. Os números valem para a máquina em que o teste roda.
+`services/game-server/loadtest/run.sh [segundos] [mesas...]` cria um ambiente próprio (`desgarrados-bench`: MySQL, Redis, PHP-FPM com opcache, nginx e servidor de jogos), mede e desmonta tudo. Não usa o banco local. Metade das mesas fica no salão, e há uma pessoa olhando o salão para cada mesa. Com `FORMAT=duplas`, são quatro pessoas por mesa, e os parceiros às vezes respondem no mesmo instante. Com `KILL=1`, também derruba o Node, o Redis e o PHP no meio das partidas. No fim, compara o que os navegadores viram com o banco e refaz cada partida pelo registro. Os números valem para a máquina em que o teste roda.

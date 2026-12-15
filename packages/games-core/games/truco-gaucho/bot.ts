@@ -11,8 +11,8 @@
  */
 import { pick, shuffle, type Rng } from '../../core/random.ts';
 import { DECK, envidoPoints, hasFlor, strength } from './cards.ts';
-import { faltaValue, handWinner, HAND_VALUES, other, refusedEnvidoValue, TRUCO_CALLS, trickResult } from './engine.ts';
-import type { CardId, Difficulty, EnvidoCall, PlayerView, Seat, TrickResult, TrucoAction, TrucoCall } from './types.ts';
+import { faltaValue, handWinner, HAND_VALUES, other, refusedEnvidoValue, teamOf, TRUCO_CALLS, trickResult } from './engine.ts';
+import type { CardId, Difficulty, EnvidoCall, PlayerView, Team, TrickResult, TrucoAction, TrucoCall } from './types.ts';
 
 type Knowledge = { unseen: CardId[]; opponentPlayed: CardId[]; opponentEnvido: number | null; opponentFlor: boolean };
 
@@ -52,7 +52,7 @@ function sampleOpponent(view: PlayerView, info: Knowledge, rng: Rng): CardId[] {
 }
 
 /** Perfect-information play of the rest of the hand: who wins if both sides play their best. */
-function solve(results: TrickResult[], trick: [CardId | null, CardId | null], toAct: Seat, cards: [CardId[], CardId[]], mao: Seat): Seat {
+function solve(results: TrickResult[], trick: [CardId | null, CardId | null], toAct: Team, cards: [CardId[], CardId[]], mao: Team): Team {
     const decided = handWinner(results, mao);
     if (decided !== null) return decided;
     if (trick[0] !== null && trick[1] !== null) {
@@ -80,11 +80,11 @@ function solve(results: TrickResult[], trick: [CardId | null, CardId | null], to
 
 /** Chance of winning the cards of the hand, optionally after playing `card` now. */
 function winChance(view: PlayerView, info: Knowledge, rng: Rng, samples: number, card?: CardId): number {
-    const me = view.seat;
+    const me = teamOf(view.seat);
     const opponent = other(me);
     const trick = [...view.tricks[view.tricks.length - 1]] as [CardId | null, CardId | null];
     let mine = view.myCards;
-    let toAct: Seat = view.turn;
+    let toAct = teamOf(view.turn);
     if (card) {
         trick[me] = card;
         mine = mine.filter(item => item !== card);
@@ -95,7 +95,7 @@ function winChance(view: PlayerView, info: Knowledge, rng: Rng, samples: number,
         const cards: [CardId[], CardId[]] = [[], []];
         cards[me] = mine;
         cards[opponent] = sampleOpponent(view, info, rng);
-        if (solve(view.results, trick, toAct, cards, view.mao) === me) wins += 1;
+        if (solve(view.results, trick, toAct, cards, teamOf(view.mao)) === me) wins += 1;
     }
     return wins / samples;
 }
@@ -214,7 +214,7 @@ function chooseSmart(view: PlayerView, difficulty: Exclude<Difficulty, 'easy'>, 
     const call = view.legal.find((action): action is { type: TrucoCall } => (TRUCO_CALLS as readonly string[]).includes(action.type));
     if (call) {
         const p = bestChance >= 0 ? bestChance : chance();
-        const nearEnd = view.score[view.seat] + HAND_VALUES[Math.min(view.trucoLevel + 1, 3)] >= view.config.target;
+        const nearEnd = view.score[teamOf(view.seat)] + HAND_VALUES[Math.min(view.trucoLevel + 1, 3)] >= view.config.target;
         if (p >= profile.callTruco || (nearEnd && p >= 0.55) || (p < 0.35 && rng() < profile.bluff)) return call;
     }
     return { type: 'play', card: best };
@@ -224,6 +224,7 @@ function chooseSmart(view: PlayerView, difficulty: Exclude<Difficulty, 'easy'>, 
 export function chooseAction(view: PlayerView, difficulty: Difficulty, rng: Rng): TrucoAction {
     if (view.legal.length === 0) throw new Error('O computador não tem jogada disponível.');
     if (view.legal.length === 1) return view.legal[0];
-    const action = difficulty === 'easy' ? chooseEasy(view, rng) : chooseSmart(view, difficulty, rng);
+    // Only the basic level knows how to sit with a partner (tests and load tests; the portal offers it in 1×1 only).
+    const action = difficulty === 'easy' || view.format === 'duplas' ? chooseEasy(view, rng) : chooseSmart(view, difficulty, rng);
     return view.legal.some(item => item.type === action.type && (item.type !== 'play' || (action.type === 'play' && item.card === action.card))) ? action : view.legal[0];
 }

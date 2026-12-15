@@ -33,6 +33,8 @@ export interface GameRules<Config> {
     readonly version: string;
     readonly name: string;
     readonly defaults: Config;
+    /** Formats it applies to; all of them when omitted. */
+    readonly formats?: readonly MatchFormat[];
 }
 
 export interface GameResult {

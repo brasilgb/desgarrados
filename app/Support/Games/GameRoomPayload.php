@@ -30,7 +30,8 @@ final class GameRoomPayload
                 'number' => $match->number,
                 'status' => $match->status->value,
                 'end_reason' => $match->end_reason?->value,
-                'winner' => $match->winner_seat,
+                'winner' => $match->winner_team,
+                'left' => $match->left_seat,
                 'score' => $match->score,
                 'module_version' => $match->module_version,
                 'first_seat' => $match->first_seat,
@@ -44,6 +45,8 @@ final class GameRoomPayload
                     'events' => json_decode($event->events, true),
                 ])->all(),
             ],
+            // Seat only an invited partner may take, at a public table of pairs.
+            'kept' => $room->isPublic() && $room->inviteIsOpen() ? GameCatalog::PARTNER_SEAT : null,
             'closed' => $room->closed_at !== null,
             'players' => $match->players->map(fn (GameMatchPlayer $player): array => [
                 'seat' => $player->seat,

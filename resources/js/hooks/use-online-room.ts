@@ -2,9 +2,9 @@ import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import type { GameAction, GameEvent, PlayerView } from '#games-core/core/contracts.ts';
 import { OnlineRoom, requestTicket } from '@/lib/games/online-room';
 
-/** Keeps one connection to the room while the page is open. */
+/** Keeps one connection to the room while the page is open, also when the person changes places. */
 export function useOnlineRoom<View extends PlayerView, Action extends GameAction, Event extends GameEvent>(room: string, seat: number) {
-    const online = useMemo(() => new OnlineRoom<View, Action, Event>({ seat, ticket: () => requestTicket(room) }), [room, seat]);
+    const online = useMemo(() => new OnlineRoom<View, Action, Event>({ seat, ticket: () => requestTicket(room) }), [room]);
     const state = useSyncExternalStore(online.watch, online.getState, online.getState);
 
     useEffect(() => {

@@ -42,9 +42,11 @@ class PlayerProfileController extends Controller
             'emailVerified' => $request->user()->hasVerifiedEmail(),
             'gameStats' => $profile->gameStats()->orderBy('game')->orderBy('format')->orderBy('against_guests')->get()->map(fn (PlayerGameStat $stat): array => [
                 'game' => GameCatalog::name($stat->game),
+                'format' => GameCatalog::formatLabel($stat->game, $stat->format),
                 'against_guests' => $stat->against_guests,
                 'played' => $stat->played,
                 'won' => $stat->won,
+                'completed' => $stat->completed,
                 'abandoned' => $stat->abandoned,
                 'points_for' => $stat->points_for,
                 'points_against' => $stat->points_against,

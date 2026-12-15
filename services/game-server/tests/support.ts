@@ -1,7 +1,8 @@
 /* Laravel and Redis in memory, with the same promises as the real ones and switches to make them fail. */
 import { randomUUID } from 'node:crypto';
 import { chooseAction } from '../../../packages/games-core/games/truco-gaucho/bot.ts';
-import type { PlayerView } from '../../../packages/games-core/games/truco-gaucho/types.ts';
+import type { PlayerView, TrucoFormat } from '../../../packages/games-core/games/truco-gaucho/types.ts';
+import { FORMATS } from '../../../packages/games-core/core/contracts.ts';
 import type { ClientMessage, RoomSnapshot, ServerMessage } from '../../../packages/games-core/transports/protocol.ts';
 import { Hub } from '../src/hub.ts';
 import { Lobby, type LobbyTimes } from '../src/lobby.ts';
@@ -28,18 +29,22 @@ export class MemoryPortal implements Portal {
     gate: Promise<void> | null = null;
     onHealth: (ok: boolean) => void = () => undefined;
 
-    addRoom(players = 2, config = { target: 12, flor: true }, visibility: 'private' | 'public' = 'private'): string {
+    addRoom(players = 2, config = { target: 12, flor: true }, visibility: 'private' | 'public' = 'private', format: TrucoFormat = 'individual'): string {
         const room = randomUUID();
         this.rooms.set(room, {
-            room, game: 'truco-gaucho', format: 'individual', rules: { id: 'truco-gaucho-1x1', version: '2024.1' }, config, visibility, closed: false,
-            match: { id: randomUUID(), number: 1, status: 'waiting', end_reason: null, winner: null, score: null, module_version: null, first_seat: null, seed: null, entries: [] },
-            players: [{ seat: 0, key: `${room}-0`, nickname: 'dono', kind: 'player' as const }, { seat: 1, key: `${room}-1`, nickname: 'visita', kind: 'guest' as const }].slice(0, players),
+            room, game: 'truco-gaucho', format, rules: { id: format === 'duplas' ? 'truco-gaucho-2x2' : 'truco-gaucho-1x1', version: '2024.1' }, config, visibility, kept: null, closed: false,
+            match: { id: randomUUID(), number: 1, status: 'waiting', end_reason: null, winner: null, left: null, score: null, module_version: null, first_seat: null, seed: null, entries: [] },
+            players: [{ seat: 0, key: `${room}-0`, nickname: 'dono', kind: 'player' as const }, { seat: 1, key: `${room}-1`, nickname: 'visita', kind: 'guest' as const }, { seat: 2, key: `${room}-2`, nickname: 'parceiro', kind: 'player' as const }, { seat: 3, key: `${room}-3`, nickname: 'outra', kind: 'guest' as const }].slice(0, players),
         });
         return room;
     }
 
-    /** Someone sits at the free seat. */
-    sit(id: string, key: string) { this.rooms.get(id)!.players.push({ seat: 1, key, nickname: key, kind: 'player' }); }
+    /** Someone sits at a free seat. */
+    sit(id: string, key: string, seat = 1) {
+        const { players } = this.rooms.get(id)!;
+        players.push({ seat, key, nickname: key, kind: 'player' });
+        players.sort((a, b) => a.seat - b.seat);
+    }
 
     listings = 0;
     open = true;
@@ -49,7 +54,7 @@ export class MemoryPortal implements Portal {
             const rooms = [...this.rooms.values()].filter(room => room.visibility === 'public' && !room.closed);
             return {
                 open: this.open, playing: rooms.filter(room => room.match.status === 'playing').length,
-                tables: rooms.map(room => ({ room: room.room, game: room.game, host: room.players[0].nickname, config: room.config, status: room.match.status === 'waiting' || room.match.status === 'playing' ? room.match.status : 'ended' as const, visitor: room.players[1]?.key ?? null, since: 1 })),
+                tables: rooms.map(room => ({ room: room.room, game: room.game, format: room.format, seats: FORMATS[room.format].seats, taken: room.players.length, open: FORMATS[room.format].seats - room.players.length, host: room.players[0].nickname, config: room.config, status: room.match.status === 'waiting' || room.match.status === 'playing' ? room.match.status : 'ended' as const, visitors: room.players.filter(player => player.seat !== 0).map(player => player.key), since: 1 })),
             };
         });
     }
@@ -91,9 +96,10 @@ export class MemoryPortal implements Portal {
         return this.answer(() => {
             if (this.startProblem) return this.startProblem;
             const room = this.rooms.get(request.room)!;
+            if ([...room.players].sort((a, b) => a.seat - b.seat).map(player => player.key).join() !== request.players.join()) return 'changed';
             const started = { status: 'playing' as const, seed: request.seed, first_seat: request.first_seat, module_version: request.module_version };
             room.match = request.rematch
-                ? { ...room.match, ...started, id: randomUUID(), number: room.match.number + 1, end_reason: null, winner: null, score: null, entries: [] }
+                ? { ...room.match, ...started, id: randomUUID(), number: room.match.number + 1, end_reason: null, winner: null, left: null, score: null, entries: [] }
                 : { ...room.match, ...started };
             return room;
         });
@@ -119,7 +125,7 @@ export class MemoryPortal implements Portal {
             if (item.entry.seq !== match.entries.length + 1) return 'conflict';
             match.entries.push(item.entry as RoomData['match']['entries'][number]);
         }
-        if (item.finish) Object.assign(match, { status: item.finish.reason === 'completed' ? 'finished' : 'abandoned', end_reason: item.finish.reason, winner: item.finish.winner, score: item.finish.score });
+        if (item.finish) Object.assign(match, { status: item.finish.reason === 'completed' ? 'finished' : 'abandoned', end_reason: item.finish.reason, winner: item.finish.winner, left: item.finish.left ?? null, score: item.finish.score });
         this.commits.push(item);
         if (this.loseAnswer) { this.loseAnswer = false; throw new Error('lost'); }
         return 'ok';
@@ -208,21 +214,24 @@ export class Client implements Connection {
         return { room: last.room, view: last.table?.view as unknown as PlayerView ?? null, seq: last.table?.seq ?? 0 };
     }
     get results() { return this.messages.filter(message => message.type === 'result'); }
-    say(message: Exclude<ClientMessage, { type: 'auth' }>) { this.room.receive(this.seat, this, clone(message)); }
+    say(message: Exclude<ClientMessage, { type: 'auth' }>) { this.room.receive(this, clone(message)); }
     ready() { this.say({ type: 'ready', ready: true }); }
+    /** Told by the server: people may change places before the match. */
+    get place() { return this.messages.findLast(message => message.type === 'state')!.seat; }
     get myTurn() { return this.state.room.match.status === 'playing' && this.state.room.clock?.seats.includes(this.seat) === true; }
     choose() { return chooseAction(this.state.view!, 'easy', Math.random); }
     act(action: unknown = this.choose(), actionId = randomUUID().replaceAll('-', '')) {
         this.say({ type: 'action', matchId: this.state.room.match.id, actionId, expectedSeq: this.state.seq, action });
         return actionId;
     }
-    leave() { this.room.detach(this.seat, this); }
+    leave() { this.room.detach(this); }
 }
 
-export async function startMatch(portal: MemoryPortal, hub: Hub, config?: { target: number; flor: boolean }) {
-    const id = portal.addRoom(2, config);
+export async function startMatch(portal: MemoryPortal, hub: Hub, config?: { target: number; flor: boolean }, format: TrucoFormat = 'individual') {
+    const { seats } = FORMATS[format];
+    const id = portal.addRoom(seats, config, 'private', format);
     const room = (await hub.open(id))!;
-    const clients = [new Client(room, 0), new Client(room, 1)] as const;
+    const clients = Array.from({ length: seats }, (_, seat) => new Client(room, seat)) as [Client, Client, ...Client[]];
     clients.forEach(client => client.ready());
     await until(() => clients.every(client => client.state.room.match.status === 'playing'), 'match started');
     return { id, room, clients };

@@ -12,7 +12,7 @@
  * browser repeats the action with the same id and hears "duplicate".
  */
 import { randomInt } from 'node:crypto';
-import type { Seat } from '../../../packages/games-core/core/contracts.ts';
+import { FORMATS, teamOf, type Seat, type Team } from '../../../packages/games-core/core/contracts.ts';
 import { newSeed } from '../../../packages/games-core/core/secure-random.ts';
 import { GameTable, type Submission } from '../../../packages/games-core/core/table.ts';
 import { CLOSE, EXPRESSION_INTERVAL_MS, type ClientMessage, type RoomSnapshot, type ServerMessage } from '../../../packages/games-core/transports/protocol.ts';
@@ -90,6 +90,10 @@ export class Room {
     get isPublic(): boolean { return this.data.visibility === 'public'; }
     /** Who is connected and who is ready, by seat. */
     get present(): { seat: Seat; key: string; ready: boolean }[] { return this.players.filter(player => player.connection).map(({ seat, key, ready }) => ({ seat, key, ready })); }
+    get format(): RoomData['format'] { return this.data.format; }
+    get full(): boolean { return this.players.length === this.seatCount; }
+    private get seatCount(): number { return FORMATS[this.data.format].seats; }
+    private team(seat: Seat): Team { return teamOf(this.data.format, seat); }
     get connections(): number { return this.players.filter(player => player.connection).length; }
 
     /* ---------- Loading ---------- */
@@ -138,7 +142,10 @@ export class Room {
 
     /* ---------- Connections ---------- */
 
-    has(seat: Seat, key: string): boolean { return this.players.some(player => player.seat === seat && player.key === key); }
+    has(seat: Seat, key: string): boolean { return this.seatOf(key) === seat; }
+
+    /** Where this person sits now; before the match, people may change places. */
+    seatOf(key: string): Seat | null { return this.players.find(player => player.key === key)?.seat ?? null; }
 
     /** Whether these are the people this room knows. */
     seats(data: RoomData): boolean { return data.players.length === this.players.length && data.players.every(({ seat, key }) => this.has(seat, key)); }
@@ -159,9 +166,9 @@ export class Room {
         this.context.changed(this, false);
     }
 
-    detach(seat: Seat, connection: Connection) {
-        const player = this.players.find(item => item.seat === seat);
-        if (!player || player.connection !== connection) return;
+    detach(connection: Connection) {
+        const player = this.players.find(item => item.connection === connection);
+        if (!player) return;
         player.connection = null;
         player.ready = false;
         player.wantsRematch = false;
@@ -173,23 +180,24 @@ export class Room {
         this.context.changed(this, false);
     }
 
-    /** A message of an authenticated seat. */
-    receive(seat: Seat, connection: Connection, message: Exclude<ClientMessage, { type: 'auth' }>) {
-        const player = this.player(seat);
-        if (player.connection !== connection) return;
+    /** A message of an authenticated person; a connection that was replaced is no longer anybody's. */
+    receive(connection: Connection, message: Exclude<ClientMessage, { type: 'auth' }>) {
+        const player = this.players.find(item => item.connection === connection);
+        if (!player) return;
+        const { seat } = player;
         switch (message.type) {
             case 'ready':
                 if (this.match.status !== 'waiting') return;
                 player.ready = message.ready;
                 this.broadcast();
-                if (this.players.length === 2 && this.players.every(item => item.ready)) this.enqueue(() => this.begin(false));
+                if (this.full && this.players.every(item => item.ready)) this.enqueue(() => this.begin(false));
                 return;
             case 'action':
                 this.enqueue(() => this.play(seat, connection, message));
                 return;
             case 'forfeit':
                 this.enqueue(async () => {
-                    if (message.matchId === this.match.id && this.match.status === 'playing') await this.finish('forfeit', this.opponent(seat));
+                    if (message.matchId === this.match.id && this.match.status === 'playing') await this.finish('forfeit', this.rivals(seat), seat);
                 });
                 return;
             case 'rematch':
@@ -236,7 +244,7 @@ export class Room {
         if (this.match.status !== 'playing') return reply('rejected', prepared.seq - 1, 'matchOver');
 
         const { entry, result } = prepared;
-        const finish: CommitItem['finish'] = result ? { reason: 'completed', winner: result.winners[0], score: result.score } : undefined;
+        const finish: CommitItem['finish'] = result ? { reason: 'completed', winner: result.winner, score: result.score } : undefined;
         const stored = await this.context.portal.commit({
             match: this.match.id,
             entry: { seq: entry.seq, seat, action_id: entry.actionId, automatic, action: entry.action, events: entry.events },
@@ -252,7 +260,7 @@ export class Room {
         if (!isPause(entry.action)) {
             player.missed = automatic ? { row: player.missed.row + 1, total: player.missed.total + 1 } : { ...player.missed, row: 0 };
         }
-        if (finish) this.end('completed', finish.winner, finish.score);
+        if (finish) this.end('completed', finish.winner, finish.score, null);
         else this.startClock(Date.now());
         this.saveClock();
         reply('accepted', prepared.seq);
@@ -260,20 +268,22 @@ export class Room {
     }
 
     private async begin(rematch: boolean) {
-        const agreed = () => this.players.length === 2 && this.players.every(player => player.connection && (rematch ? player.wantsRematch : player.ready));
+        const agreed = () => this.full && this.players.every(player => player.connection && (rematch ? player.wantsRematch : player.ready));
         if (!agreed() || (rematch ? this.match.status === 'waiting' || this.match.status === 'playing' : this.match.status !== 'waiting')) return;
         const answer = await this.context.portal.start({
             room: this.id, match: this.match.id, rematch, seed: newSeed(), module_version: gameModule(this.data.game).version,
-            // Drawn for the first match; the rematch gives the first hand to the other seat.
-            first_seat: rematch && this.match.first_seat !== null ? this.opponent(this.match.first_seat) : randomInt(2),
+            // Drawn for the first match; the rematch gives the first hand to the next seat.
+            first_seat: rematch && this.match.first_seat !== null ? (this.match.first_seat + 1) % this.seatCount : randomInt(this.seatCount),
+            players: this.players.map(player => player.key),
         });
         if (typeof answer === 'string') {
             for (const player of this.players) {
                 player.ready = false;
                 player.wantsRematch = false;
-                player.connection?.send({ type: 'notice', code: answer });
+                if (answer !== 'changed') player.connection?.send({ type: 'notice', code: answer });
             }
             this.broadcast();
+            if (answer === 'changed') this.refresh();
             return;
         }
         this.load(answer);
@@ -292,17 +302,17 @@ export class Room {
     }
 
     /** Ends the match outside the rules of the game. */
-    private async finish(reason: EndReason, winner: Seat | null) {
-        const score = this.table ? scoreOf(this.table, this.players.length) : null;
-        const stored = await this.context.portal.commit({ match: this.match.id, finish: { reason, winner, score } });
+    private async finish(reason: EndReason, winner: Team | null, left: Seat | null) {
+        const score = this.table ? scoreOf(this.table, FORMATS[this.data.format].teams.length) : null;
+        const stored = await this.context.portal.commit({ match: this.match.id, finish: { reason, winner, score, left } });
         if (stored !== 'ok') return this.reload(stored);
-        this.end(reason, winner, score);
+        this.end(reason, winner, score, left);
         this.saveClock();
         this.broadcast();
     }
 
-    private end(reason: EndReason, winner: Seat | null, score: readonly number[] | null) {
-        this.match = { ...this.match, status: reason === 'completed' ? 'finished' : 'abandoned', end_reason: reason, winner, score: score ? [...score] : null };
+    private end(reason: EndReason, winner: Team | null, score: readonly number[] | null, left: Seat | null) {
+        this.match = { ...this.match, status: reason === 'completed' ? 'finished' : 'abandoned', end_reason: reason, winner, left, score: score ? [...score] : null };
         this.stopClock();
         this.context.count(`ended_${reason}`);
         this.context.log('info', 'match_ended', { room: this.id, match: this.match.id, reason });
@@ -351,13 +361,20 @@ export class Room {
         if (data.closed) this.close();
     }
 
-    /** Who is no longer at the table goes away: the connection belongs to the person, not to the seat. */
+    /** Who is no longer at the table goes away, and who changed places goes along: the connection belongs to the person, not to the seat. */
     private release(data: RoomData) {
-        const gone = this.players.filter(player => !data.players.some(({ seat, key }) => seat === player.seat && key === player.key));
-        if (gone.length === 0) return;
+        const gone = this.players.filter(player => !data.players.some(({ key }) => key === player.key));
+        let moved = false;
+        for (const player of this.players) {
+            const seat = data.players.find(({ key }) => key === player.key)?.seat ?? player.seat;
+            moved ||= seat !== player.seat;
+            player.seat = seat;
+        }
+        if (gone.length === 0 && !moved) return;
         this.players = this.players.filter(player => !gone.includes(player));
+        this.players.sort((a, b) => a.seat - b.seat);
         this.readyBy = null;
-        // Being ready was for the person who left.
+        // Being ready was for those people in those places.
         for (const player of this.players) player.ready = false;
         for (const player of gone) player.connection?.close(CLOSE.released);
     }
@@ -374,10 +391,10 @@ export class Room {
             this.players.push({ seat, key, nickname, kind, connection: null, seen: 0, ready: false, wantsRematch: false, returnBy: null, missed: { row: 0, total: 0 }, lastExpression: 0 });
         }
         this.players.sort((a, b) => a.seat - b.seat);
-        this.data = { ...this.data, players: data.players };
+        this.data = { ...this.data, players: data.players, kept: data.kept };
     }
 
-    /** The hall gives both a time to get ready. */
+    /** The hall gives everybody a time to get ready. */
     waitReady(until: number | null) {
         if (this.readyBy === until || this.match.status !== 'waiting') return;
         this.readyBy = until;
@@ -389,7 +406,9 @@ export class Room {
     private startClock(now: number) {
         const seats = this.table?.waitingFor ?? [];
         if (seats.length === 0) return this.stopClock();
-        const kind = seats.length > 1 ? 'between' : 'turn';
+        // In pairs two seats may answer a bet, so the number of seats does not tell a pause from a turn.
+        const pause = this.table?.fallbackFor(seats[0]);
+        const kind = pause && isPause(pause) ? 'between' : 'turn';
         const total = kind === 'between' ? this.context.times.betweenMs : this.context.times.actionMs;
         this.clock = { seats: [...seats], kind, deadline: now + total, total };
         this.arm();
@@ -421,7 +440,9 @@ export class Room {
         const gone = this.players.find(player => player.returnBy !== null && player.returnBy <= now);
         if (gone) return this.leave('disconnected', gone.seat);
 
-        const seat = this.clock!.seats[0];
+        // When either partner could have answered, the time was first of who is away, then of the first in order.
+        const { seats } = this.clock!;
+        const seat = seats.find(item => !this.player(item).connection) ?? seats[0];
         const { row, total } = this.player(seat).missed;
         if (this.clock!.kind === 'turn') {
             this.context.count('timeouts');
@@ -433,10 +454,10 @@ export class Room {
         await this.play(seat, null, { type: 'action', matchId: this.match.id, actionId: `auto-${this.table.seq + 1}`, expectedSeq: this.table.seq, action }, true);
     }
 
-    /** `seat` abandoned the match. With the other one also away, nobody wins. */
+    /** `seat` abandoned the match, and the team loses with it. With nobody of the other team there, nobody wins. */
     private leave(reason: 'disconnected' | 'inactivity', seat: Seat) {
-        const other = this.opponent(seat);
-        return this.player(other).connection ? this.finish(reason, other) : this.finish('both_absent', null);
+        const rivals = this.rivals(seat);
+        return this.players.some(player => player.connection && this.team(player.seat) === rivals) ? this.finish(reason, rivals, seat) : this.finish('both_absent', null, null);
     }
 
     /** The service was away for `duration`: no one loses that time. */
@@ -458,18 +479,18 @@ export class Room {
     private saveClock() {
         const { store } = this.context;
         void store.saveClock(this.id, this.match.status === 'playing' && this.table ? {
-            match: this.match.id, seq: this.table.seq, deadline: this.clock?.deadline ?? null, returnBy: this.players.map(player => player.returnBy),
+            match: this.match.id, seq: this.table.seq, deadline: this.clock?.deadline ?? null, returnBy: this.players.map(player => player.returnBy), // in the order of the seats, all taken during a match
         } : null);
     }
 
     /* ---------- Output ---------- */
 
     private snapshot(): RoomSnapshot {
-        const { id, number, status, end_reason, winner, score } = this.match;
+        const { id, number, status, end_reason, winner, score, left } = this.match;
         return {
             room: this.id, game: this.data.game, format: this.data.format, rules: this.data.rules, config: this.data.config,
-            public: this.isPublic, readyBy: status === 'waiting' ? this.readyBy : null,
-            match: { id, number, status, endReason: end_reason, winner, score },
+            public: this.isPublic, readyBy: status === 'waiting' ? this.readyBy : null, kept: status === 'waiting' ? this.data.kept : null,
+            match: { id, number, status, endReason: end_reason, winner, score, left },
             players: this.players.map(player => ({
                 seat: player.seat, nickname: player.nickname, kind: player.kind, online: player.connection !== null,
                 ready: player.ready, wantsRematch: player.wantsRematch, returnBy: player.returnBy,
@@ -482,7 +503,7 @@ export class Room {
     private sendState(player: Player, room = this.snapshot()) {
         if (!player.connection) return;
         // The only place where a table leaves the server: always the view of the seat that receives it.
-        player.connection.send({ type: 'state', now: Date.now(), room, table: this.table?.updateFor(player.seat, player.seen) ?? null });
+        player.connection.send({ type: 'state', seat: player.seat, now: Date.now(), room, table: this.table?.updateFor(player.seat, player.seen) ?? null });
         player.seen = this.table?.seq ?? 0;
     }
 
@@ -497,7 +518,7 @@ export class Room {
         return player;
     }
 
-    private opponent(seat: Seat): Seat { return seat === 0 ? 1 : 0; }
+    private rivals(seat: Seat): Team { return 1 - this.team(seat); }
 
     /** Sends everyone away: the room no longer exists. */
     close(code: number = CLOSE.closed) {
@@ -519,7 +540,7 @@ export class Room {
 /** Advancing to the next hand is not a decision: letting it happen by itself is not inactivity. */
 const isPause = (action: { type: string }) => action.type === 'nextHand';
 
-const scoreOf = (table: AnyTable, seats: number): number[] | null => {
+const scoreOf = (table: AnyTable, teams: number): number[] | null => {
     const { score } = table.updateFor(0).view as { score?: unknown };
-    return Array.isArray(score) && score.length === seats ? score.map(Number) : null;
+    return Array.isArray(score) && score.length === teams ? score.map(Number) : null;
 };

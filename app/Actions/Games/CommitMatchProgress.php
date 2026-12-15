@@ -54,7 +54,7 @@ final class CommitMatchProgress
         }
         $reason = $finish === null ? null : GameEndReason::from($finish['reason']);
         if ($match->status !== GameMatchStatus::Playing) {
-            return $entry === null && $reason !== null && $match->end_reason === $reason && $match->winner_seat === $finish['winner'] ? 'ok' : 'closed';
+            return $entry === null && $reason !== null && $match->end_reason === $reason && $match->winner_team === $finish['winner'] ? 'ok' : 'closed';
         }
 
         $changes = [];
@@ -69,7 +69,8 @@ final class CommitMatchProgress
             $changes += [
                 'status' => $reason->status(),
                 'end_reason' => $reason,
-                'winner_seat' => $reason->hasWinner() ? $finish['winner'] : null,
+                'winner_team' => $reason->hasWinner() ? $finish['winner'] : null,
+                'left_seat' => $reason->hasWinner() ? $finish['left'] ?? null : null,
                 'score' => $finish['score'],
                 'ended_at' => now(),
             ];

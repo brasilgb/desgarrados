@@ -92,6 +92,7 @@ class LobbyController extends Controller
         $rooms = GameRoom::query()->whereIn('uuid', $waiting)
             ->where('visibility', GameRoomVisibility::Public)
             ->where('game', $request->validated('game') ?? GameCatalog::TRUCO)
+            ->when($request->validated('format'), fn ($query, string $format) => $query->where('format', $format))
             ->where(fn ($query) => $query->whereNull('created_by')->orWhere('created_by', '!=', $player->id))
             ->get()
             ->filter(fn (GameRoom $room): bool => array_intersect_assoc($request->preferences(), $room->config) === $request->preferences())

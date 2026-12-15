@@ -8,7 +8,7 @@ import { secondaryButton } from './table-shell';
 export type ReportReason = { value: string; label: string };
 
 /** Reports the nickname of who sits at `seat`. Only reasons to choose: nothing to write. */
-export default function ReportDialog({ room, seat, nickname, reasons, compact = false }: { room: string; seat: number; nickname: string; reasons: ReportReason[]; /** Only the icon. */ compact?: boolean }) {
+export default function ReportDialog({ room, seat, nickname, reasons, compact = false, label = 'Denunciar apelido' }: { label?: string; room: string; seat: number; nickname: string; reasons: ReportReason[]; /** Only the icon. */ compact?: boolean }) {
     const [open, setOpen] = useState(false);
     const [reason, setReason] = useState('');
     const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
@@ -30,7 +30,7 @@ export default function ReportDialog({ room, seat, nickname, reasons, compact = 
         <DialogTrigger asChild>
             {compact
                 ? <button type="button" aria-label={`Denunciar o apelido ${nickname}`} title="Denunciar apelido" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-[#6b675b] hover:bg-[#f3ede1] hover:text-[#7e402b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#bb623e]"><Flag aria-hidden="true" className="h-4 w-4" /></button>
-                : <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold text-[#5c5a50] underline underline-offset-4 hover:text-[#7e402b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#bb623e]"><Flag aria-hidden="true" className="h-4 w-4" />Denunciar apelido</button>}
+                : <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold text-[#5c5a50] underline underline-offset-4 hover:text-[#7e402b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#bb623e]"><Flag aria-hidden="true" className="h-4 w-4" />{label}</button>}
         </DialogTrigger>
         <DialogContent className="border-[#ded5c5] bg-[#fbf8f1] text-[#3c3a31]">
             <DialogHeader><DialogTitle className="font-serif text-xl text-[#31453b]">Denunciar o apelido</DialogTitle><DialogDescription className="break-words leading-6 text-[#5c5a50]">“{nickname}” será analisado pela administração. A pessoa não fica sabendo quem denunciou.</DialogDescription></DialogHeader>

@@ -1,14 +1,15 @@
 import { BookOpen, History, Lightbulb } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { cardName } from '#games-core/games/truco-gaucho/cards.ts';
-import { HAND_VALUES, other } from '#games-core/games/truco-gaucho/engine.ts';
+import { HAND_VALUES, other, teamOf } from '#games-core/games/truco-gaucho/engine.ts';
 import type { CardId, PlayerView, Seat, TrickResult, TrucoAction } from '#games-core/games/truco-gaucho/types.ts';
 import { useTablePrefs } from '@/hooks/use-table-prefs';
 import { playSound } from '@/lib/games/sounds';
 import { audibleVolume } from '@/lib/games/table-prefs';
-import { isMyTurn, isRivalTurn, soundsFor, speechOf } from '@/lib/truco/cues';
-import { actionLabel, CALL_SHOUTS, describeEvent, pendingQuestion, type Rival } from '@/lib/truco/text';
+import { isMyTurn, isRivalTurn, seatsToAct, soundsFor, speechOf } from '@/lib/truco/cues';
+import { actionLabel, CALL_SHOUTS, describeEvent, nameOf, pendingQuestion, type Rival } from '@/lib/truco/text';
 import { trucoTip } from '@/lib/truco/tips';
+import PairsTable, { placeOf, TeamMark, type SeatNote } from './pairs-table';
 import { GameStatus } from '../game-ui';
 import { CardBack, CardFace, CardSlot } from './truco-card';
 
@@ -22,18 +23,19 @@ export type TrucoStatus = { tone: 'info' | 'win' | 'lose'; text: string };
 /** What is happening, in one line read aloud by screen readers. */
 export function trucoStatus(view: PlayerView, rival: Rival): TrucoStatus {
     const me = view.seat;
+    const team = teamOf(me);
     const last = [...view.log].reverse();
     if (view.phase === 'matchOver') {
-        const won = view.matchWinner === me;
-        return { tone: won ? 'win' : 'lose', text: `${describeEvent({ type: 'match', winner: view.matchWinner! }, me, rival).slice(0, -1)}: ${view.score[me]} a ${view.score[other(me)]}.` };
+        const won = view.matchWinner === team;
+        return { tone: won ? 'win' : 'lose', text: `${describeEvent({ type: 'match', winner: view.matchWinner! }, me, rival).slice(0, -1)}: ${view.score[team]} a ${view.score[other(me)]}.` };
     }
     if (view.phase === 'handOver') {
         const hand = last.find(event => event.type === 'hand');
-        return { tone: view.handWinner === me ? 'win' : 'lose', text: hand ? describeEvent(hand, me, rival) : 'Mão encerrada.' };
+        return { tone: view.handWinner === team ? 'win' : 'lose', text: hand ? describeEvent(hand, me, rival) : 'Mão encerrada.' };
     }
-    if (view.phase === 'responding' && view.pending && view.pending.caller !== me) return { tone: 'info', text: pendingQuestion(view.pending, rival) };
-    if (view.phase === 'responding') return { tone: 'info', text: `Aguardando a resposta ${rival.of}…` };
-    if (isRivalTurn(view)) return { tone: 'info', text: `Vez ${rival.of}…` };
+    if (view.phase === 'responding' && view.pending && isMyTurn(view)) return { tone: 'info', text: pendingQuestion(view.pending, rival) };
+    if (view.phase === 'responding') return { tone: 'info', text: `Aguardando a resposta ${view.pending && teamOf(view.pending.caller) !== team ? 'do seu parceiro' : rival.of}…` };
+    if (isRivalTurn(view)) return { tone: 'info', text: `Vez ${rival.people ? `de ${nameOf(view.turn, rival)}` : rival.of}…` };
     if (view.canto === me) return { tone: 'info', text: view.legal.some(action => action.type === 'envido' || action.type === 'flor') ? 'Cantos: envido, flor ou passo?' : 'Cantos: diga passo para seguir.' };
     // Repeat the outcome of the last bet (envido, flor, an answer) until a card is played.
     const latest = last[0];
@@ -59,20 +61,21 @@ function ActionButton({ action, pending, disabled, confirming = false, onSend }:
 }
 
 /** Big call in the middle of the table while a bet waits for its answer. */
-function CallBanner({ pending, score, target, me, rival }: { me: Seat; rival: Rival; pending: NonNullable<PlayerView['pending']>; score: [number, number]; target: number }) {
+function CallBanner({ pending, score, target, me, rival, answering }: { me: Seat; /** This seat may answer. */ answering: boolean; rival: Rival; pending: NonNullable<PlayerView['pending']>; score: [number, number]; target: number }) {
     const call = pending.kind === 'truco' ? pending.call : pending.kind === 'envido' ? pending.chain[pending.chain.length - 1] : 'flor';
     const mine = pending.caller === me;
+    const ours = teamOf(pending.caller) === teamOf(me);
     let stake: string;
     if (pending.kind === 'truco') stake = `Se aceito, a mão vale ${HAND_VALUES[(['truco', 'retruco', 'valeQuatro'].indexOf(pending.call) + 1) as 1 | 2 | 3]}.`;
-    else if (pending.kind === 'flor') stake = 'Contraflor vale 6; achicar dá 4.';
+    else if (pending.kind === 'flor') stake = rival.people ? 'Contraflor: 3 por flor da mesa.' : 'Contraflor vale 6; achicar dá 4.';
     else if (call === 'faltaEnvido') stake = `Vale ${target - Math.max(...score)} tento(s): o que falta ao líder.`;
     else stake = `Em jogo: ${pending.chain.reduce((sum, item) => sum + (item === 'envido' ? 2 : item === 'realEnvido' ? 3 : 0), 0)} tento(s).`;
     const tone = pending.kind === 'truco' ? 'border-[#f0b49a] bg-[#a4532f] text-white' : 'border-[#7e402b] bg-[#f6e6d3] text-[#3a2216]';
     return <div className="pointer-events-none absolute inset-x-2 top-1/2 z-10 -translate-y-1/2 motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:fade-in">
         <div className={`mx-auto max-w-sm rounded-2xl border-2 px-4 py-3 text-center shadow-xl ${tone}`}>
-            <p className="text-xs font-semibold uppercase tracking-wider opacity-90">{mine ? 'Você pediu' : `${rival.label} pediu`}</p>
+            <p className="text-xs font-semibold uppercase tracking-wider opacity-90">{mine ? 'Você pediu' : `${nameOf(pending.caller, rival)} pediu`}</p>
             <p className="font-serif text-3xl font-bold leading-tight">{CALL_SHOUTS[call]}</p>
-            <p className="mt-1 text-sm font-semibold">{stake} {mine ? 'Aguardando a resposta…' : 'Responda abaixo.'}</p>
+            <p className="mt-1 text-sm font-semibold">{stake} {ours || !answering ? 'Aguardando a resposta…' : rival.people && pending.kind !== 'flor' ? 'Vale a primeira resposta da dupla.' : 'Responda abaixo.'}</p>
         </div>
     </div>;
 }
@@ -84,9 +87,9 @@ function Tentos({ value, target }: { value: number; target: number }) {
     </span>;
 }
 
-function ScoreTile({ name, value, target, color, active, mao, note }: { note?: ReactNode; name: string; value: number; target: number; color: string; active: boolean; mao: boolean }) {
+function ScoreTile({ name, value, target, color, active, mao, note, mark }: { note?: ReactNode; /** Shape of the pair. */ mark?: ReactNode; name: string; value: number; target: number; color: string; active: boolean; mao: boolean }) {
     return <div className={`min-w-0 flex-1 rounded-xl px-3 py-2 text-white short:py-1.5 tiny:py-1 ${color} ${active ? 'ring-4 ring-[#d4a476]' : ''}`}>
-        <dt className="flex items-center justify-between gap-2 text-sm font-semibold"><span className="truncate">{name}</span>{mao && <span className="shrink-0 rounded-full bg-white/20 px-2 text-xs">mão</span>}</dt>
+        <dt className="flex items-center justify-between gap-2 text-sm font-semibold"><span className="flex min-w-0 items-center gap-1.5">{mark}<span className="truncate">{name}</span></span>{mao && <span className="shrink-0 rounded-full bg-white/20 px-2 text-xs">mão</span>}</dt>
         <dd className="flex min-h-8 items-center justify-between gap-2"><span className="flex shrink-0 items-baseline gap-1"><span className="font-serif text-3xl font-bold leading-none tabular-nums">{value}</span><span className="text-sm">/ {target}<span className="sr-only sm:not-sr-only"> tentos</span></span></span>{note && <span className="flex min-w-0 flex-1 justify-end text-xs font-semibold">{note}</span>}</dd>
         <dd className="mt-1.5 tiny:hidden"><Tentos value={value} target={target} /></dd>
     </div>;
@@ -105,10 +108,12 @@ function Stakes({ view }: { view: PlayerView }) {
 
 export type Speech = { seat: Seat; text: string };
 
+const BUBBLES = { mine: 'bottom-0 left-1/2 -translate-x-1/2 rounded-br-sm', front: 'top-0 left-1/2 -translate-x-1/2 rounded-tl-sm', left: 'top-[36%] left-0 rounded-bl-sm', right: 'top-[36%] right-0 rounded-br-sm' } as const;
+
 /** What each side says, next to its cards. Words of the game are already in the status line, so these are only drawn. */
-function Bubble({ speech, mine }: { speech: Speech | null; mine: boolean }) {
+function Bubble({ speech, place }: { speech: Speech | null; place: ReturnType<typeof placeOf> }) {
     if (!speech) return null;
-    return <span aria-hidden="true" className={`pointer-events-none absolute left-1/2 z-20 w-max max-w-[calc(100%-1rem)] -translate-x-1/2 rounded-2xl bg-[#fffdf7] px-4 py-1.5 text-center text-sm font-bold text-[#31453b] shadow-lg motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 ${mine ? 'bottom-0 rounded-br-sm' : 'top-0 rounded-tl-sm'}`}>{speech.text}</span>;
+    return <span aria-hidden="true" className={`pointer-events-none absolute z-20 w-max max-w-[calc(100%-1rem)] rounded-2xl bg-[#fffdf7] px-4 py-1.5 text-center text-sm font-bold text-[#31453b] shadow-lg motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 ${BUBBLES[place]}`}>{speech.text}</span>;
 }
 
 type BoardProps = {
@@ -120,6 +125,9 @@ type BoardProps = {
     /** No actions at all (disconnected, or a match that ended early). */
     locked?: boolean;
     status?: TrucoStatus;
+    /** In pairs: the clock and the connection of each seat, and who is expected to act. */
+    seats?: Readonly<Record<number, SeatNote>>;
+    turns?: readonly number[];
     /** Beside the score of each side, such as the clock. */
     myNote?: ReactNode;
     rivalNote?: ReactNode;
@@ -133,7 +141,7 @@ type BoardProps = {
     children?: ReactNode;
 };
 
-export default function TrucoBoard({ view, rival, onSend, pending = null, locked = false, status = trucoStatus(view, rival), myNote, rivalNote, nextHandNote, tools, speech = null, children }: BoardProps) {
+export default function TrucoBoard({ view, rival, onSend, pending = null, locked = false, status = trucoStatus(view, rival), seats, turns, myNote, rivalNote, nextHandNote, tools, speech = null, children }: BoardProps) {
     const prefs = useTablePrefs();
     const rootRef = useRef<HTMLDivElement>(null);
     /** Keyboard players keep their place: set when a move is sent from inside the game. */
@@ -183,6 +191,7 @@ export default function TrucoBoard({ view, rival, onSend, pending = null, locked
     }
 
     const me = view.seat;
+    const pairs = view.format === 'duplas';
     const opponent = other(me);
     const busy = locked || pending !== null;
     const sending = pending?.type === 'play' ? pending.card : null;
@@ -201,8 +210,8 @@ export default function TrucoBoard({ view, rival, onSend, pending = null, locked
     return <div ref={rootRef} className="space-y-2 sm:space-y-3 tiny:space-y-1">
         {/* Score: always on top of the table, with the target and whose turn it is. */}
         <dl className="flex items-stretch gap-2" aria-label="Placar">
-            <ScoreTile name="Você" value={view.score[me]} target={view.config.target} color="bg-[#31453b]" active={mine} mao={view.mao === me} note={myNote} />
-            <ScoreTile name={rival.label} value={view.score[opponent]} target={view.config.target} color="bg-[#7e402b]" active={rivalTurn} mao={view.mao === opponent} note={rivalNote} />
+            <ScoreTile name={pairs ? 'Nós' : 'Você'} value={view.score[teamOf(me)]} target={view.config.target} color="bg-[#31453b]" mark={pairs ? <TeamMark ours /> : null} active={mine} mao={view.mao === me} note={myNote} />
+            <ScoreTile name={rival.label} value={view.score[opponent]} target={view.config.target} color="bg-[#7e402b]" mark={pairs ? <TeamMark ours={false} /> : null} active={pairs ? false : rivalTurn} mao={!pairs && view.mao === opponent} note={rivalNote} />
         </dl>
         {children}
         <div className="flex items-stretch gap-2">
@@ -211,7 +220,13 @@ export default function TrucoBoard({ view, rival, onSend, pending = null, locked
         </div>
 
         {/* Table. Phones held sideways get two columns: tricks on the left, hands and actions on the right. */}
-        <div className="grid grid-cols-1 gap-2 rounded-2xl bg-[#2f4a3c] p-3 text-[#f5f0e6] shadow-inner sm:gap-3 sm:p-5 short:gap-2 short:p-3 tiny:gap-1 tiny:p-2 landscape-short:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] landscape-short:gap-x-4 landscape-short:p-3">
+        <div className={`grid grid-cols-1 gap-2 rounded-2xl bg-[#2f4a3c] p-3 text-[#f5f0e6] shadow-inner sm:gap-3 sm:p-5 short:gap-2 short:p-3 tiny:gap-1 tiny:p-2 ${pairs ? 'landscape-short:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] landscape-short:gap-x-2' : 'landscape-short:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] landscape-short:gap-x-4'} landscape-short:p-3`}>
+            {pairs ? <div className="landscape-short:col-start-1 landscape-short:row-span-3 landscape-short:row-start-1 landscape-short:self-center">
+                <PairsTable view={view} rival={rival} turns={locked ? [] : turns ?? seatsToAct(view)} seats={seats}>
+                    {view.pending && <CallBanner pending={view.pending} score={view.score} target={view.config.target} me={me} rival={rival} answering={isMyTurn(view)} />}
+                    {heard && <Bubble key={`${heard.seat}${heard.text}`} speech={heard} place={placeOf(heard.seat, me)} />}
+                </PairsTable>
+            </div> : <>
             <div className="landscape-short:col-start-2">
                 <div className="flex items-center justify-between gap-2 text-sm font-semibold text-[#d4dccf]">
                     <span className="flex min-w-0 items-center gap-2"><span className="truncate">{rival.label}</span>{rivalTurn && <span className="hidden shrink-0 rounded-full bg-[#f0b49a] px-2 py-0.5 text-xs text-[#3a2216] sm:inline">pensando…</span>}</span>
@@ -242,14 +257,16 @@ export default function TrucoBoard({ view, rival, onSend, pending = null, locked
                         </li>;
                     })}
                 </ol>
-                {view.pending && <CallBanner pending={view.pending} score={view.score} target={view.config.target} me={me} rival={rival} />}
-                {heard && <Bubble key={heard.text} speech={heard} mine={heard.seat === me} />}
+                {view.pending && <CallBanner pending={view.pending} score={view.score} target={view.config.target} me={me} rival={rival} answering={isMyTurn(view)} />}
+                {heard && <Bubble key={heard.text} speech={heard} place={heard.seat === me ? 'mine' : 'front'} />}
             </div>
+            </>}
 
             <div className={`rounded-xl p-2 short:p-1 landscape-short:col-start-2 ${mine ? 'bg-white/10 ring-2 ring-[#d4a476]' : ''}`}>
-                <div className="flex min-h-5 items-center justify-between gap-2 text-sm font-semibold text-[#d4dccf] short:sr-only">
-                    <span>Suas cartas</span>
-                    {mine && <span className="rounded-full bg-[#d4a476] px-2.5 py-0.5 text-xs text-[#1f2f27]">Sua vez</span>}
+                <div className={`flex min-h-5 items-center justify-between gap-2 text-sm font-semibold text-[#d4dccf] ${pairs ? 'short:min-h-0 short:pb-1' : 'short:sr-only'}`}>
+                    <span className="whitespace-nowrap">Suas cartas{pairs && view.folded[me] && ': você foi ao baralho'}</span>
+                    {pairs && <Stakes view={view} />}
+                    {mine && <span className="whitespace-nowrap rounded-full bg-[#d4a476] px-2.5 max-[359px]:hidden py-0.5 text-xs text-[#1f2f27]">Sua vez</span>}
                 </div>
                 <div className="mt-2 flex justify-center gap-2 sm:gap-3 short:mt-0">
                     {view.myCards.map((card, index) => {
@@ -282,7 +299,7 @@ export function TrucoHistory({ view, rival }: { view: PlayerView; rival: Rival }
 </details>;
 }
 
-export function TrucoHowTo() {
+export function TrucoHowTo({ pairs = false }: { pairs?: boolean }) {
     return <details className="rounded-xl bg-[#f3ede1] p-4 md:col-span-2">
     <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold text-[#31453b]"><BookOpen aria-hidden="true" className="h-4 w-4" />Como jogar (resumo)</summary>
     <div className="mt-3 space-y-3 text-sm leading-6 text-[#3c3a31]">
@@ -292,6 +309,18 @@ export function TrucoHowTo() {
             {(['1-espadas', '1-paus', '7-espadas', '7-ouros'] as CardId[]).map(card => <figure key={card} className="flex w-16 flex-col items-center gap-1 text-center"><CardFace id={card} size="sm" /><figcaption className="text-xs leading-4">{card === '1-espadas' ? 'Espadão' : card === '1-paus' ? 'Bastião' : cardName(card)}</figcaption></figure>)}
         </div>
         <p>Depois vêm os 3, os 2, os ases falsos (copas e ouros), os reis (12), os cavalos (11), as sotas (10), os setes falsos (copas e paus), os 6, os 5 e os 4.</p>
+        {pairs && <>
+            <p className="font-semibold">O que muda em duplas:</p>
+            <ul className="list-disc space-y-1 pl-5">
+                <li>Os parceiros ficam frente a frente e somam no mesmo placar. O jogo corre para a direita, e o mão troca a cada mão.</li>
+                <li>A maior carta da vaza vale para a dupla. Empate entre parceiros continua sendo da dupla; empate entre as duplas é parda.</li>
+                <li>Qualquer um dos dois responde a um pedido, e a primeira resposta vale pela dupla. Quem aceitou o truco, um ou outro, pode aumentar.</li>
+                <li>No envido vale o maior ponto de cada dupla. No empate, ganha quem está mais perto do mão na ordem de jogo.</li>
+                <li>A flor vem antes do envido e é cantada sozinha pela mesa quando alguém pede envido. Cada flor da dupla vale 3.</li>
+                <li>Quem vai ao baralho sai da mão, e o parceiro continua sozinho.</li>
+                <li>As frases prontas aparecem para os quatro. Não há sinais nem conversa só entre parceiros.</li>
+            </ul>
+        </>}
         <ul className="list-disc space-y-1 pl-5">
             <li><strong>Truco</strong> faz a mão valer 2; quem aceitou pode pedir <strong>retruco</strong> (3) e depois <strong>vale-quatro</strong> (4). Recusar dá ao outro o valor anterior.</li>
             <li><strong>Envido</strong> só antes da primeira carta da mão, na rodada de cantos (o mão canta ou passa, depois o pé) ou respondendo a um truco: duas cartas do mesmo naipe somam 20 mais os valores (figuras valem 0). Envido vale 2, real envido 3 e falta envido o que falta para o líder fechar a partida.</li>

@@ -8,6 +8,7 @@ use App\Enums\GameMatchStatus;
 use App\Models\GameMatch;
 use App\Models\GameMatchPlayer;
 use App\Models\GameRoom;
+use App\Support\Games\GameCatalog;
 use App\Support\Games\Multiplayer;
 use Illuminate\Support\Facades\DB;
 
@@ -21,11 +22,12 @@ final class StartGameMatch
 
     /**
      * @param  array{seed: string, first_seat: int, module_version: string}  $start
+     * @param  list<string>|null  $players  Keys of who agreed, by seat.
      * @return string|null Why it cannot start, or null when the match is being played.
      */
-    public function start(string $matchUuid, array $start): ?string
+    public function start(string $matchUuid, array $start, ?array $players = null): ?string
     {
-        return DB::transaction(function () use ($matchUuid, $start): ?string {
+        return DB::transaction(function () use ($matchUuid, $start, $players): ?string {
             $match = GameMatch::query()->where('uuid', $matchUuid)->lockForUpdate()->first();
             if ($match === null || ($match->status !== GameMatchStatus::Waiting && $match->status !== GameMatchStatus::Playing)) {
                 return 'closed';
@@ -36,10 +38,15 @@ final class StartGameMatch
             if ($match->room->expires_at->isPast()) {
                 return 'expired';
             }
+            // Someone left or changed places meanwhile: those people did not agree to this match.
+            if ($players !== null && $match->players->map(fn (GameMatchPlayer $player): string => $player->key())->all() !== $players) {
+                return 'changed';
+            }
             if (($problem = $this->problem($match)) !== null) {
                 return $problem;
             }
             $match->update($this->playing($start));
+            $match->room->update(['invite_hash' => $match->room->isPublic() ? null : $match->room->invite_hash, 'invite_code' => null]);
 
             return null;
         }, 3);
@@ -80,7 +87,7 @@ final class StartGameMatch
 
         return match (true) {
             ! $this->multiplayer->enabled() => 'disabled',
-            $players->count() !== 2 => 'closed',
+            $players->count() !== GameCatalog::seats($match->room->game, $match->room->format) => 'closed',
             $players->contains(fn (GameMatchPlayer $player): bool => ! $player->is_guest && $player->profile?->user->is_active !== true) => 'player_removed',
             default => null,
         };

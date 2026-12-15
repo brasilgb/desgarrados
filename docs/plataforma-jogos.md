@@ -175,7 +175,7 @@ Nada desta seção foi implementado. A ordem abaixo substitui a da seção 11 on
 | Ordem | Entrega | Depende de | Observações |
 |---|---|---|---|
 | 1 | **Multiplayer individual (Truco 1×1 online)** | Fases 1 e 2 (contrato `GameModule`, servidor Node + Redis) | Mesa privada por link, depois pública. Convidado joga sem cadastro; partida com conta entra no histórico. |
-| 2 | **Duplas e trios (Truco 2×2 e 3×3)** | Item 1 | Trios no formato do MTG (24 tentos, malos e buenos, Lei do Jogo), regras deixadas para esta fase na DESG-07.1. |
+| 2 | **Duplas e trios (Truco 2×2 e 3×3)** | Item 1 | Duplas prontas na DESG-13 (seção 16). Trios no formato do MTG (24 tentos, malos e buenos, Lei do Jogo), regras deixadas para esta fase na DESG-07.1. |
 | 3 | **Ranking e campeonatos** | Itens 1 e 2 | Glicko-2 por `game` + `mode` (seção 7) e campeonatos com regulamento versionado (seções 8 e 9). |
 | 4 | **Canastra online** | Item 1 | Mesmo contrato e mesma infraestrutura. Regulamento próprio. |
 | 5 | **VPS dedicada para os jogos** | Demanda medida | Só quando conexões simultâneas ou uso de CPU do Node atrapalharem o portal (critérios em `docs/planejamento-geral.md`). Até lá, o servidor de jogos divide a VPS atual. |
@@ -222,13 +222,26 @@ Só avaliação: nada desta seção foi implementado. A pergunta foi o que a est
 
 Mesas públicas, presença e denúncias funcionam como previsto na seção 14. O salão não conhece o truco: a lista leva o nome do jogo e a configuração, então outro jogo do catálogo pode usá-lo. Detalhes em `docs/mesas-online.md`.
 
-### Duplas (DESG-13): o que já serve e o que muda
+## 16. Duplas (implementadas na DESG-13)
 
-| Parte | Já serve | Muda |
+Um motor, um salão e um servidor para as duas modalidades. Operação: `docs/mesas-online.md`. Regras: `docs/truco-gaucho.md`, seção 4.
+
+- **Assento e equipe são coisas diferentes.** O assento autoriza, recebe cartas e joga. A equipe (`assento % 2`) pontua, vence e perde. Nada sobre equipe vem do navegador.
+- **Vencedor é equipe.** `game_matches.winner_seat` virou `winner_team`. No individual, os números são os mesmos. Por isso, **Laravel e servidor de jogos precisam ser atualizados juntos**.
+- **Formatos no catálogo.** `GameCatalog` define lugares e equipes de cada formato. Trios exigiriam regras novas no motor e uma mesa de seis lugares.
+
+### Preparação para o ranking (DESG-14)
+
+Nada é classificado ainda. O que já fica registrado:
+
+| Dado | Onde | Dura |
 |---|---|---|
-| Motor | Registro, sequência e repetição por semente | `Seat` é 0 ou 1 e `other(seat)` supõe dois lados: separar assento de equipe; ordem de quatro na vaza; cantos e respostas por equipe; envido e flor do melhor da dupla |
-| Regulamento | Versões em `rules` | Conferir no regulamento do MTG: ordem dos cantos, quem responde, sinais entre parceiros |
-| Banco | Assentos em linhas próprias, `unique(partida, assento)` | Vencedor e placar por equipe; `format` `2v2` |
-| Salão | Lista, lugares, prontos, prazos | Vários visitantes por mesa: hoje há um campo `visitor`, e o prazo de 90 s supõe um só; escolha da dupla |
-| Abandono | Prazo de 120 s por assento | Regra quando só um da dupla cai |
-| Mesa | Placar, balões, ações | Quatro posições em 320 px é a parte mais difícil da interface |
+| Partidas, vitórias, derrotas, concluídas e abandonos, por jogo e modalidade, separadas quando há convidado | `player_game_stats` | Enquanto a conta existir |
+| Quem jogou com quem e contra quem, equipe, placar, motivo do fim | `game_matches` e `game_match_players` | 30 dias |
+
+A DESG-14 precisa decidir antes de começar:
+
+1. **Histórico de parceiros e adversários além de 30 dias.** Guardar isso é um dado pessoal novo e muda o texto de privacidade, que ainda aguarda aprovação.
+2. **Dupla como entidade** (as mesmas duas pessoas) ou só a pontuação individual em duplas.
+3. Quais partidas contam: só públicas, só entre contas, limite por adversário repetido.
+4. Gravar o resultado do ranking no encerramento, na mesma transação de `RecordMatchStats`.

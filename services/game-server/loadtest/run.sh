@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Teste de carga das mesas online, em ambiente próprio e descartável.
 #   services/game-server/loadtest/run.sh [segundos] [mesas...]        padrão: 120 s com 10, 50, 100 e 200 mesas
+# Com FORMAT=duplas, quatro pessoas por mesa; sem ele, duas.
 # Com KILL=1, depois de cada medição reinicia o Node e o Redis e para o PHP por 8 s.
 # Exige Linux com cgroup v2. Os resultados valem para a máquina em que rodam, não para a produção.
 set -euo pipefail
 cd "$(dirname "$0")"
 seconds=${1:-120}; shift || true
 tables=("$@"); [ ${#tables[@]} -gt 0 ] || tables=(10 50 100 200)
+export BENCH_FORMAT=${FORMAT:-individual}
 services=(game-server fpm nginx mysql redis)
 trap 'docker compose --profile client down -v --remove-orphans >/dev/null 2>&1' EXIT
 
@@ -22,7 +24,7 @@ for n in "${tables[@]}"; do
     # Um diretório novo por medição, guardado em /tmp para conferência.
     out=$(mktemp -d /tmp/desgarrados-bench.XXXXXX); chmod 777 "$out"; export BENCH_OUT=$out
     sql 'delete from game_rooms'; docker compose restart redis game-server >/dev/null 2>&1; sleep 3
-    docker compose exec -T fpm php /app/services/game-server/loadtest/seed.php "$n" > "$out/rooms.json"
+    docker compose exec -T fpm php /app/services/game-server/loadtest/seed.php "$n" "$BENCH_FORMAT" > "$out/rooms.json"
     client=$(docker compose run -d client node loadtest/client.ts "$seconds" 2>/dev/null)
     client=$(docker inspect -f '{{.Id}}' "$client")
     wait_for started
@@ -30,7 +32,7 @@ for n in "${tables[@]}"; do
     q0=$(questions); t0=$(date +%s%N)
     wait_for measured
     t1=$(date +%s%N); q1=$(questions)
-    echo "== $n mesas ($out)"
+    echo "== $n mesas, $BENCH_FORMAT ($out)"
     for s in "${services[@]}"; do echo "$s cpu=$(( ($(cpu "$s") - ${before[$s]}) * 100000 / (t1 - t0) ))% memoria=$(memory "$s")MB"; done
     echo "consultas=$((q1 - q0)) por_segundo=$(( (q1 - q0) * 1000000000 / (t1 - t0) ))"
     if [ "${KILL:-0}" = 1 ]; then

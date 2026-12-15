@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property bool $against_guests
  * @property int $played
  * @property int $won
+ * @property int $completed
  * @property int $abandoned
  * @property int $points_for
  * @property int $points_against
@@ -25,6 +26,6 @@ class PlayerGameStat extends Model
 
     protected function casts(): array
     {
-        return ['against_guests' => 'boolean', 'played' => 'integer', 'won' => 'integer', 'abandoned' => 'integer', 'points_for' => 'integer', 'points_against' => 'integer'];
+        return ['against_guests' => 'boolean', 'played' => 'integer', 'won' => 'integer', 'completed' => 'integer', 'abandoned' => 'integer', 'points_for' => 'integer', 'points_against' => 'integer'];
     }
 }

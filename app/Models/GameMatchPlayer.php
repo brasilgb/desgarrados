@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\Games\GameCatalog;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $id
  * @property int $game_match_id
  * @property int $seat
+ * @property int $team Follows the seat.
  * @property int|null $player_profile_id
  * @property string|null $guest_hash
  * @property bool $is_guest
@@ -33,7 +35,14 @@ class GameMatchPlayer extends Model
 
     protected function casts(): array
     {
-        return ['seat' => 'integer', 'player_profile_id' => 'integer', 'is_guest' => 'boolean', 'adult_declared_at' => 'datetime'];
+        return ['seat' => 'integer', 'team' => 'integer', 'player_profile_id' => 'integer', 'is_guest' => 'boolean', 'adult_declared_at' => 'datetime'];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $player): void {
+            $player->team = GameCatalog::team($player->seat);
+        });
     }
 
     /**

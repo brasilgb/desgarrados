@@ -19,9 +19,9 @@ final class EndGameMatch
     public function __construct(private readonly GameServer $server, private readonly RecordMatchStats $stats) {}
 
     /** False when the match had already ended or, with `$onlyWaiting`, when it had already started. */
-    public function handle(GameMatch $match, GameEndReason $reason, ?int $winnerSeat = null, bool $onlyWaiting = false): bool
+    public function handle(GameMatch $match, GameEndReason $reason, ?int $winnerTeam = null, bool $onlyWaiting = false): bool
     {
-        return DB::transaction(function () use ($match, $reason, $winnerSeat, $onlyWaiting): bool {
+        return DB::transaction(function () use ($match, $reason, $winnerTeam, $onlyWaiting): bool {
             $match = GameMatch::query()->whereKey($match->id)->lockForUpdate()->firstOrFail();
             if (! $match->status->isActive() || ($onlyWaiting && $match->status !== GameMatchStatus::Waiting)) {
                 return false;
@@ -31,7 +31,7 @@ final class EndGameMatch
             $match->update([
                 'status' => $played ? $reason->status() : GameMatchStatus::Cancelled,
                 'end_reason' => $reason,
-                'winner_seat' => $played && $reason->hasWinner() ? $winnerSeat : null,
+                'winner_team' => $played && $reason->hasWinner() ? $winnerTeam : null,
                 'ended_at' => now(),
             ]);
             $this->stats->handle($match);

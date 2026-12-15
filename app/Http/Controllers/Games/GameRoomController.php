@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Games;
 
+use App\Actions\Games\ChangeSeat;
 use App\Actions\Games\CreateGameRoom;
 use App\Actions\Games\EndGameMatch;
+use App\Actions\Games\InvitePartner;
 use App\Actions\Games\IssueConnectionTicket;
 use App\Actions\Games\ReleaseSeat;
 use App\Enums\GameEndReason;
@@ -70,7 +72,7 @@ class GameRoomController extends Controller
         $data = $request->validated();
         $player = $request->user()->playerProfile;
         $player->declareAdult();
-        $room = $create->handle($player, $data['game'], GameCatalog::config($data['game'], $data), $request->visibility());
+        $room = $create->handle($player, $data['game'], GameCatalog::config($data['game'], $data), $request->visibility(), $data['format'] ?? GameCatalog::INDIVIDUAL, (bool) ($data['partner'] ?? false));
 
         return to_route('games.rooms.show', $room);
     }
@@ -85,6 +87,8 @@ class GameRoomController extends Controller
                 'uuid' => $room->uuid,
                 'game' => $room->game,
                 'gameName' => GameCatalog::name($room->game),
+                'format' => $room->format,
+                'seats' => GameCatalog::seats($room->game, $room->format),
                 'config' => $room->config,
                 'public' => $room->isPublic(),
                 'status' => $match->status->value,
@@ -110,8 +114,8 @@ class GameRoomController extends Controller
     }
 
     /**
-     * Before the match starts, either player may give the table up. The visitor of a public one only frees
-     * the seat, and the host goes on waiting.
+     * Before the match starts, anyone may give the table up. A visitor only frees the seat and the others go
+     * on waiting, except in a private 1×1.
      */
     public function cancel(Request $request, GameRoom $room, EndGameMatch $end, ReleaseSeat $release): RedirectResponse
     {
@@ -119,9 +123,9 @@ class GameRoomController extends Controller
         if ($room->currentMatch->status !== GameMatchStatus::Waiting) {
             return back()->with('error', 'A partida já começou. Para sair, use “Abandonar partida”.');
         }
-        if ($room->isPublic() && $seat->seat !== 0) {
+        if ($seat->seat !== 0 && ReleaseSeat::keepsTheTable($room)) {
             return $release->handle($room, $seat->key())
-                ? to_route('games.lobby')->with('success', 'Você saiu da mesa.')
+                ? redirect($room->isPublic() ? route('games.lobby') : '/jogos/truco-gaucho')->with('success', 'Você saiu da mesa.')
                 : back()->with('error', 'A partida já começou. Para sair, use “Abandonar partida”.');
         }
         if (! $end->handle($room->currentMatch, GameEndReason::Cancelled, onlyWaiting: true)) {
@@ -129,6 +133,24 @@ class GameRoomController extends Controller
         }
 
         return redirect($room->isPublic() ? route('games.lobby') : '/jogos/truco-gaucho')->with('success', 'Mesa cancelada.');
+    }
+
+    /** Before a match of pairs: another free seat, which is how the partner is chosen. */
+    public function move(Request $request, GameRoom $room, ChangeSeat $change): RedirectResponse
+    {
+        $player = $this->seat($request, $room);
+        $seat = (int) $request->validate(['seat' => ['required', 'integer', 'between:1,3']])['seat'];
+
+        return $change->handle($room, $player, $seat) ? back() : back()->with('error', 'Esse lugar não está livre. Escolha outro.');
+    }
+
+    /** The host of a public table of pairs keeps the seat in front for a partner, or opens it to anyone. */
+    public function partner(Request $request, GameRoom $room, InvitePartner $invite): RedirectResponse
+    {
+        abort_unless($this->seat($request, $room)->seat === 0, 404);
+        $keep = (bool) $request->validate(['keep' => ['required', 'boolean']])['keep'];
+
+        return $invite->handle($room, $keep) ? back() : back()->with('error', 'O lugar do parceiro já foi ocupado.');
     }
 
     /** A table exists only for who sits at it. */

@@ -14,9 +14,9 @@ const reason = z.enum(['completed', 'forfeit', 'inactivity', 'disconnected', 'bo
 const roomSchema = z.object({
     room: z.uuid(), game: z.string(), format: z.enum(['individual', 'duplas', 'trios']), rules: z.object({ id: z.string(), version: z.string() }), config: z.unknown(),
     visibility: z.enum(['private', 'public']),
-    closed: z.boolean(),
+    kept: seat.nullable(), closed: z.boolean(),
     match: z.object({
-        id: z.uuid(), number: z.int(), status, end_reason: reason.nullable(), winner: seat.nullable(), score: z.array(z.int()).nullable(),
+        id: z.uuid(), number: z.int(), status, end_reason: reason.nullable(), winner: z.int().min(0).max(1).nullable(), left: seat.nullable(), score: z.array(z.int()).nullable(),
         module_version: z.string().nullable(), first_seat: seat.nullable(), seed: z.string().nullable(),
         entries: z.array(z.object({ seq: z.int(), seat, action_id: z.string(), automatic: z.boolean(), action: z.looseObject({ type: z.string() }), events: z.array(z.looseObject({ type: z.string() })) })),
     }),
@@ -27,20 +27,24 @@ export type RoomData = z.infer<typeof roomSchema>;
 
 const listingSchema = z.object({
     open: z.boolean(), playing: z.int(),
-    tables: z.array(z.object({ room: z.uuid(), game: z.string(), host: z.string(), config: z.unknown(), status: z.enum(['waiting', 'playing', 'ended']), visitor: z.string().nullable(), since: z.number() })),
+    tables: z.array(z.object({
+        room: z.uuid(), game: z.string(), format: z.enum(['individual', 'duplas', 'trios']), host: z.string(), config: z.unknown(), status: z.enum(['waiting', 'playing', 'ended']), since: z.number(),
+        seats: z.int(), taken: z.int(), open: z.int(), visitors: z.array(z.string()),
+    })),
 });
-/** The public tables in the database. `visitor` is for this service only. */
+/** The public tables in the database. `open`: seats anyone may take, without the ones kept for an invited partner. `visitors` is for this service only. */
 export type Listing = z.infer<typeof listingSchema>;
 export type EndReason = z.infer<typeof reason>;
 
 export type CommitItem = {
     match: string;
     entry?: { seq: number; seat: number; action_id: string; automatic: boolean; action: unknown; events: unknown[] };
-    finish?: { reason: EndReason; winner: number | null; score: readonly number[] | null };
+    /** `winner` is a team; `left` is the seat whose absence ended the match. */
+    finish?: { reason: EndReason; winner: number | null; score: readonly number[] | null; left?: number | null };
 };
 export type CommitResult = 'ok' | 'closed' | 'conflict';
-export type StartRequest = { room: string; match: string; rematch: boolean; seed: string; first_seat: number; module_version: string };
-export type StartProblem = 'disabled' | 'expired' | 'closed' | 'player_removed';
+export type StartRequest = { room: string; match: string; rematch: boolean; seed: string; first_seat: number; module_version: string; /** Keys of who agreed, by seat: nobody starts with people or partners that changed meanwhile. */ players: string[] };
+export type StartProblem = 'disabled' | 'expired' | 'closed' | 'player_removed' | 'changed';
 
 /** What the rooms need from Laravel; tests use a version in memory. */
 export interface Portal {
@@ -124,7 +128,7 @@ export class HttpPortal implements Portal {
             try {
                 return z.object({ room: roomSchema }).parse(await this.request('POST', '/internal/jogos/start', request)).room;
             } catch (error) {
-                if (error instanceof PortalRefusal && error.status === 409) return z.object({ reason: z.enum(['disabled', 'expired', 'closed', 'player_removed']) }).parse(error.data).reason;
+                if (error instanceof PortalRefusal && error.status === 409) return z.object({ reason: z.enum(['disabled', 'expired', 'closed', 'player_removed', 'changed']) }).parse(error.data).reason;
                 throw error;
             }
         });

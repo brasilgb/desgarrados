@@ -24,7 +24,7 @@ class JoinGameRoomRequest extends FormRequest
     {
         $profile = GameParticipant::fromRequest($this)->profile;
 
-        return [...($profile === null ? ['nickname' => ['required', 'string', new PlayerNickname]] : []), ...$this->adultRules($profile)];
+        return [...($profile === null ? ['nickname' => ['required', 'string', new PlayerNickname]] : []), 'seat' => ['nullable', 'integer', 'between:1,3'], ...$this->adultRules($profile)];
     }
 
     /** @return array<string, string> */
@@ -36,7 +36,7 @@ class JoinGameRoomRequest extends FormRequest
     /** @return array<string, string> */
     public function attributes(): array
     {
-        return ['nickname' => 'apelido'];
+        return ['nickname' => 'apelido', 'seat' => 'lugar'];
     }
 
     protected function prepareForValidation(): void

@@ -21,21 +21,22 @@ final class RecordMatchStats
             return;
         }
         $match->update(['stats_recorded_at' => now()]);
-        if ($match->winner_seat === null) {
+        if ($match->winner_team === null) {
             return;
         }
 
         $players = $match->players()->get();
-        $left = in_array($match->end_reason, [GameEndReason::Forfeit, GameEndReason::Inactivity, GameEndReason::Disconnected], true);
         // Always in the same order, so two matches of the same people do not wait for each other.
         foreach ($players->whereNotNull('player_profile_id')->sortBy('player_profile_id') as $player) {
-            $won = $player->seat === $match->winner_seat;
+            $won = $player->team === $match->winner_team;
             $totals = [
                 'played' => 1,
                 'won' => (int) $won,
-                'abandoned' => (int) ($left && ! $won),
-                'points_for' => $match->score[$player->seat] ?? 0,
-                'points_against' => $match->score[1 - $player->seat] ?? 0,
+                'completed' => (int) ($match->end_reason === GameEndReason::Completed),
+                // In pairs, the partner of who left loses too, but did not leave.
+                'abandoned' => (int) ($match->left_seat === $player->seat),
+                'points_for' => $match->score[$player->team] ?? 0,
+                'points_against' => $match->score[1 - $player->team] ?? 0,
             ];
             $row = [
                 'player_profile_id' => $player->player_profile_id, 'game' => $match->room->game, 'format' => $match->room->format,

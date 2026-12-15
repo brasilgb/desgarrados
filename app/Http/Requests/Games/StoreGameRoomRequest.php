@@ -27,6 +27,8 @@ class StoreGameRoomRequest extends FormRequest
 
         return [
             'game' => ['required', 'string', Rule::in(GameCatalog::slugs())],
+            'format' => ['sometimes', 'string', Rule::in(is_string($game) && in_array($game, GameCatalog::slugs(), true) ? GameCatalog::formats($game) : [])],
+            'partner' => ['sometimes', 'boolean'],
             'visibility' => ['sometimes', Rule::enum(GameRoomVisibility::class)],
             ...$this->adultRules($this->user()?->playerProfile),
             ...(is_string($game) && in_array($game, GameCatalog::slugs(), true) ? GameCatalog::configRules($game) : []),
@@ -47,6 +49,6 @@ class StoreGameRoomRequest extends FormRequest
     /** @return array<string, string> */
     public function attributes(): array
     {
-        return ['game' => 'jogo', 'target' => 'tentos da partida', 'flor' => 'flor'];
+        return ['game' => 'jogo', 'format' => 'modalidade', 'target' => 'tentos da partida', 'flor' => 'flor'];
     }
 }

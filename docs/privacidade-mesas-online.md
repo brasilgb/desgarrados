@@ -6,12 +6,12 @@ Status: **preparado na DESG-12, aguardando aprovação jurídica**. O texto publ
 
 | Dado | Onde | Por quanto tempo | Quem vê |
 |---|---|---|---|
-| Apelido do jogador ou do convidado | MySQL | 30 dias depois do fim da partida | O adversário e a administração |
+| Apelido do jogador ou do convidado | MySQL | 30 dias depois do fim da partida | Quem está na mesa e a administração |
 | Cada jogada, com horário | MySQL | 30 dias depois do fim | Ninguém pelo portal; só quem acessa o banco |
 | Semente das cartas, cifrada | MySQL | 30 dias depois do fim | Ninguém |
-| Totais por jogador com conta: partidas, vitórias, abandonos e tentos | MySQL | Enquanto a conta existir | Só o próprio jogador, em `/clube/perfil` |
+| Totais por jogador com conta: partidas, vitórias, concluídas, abandonos e tentos | MySQL | Enquanto a conta existir | Só o próprio jogador, em `/clube/perfil` |
 | Data da declaração de 18 anos | MySQL | Conta: enquanto existir. Convidado: sai com a partida | Ninguém pelo portal |
-| Mesa no salão: apelido do anfitrião, regras e situação | MySQL | Na lista enquanto existir e até 5 min depois do fim | Qualquer pessoa |
+| Mesa no salão: apelido do anfitrião, modalidade, lugares ocupados, regras e situação | MySQL | Na lista enquanto existir e até 5 min depois do fim | Qualquer pessoa |
 | Presença no salão: código derivado da conta | Redis | 45 s sem renovação | Ninguém; a lista mostra só o total |
 | Denúncia de apelido: apelido, motivo, quem denunciou | MySQL | 30 dias depois da decisão; pendente, até a decisão | A administração, sem ver quem denunciou |
 | Apelidos recusados, sem dizer de quem eram | MySQL | Sem prazo | Ninguém pelo portal |
@@ -19,7 +19,7 @@ Status: **preparado na DESG-12, aguardando aprovação jurídica**. O texto publ
 | Sessões de reconexão e relógios | Redis | Temporário | Ninguém |
 | Endereço IP, para limitar conexões | Memória do servidor de jogos | Enquanto a conexão dura | Ninguém; não vai para o log do servidor de jogos |
 | Preferências da mesa: som, volume, modo silencioso e dicas | `localStorage` | Até a pessoa limpar | Só o navegador |
-| Frases prontas | Não são guardadas | — | O adversário, na hora |
+| Frases prontas | Não são guardadas | — | Quem está na mesa, na hora |
 
 Não há conversa livre, áudio, vídeo, localização nem dado de pagamento nas mesas. Quem exclui a conta perde os totais, as denúncias recebidas são apagadas, as denúncias feitas ficam sem ligação com a pessoa e o histórico que ainda existir também.
 

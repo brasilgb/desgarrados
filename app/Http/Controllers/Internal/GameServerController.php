@@ -107,9 +107,11 @@ class GameServerController extends Controller
             'first_seat' => ['required', 'integer', 'between:0,5'],
             'module_version' => ['required', 'string', 'max:20'],
             'room' => ['required', 'uuid'],
+            'players' => ['sometimes', 'array', 'list', 'max:6'],
+            'players.*' => ['string', 'size:32'],
         ]);
         $values = ['seed' => $data['seed'], 'first_seat' => (int) $data['first_seat'], 'module_version' => $data['module_version']];
-        $problem = $data['rematch'] ? $start->rematch($data['match'], $values) : $start->start($data['match'], $values);
+        $problem = $data['rematch'] ? $start->rematch($data['match'], $values) : $start->start($data['match'], $values, $data['players'] ?? null);
 
         return $problem === null
             ? response()->json(['room' => GameRoomPayload::make(GameRoom::query()->where('uuid', $data['room'])->firstOrFail())])
