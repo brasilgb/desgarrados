@@ -1,3 +1,251 @@
+# DESG-22 — Agenda Regional Inteligente
+
+Data: 16/12/2026. Origem: novo `correio.md`, que aprova a DESG-21.1 e autoriza a DESG-22. Trabalho só local: sem push, deploy, VPS ou infraestrutura compartilhada. Canastra e DESG-23 não foram iniciadas. A publicidade continua desligada.
+
+**Situação:** implementada, homologada e no commit local `0f63867`. **Nenhum evento importado foi publicado**: a publicação automática está pronta, mas desligada.
+
+**Precisa de você:** seção 10.
+
+## 1. Consolidação editorial
+
+- **Commits locais:** os anteriores foram preservados (`12bd0c8` e `2591b9d` da DESG-21.1).
+- **Sabores da Terra:** as nove categorias foram mantidas.
+- **Rascunhos:** os 53 conteúdos novos continuam como rascunho.
+- **Coleções:** ganharam um acesso discreto no fim da Cultura Regional, com uma linha de links "Coleções da redação". A home não mudou.
+- **Truco** continua como primeiro destaque.
+
+## 2. Fontes reais (pesquisa de um trabalhador, 17 fontes abertas)
+
+**Nenhum órgão oficial do RS publica eventos em iCalendar, JSON-LD `schema.org/Event` ou API.** O único dado estruturado encontrado são as planilhas públicas do MTG.
+
+| Fonte | Formato | Situação |
+|---|---|---|
+| **MTG RS: Calendário de Rodeios 2026** (planilha ligada a mtg.org.br/calendarios-de-rodeio) | CSV público, 200 `text/csv`, 333 linhas | **Integrada**, cadastrada **inativa** |
+| **MTG RS: Calendário Geral 2026** | CSV, 79 linhas, mistura reuniões internas e eventos públicos | **Integrada**, inativa, com palavras excluídas (reunião, prazo, inscrições, cursos…) |
+| MTG: RSS | Notícias, não eventos | Não usar |
+| Secretaria de Turismo do RS | Só HTML, sem feed | Manual, com link |
+| Porto Alegre | `/agenda` responde **403** | Não contornado |
+| Caxias do Sul | `robots.txt` proíbe robôs | Não usar |
+| Passo Fundo | O RSS não traz a data do evento; o site reserva os direitos | Não usar automaticamente |
+| Expointer, Secretaria da Agricultura, Pelotas, Santa Maria | Só HTML ou sem agenda | Manual, com link |
+| CBTG, ENART, FEGART, Sebrae | Sem agenda, redireciona, fora do ar ou fora do tema | Não usar |
+
+**Limitações das fontes do MTG:**
+- As datas vêm em texto livre.
+- O próprio MTG avisa que o calendário está "sujeito a alteração".
+- Não há marcação de cancelamento.
+- Os endereços das planilhas mudam a cada temporada.
+- Não há termos que autorizem ou proíbam o reuso: importamos só fatos e citamos o MTG com link.
+- As Regiões Tradicionalistas e os festivais municipais não foram pesquisados um a um.
+
+## 3. Arquitetura
+
+A estrutura existente foi reaproveitada: a tabela `regional_events`, o catálogo de municípios do IBGE, o agendador, a fila, o painel e a página pública. **Não há sistema paralelo.**
+
+| Peça | Implementação |
+|---|---|
+| Fontes | Tabela `event_sources`. Cadastro, ativação e frequência no painel, só para administradores |
+| Execuções | Tabela `event_imports`: resultado, HTTP, bytes, contadores e avisos de cada leitura |
+| Alterações | Tabela `regional_event_changes`: o que mudou, se foi aplicado e quem conferiu |
+| Leitura segura | `SafeFetcher`: só http/https nas portas 80/443, todo IP resolvido precisa ser público e fica fixado na conexão, redirecionamentos conferidos um a um, IP de conexão reconferido, 2 MB, prazo total |
+| Formatos | Adaptadores para iCalendar, JSON-LD Event, RSS (só com a data do evento) e **CSV com colunas configuradas** (o das planilhas do MTG) |
+| Normalização | Município pelo **código do IBGE**, texto puro e curto (400 caracteres), categoria por palavras ou pela fonte |
+| Importação | Action `ImportEventSource`, job na fila (3 tentativas, espera crescente), agendador a cada 5 minutos só para as fontes vencidas, trava por fonte e intervalo de 10 s por domínio |
+
+**Eventos ganharam:**
+- código do IBGE, horários e endereço;
+- situação (confirmado, remarcado, adiado ou cancelado) e entrada gratuita ou paga, quando a fonte confirma;
+- origem, identificador externo, última verificação e marca de possível duplicidade;
+- campos corrigidos à mão.
+
+**Categorias da agenda:** são os **15 assuntos** dentro de "Agenda Regional", administráveis na tela Assuntos: rodeios, campereadas, festivais tradicionalistas, encontros de CTGs, bailes e fandangos, festas municipais e gastronômicas, feiras, acampamentos farroupilhas, cavalgadas, competições campeiras, festivais culturais, eventos turísticos, festivais nativistas e danças tradicionais. As categorias antigas continuam válidas para os eventos que já as usam.
+
+**Regras da conciliação:**
+- **Idempotente:** reimportar o mesmo feed não cria nem muda nada.
+- **Uma falha na fonte nunca apaga eventos**, e um evento que some do feed fica como estava. Uma fonte com falhas seguidas espera mais antes de tentar de novo, até oito vezes a frequência.
+- **Correção manual preservada:** o campo corrigido no painel não é sobrescrito, e a diferença fica registrada.
+- **Evento já publicado não é alterado pela fonte sem revisão.** A mudança fica pendente em "Alterações detectadas", com o botão "Aplicar ao evento".
+- **Datas e cancelamentos:** uma data diferente marca o evento como "remarcado", e o cancelamento da fonte marca como "cancelado".
+- **Duplicidades:** um evento parecido de outra fonte (mesmo município, datas que se cruzam, nome 80% igual) vai para "Possíveis duplicidades". Nada é fundido nem apagado.
+- **Rejeitado ou excluído:** um evento rejeitado, ou excluído pelo painel quando é importado, não volta em novas importações.
+- **Sem IA, paga ou gratuita:** classificação e datas usam regras fixas. Datas pouco claras ficam de fora, nunca são adivinhadas.
+
+## 4. Experiência pública e painel
+
+**`/agenda-regional`, sempre no menu, mesmo vazia:**
+- próximos eventos, este fim de semana ou um mês;
+- município, categoria e busca, com os filtros recolhidos e só as cidades e categorias que têm eventos;
+- atalho "Perto de você", que usa a região escolhida no pin, sem pedir geolocalização;
+- cartões compactos com selos de cancelado, remarcado e gratuito;
+- paginação no servidor (12 por página) e feriados do período;
+- endereços antigos (`?month=`, `?municipality_code=`, feriados por categoria) continuam funcionando.
+
+**Página do evento:**
+- aviso de cancelamento ou remarcação;
+- data, horário, local, organização e entrada (só se a fonte confirmou);
+- **WhatsApp**, **"Adicionar ao calendário"** (arquivo .ics), site oficial e link da fonte, com a data da conferência;
+- JSON-LD Event com situação e horário, sem preço nem notas inventados;
+- outros eventos relacionados.
+
+**Home:** no máximo 3 eventos, com "Ver agenda completa".
+
+**Painel, Agenda regional (equipe editorial):**
+- filas com números reais: Aguardando revisão, Possíveis duplicidades, Alterações detectadas, Cancelados, Publicados e Todos;
+- ações Publicar, Rejeitar e Editar. Publicar exige município do IBGE e categoria;
+- decisão sobre duplicidades;
+- "Aplicar" e "Ignorar" nas alterações;
+- histórico de cada evento.
+
+**Painel, Fontes da agenda (só administradores):**
+- cadastro, com o endereço conferido contra rede interna antes de salvar;
+- **Simular agora**, Ler agora, Ativar e Desativar;
+- última leitura e próxima, falhas seguidas;
+- **histórico de importações**.
+
+**SEO:** sitemap com os eventos publicados futuros ou dos últimos 30 dias (sem rascunhos nem eventos em revisão), canonical, Open Graph e BreadcrumbList.
+
+**Publicidade:** um espaço novo, "Fim do evento", além do espaço da lista que já existia. Todos continuam desligados.
+
+## 5. Importações: reais e simuladas, separadas
+
+**Reais**, feitas no banco local com a internet, a partir das planilhas do MTG:
+
+| Execução | Lidos | Novos | Ignorados | Observação |
+|---|---|---|---|---|
+| Rodeios, simulação (`--dry-run`) | 333 | 4 (não gravados) | 329 | Nada foi gravado |
+| Rodeios, importação | 333 | **5**, em revisão | 328 | Os ignorados são eventos de 2026 já encerrados (hoje é 16/12) ou datas pouco claras |
+| Calendário geral, importação | 39 | 0 | 39 | 18 encerrados e 21 com data em texto que o leitor não conhecia ("19 a 22/mar") ou "TRANSFERIDO" |
+| Rodeios, reimportação | 333 | 0 | 328 | **Idempotente**: nada novo |
+| Rodeios, depois do ajuste de categoria | 333 | 0 | 328 | 3 categorias corrigidas, registradas como alterações |
+
+- **Eventos reais em revisão no banco local:** 18 a 20/12 em Encruzilhada do Sul, Tupanciretã, Capela de Santana, Venâncio Aires e Vicente Dutra, todos com o código do IBGE.
+- **Nenhum foi publicado.**
+- **As duas fontes continuam inativas.**
+- Depois da importação real, o leitor passou a reconhecer as datas no formato "19 a 22/mar" e "23/fev a 01/mar".
+
+**Ajustes feitos por causa dos dados reais:**
+- **Datas:** o leitor passou a reconhecer "06 A 08 FEVEREIRO", intervalos entre meses e "19 a 22/mar". Erros de digitação como "janero" continuam de fora.
+- **Categoria:** a planilha de rodeios ganhou `force_category`, porque a palavra "CTG" no nome de um rodeio o classificava como encontro de CTGs.
+
+**Simuladas**, no ensaio parecido com produção e nos testes automáticos:
+- **Ensaio:** a importação real do MTG apontou como possível duplicidade um rodeio digitado à mão em Encruzilhada do Sul. Também simulei uma mudança de data, alterando o registro da última importação, para ver a fila de alterações.
+- **Testes:** com feeds falsos, sem rede: reimportação, data mudada, cancelamento, fonte fora do ar (503 e 404), conteúdo errado, resposta grande demais, execuções concorrentes, simulação, duplicidade entre fontes, HTML e links maliciosos, virada de dia pelo fuso.
+
+## 6. Segurança (auditoria independente de um trabalhador)
+
+| Achado | Gravidade | Correção |
+|---|---|---|
+| Um nome terminado em ponto (`http://localhost./`) escapava da fixação do IP e permitia SSRF por DNS rebinding (confirmado pelo auditor contra um servidor local) | **Alta** | O pedido sai com o mesmo nome que foi conferido, e o IP de conexão é reconferido. Coberto por teste |
+| URL do feed gravada como link da fonte sem validação | Média | Só http(s), até 2.048 caracteres; senão, a página da fonte |
+| Mudanças da fonte entravam direto em eventos já publicados | Média | Ficam pendentes até alguém aplicar |
+| Quebra de linha isolada (CR) no arquivo .ics | Baixa | Caracteres de controle removidos |
+| Um item ruim derrubava a importação da fonte | Baixa | Cada item em um ponto de salvamento próprio; horários validados |
+| Custo de CPU em datas muito longas | Baixa | Texto de data limitado a 80 caracteres |
+| Prazo do job menor que o pior caso da leitura | Baixa | Prazo total da leitura menor que o do job (90 s contra 120 s) |
+| Faixas reservadas de IPv4 e IPv6 aceitas | Baixa | Recusadas (só unicast global no IPv6) |
+| Feed em UTF-16 contornava a checagem de entidades | Informativa | Só UTF-8 |
+| Editores viam o endereço lido das fontes | Informativa | Veem só o nome |
+| Evento importado excluído voltava na importação seguinte | Informativa | Vira "rejeitado" |
+| "Publicar" aceitava eventos já rejeitados | Informativa | Só a partir de revisão, rascunho ou não confirmado |
+
+**Conferido e correto:**
+- **Permissões:** as fontes são só para administradores; editores revisam os eventos.
+- **Formulários:** atribuição em massa e CSRF sem falhas, e a publicação automática exige três chaves ligadas.
+- **Endereços recusados:** IPs em decimal, octal ou IPv6, `localhost`, nomes internos do Docker, portas e usuário/senha no endereço.
+- **Leitura da fonte:** limite de tamanho, ausência de XSS, nenhum `delete` no importador, simulação desfeita.
+
+## 7. Migração e arquivos
+
+**Migração** `2026_12_16_400000_create_agenda_import_engine`:
+- cria as tabelas `event_sources`, `event_imports` e `regional_event_changes` e as colunas novas de `regional_events`, com índices para fonte + identificador externo, status + data, município e situação;
+- cria os 15 assuntos da agenda.
+
+Aplicada e desfeita duas vezes localmente. O `down()` foi corrigido para soltar as chaves estrangeiras antes dos índices.
+
+**Novos:**
+- Ação, job e comandos: `ImportEventSource`, `ImportEventSourceJob`, `agenda:importar`, `agenda:fontes`.
+- Leitura e adaptadores: `SafeFetcher`, `FetchFailed`, `FetchResult`, `ExternalEvent`, os 4 adaptadores e `EventNormalizer`.
+- Modelos e serviços: `EventSource`, `EventImport`, `RegionalEventChange`, `EventCalendarFile` e `EventSourceController`.
+- Páginas: `admin/agenda/sources`, `source-form` e `imports`, e o componente `event-card`.
+- Dados, configuração e documentação: `config/agenda.php`, `database/data/agenda/fontes.json` e `docs/agenda-regional.md`.
+- Testes e evidências: `tests/Feature/AgendaImportTest.php` e `docs/imagens/desg-22/`.
+
+**Alterados:**
+- Controladores público e do painel da agenda, sitemap, menu, Cultura Regional (coleções) e agendador.
+- Páginas pública e do painel da agenda, e o menu do painel.
+- Espaços de anúncio, `.env.example` e `docs/producao.md`.
+- Quatro testes antigos, que precisaram de ajuste:
+  - paginação de 12 em vez de 18;
+  - a agenda agora fica sempre no menu;
+  - o JSON-LD agora tem a situação do evento;
+  - a busca de feriados por categoria foi mantida.
+
+## 8. Comandos
+
+```bash
+php artisan migrate
+php artisan agenda:fontes                                       # fontes verificadas, inativas
+php artisan agenda:importar mtg-calendario-de-rodeios-2026 --dry-run
+php artisan agenda:importar mtg-calendario-de-rodeios-2026      # vai para a fila de revisão
+php artisan agenda:importar --devidas                           # o que o agendador roda a cada 5 min
+```
+
+`AGENDA_AUTO_PUBLISH=false` (padrão). O worker da fila precisa estar no ar para "Ler agora" e para as leituras agendadas.
+
+## 9. Testes e métricas
+
+| Suíte | Resultado |
+|---|---|
+| PHP | **425 aprovados**: 18 novos da agenda, 3 deles para os achados da auditoria |
+| JavaScript | 136 aprovados |
+| Servidor de jogos | 63 aprovados |
+| TypeScript, PHPStan, Pint, build e SSR | Sem erros |
+| `composer audit`, `npm audit` (2) | 0 falhas |
+| Playwright, agenda (ensaio) | **50 aprovadas, 0 falhas** |
+| Playwright, regressão de Sabores, cabeçalho, Sobre e Cultura | 98 aprovadas |
+| Playwright, jogos | 21 aprovados; o único erro de console é o 404 esperado do terceiro jogador barrado |
+
+**O que o Playwright da agenda conferiu:**
+- **Páginas:** agenda, fim de semana, evento, evento cancelado, Cultura Regional e home em **320, 390, 768 e 1440 px**, sem rolagem lateral e sem violações do axe.
+- **Uso da agenda:** filtros recolhidos, filtro por município e remoção do filtro, selos, WhatsApp, arquivo .ics, Event JSON-LD sem preço, evento cancelado sem "adicionar ao calendário", sitemap e home com até 3 eventos.
+- **Painel:** o editor publica pela fila, as filas de duplicidades e alterações funcionam, o editor recebe **403** nas fontes, e o administrador vê fontes e histórico.
+
+**Corrigido na homologação:** o contraste do cartão de evento cancelado (a transparência baixava o contraste), o título "Próximos Eventos" escrito como "Próximos eventos" e a paginação, que aparecia com uma página só.
+
+**Lighthouse** (ensaio com gzip, mediana de 3):
+
+| Página | Celular | Computador | Acessibilidade | CLS |
+|---|---|---|---|---|
+| `/agenda-regional` | 95 (LCP 2,6 s) | 100 | 100 | 0 |
+| Página do evento | 99 (LCP 2,0 s) | 100 | 100 | 0 |
+| Home | 96 | 100 | 100 | 0 |
+
+**Evidências** em `docs/imagens/desg-22/`: agenda, evento e evento cancelado em 390 e 1440 px; painel com revisão, alterações, fontes e importações. Os eventos "de teste" das capturas existem só no ensaio.
+
+## 10. Pendências e decisões
+
+**Precisa de você:**
+1. **Ativar as fontes do MTG?** Estão cadastradas e testadas, mas inativas. Recomendo **pedir ao MTG uma confirmação formal** de que o reuso dos dados factuais com link é aceito.
+2. **Revisar os 5 eventos reais** que estão na fila do banco local.
+3. **Publicação automática:** continua desligada (`AGENDA_AUTO_PUBLISH=false`). Ligar só para fontes oficiais, depois de algumas semanas de revisão manual.
+4. **Pedir exportação ou API** à Secretaria de Turismo do RS, a fonte com melhor cobertura que só existe em HTML, e às prefeituras de Porto Alegre e Caxias do Sul.
+
+**Limitações:**
+- **Planilhas do MTG:** precisam ser recadastradas a cada temporada, porque os IDs mudam.
+- **Regiões:** a agenda filtra por município e estado; ainda não há filtro por Região Tradicionalista nem por região turística.
+- **Recorrência no iCalendar:** eventos repetidos (`RRULE`) entram só pela primeira data.
+- **Imagens:** os eventos importados entram sem foto, porque não há comprovação de direitos.
+
+## 11. Estado do Git
+
+- **Commit local `0f63867` (DESG-22)**, mais o deste relatório, sem push.
+- Fora dos commits: `correio.md`, `README.md`, `compose.yaml`, `compose.lan.yaml`, `Dockerfile.dev` e `setup-docker.sh`.
+- **Banco local:** acervo e rascunhos como antes, 2 fontes do MTG inativas, 5 eventos reais em revisão e o histórico das importações.
+
+Aguardo aprovação antes de iniciar a DESG-23.
+
+## Histórico preservado
+
 # DESG-21.1 — Simplificação da home e ajustes de navegação
 
 Data: 16/12/2026. Origem: novo `correio.md`, com a **DESG-21.1** e a **DESG-22**. O correio manda executar a DESG-21.1 antes e **aguardar aprovação antes da DESG-22**. Por isso, **só a DESG-21.1 foi feita**; a agenda inteligente e o motor de importação de eventos não foram iniciados. Trabalho só local: sem push, deploy ou VPS. A publicidade continua desligada.
