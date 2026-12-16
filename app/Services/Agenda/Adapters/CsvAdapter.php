@@ -23,8 +23,30 @@ class CsvAdapter implements SourceAdapter
     private const MONTHS = ['janeiro' => 1, 'fevereiro' => 2, 'marco' => 3, 'abril' => 4, 'maio' => 5, 'junho' => 6, 'julho' => 7, 'agosto' => 8, 'setembro' => 9, 'outubro' => 10, 'novembro' => 11, 'dezembro' => 12,
         'jan' => 1, 'fev' => 2, 'mar' => 3, 'abr' => 4, 'mai' => 5, 'jun' => 6, 'jul' => 7, 'ago' => 8, 'set' => 9, 'out' => 10, 'nov' => 11, 'dez' => 12];
 
+    /** @var array<string, int|string|null> */
+    private array $stats = [];
+
     /** @param array<string, mixed> $settings */
     public function __construct(private readonly array $settings = []) {}
+
+    /** @var list<string> */
+    private array $excludedIds = [];
+
+    public function excludedIds(): array
+    {
+        return $this->excludedIds;
+    }
+
+    public function stats(): array
+    {
+        return $this->stats;
+    }
+
+    /** A spreadsheet export is the whole sheet, unless the settings say otherwise. */
+    public function listsEverything(): bool
+    {
+        return ($this->settings['complete_listing'] ?? true) === true;
+    }
 
     public function contentTypes(): array
     {
@@ -62,22 +84,38 @@ class CsvAdapter implements SourceAdapter
         $at = array_map($position, ['title' => 'title', 'date' => 'date', 'municipality' => 'municipality', 'time' => 'time', 'location' => 'location', 'region' => 'region']);
 
         $events = [];
-        foreach (array_slice($rows, $index['line'] + 1) as $number => $row) {
+        $this->excludedIds = [];
+        $physical = $rows;
+        // A trailing newline gives an empty last line: it is not a row of the sheet.
+        if (end($physical) === [null]) {
+            array_pop($physical);
+        }
+        $this->stats = ['lines' => count($physical), 'header_line' => $index['line'] + 1, 'rows_after_header' => count($physical) - $index['line'] - 1, 'without_title' => 0, 'excluded_by_words' => 0, 'items' => 0];
+        foreach (array_slice($rows, $index['line'] + 1, null, true) as $number => $row) {
             $cell = fn (string $key): ?string => $at[$key] !== null && isset($row[$at[$key]]) && trim((string) $row[$at[$key]]) !== '' ? trim((string) $row[$at[$key]]) : null;
             $title = $cell('title');
             if ($title === null) {
+                if ($number < count($physical)) {
+                    $this->stats['without_title']++;
+                }
+
                 continue;
             }
             $comparable = EventNormalizer::comparable($title);
+            $municipality = $cell('municipality');
+            // A row has no id of its own: name, place and the date as written identify it within the sheet.
+            $id = 'linha:'.substr(hash('sha256', $comparable.'|'.EventNormalizer::comparable((string) $municipality).'|'.$cell('date')), 0, 40);
             if (array_filter($exclude, fn (string $word) => $word !== '' && str_contains($comparable, $word))) {
+                $this->stats['excluded_by_words']++;
+                $this->excludedIds[] = $id;
+
                 continue;
             }
+            $this->stats['items']++;
             [$start, $end] = self::dates((string) $cell('date'), $year);
             $time = $cell('time');
-            $municipality = $cell('municipality');
             $events[] = new ExternalEvent(
-                // A row has no id of its own: name, place and the date as written identify it within the sheet.
-                externalId: 'linha:'.substr(hash('sha256', $comparable.'|'.EventNormalizer::comparable((string) $municipality).'|'.$cell('date')), 0, 40),
+                externalId: $id,
                 title: $title,
                 startDate: $start,
                 startTime: $time !== null && preg_match('/^(\d{1,2})[:h](\d{2})?/', $time, $match) ? sprintf('%02d:%02d', (int) $match[1], (int) ($match[2] ?? 0)) : null,
@@ -85,6 +123,8 @@ class CsvAdapter implements SourceAdapter
                 location: $cell('location'),
                 municipality: $municipality,
                 description: $cell('region') !== null ? 'Região tradicionalista: '.$cell('region').'.' : null,
+                line: $number + 1,
+                rawDate: $cell('date') !== null ? mb_substr((string) $cell('date'), 0, 80) : null,
             );
         }
 

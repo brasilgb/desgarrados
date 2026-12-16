@@ -40,6 +40,19 @@ O relatório completo da pesquisa está no `executed.md` da DESG-22.
 - Fonte com falha ou evento que sumiu do feed: nada é apagado. A fonte espera mais antes de tentar de novo (até oito vezes a frequência).
 - Evento rejeitado não volta para a fila em novas importações.
 
+## Confiabilidade das leituras (DESG-22.1)
+
+- **Uma só decisão:** `ImportEventSource::plan()` decide cada item só consultando o banco. A simulação para aí; a importação aplica exatamente essas decisões. Linhas repetidas no mesmo arquivo entram uma vez.
+- **Simulação:** grava apenas o próprio registro em `event_imports` e a cópia dos bytes lidos. Não cria eventos nem alterações, não mexe na fonte e não põe nada na fila.
+- **Rastro:** cada leitura guarda SHA-256, estatísticas do arquivo e a decisão de cada linha. A cópia dos bytes (`storage/app/private/agenda/leituras`) e as decisões são apagadas depois de 30 dias por `agenda:limpar-leituras`, todo dia às 03:40.
+- **Ausências:** um evento futuro que falta em **duas leituras completas seguidas** da mesma fonte e temporada gera um único aviso em "Alterações detectadas". Ele nunca é cancelado, despublicado ou apagado por isso. Se voltar, o aviso é resolvido e o histórico fica.
+  - A comparação usa todas as linhas da fonte, antes das palavras excluídas e dos filtros de data.
+  - Não contam: simulação, falha, leitura vazia, cortada ou com menos da metade dos itens da anterior. Uma resposta 304 repete a última leitura completa.
+  - RSS e páginas com JSON-LD não permitem saber se a lista está inteira: o painel pede a revisão da fonte.
+- **Temporada:** é o `year` das configurações mais o endereço da fonte.
+- **Fim da cobertura:** campo da fonte. O painel avisa a partir de 30 dias antes e depois do vencimento. Nada é trocado sozinho.
+- **MTG 2027:** em 16/12/2026 às 19h07 não havia calendário oficial de 2027 em https://www.mtg.org.br/calendarios-de-rodeio/, na página inicial nem no RSS do MTG.
+
 ## Comandos
 
 ```bash
@@ -48,6 +61,8 @@ php artisan agenda:fontes                              # cadastra as fontes veri
 php artisan agenda:importar mtg-calendario-de-rodeios-2026 --dry-run   # simula: lê e compara, não grava
 php artisan agenda:importar mtg-calendario-de-rodeios-2026             # importa para a fila de revisão
 php artisan agenda:importar --devidas                  # o que o agendador roda
+php artisan agenda:reprocessar {fonte} --leitura=12 --data=2026-12-16T17:25 --json=/tmp/decisoes.json   # relê os mesmos bytes, relógio congelado; --gravar aplica
+php artisan agenda:limpar-leituras                     # apaga cópias com mais de 30 dias
 ```
 
 Em produção, o worker da fila precisa estar no ar para "Ler agora" no painel e para as leituras agendadas.

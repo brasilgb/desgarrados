@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\EventSource;
 use App\Models\RegionalEvent;
 use App\Models\RegionalEventChange;
 use App\Models\TerritorialUnit;
@@ -37,8 +38,8 @@ class RegionalEventAdminController extends Controller
         $changes = null;
         $events = null;
         if ($queue === 'alteracoes') {
-            $changes = RegionalEventChange::query()->with(['event:id,name,slug,starts_on,status,event_status,municipality,state', 'import.source:id,name'])
-                ->whereNull('reviewed_at')->where('kind', '!=', 'created')->latest('created_at')->paginate(20)->withQueryString();
+            $changes = $this->pendingChanges()->with(['event:id,name,slug,starts_on,status,event_status,municipality,state', 'import.source:id,name'])
+                ->latest('created_at')->paginate(20)->withQueryString();
         } else {
             $events = $this->queue($queue)->with('source:id,name')
                 ->when($filters['q'] ?? null, fn (Builder $query, $term) => $query->where('name', 'like', '%'.addcslashes((string) $term, '\\%_').'%'))
@@ -53,9 +54,10 @@ class RegionalEventAdminController extends Controller
 
         return Inertia::render('admin/regional-events/index', [
             'queue' => $queue,
-            'queues' => collect(self::QUEUES)->map(fn (string $label, string $key) => ['key' => $key, 'label' => $label, 'count' => $key === 'alteracoes' ? RegionalEventChange::query()->whereNull('reviewed_at')->where('kind', '!=', 'created')->count() : $this->queue($key)->count()])->values(),
+            'queues' => collect(self::QUEUES)->map(fn (string $label, string $key) => ['key' => $key, 'label' => $label, 'count' => $key === 'alteracoes' ? $this->pendingChanges()->count() : $this->queue($key)->count()])->values(),
             'events' => $events,
             'changes' => $changes,
+            'sourceAlerts' => EventSource::alerts(),
             'filters' => $filters,
             'states' => self::STATES,
             'categories' => self::categories(),
@@ -84,7 +86,7 @@ class RegionalEventAdminController extends Controller
 
         return Inertia::render('admin/regional-events/form', [
             'event' => $event,
-            'changes' => $event->changes()->limit(20)->get(['id', 'kind', 'changes', 'applied', 'reviewed_at', 'created_at']),
+            'changes' => $event->changes()->limit(20)->get(['id', 'kind', 'changes', 'applied', 'reviewed_at', 'resolved_at', 'created_at']),
             ...$this->formOptions(),
         ]);
     }
@@ -149,7 +151,7 @@ class RegionalEventAdminController extends Controller
     {
         $apply = $request->boolean('apply');
         $event = $change->event;
-        if ($apply && $event !== null && ! $change->applied) {
+        if ($apply && $event !== null && ! $change->applied && ! in_array($change->kind, RegionalEventChange::NOTICES, true)) {
             $values = [];
             foreach ($change->changes as $field => $pair) {
                 if (in_array($field, RegionalEvent::IMPORTED_FIELDS, true) && is_array($pair) && ! in_array($field, $event->locked_fields ?? [], true)) {
@@ -168,7 +170,7 @@ class RegionalEventAdminController extends Controller
 
     public function duplicate(RegionalEvent $event): RedirectResponse
     {
-        $copy = $event->replicate(['event_source_id', 'external_id', 'fingerprint', 'imported_data', 'locked_fields', 'duplicate_of_id', 'duplicate_status', 'last_checked_at', 'last_seen_at']);
+        $copy = $event->replicate(['event_source_id', 'external_id', 'fingerprint', 'imported_data', 'locked_fields', 'duplicate_of_id', 'duplicate_status', 'last_checked_at', 'last_seen_at', 'source_season', 'absent_reads', 'absent_since']);
         $copy->forceFill(['name' => Str::limit($event->name.' (nova edição)', 180, ''), 'slug' => $this->slug($event->name.' nova edicao'), 'status' => 'draft', 'event_status' => 'scheduled', 'is_featured' => false])->save();
 
         return to_route('admin.regional-events.edit', $copy)->with('success', 'Cópia criada como rascunho. Revise datas, fonte e local antes de publicar.');
@@ -185,6 +187,17 @@ class RegionalEventAdminController extends Controller
         $event->delete();
 
         return to_route('admin.regional-events.index')->with('success', 'Evento removido.');
+    }
+
+    /**
+     * What waits for an editor. An event that came back to its source solves its own alert: both stay in
+     * the history of the event only.
+     *
+     * @return Builder<RegionalEventChange>
+     */
+    private function pendingChanges(): Builder
+    {
+        return RegionalEventChange::query()->whereNull('reviewed_at')->whereNull('resolved_at')->whereNotIn('kind', ['created', 'reappeared']);
     }
 
     /** @return Builder<RegionalEvent> */

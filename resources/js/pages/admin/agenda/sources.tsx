@@ -1,7 +1,7 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Play, Plus, Power, TestTube } from 'lucide-react';
 
-type Source = { id: number; name: string; slug: string; adapter: string; url: string; homepage_url: string | null; active: boolean; official: boolean; auto_publish: boolean; frequency_minutes: number; last_run_at: string | null; last_success_at: string | null; next_run_at: string | null; consecutive_failures: number; last_error: string | null; events_count: number; review_count: number; terms_note: string | null };
+type Source = { id: number; name: string; slug: string; adapter: string; url: string; homepage_url: string | null; active: boolean; official: boolean; auto_publish: boolean; frequency_minutes: number; last_run_at: string | null; last_success_at: string | null; next_run_at: string | null; consecutive_failures: number; last_error: string | null; events_count: number; review_count: number; terms_note: string | null; coverage_ends_on: string | null; coverage_state: 'ok' | 'ending' | 'expired' | null; last_read_complete: boolean | null };
 type Props = { sources: Source[]; adapters: Record<string, string>; autoPublishEnabled: boolean };
 
 const when = (value: string | null) => (value ? new Date(value).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—');
@@ -29,6 +29,8 @@ export default function AgendaSources({ sources, adapters, autoPublishEnabled }:
                     <div><dt className="text-xs text-muted-foreground">Próxima leitura</dt><dd>{source.active ? when(source.next_run_at) : 'quando ativada'}</dd></div>
                     <div><dt className="text-xs text-muted-foreground">Eventos (em revisão)</dt><dd>{source.events_count} ({source.review_count})</dd></div>
                 </dl>
+                {source.coverage_ends_on && <p className={`mt-2 rounded-lg p-2 text-sm ${source.coverage_state === 'expired' ? 'bg-destructive/5 text-destructive' : source.coverage_state === 'ending' ? 'bg-amber-50 dark:bg-amber-950/30' : 'text-muted-foreground'}`}>{source.coverage_state === 'expired' ? 'Cobertura vencida em' : source.coverage_state === 'ending' ? 'Cobertura perto do fim: vai até' : 'Cobertura até'} {new Date(`${source.coverage_ends_on.slice(0, 10)}T12:00:00`).toLocaleDateString('pt-BR')}.{source.coverage_state !== 'ok' && ' Cadastre a fonte oficial da nova temporada; nada é trocado automaticamente.'}</p>}
+                {source.last_read_complete === false && <p className="mt-2 rounded-lg bg-amber-50 p-2 text-sm dark:bg-amber-950/30">Não dá para saber se a última leitura trouxe o calendário inteiro. Revise a fonte: ausências não são apontadas.</p>}
                 {source.last_error && <p className="mt-2 rounded-lg bg-destructive/5 p-2 text-sm text-destructive">Falha{source.consecutive_failures > 1 ? ` (${source.consecutive_failures} seguidas)` : ''}: {source.last_error}</p>}
                 <div className="mt-3 flex flex-wrap gap-2">
                     <button type="button" className="admin-button-secondary inline-flex items-center gap-1" onClick={() => post(`/admin/agenda/fontes/${source.id}/simular`)}><TestTube className="size-4" />Simular agora</button>

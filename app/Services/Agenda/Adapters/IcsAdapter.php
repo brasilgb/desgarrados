@@ -10,6 +10,25 @@ use Throwable;
 /** iCalendar (RFC 5545): one event per VEVENT. Recurrence rules are not expanded: only the first date. */
 class IcsAdapter implements SourceAdapter
 {
+    /** @var array<string, int|string|null> */
+    private array $stats = [];
+
+    public function stats(): array
+    {
+        return $this->stats;
+    }
+
+    /** A calendar cut before its end is not a whole calendar. */
+    public function listsEverything(): bool
+    {
+        return ($this->stats['closed'] ?? 0) === 1;
+    }
+
+    public function excludedIds(): array
+    {
+        return [];
+    }
+
     public function contentTypes(): array
     {
         return ['text/calendar', 'text/plain', 'application/octet-stream', 'application/ics'];
@@ -24,6 +43,7 @@ class IcsAdapter implements SourceAdapter
         $lines = explode("\n", (string) preg_replace("/\r?\n[ \t]/", '', str_replace("\r\n", "\n", $body)));
         $events = [];
         $current = null;
+        $this->stats = ['vevents' => 0, 'without_summary' => 0, 'closed' => preg_match('/^END:VCALENDAR\s*$/m', $body) === 1 ? 1 : 0];
         foreach ($lines as $line) {
             $line = rtrim($line, "\r");
             if ($line === 'BEGIN:VEVENT') {
@@ -32,8 +52,11 @@ class IcsAdapter implements SourceAdapter
                 continue;
             }
             if ($line === 'END:VEVENT') {
-                if ($current !== null && ($event = $this->event($current))) {
+                $this->stats['vevents']++;
+                if ($current !== null && ($event = $this->event($current, count($events) + 1))) {
                     $events[] = $event;
+                } else {
+                    $this->stats['without_summary']++;
                 }
                 $current = null;
 
@@ -52,7 +75,7 @@ class IcsAdapter implements SourceAdapter
     }
 
     /** @param array<string, array{value: string, params: list<string>}> $properties */
-    private function event(array $properties): ?ExternalEvent
+    private function event(array $properties, int $position): ?ExternalEvent
     {
         $title = self::text($properties['SUMMARY']['value'] ?? '');
         if ($title === '') {
@@ -83,6 +106,8 @@ class IcsAdapter implements SourceAdapter
             organizer: isset($properties['ORGANIZER']) ? (self::param($properties['ORGANIZER']['params'], 'CN') ?: null) : null,
             url: isset($properties['URL']) ? trim($properties['URL']['value']) : null,
             status: $status,
+            line: $position,
+            rawDate: isset($properties['DTSTART']) ? mb_substr($properties['DTSTART']['value'], 0, 40) : null,
         );
     }
 

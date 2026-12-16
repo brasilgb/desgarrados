@@ -13,7 +13,7 @@ type Props = { event: Event | null; changes?: Change[]; states: string[]; catego
 
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
 const date = (value: string) => new Date(`${value.slice(0, 10)}T12:00:00`).toLocaleDateString('pt-BR');
-const kinds: Record<string, string> = { created: 'Importado', updated: 'Alterado na fonte', rescheduled: 'Data mudou na fonte', cancelled: 'Cancelado na fonte' };
+const kinds: Record<string, string> = { missing: 'Ausente da fonte', reappeared: 'Voltou a aparecer na fonte', created: 'Importado', updated: 'Alterado na fonte', rescheduled: 'Data mudou na fonte', cancelled: 'Cancelado na fonte' };
 
 export default function RegionalEventForm({ event, changes = [], states, categories, statuses, eventStatuses }: Props) {
     const form = useForm({
@@ -56,7 +56,7 @@ export default function RegionalEventForm({ event, changes = [], states, categor
                 <label className="flex items-center gap-3 self-end text-sm font-semibold"><input type="checkbox" checked={form.data.is_featured} onChange={e => form.setData('is_featured', e.target.checked)} />Destacar na agenda</label>
                 <div className="flex flex-wrap gap-3 md:col-span-2"><button disabled={form.processing} className="admin-button">{form.processing ? 'Salvando…' : 'Salvar evento'}</button>{event && event.status === 'review' && <button type="button" className="admin-button-secondary" onClick={() => router.post(`/admin/regional-events/${event.id}/aprovar`, {}, { preserveScroll: true })}>Publicar</button>}</div>
             </form>
-            {changes.length > 0 && <section aria-labelledby="event-history" className="rounded-xl border bg-card p-5"><h2 id="event-history" className="font-serif text-xl font-bold">Histórico de importações</h2><ul className="mt-3 space-y-2 text-sm">{changes.map(change => <li key={change.id} className="border-t pt-2"><span className="font-semibold">{kinds[change.kind] ?? change.kind}</span> · {date(change.created_at)}{!change.applied && ' · não aplicada em campos corrigidos à mão'}{change.reviewed_at && ' · conferida'}<span className="block text-xs text-muted-foreground">{Object.keys(change.changes).filter(key => key !== 'problems').join(', ') || ((change.changes.problems as string[] | undefined)?.join(' ') ?? '')}</span></li>)}</ul></section>}
+            {changes.length > 0 && <section aria-labelledby="event-history" className="rounded-xl border bg-card p-5"><h2 id="event-history" className="font-serif text-xl font-bold">Histórico de importações</h2><ul className="mt-3 space-y-2 text-sm">{changes.map(change => <li key={change.id} className="border-t pt-2"><span className="font-semibold">{kinds[change.kind] ?? change.kind}</span> · {date(change.created_at)}{!change.applied && ' · não aplicada em campos corrigidos à mão'}{change.reviewed_at && ' · conferida'}<span className="block text-xs text-muted-foreground">{Object.keys(change.changes).filter(key => !['problems', 'absent_reads', 'missing_since'].includes(key)).join(', ') || ((change.changes.problems as string[] | undefined)?.join(' ') ?? '')}</span></li>)}</ul></section>}
         </div>
     </>;
 }

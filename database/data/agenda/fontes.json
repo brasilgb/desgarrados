@@ -11,6 +11,7 @@
             "default_category": "Rodeios crioulos",
             "official": true,
             "frequency_minutes": 1440,
+            "coverage_ends_on": "2026-12-31",
             "settings": {
                 "columns": {
                     "title": "EVENTO",
@@ -34,6 +35,7 @@
             "default_category": "Festivais tradicionalistas",
             "official": true,
             "frequency_minutes": 1440,
+            "coverage_ends_on": "2026-12-31",
             "settings": {
                 "columns": {
                     "title": "EVENTO",

@@ -24,7 +24,8 @@ class EventSourceController extends Controller
     public function index(): Response
     {
         $sources = EventSource::query()->withCount(['events', 'events as review_count' => fn ($query) => $query->where('status', 'review')])
-            ->orderByDesc('active')->orderBy('name')->get();
+            ->orderByDesc('active')->orderBy('name')->get()
+            ->each(fn (EventSource $source) => $source->setAttribute('coverage_state', $source->coverageState())->setAttribute('last_read_complete', $source->completeness()));
 
         return Inertia::render('admin/agenda/sources', [
             'sources' => $sources,
@@ -133,6 +134,7 @@ class EventSourceController extends Controller
             'auto_publish' => ['required', 'boolean'],
             'frequency_minutes' => ['required', 'integer', 'min:60', 'max:43200'],
             'timeout_seconds' => ['required', 'integer', 'min:5', 'max:60'],
+            'coverage_ends_on' => ['nullable', 'date_format:Y-m-d'],
             'settings' => ['nullable', 'string', 'max:5000'],
             'terms_note' => ['nullable', 'string', 'max:2000'],
             'notes' => ['nullable', 'string', 'max:2000'],

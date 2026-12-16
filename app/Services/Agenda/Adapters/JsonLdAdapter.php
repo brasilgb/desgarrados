@@ -16,6 +16,25 @@ class JsonLdAdapter implements SourceAdapter
 {
     private const STATUSES = ['eventcancelled' => 'cancelled', 'eventrescheduled' => 'rescheduled', 'eventpostponed' => 'postponed', 'eventmovedonline' => 'scheduled', 'eventscheduled' => 'scheduled'];
 
+    /** @var array<string, int|string|null> */
+    private array $stats = [];
+
+    public function stats(): array
+    {
+        return $this->stats;
+    }
+
+    /** A page may show only the first events of a list: absences cannot be judged from it. */
+    public function listsEverything(): bool
+    {
+        return false;
+    }
+
+    public function excludedIds(): array
+    {
+        return [];
+    }
+
     public function contentTypes(): array
     {
         return ['text/html', 'application/xhtml+xml', 'application/ld+json', 'application/json'];
@@ -43,6 +62,7 @@ class JsonLdAdapter implements SourceAdapter
         }
 
         $events = [];
+        $this->stats = ['ld_blocks' => count($blocks), 'event_nodes' => 0];
         foreach ($blocks as $block) {
             try {
                 $data = json_decode($block, true, 32, JSON_THROW_ON_ERROR);
@@ -50,6 +70,7 @@ class JsonLdAdapter implements SourceAdapter
                 continue;
             }
             foreach ($this->nodes($data) as $node) {
+                $this->stats['event_nodes']++;
                 if ($event = $this->event($node, $baseUrl)) {
                     $events[] = $event;
                 }

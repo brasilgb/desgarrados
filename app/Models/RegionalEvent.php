@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Cache;
 /**
  * @property list<string>|null $locked_fields
  * @property array<string, mixed>|null $imported_data
+ * @property int $absent_reads
  */
 class RegionalEvent extends Model
 {
@@ -27,7 +28,7 @@ class RegionalEvent extends Model
     /** Fields an import may fill or change; the ones a person corrected are kept (locked_fields). */
     public const IMPORTED_FIELDS = ['name', 'description', 'category', 'municipality', 'municipality_code', 'state', 'venue', 'address', 'starts_on', 'starts_at_time', 'ends_on', 'ends_at_time', 'organizer', 'additional_url', 'event_status', 'admission'];
 
-    protected $hidden = ['imported_data', 'fingerprint'];
+    protected $hidden = ['imported_data', 'fingerprint', 'external_id', 'source_season'];
 
     protected static function booted(): void
     {
@@ -38,7 +39,7 @@ class RegionalEvent extends Model
     protected function casts(): array
     {
         return ['starts_on' => 'date:Y-m-d', 'ends_on' => 'date:Y-m-d', 'verified_at' => 'date:Y-m-d', 'is_featured' => 'boolean', 'municipality_code' => 'integer',
-            'last_checked_at' => 'datetime', 'last_seen_at' => 'datetime', 'locked_fields' => 'array', 'imported_data' => 'array'];
+            'last_checked_at' => 'datetime', 'last_seen_at' => 'datetime', 'absent_since' => 'datetime', 'absent_reads' => 'integer', 'locked_fields' => 'array', 'imported_data' => 'array'];
     }
 
     /** @return BelongsTo<EventSource, $this> */

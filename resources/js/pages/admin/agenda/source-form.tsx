@@ -1,7 +1,7 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 
-type Source = { id: number; name: string; adapter: string; url: string; homepage_url: string | null; state: string; default_category: string | null; default_municipality: string | null; official: boolean; auto_publish: boolean; frequency_minutes: number; timeout_seconds: number; settings: Record<string, unknown> | null; terms_note: string | null; notes: string | null };
+type Source = { id: number; name: string; adapter: string; url: string; homepage_url: string | null; state: string; default_category: string | null; default_municipality: string | null; official: boolean; auto_publish: boolean; frequency_minutes: number; timeout_seconds: number; settings: Record<string, unknown> | null; terms_note: string | null; notes: string | null; coverage_ends_on: string | null };
 type Import = { id: number; status: string; dry_run: boolean; started_at: string; found: number; created: number; invalid: number; error: string | null };
 type Props = { source: Source | null; lastImports?: Import[]; adapters: Record<string, string>; categories: string[]; autoPublishEnabled: boolean };
 
@@ -10,7 +10,7 @@ export default function AgendaSourceForm({ source, lastImports = [], adapters, c
         name: source?.name ?? '', adapter: source?.adapter ?? 'ics', url: source?.url ?? '', homepage_url: source?.homepage_url ?? '', state: source?.state ?? 'RS',
         default_category: source?.default_category ?? '', default_municipality: source?.default_municipality ?? '', official: source?.official ?? false, auto_publish: source?.auto_publish ?? false,
         frequency_minutes: source?.frequency_minutes ?? 1440, timeout_seconds: source?.timeout_seconds ?? 20, settings: source?.settings ? JSON.stringify(source.settings, null, 2) : '',
-        terms_note: source?.terms_note ?? '', notes: source?.notes ?? '',
+        terms_note: source?.terms_note ?? '', notes: source?.notes ?? '', coverage_ends_on: source?.coverage_ends_on?.slice(0, 10) ?? '',
     });
     const field = 'mt-1 w-full rounded-lg border-input';
     const error = (key: keyof typeof form.data) => form.errors[key] && <small className="block text-destructive">{form.errors[key]}</small>;
@@ -29,6 +29,7 @@ export default function AgendaSourceForm({ source, lastImports = [], adapters, c
                 <label className="text-sm font-semibold">Município padrão (se a fonte for de uma cidade)<input maxLength={120} className={field} value={form.data.default_municipality} onChange={e => form.setData('default_municipality', e.target.value)} />{error('default_municipality')}</label>
                 <label className="text-sm font-semibold">Ler a cada (minutos)<input type="number" min={60} max={43200} className={field} value={form.data.frequency_minutes} onChange={e => form.setData('frequency_minutes', Number(e.target.value))} />{error('frequency_minutes')}</label>
                 <label className="text-sm font-semibold">Tempo máximo de espera (segundos)<input type="number" min={5} max={60} className={field} value={form.data.timeout_seconds} onChange={e => form.setData('timeout_seconds', Number(e.target.value))} />{error('timeout_seconds')}</label>
+                <label className="text-sm font-semibold md:col-span-2">Fim da cobertura (para calendários anuais)<input type="date" className={field} value={form.data.coverage_ends_on} onChange={e => form.setData('coverage_ends_on', e.target.value)} /><small className="block font-normal text-muted-foreground">O painel avisa a partir de 30 dias antes. Deixe em branco se a fonte não tem prazo.</small>{error('coverage_ends_on')}</label>
                 <label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-1" checked={form.data.official} onChange={e => form.setData('official', e.target.checked)} /><span><span className="block font-semibold">Fonte oficial aprovada</span><span className="text-muted-foreground">Órgão público ou entidade responsável pelo evento.</span></span></label>
                 <label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-1" checked={form.data.auto_publish} onChange={e => form.setData('auto_publish', e.target.checked)} /><span><span className="block font-semibold">Publicar sem revisão</span><span className="text-muted-foreground">Só vale para fonte oficial, com dados completos e sem suspeita de duplicidade, e só se o servidor permitir ({autoPublishEnabled ? 'permitido agora' : 'desligado agora'}).</span>{error('auto_publish')}</span></label>
                 <label className="text-sm font-semibold md:col-span-2">Configurações (JSON, para planilhas CSV)<textarea rows={5} className={`${field} font-mono text-xs`} value={form.data.settings} onChange={e => form.setData('settings', e.target.value)} placeholder={'{"columns": {"title": "EVENTO", "date": "DATA", "municipality": "MUNICÍPIO"}, "year": 2026}'} />{error('settings')}</label>

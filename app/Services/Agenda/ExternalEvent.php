@@ -24,5 +24,9 @@ final class ExternalEvent
         public readonly string $status = 'scheduled',
         public readonly ?string $admission = null,
         public readonly ?string $category = null,
+        /** Line of the source file (CSV) or position in the feed, for per-row comparisons. */
+        public readonly ?int $line = null,
+        /** The date exactly as the source wrote it. */
+        public readonly ?string $rawDate = null,
     ) {}
 }

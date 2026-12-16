@@ -15,6 +15,25 @@ use Throwable;
  */
 class RssAdapter implements SourceAdapter
 {
+    /** @var array<string, int|string|null> */
+    private array $stats = [];
+
+    public function stats(): array
+    {
+        return $this->stats;
+    }
+
+    /** Feeds carry the latest items only: absences cannot be judged from them. */
+    public function listsEverything(): bool
+    {
+        return false;
+    }
+
+    public function excludedIds(): array
+    {
+        return [];
+    }
+
     public function contentTypes(): array
     {
         return ['application/rss+xml', 'application/atom+xml', 'application/xml', 'text/xml'];
@@ -40,9 +59,13 @@ class RssAdapter implements SourceAdapter
 
         $items = $xml->channel->item ?? $xml->entry ?? [];
         $events = [];
+        $this->stats = ['items' => 0, 'without_title' => 0];
         foreach ($items as $item) {
+            $this->stats['items']++;
             $title = trim((string) $item->title);
             if ($title === '') {
+                $this->stats['without_title']++;
+
                 continue;
             }
             $ev = $item->children('http://purl.org/rss/1.0/modules/event/');
@@ -62,6 +85,8 @@ class RssAdapter implements SourceAdapter
                 location: trim((string) ($ev->location ?? '')) ?: null,
                 organizer: trim((string) ($ev->organizer ?? '')) ?: null,
                 url: $link ?: null,
+                line: (int) $this->stats['items'],
+                rawDate: $start !== '' ? mb_substr($start, 0, 40) : null,
             );
         }
 
