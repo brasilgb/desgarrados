@@ -54,13 +54,15 @@
                     "conselho",
                     "diretoria",
                     "curso",
-                    "seminario",
                     "capacitacao",
                     "posse"
-                ]
+                ],
+                "only_with": {
+                    "seminario": ["cultural", "culturais", "tradicionalista", "tradicionalistas", "tradicionalismo", "campeiro", "campeira", "campeiros", "campeiras", "prenda", "prendas", "peao", "peoes", "pia", "pias", "folclore", "nativista", "nativistas", "cultura gaucha"]
+                }
             },
             "terms_note": "Mesma origem e ressalvas do calendário de rodeios. O cabeçalho da planilha avisa que datas e locais estão sujeitos a alteração.",
-            "notes": "Mistura atividades internas do MTG com eventos públicos: palavras como reunião, prazo e inscrições ficam de fora pelas configurações; o resto passa pela revisão."
+            "notes": "Mistura atividades internas do MTG com eventos públicos: palavras como reunião, prazo e inscrições ficam de fora pelas configurações; seminários só entram com tema cultural, tradicionalista ou campeiro no nome, e os outros ficam listados para análise; o resto passa pela revisão."
         }
     ]
 }

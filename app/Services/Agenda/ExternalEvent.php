@@ -28,5 +28,7 @@ final class ExternalEvent
         public readonly ?int $line = null,
         /** The date exactly as the source wrote it. */
         public readonly ?string $rawDate = null,
+        /** Why a person should look at this item before it can enter: it is listed, and never imported. */
+        public readonly ?string $hold = null,
     ) {}
 }

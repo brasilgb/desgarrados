@@ -207,8 +207,8 @@ class ImportEventSource
                 continue;
             }
             $seen[$key] = $event->line ?? $index + 1;
-            if ($normalized['skip'] !== null || $data['starts_on'] === null) {
-                $plan[] = [...$base, 'action' => 'skip', 'reason' => $normalized['skip'] ?? 'Sem data de início.'];
+            if ($normalized['skip'] !== null || $event->hold !== null || $data['starts_on'] === null) {
+                $plan[] = [...$base, 'action' => 'skip', 'reason' => $normalized['skip'] ?? $event->hold ?? 'Sem data de início.'];
 
                 continue;
             }

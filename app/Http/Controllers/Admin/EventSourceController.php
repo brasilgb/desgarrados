@@ -102,7 +102,7 @@ class EventSourceController extends Controller
             return back()->with('error', 'Simulação com falha: '.($run->error ?? $run->status));
         }
 
-        return back()->with('success', "Simulação: {$run->found} itens lidos, {$run->created} seriam novos, ".($run->updated + $run->rescheduled + $run->cancelled)." alterados, {$run->duplicates} possíveis duplicidades e {$run->invalid} ignorados. Nada foi gravado.");
+        return back()->with('success', "Simulação: {$run->found} itens lidos, {$run->created} seriam novos, ".($run->updated + $run->rescheduled + $run->cancelled)." alterados, {$run->duplicates} possíveis duplicidades e {$run->invalid} ignorados".(($held = (int) ($run->stats['held'] ?? 0)) > 0 ? ", {$held} deles com nome a analisar" : '').'. Nada foi gravado.');
     }
 
     public function destroy(EventSource $source): RedirectResponse

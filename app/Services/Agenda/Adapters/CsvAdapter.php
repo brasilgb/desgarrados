@@ -13,7 +13,11 @@ use Throwable;
  * named in the settings of the source:
  *
  *   {"columns": {"title": "EVENTO", "municipality": "MUNICÍPIO", "date": "DATA DO EVENTO", "time": "HORÁRIO",
- *    "location": "LOCAL", "region": "RT"}, "year": 2026, "exclude": ["reunião", "prazo"]}
+ *    "location": "LOCAL", "region": "RT"}, "year": 2026, "exclude": ["reunião", "prazo"],
+ *    "only_with": {"seminário": ["cultural", "campeira"]}}
+ *
+ * "exclude" leaves a row out. "only_with" is narrower, and comes after it: a row with that word enters only
+ * with one of the themes, written as a whole word; without any, it is held for a person to look at.
  *
  * Dates are free text in these sheets. Only clear forms are read ("10/01", "10 a 12/01", "10 e 11 de
  * janeiro", "28/02 a 02/03"); anything else is left without a date and counted as invalid, never guessed.
@@ -90,7 +94,7 @@ class CsvAdapter implements SourceAdapter
         if (end($physical) === [null]) {
             array_pop($physical);
         }
-        $this->stats = ['lines' => count($physical), 'header_line' => $index['line'] + 1, 'rows_after_header' => count($physical) - $index['line'] - 1, 'without_title' => 0, 'excluded_by_words' => 0, 'items' => 0];
+        $this->stats = ['lines' => count($physical), 'header_line' => $index['line'] + 1, 'rows_after_header' => count($physical) - $index['line'] - 1, 'without_title' => 0, 'excluded_by_words' => 0, 'held' => 0, 'items' => 0];
         foreach (array_slice($rows, $index['line'] + 1, null, true) as $number => $row) {
             $cell = fn (string $key): ?string => $at[$key] !== null && isset($row[$at[$key]]) && trim((string) $row[$at[$key]]) !== '' ? trim((string) $row[$at[$key]]) : null;
             $title = $cell('title');
@@ -112,6 +116,10 @@ class CsvAdapter implements SourceAdapter
                 continue;
             }
             $this->stats['items']++;
+            $hold = $this->hold($comparable);
+            if ($hold !== null) {
+                $this->stats['held']++;
+            }
             [$start, $end] = self::dates((string) $cell('date'), $year);
             $time = $cell('time');
             $events[] = new ExternalEvent(
@@ -125,10 +133,28 @@ class CsvAdapter implements SourceAdapter
                 description: $cell('region') !== null ? 'Região tradicionalista: '.$cell('region').'.' : null,
                 line: $number + 1,
                 rawDate: $cell('date') !== null ? mb_substr((string) $cell('date'), 0, 80) : null,
+                hold: $hold,
             );
         }
 
         return $events;
+    }
+
+    /** The themes must be written in the title: a typo ("pendas") is left for a person, never guessed. */
+    private function hold(string $title): ?string
+    {
+        foreach ((array) ($this->settings['only_with'] ?? []) as $word => $themes) {
+            $word = EventNormalizer::comparable((string) $word);
+            if ($word === '' || ! preg_match('/\b'.preg_quote($word, '/').'s?\b/', $title)) {
+                continue;
+            }
+            $themes = array_filter(array_map(fn ($theme) => EventNormalizer::comparable((string) $theme), (array) $themes));
+            if (! array_filter($themes, fn (string $theme) => preg_match('/\b'.preg_quote($theme, '/').'\b/', $title) === 1)) {
+                return 'Para análise: "'.$word.'" sem tema reconhecido no nome. Se interessar, cadastre o evento à mão.';
+            }
+        }
+
+        return null;
     }
 
     /**

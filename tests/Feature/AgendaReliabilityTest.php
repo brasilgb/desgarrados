@@ -178,4 +178,55 @@ class AgendaReliabilityTest extends TestCase
         $this->assertSame('expired', $source->coverageState());
         $this->assertSame([['source' => 'Calendário de teste', 'kind' => 'expired', 'date' => '2027-01-16']], EventSource::alerts());
     }
+
+    public function test_only_seminars_with_a_recognized_theme_enter_and_the_others_wait_for_a_person(): void
+    {
+        $rows = "SEMINÁRIO DE CULTURA CAMPEIRA,Vacaria,10/01\n5º Seminário Estadual de Prendas Mirins e Piás,Vacaria,11/01\nSeminário Estadual de Pendas,Vacaria,12/01\nSeminário de Cultura da Soja,Vacaria,13/01\n"
+            ."Inscrições para o Seminário de Cultura Campeira,Vacaria,14/01\nReunião do Seminário Tradicionalista,Vacaria,15/01\nSeminário Cultural,Vacaria,TRANSFERIDO\nRodeio A,Vacaria,16/01\n";
+        $this->answers([$rows, $rows, $rows]);
+        $source = $this->source(['settings' => ['columns' => ['title' => 'EVENTO', 'municipality' => 'MUNICÍPIO', 'date' => 'DATA'], 'year' => 2027, 'exclude' => ['inscricoes', 'reuniao'], 'only_with' => ['seminário' => ['cultural', 'tradicionalista', 'campeira', 'prendas']]]]);
+
+        $dry = $this->read($source, dryRun: true);
+        $this->assertSame(['create', 'create', 'skip', 'skip', 'skip', 'create'], array_column($dry->decisions ?? [], 'action'));
+        $this->assertSame([2, 2, 6], [$dry->stats['held'] ?? null, $dry->stats['excluded_by_words'] ?? null, $dry->stats['items'] ?? null]);
+        foreach ([2, 3] as $held) {
+            $this->assertStringContainsString('Para análise', (string) $dry->decisions[$held]['reason']);
+        }
+        $this->assertStringContainsString('Para análise', (string) json_encode($dry->issues, JSON_UNESCAPED_UNICODE), 'the editor sees them in the simulation');
+
+        $real = $this->read($source);
+        $this->assertSame($dry->decisions, $real->decisions);
+        $this->assertSame(3, RegionalEvent::query()->where('status', 'review')->count());
+        $this->assertSame([0, 3], [$this->read($source)->created, RegionalEvent::query()->count()]);
+    }
+
+    public function test_a_past_seminar_stays_out_and_the_verified_source_uses_the_narrow_rule(): void
+    {
+        $this->artisan('agenda:fontes')->assertSuccessful();
+        $source = EventSource::query()->where('slug', 'mtg-calendario-geral-2026')->firstOrFail();
+        $this->assertFalse($source->active);
+        $this->assertNotContains('seminario', $source->settings['exclude']);
+        $csv = "DATA,DIA,HORÁRIO,EVENTO,LOCAL\n21-mar.,SÁB,,25º SEMINÁRIO DE CULTURA CAMPEIRA,VACARIA\n20-dez.,DOM,,SEMINÁRIO TRADICIONALISTA FICTÍCIO,VACARIA\n";
+        file_put_contents($path = tempnam(sys_get_temp_dir(), 'agenda'), $csv);
+        $this->artisan('agenda:reprocessar', ['fonte' => $source->slug, '--arquivo' => $path, '--data' => '2026-12-16T17:25'])->assertSuccessful();
+        unlink($path);
+        $decisions = EventImport::query()->latest('id')->firstOrFail()->decisions ?? [];
+        $this->assertSame([['skip', 'Evento já encerrado.'], ['create', null]], array_map(fn (array $item) => [$item['action'], $item['reason']], $decisions));
+    }
+
+    public function test_the_migration_of_the_seminars_keeps_what_an_administrator_changed(): void
+    {
+        $this->artisan('agenda:fontes')->assertSuccessful();
+        $old = ['year' => 2026, 'columns' => ['title' => 'EVENTO', 'date' => 'DATA'], 'exclude' => ['reuniao', 'palavra propria', 'seminario']];
+        $row = fn () => EventSource::query()->where('slug', 'mtg-calendario-geral-2026')->firstOrFail();
+        $row()->forceFill(['settings' => $old])->save();
+        $migration = require database_path('migrations/2026_12_16_700002_restrict_agenda_seminars.php');
+
+        $migration->up();
+        $migration->up();
+        $this->assertSame(['reuniao', 'palavra propria'], $row()->settings['exclude']);
+        $this->assertContains('campeira', $row()->settings['only_with']['seminario']);
+        $migration->down();
+        $this->assertEquals($old, $row()->settings);
+    }
 }
