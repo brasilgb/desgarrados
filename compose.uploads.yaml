@@ -1,0 +1,6 @@
+# Imagens de até 5 MB no ambiente local: só acrescenta limites ao PHP web (docker/php/uploads.ini).
+# Ligue no .env: COMPOSE_FILE=compose.yaml:compose.lan.yaml:compose.uploads.yaml
+services:
+  app:
+    volumes:
+      - ./docker/php/uploads.ini:/usr/local/etc/php/conf.d/zz-uploads.ini:ro

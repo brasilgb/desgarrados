@@ -233,6 +233,20 @@ class EventSubmissionTest extends TestCase
         $this->assertSame([], Storage::disk('local')->allFiles());
     }
 
+    public function test_an_image_of_exactly_five_megabytes_is_accepted_and_one_byte_more_is_not(): void
+    {
+        $picture = imagecreatetruecolor(400, 300);
+        ob_start();
+        imagejpeg($picture);
+        $jpeg = (string) ob_get_clean();
+        $file = fn (int $bytes) => UploadedFile::fake()->createWithContent('cartaz.jpg', str_pad($jpeg, $bytes, "\0"));
+
+        $this->post('/divulgue-seu-evento', $this->data(['image' => $file(5 * 1024 * 1024 + 1), 'image_rights' => '1']))->assertSessionHasErrors(['image' => 'A imagem pode ter até 5 MB.']);
+        $this->assertSame(0, EventSubmission::query()->count());
+        $submission = $this->confirmed(['image' => $file(5 * 1024 * 1024), 'image_rights' => '1']);
+        $this->assertLessThan(50_000, strlen((string) Storage::disk('local')->get((string) $submission->image_path)), 'written again, without the padding');
+    }
+
     public function test_an_event_can_be_approved_without_its_image(): void
     {
         $submission = $this->confirmed(['image' => UploadedFile::fake()->image('cartaz.png', 300, 200), 'image_rights' => '1']);

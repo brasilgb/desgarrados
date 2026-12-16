@@ -23,7 +23,8 @@ FROM php:8.4-fpm
 RUN apt-get update && apt-get install -y --no-install-recommends git curl libpng-dev libjpeg62-turbo-dev libwebp-dev libonig-dev libxml2-dev libzip-dev libicu-dev zip unzip && docker-php-ext-configure gd --with-jpeg --with-webp && docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip intl opcache && rm -rf /var/lib/apt/lists/*
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 # O portal aceita fotos de até 5 MB e 6000x6000; o padrão do PHP pararia em 2 MB, e girar uma foto desse tamanho ocupa 290 MB.
-RUN printf '%s\n' 'expose_php = Off' 'upload_max_filesize = 6M' 'post_max_size = 8M' 'memory_limit = 384M' > /usr/local/etc/php/conf.d/desgarrados.ini
+# Sem display_startup_errors = Off, um corpo acima de 8 MB responderia 200 com um aviso do PHP, e não 413.
+RUN printf '%s\n' 'expose_php = Off' 'upload_max_filesize = 6M' 'post_max_size = 8M' 'memory_limit = 384M' 'display_errors = Off' 'display_startup_errors = Off' 'log_errors = On' > /usr/local/etc/php/conf.d/desgarrados.ini
 WORKDIR /var/www/html
 COPY --from=vendor /app/vendor ./vendor
 COPY . .
