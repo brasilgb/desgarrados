@@ -1,3 +1,108 @@
+# DESG-21 (correio revisado) — Sabores da Terra
+
+Data: 16/12/2026. Origem: o `correio.md` mudou às 15:07, **depois** da entrega da DESG-21 (relatório logo abaixo). A versão nova é mais curta, mas tem o mesmo título. Comparei item por item com o que já estava pronto e fiz só o que faltava. Trabalho só local: sem push, deploy ou VPS. Canastra e a agenda de eventos não foram iniciadas, e a publicidade continua desligada.
+
+**Situação:** homologada e no commit local `cb04f11`.
+
+## 1. O que já estava atendido
+
+| Pedido do correio revisado | Onde está |
+|---|---|
+| Consolidar DESG-19 e DESG-20 | Commits `f9e0061`, `b84db26`, `1da38f4` e `7f9d93d` |
+| Importar o acervo no banco local | Feito e auditado (seção 1 do relatório anterior) |
+| 21 textos como rascunho | Continuam rascunho |
+| Estrutura das receitas | Ingredientes e quantidades, preparo, tempos, rendimento, dificuldade, dicas, contexto e fontes; dados estruturados Recipe |
+| Mosaico, cartões com tempo e dificuldade, busca e filtro por categoria | `/sabores-da-terra` |
+| Marcar ingredientes e imprimir | Página da receita |
+| Cabeçalho com a nova seção | Só ícones, em uma linha de 320 a 1920 px |
+
+## 2. O que foi feito agora
+
+| Pedido | Implementação |
+|---|---|
+| **Costumes à mesa** | Nova categoria dentro de Sabores da Terra, para histórias, tradições de família e encontros. A área passou a listar **receitas e artigos**. O artigo mantém a página dele (`/publicacao/...`), com o caminho Portal › Sabores da Terra › Costumes à mesa. Os filtros de dificuldade e tempo mostram só receitas |
+| **Compartilhamento por WhatsApp** | Botão na receita, que abre o WhatsApp com o título e o endereço. Nada é enviado antes do clique |
+| **Modo de leitura para a cozinha** | Botão "Modo cozinha": ingredientes e passos maiores (de 16 para 20 px) e caixas de marcar maiores. Onde o celular permite, a tela fica acesa enquanto a receita está aberta. Onde não permite, a página avisa |
+| **Espaços publicitários harmonizados** | Dois espaços novos, **desligados**: entre a 6ª e a 7ª receita das listas longas, e no fim da receita, depois do preparo e das dicas, nunca entre ingredientes e passos. A impressão não mostra anúncio |
+| **Onde não há anúncio** | Receita com álcool e receita vinda da comunidade não recebem anúncio, como já acontece com as contribuições |
+| **Receitas e artigos originais** | Além das 27 receitas, **5 artigos** de Costumes à mesa, todos como rascunho (seção 3) |
+
+**Categorias:** o correio revisado agrupa as receitas em 5 categorias (Churrasco, Comida campeira, Pães e doces, Bebidas tradicionais e Costumes à mesa). O correio anterior pedia 8, mais detalhadas. **Mantive as 8 e acrescentei Costumes à mesa**, para não desfazer o que já estava pronto:
+
+| Grupo do correio revisado | Categorias atuais |
+|---|---|
+| Churrasco | Churrasco e carnes |
+| Comida campeira | Cozinha campeira; Comida de panela |
+| Pães e doces | Pães, cucas e massas; Doces e sobremesas |
+| Bebidas tradicionais | Bebidas tradicionais; Chimarrão e café |
+| Costumes à mesa | **Costumes à mesa (nova)** |
+| (sem grupo) | Conservas e acompanhamentos |
+
+Para ficar com 5, basta juntar as categorias pela tela **Assuntos**, sem mudar o código.
+
+## 3. Artigos novos (rascunho)
+
+Em `database/data/editorial/costumes-a-mesa.json`, com 590 a 660 palavras cada:
+
+1. O almoço de domingo em família (destaque)
+2. O churrasco como encontro
+3. A mesa do galpão e a comida de lida
+4. O café colonial e a mesa farta
+5. Receitas de família: o caderno da avó
+
+- Redigidos com apoio de IA, como tradição oral. Não citam pessoas, datas, estatísticas nem fontes; não há afirmação histórica a fundamentar.
+- **Sem cópia:** a maior sequência igual a outro texto do acervo tem 5 palavras.
+- **Para conferir na revisão:**
+  - "comida de lida" no título do galpão, em vez de "comida de tropa", para não sugerir história dos tropeiros;
+  - a menção geral a povos indígenas, negros e imigrantes no trabalho do campo;
+  - a menção ao café colonial em RS, SC e PR.
+
+No banco local, entraram 5 rascunhos. Reimportar não duplicou nada: 183 publicações, 53 delas rascunhos novos (21 + 27 + 5).
+
+## 4. Testes
+
+| Suíte | Resultado |
+|---|---|
+| PHP | **404 aprovados** (+2 novos: artigos na área e espaços de anúncio sem álcool) |
+| JavaScript | 136 aprovados (inclui a comparação dos espaços de anúncio entre o PHP e a tela) |
+| Servidor de jogos | 63 aprovados |
+| TypeScript, PHPStan, Pint, build e SSR | Sem erros |
+| `composer audit`, `npm audit` (2) | 0 falhas |
+| Playwright, Sabores (ensaio parecido com produção) | **98 aprovadas, 0 falhas** |
+| Playwright, jogos | 21 aprovados; o único erro de console é o 404 esperado do terceiro jogador barrado |
+
+**As 98 verificações de Sabores** cobriram:
+- **Páginas:** 320, 390, 768 e 1440 px nas páginas de Sabores, receita, Sobre, Cultura Regional, contribuição, jogos e ferramentas, sem rolagem lateral e sem violações do axe.
+- **Cabeçalho:** nas 9 larguras.
+- **Receita:** WhatsApp, modo cozinha, checklist, rendimento, impressão, compartilhamento, Recipe e BreadcrumbList.
+- **Costumes à mesa** e o painel.
+
+**Lighthouse no celular** (mediana de 3):
+
+| Página | Celular | Computador | Acessibilidade | CLS |
+|---|---|---|---|---|
+| `/sabores-da-terra` | 93 | 100 | 100 | 0 |
+| Receita | 97 | 100 | 100 | 0 |
+| Costumes à mesa | 96 | 100 | 100 | 0 |
+
+**Novas evidências:** `docs/imagens/desg-21/modo-cozinha-375.webp` e `costumes-a-mesa-375.webp`.
+
+## 5. Limitações e pendências
+
+1. **Revisar e publicar** as 27 receitas, os 5 artigos e os 21 textos culturais. Todos estão como rascunho, como os correios pedem.
+2. **Categorias:** confirmar se mantém as 9 ou se prefere juntar em 5.
+3. **Tela acesa:** depende do navegador. No ensaio, o Chromium sem tela não permitiu, e a página avisou corretamente.
+4. **Anúncios:** os espaços novos só aparecem quando a publicidade for ligada e aprovada.
+
+## 6. Estado do Git
+
+- Commits locais desta rodada: `cb04f11` e o deste relatório, sem push.
+- Fora dos commits: `correio.md`, `README.md`, `compose.yaml`, `compose.lan.yaml`, `Dockerfile.dev` e `setup-docker.sh`.
+
+Aguardo aprovação antes de iniciar a agenda de eventos.
+
+## Histórico preservado
+
 # DESG-21 — Sabores da Terra, sistema de receitas e refinamento visual
 
 Data: 16/12/2026. Origem: novo `correio.md` (DESG-21), diferente do anterior (DESG-20). Trabalho só local: sem push, deploy, VPS ou infraestrutura compartilhada. DESG-22 a DESG-24 não foram iniciadas. A publicidade continua desligada.
