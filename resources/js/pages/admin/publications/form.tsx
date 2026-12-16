@@ -1,17 +1,18 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import type { FormEvent, MouseEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
+import RightsFields, { rightsFrom, type RightsData, type RightsOptions } from '@/components/rights-fields';
 
-type Publication = {
+type Publication = Partial<Record<keyof RightsData, string | null>> & {
     id: number; title: string; excerpt: string | null; body: string; type: string;
     category_id: number | null; credit: string | null; origin_state: string | null;
     origin_city: string | null; origin_scope: string; municipality_code: number | null; source_references: { name: string; url: string; note: string | null }[] | null; cover_path: string | null; status: string;
     published_at: string | null; seo_title: string | null; seo_description: string | null; is_featured: boolean; series_id: number | null; series_position: number | null; lock_version: number; updated_at: string;
 };
-type MediaItem = { id: number; path: string; preview_url: string; original_name: string; alt_text: string | null; credit: string | null };
+type MediaItem = { id: number; path: string; preview_url: string; original_name: string; alt_text: string | null; credit: string | null; cleared: boolean };
 type PlaceOption = { code: string | number; name: string };
 type SourceReference = { name: string; url: string; note: string };
-type Props = { publication: Publication | null; categories: { id: number; name: string }[]; categoryIds?: number[]; media: MediaItem[]; collections: { id: number; name: string }[]; collectionIds?: number[]; series: { id: number; title: string }[]; states: PlaceOption[]; municipalities: PlaceOption[] };
+type Props = { publication: Publication | null; rightsOptions: RightsOptions; categories: { id: number; name: string }[]; categoryIds?: number[]; media: MediaItem[]; collections: { id: number; name: string }[]; collectionIds?: number[]; series: { id: number; title: string }[]; states: PlaceOption[]; municipalities: PlaceOption[] };
 const types = [
     ['historia', 'História de vida'], ['causo', 'Causo'], ['anedota', 'Anedota e humor'],
     ['poema', 'Poema'], ['literatura', 'Literatura'], ['musica', 'Música e patrimônio'], ['tradição', 'Tradição'],
@@ -26,7 +27,7 @@ const prompts: Record<string, string> = {
     tradição: 'Registre a tradição, os saberes e as pessoas que a mantêm viva…',
 };
 
-export default function FormPage({ publication, categories, categoryIds = [], media, collections, collectionIds = [], series, states, municipalities: initialMunicipalities }: Props) {
+export default function FormPage({ publication, rightsOptions, categories, categoryIds = [], media, collections, collectionIds = [], series, states, municipalities: initialMunicipalities }: Props) {
     const editor = useRef<HTMLDivElement>(null);
     const savedRange = useRef<Range | null>(null);
     const [showMedia, setShowMedia] = useState(false);
@@ -41,6 +42,7 @@ export default function FormPage({ publication, categories, categoryIds = [], me
         municipality_code: publication?.municipality_code?.toString() ?? '', source_references: publication?.source_references ?? [], cover_path: publication?.cover_path ?? '',
         status: publication?.status ?? 'draft', published_at: publication?.published_at?.slice(0, 16) ?? '',
         seo_title: publication?.seo_title ?? '', seo_description: publication?.seo_description ?? '', is_featured: publication?.is_featured ?? false,
+        ...rightsFrom(publication),
         collection_ids: collectionIds, series_id: publication?.series_id?.toString() ?? '', series_position: publication?.series_position?.toString() ?? '',
     };
     const [savedSnapshot, setSavedSnapshot] = useState(() => JSON.stringify(initialData));
@@ -253,7 +255,7 @@ export default function FormPage({ publication, categories, categoryIds = [], me
                     {showMedia && <div className="grid max-h-64 grid-cols-2 gap-3 overflow-y-auto border-b bg-primary/5 p-3 sm:grid-cols-3 md:grid-cols-4">
                         {media.map(item => <button key={item.id} type="button" onMouseDown={e => e.preventDefault()} onClick={e => addImage(item, e)} className="overflow-hidden rounded-lg border bg-card text-left">
                             <img src={item.preview_url} alt={item.alt_text ?? item.original_name} className="aspect-[4/3] w-full object-cover" />
-                            <span className="block truncate p-2 text-xs">{item.original_name}</span>
+                            <span className="block truncate p-2 text-xs">{item.original_name}</span>{!item.cleared && <span className="block px-2 pb-2 text-xs font-semibold text-destructive">Sem comprovação autoral</span>}
                         </button>)}
                         {media.length === 0 && <p className="col-span-full p-4 text-sm text-muted-foreground">A biblioteca está vazia. <Link href="/admin/media" className="underline">Envie uma imagem</Link> para inseri-la aqui.</p>}
                     </div>}
@@ -271,8 +273,10 @@ export default function FormPage({ publication, categories, categoryIds = [], me
                         <input className={field} value={form.data.credit} onChange={e => form.setData('credit', e.target.value)} />
                         <span className="mt-1 block font-normal text-muted-foreground">Informe autor, fotógrafo, compositor ou titular dos direitos. Publique somente materiais próprios ou autorizados.</span>
                     </label>
+                    <RightsFields data={form.data} onChange={values => form.setData(data => ({ ...data, ...values }))} errors={form.errors} options={rightsOptions} field={field} />
                     <label className="text-sm font-semibold">Imagem de capa
-                        <select className={field} value={form.data.cover_path} onChange={e => form.setData('cover_path', e.target.value)}><option value="">Sem capa</option>{media.map(item => <option value={item.path} key={item.id}>{item.original_name}{item.credit ? ` · ${item.credit}` : ''}</option>)}</select>
+                        <select className={field} value={form.data.cover_path} onChange={e => form.setData('cover_path', e.target.value)}><option value="">Sem capa</option>{media.map(item => <option value={item.path} key={item.id}>{item.original_name}{item.credit ? ` · ${item.credit}` : ''}{item.cleared ? '' : ' · sem comprovação autoral'}</option>)}</select>
+                        {form.errors.cover_path && <small className="block text-destructive">{form.errors.cover_path}</small>}
                     </label>
                     <fieldset className="space-y-3 rounded-xl border border-border p-4 md:col-span-2"><legend className="px-1 text-sm font-semibold">Abrangência cultural</legend><p className="text-xs text-muted-foreground">A localização é opcional. Escolha município ou estado quando houver vínculo específico; use regional para conteúdos de várias localidades ou do Sul.</p>
                         <div className="grid gap-3 sm:grid-cols-3"><label className="text-sm font-semibold">Abrangência<select className={field} value={form.data.origin_scope} onChange={e => { const scope = e.target.value; form.setData(data => ({ ...data, origin_scope: scope, ...(scope === 'regional' ? { origin_state: '', origin_city: '', municipality_code: '' } : {}) })); }}>{[['municipality', 'Município'], ['state', 'Estado'], ['regional', 'Regional / várias localidades']].map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>

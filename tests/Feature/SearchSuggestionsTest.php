@@ -168,12 +168,15 @@ class SearchSuggestionsTest extends TestCase
         $this->assertStringContainsString("return () => document.removeEventListener('keydown', onKeyDown);", $search);
         $this->assertStringContainsString('(event.metaKey || event.ctrlKey)', $search);
         $this->assertStringContainsString('shouldIgnoreShortcut(event)', $search);
+        // The dialog is another file, downloaded only when someone is about to search.
+        $this->assertStringContainsString("import('@/components/portal-search-dialog')", $search);
+        $this->assertStringContainsString('returnFocusRef.current?.focus()', $search);
+        $search = File::get(resource_path('js/components/portal-search-dialog.tsx'));
         $this->assertStringContainsString('new AbortController()', $search);
         $this->assertStringContainsString('DEBOUNCE_MS', $search);
         $this->assertStringContainsString('role="combobox"', $search);
         $this->assertStringContainsString('aria-activedescendant', $search);
         $this->assertStringContainsString('onCloseAutoFocus=', $search);
-        $this->assertStringContainsString('returnFocusRef.current?.focus()', $search);
         $this->assertStringContainsString('role="status" aria-live="polite"', $search);
     }
 }

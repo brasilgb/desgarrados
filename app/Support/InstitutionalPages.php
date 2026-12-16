@@ -47,6 +47,22 @@ class InstitutionalPages
                 'summary' => 'Fale com a equipe do Desgarrados.',
                 'body' => '<p>Use o formulário abaixo para dúvidas, sugestões, correções ou pedidos sobre conteúdos publicados. A equipe lê todas as mensagens e responde pelo e-mail informado quando necessário.</p><p>Para enviar uma história, causo ou lembrança para avaliação, use o <a href="/contribua">formulário de contribuição</a>.</p>',
             ],
+            'direitos-autorais' => [
+                'title' => 'Direitos autorais e pedidos de remoção',
+                'summary' => 'O que publicamos, com que autorização, e como pedir a retirada de um conteúdo.',
+                'body' => implode('', [
+                    '<h2>O que o Desgarrados publica</h2>',
+                    '<p>Publicamos textos, ilustrações, jogos e ferramentas feitos para o portal; contribuições enviadas por quem as escreveu ou fotografou; obras em domínio público; e materiais com autorização do titular ou com licença livre que permita uso comercial.</p>',
+                    '<p>Não publicamos letras de música, poemas, livros, gravações ou fotografias de terceiros sem comprovação. Encontrar uma obra na internet, ou citar o autor, não basta.</p>',
+                    '<h2>Como pedir a remoção</h2>',
+                    '<p>Se você é titular de direitos, ou representa quem é, e encontrou aqui algo publicado sem autorização, escreva pela página de <a href="/contato">Contato</a> e informe:</p>',
+                    '<ul><li>o endereço da página no Desgarrados;</li><li>qual é a obra e quem é o autor;</li><li>a sua relação com a obra: autor, herdeiro, editora ou representante;</li><li>o que você pede: retirada, correção do crédito ou outra providência;</li><li>um e-mail para resposta.</li></ul>',
+                    '<p>Se tiver algum documento ou endereço que mostre a autoria, mencione na mensagem. Não envie documentos pessoais: se precisarmos de algo mais, pediremos.</p>',
+                    '<h2>O que acontece depois</h2>',
+                    '<ol><li>Conferimos se o pedido tem as informações necessárias.</li><li>Havendo dúvida razoável sobre os direitos, o conteúdo sai do ar enquanto analisamos.</li><li>Confirmado o pedido, a retirada é definitiva e o endereço passa a informar que o conteúdo não está mais disponível.</li><li>Respondemos no e-mail informado, com o resultado e o motivo.</li></ol>',
+                    '<p>O mesmo caminho serve para corrigir um crédito ou para quem enviou uma contribuição e quer retirá-la.</p>',
+                ]),
+            ],
             'termos-de-contribuicao' => [
                 'title' => 'Termos de envio de contribuições',
                 'summary' => 'Como funcionam o envio, a avaliação e a publicação de materiais enviados ao Desgarrados.',

@@ -310,6 +310,11 @@
     text-align: left;
 }
 
+/* Already answered (see the inline script in app.blade.php). The notice about ads is decided by the server. */
+.cookies-answered [data-cookie-notice='essential'] {
+    display: none;
+}
+
 .portal-hero-image {
     position: absolute;
     z-index: 0;

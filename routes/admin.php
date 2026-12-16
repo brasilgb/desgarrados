@@ -88,6 +88,7 @@ Route::middleware(['auth', 'active', 'players-out-of-admin', 'verified', 'can:ac
     Route::get('media', [MediaController::class, 'index'])->name('media.index');
     Route::get('media/{media}/file', [MediaController::class, 'file'])->name('media.file');
     Route::post('media', [MediaController::class, 'store'])->name('media.store');
+    Route::put('media/{media}', [MediaController::class, 'update'])->name('media.update');
     Route::delete('media/{media}', [MediaController::class, 'destroy'])->name('media.destroy');
 
     Route::middleware('can:manage-users')->group(function () {

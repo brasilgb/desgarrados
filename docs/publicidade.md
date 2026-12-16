@@ -27,6 +27,12 @@ A lista está em `App\Support\Ads\AdPlacements` e em `resources/js/lib/ads/place
 
 O cookie `desgarrados_ads` guarda a escolha por seis meses. O rodapé ganha “Preferências de publicidade” quando há anúncios. Todos os pedidos são de anúncios **não personalizados** (`requestNonPersonalizedAds`). A marcação por idade do Google (`data-tag-for-age-treatment`) depende de decisão jurídica sobre o público do portal.
 
+Anúncio não personalizado **não dispensa** o consentimento: ele ainda usa cookies. O aviso do portal não é uma plataforma de consentimento (CMP) certificada pelo Google. O texto proposto para a política, as fontes e as decisões pendentes estão em [proposta-privacidade-publicidade.md](proposta-privacidade-publicidade.md).
+
+## Direitos autorais
+
+Anúncio torna a página comercial. Só publique o que a [política editorial](politica-editorial.md) permite; licenças `NC` são recusadas. Os termos de contribuição atuais não autorizam exploração comercial: antes de ligar anúncios, decida o que fazer com essas páginas.
+
 ## `/ads.txt`
 
 Responde com a linha do publicador em produção, com a chave geral ligada e o ID informado; nos outros casos, 404. Não exige espaço ativo, porque o Google confere o arquivo durante a análise do site.

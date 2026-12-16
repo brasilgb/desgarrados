@@ -179,6 +179,7 @@ class PortalExpansionTest extends TestCase
         $category = Category::create(['name' => 'Memória e pertencimento', 'slug' => 'memoria-pertencimento']);
         Storage::fake('public');
         $this->post('/admin/media', [
+            'rights_type' => 'own',
             'file' => UploadedFile::fake()->image('capa-homologacao.jpg'),
             'alt_text' => 'Retrato da comunidade', 'credit' => 'Acervo de homologação',
         ])->assertRedirect();

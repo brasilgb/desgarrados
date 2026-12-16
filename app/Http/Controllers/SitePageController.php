@@ -35,6 +35,7 @@ class SitePageController extends Controller
     public function collection(string $slug): Response
     {
         $collection = Collection::where('slug', $slug)->firstOrFail();
+        abort_unless($collection->publications()->publiclyVisible()->exists(), 404);
         $publications = $collection->publications()->with(['author:id,name', 'category:id,name'])->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now())->latest('published_at')->paginate(12);
 
         return Inertia::render('portal/collection', ['collection' => $collection, 'publications' => $publications]);
@@ -42,12 +43,21 @@ class SitePageController extends Controller
 
     public function sayings(): Response
     {
-        return Inertia::render('portal/sayings', ['sayings' => Saying::where('status', 'published')->latest()->get(['id', 'phrase', 'meaning', 'context', 'source_note'])]);
+        $sayings = Saying::where('status', 'published')->latest()->get(['id', 'phrase', 'meaning', 'context', 'source_note']);
+        abort_if($sayings->isEmpty(), 404);
+
+        return Inertia::render('portal/sayings', ['sayings' => $sayings]);
     }
 
     public function notFound(): \Symfony\Component\HttpFoundation\Response
     {
         return Inertia::render('portal/not-found')->toResponse(request())->setStatusCode(404);
+    }
+
+    /** An address that was taken off the portal for good, such as a work withdrawn for copyright reasons. */
+    public function gone(): \Symfony\Component\HttpFoundation\Response
+    {
+        return Inertia::render('portal/not-found', ['gone' => true])->toResponse(request())->setStatusCode(410);
     }
 
     public function adminNotFound(): \Symfony\Component\HttpFoundation\Response

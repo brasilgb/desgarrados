@@ -8,6 +8,7 @@ use App\Models\Publication;
 use App\Models\PublicationRevision;
 use App\Support\HtmlContentSanitizer;
 use App\Support\MediaVisibility;
+use App\Support\Rights\RightsPolicy;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -59,11 +60,15 @@ class PublicationRevisionController extends Controller
                 $slug = $baseSlug.'-'.$suffix;
             }
 
-            $attributes = array_diff_key($snapshot, array_flip(['collection_ids', 'category_ids', 'user_id']));
+            $attributes = array_diff_key($snapshot, array_flip(['collection_ids', 'category_ids', 'user_id', ...RightsPolicy::FIELDS]));
             $attributes['body'] = $sanitizer->sanitize((string) ($attributes['body'] ?? ''));
             $attributes['published_at'] = filled($attributes['published_at'] ?? null) ? Carbon::parse($attributes['published_at']) : null;
             $attributes['slug'] = $slug;
             $attributes['lock_version'] = $publication->lock_version + 1;
+            // The copyright decision is the current one, never the one of the old version.
+            if (in_array($attributes['status'] ?? null, ['published', 'scheduled'], true) && ! $publication->rightsCleared()) {
+                $attributes = [...$attributes, 'status' => 'draft', 'published_at' => null];
+            }
             $publication->forceFill($attributes)->save();
             $publication->categories()->sync($snapshot['category_ids'] ?? (filled($snapshot['category_id'] ?? null) ? [$snapshot['category_id']] : []));
             $publication->collections()->sync($snapshot['collection_ids'] ?? []);

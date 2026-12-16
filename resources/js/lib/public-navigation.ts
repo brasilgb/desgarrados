@@ -1,7 +1,8 @@
 import { BookOpen, BookText, CalendarDays, CalendarRange, Feather, Landmark, Laugh, MapPinned, MessageCircle, Music2, Quote, Sprout, Wheat, type LucideIcon } from 'lucide-react';
 
-type PublicNavigationLink = { href: string; label: string; description?: string; icon: LucideIcon };
+export type PublicNavigationLink = { href: string; label: string; description?: string; icon: LucideIcon };
 
+/** The whole area. Use `useCultureLinks` in anything the reader can click: empty pages do not exist. */
 export const cultureLinks: PublicNavigationLink[] = [
     { href: '/cadernos/historias', label: 'Histórias', icon: BookOpen },
     { href: '/cadernos/causos', label: 'Causos', icon: MessageCircle },

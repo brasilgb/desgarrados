@@ -56,7 +56,8 @@ class MediaVisibility
                     return true;
                 }
 
-                $activeUse = Publication::query()
+                // A file whose rights are not proven is never public, whoever uses it.
+                $activeUse = ($media->rightsUnreviewed() || $media->rightsCleared()) && Publication::query()
                     ->whereIn('status', ['published', 'scheduled'])
                     ->where('published_at', '<=', now()->toDateTimeString())
                     ->where(fn ($query) => $query->where('cover_path', $path)->orWhere('body', 'like', '%'.$path.'%'))

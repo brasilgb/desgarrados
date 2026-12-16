@@ -23,6 +23,7 @@ use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Support\Facades\Route;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -75,4 +76,5 @@ return Application::configure(basePath: dirname(__DIR__))
                 ? app(SitePageController::class)->adminNotFound()
                 : app(SitePageController::class)->notFound();
         });
+        $exceptions->render(fn (HttpException $exception, Request $request) => $exception->getStatusCode() === 410 && ! $request->expectsJson() ? app(SitePageController::class)->gone() : null);
     })->create();

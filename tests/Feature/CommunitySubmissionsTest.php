@@ -220,8 +220,11 @@ class CommunitySubmissionsTest extends TestCase
     public function test_notebook_pages_filter_published_content_by_type_and_search(): void
     {
         $this->seed();
-        $this->get('/cadernos/causos')->assertOk()->assertInertia(fn ($page) => $page->component('portal/notebook')->where('notebook.type', 'causo')->has('publications.data', 0));
-        $this->assertDatabaseHas('publications', ['type' => 'causo', 'status' => 'draft', 'credit' => 'Causo demonstrativo']);
+        $this->get('/cadernos/causos')->assertNotFound();
+        Publication::query()->where('type', 'causo')->firstOrFail()->update(['status' => 'published', 'published_at' => now()->subDay()]);
+        $this->get('/cadernos/causos')->assertOk()->assertInertia(fn ($page) => $page->component('portal/notebook')->where('notebook.type', 'causo')->has('publications.data', 1));
+        $this->get('/cadernos/causos?q=inexistente')->assertOk()->assertInertia(fn ($page) => $page->has('publications.data', 0));
+        $this->assertDatabaseHas('publications', ['type' => 'causo', 'credit' => 'Causo demonstrativo', 'rights_type' => 'own']);
         $this->get('/cadernos/desconhecido')->assertNotFound();
     }
 }

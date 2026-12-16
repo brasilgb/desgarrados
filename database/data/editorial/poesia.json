@@ -41,7 +41,16 @@
     "scope": "regional"
    },
    "status": "published",
-   "seo_description": "O boi que escapa para o mato e o laço que nenhum couro consegue fazer: os versos do Boi Barroso, como foram recolhidos em 1910."
+   "seo_description": "O boi que escapa para o mato e o laço que nenhum couro consegue fazer: os versos do Boi Barroso, como foram recolhidos em 1910.",
+   "rights": {
+    "rights_type": "public_domain",
+    "rights_status": "approved",
+    "rights_author": "Autoria desconhecida, tradição oral",
+    "rights_evidence": "Lei 9.610/1998, art. 45, II: autor desconhecido. Versos recolhidos por João Simões Lopes Neto (1865–1916) e publicados no Cancioneiro Guasca, em 1910.",
+    "rights_source": "Wikisource — O Boi Barroso",
+    "rights_source_url": "https://pt.wikisource.org/wiki/O_Boi_Barroso",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "quero-mana-cancioneiro-guasca",
@@ -83,7 +92,16 @@
     "scope": "regional"
    },
    "status": "published",
-   "seo_description": "O refrão \"tão bela flor, quero-mana\" acompanhava uma das danças antigas do fandango gaúcho."
+   "seo_description": "O refrão \"tão bela flor, quero-mana\" acompanhava uma das danças antigas do fandango gaúcho.",
+   "rights": {
+    "rights_type": "public_domain",
+    "rights_status": "approved",
+    "rights_author": "Autoria desconhecida, tradição oral",
+    "rights_evidence": "Lei 9.610/1998, art. 45, II: autor desconhecido. Versos recolhidos por João Simões Lopes Neto (1865–1916) e publicados no Cancioneiro Guasca, em 1910.",
+    "rights_source": "Wikisource — Quero-mana",
+    "rights_source_url": "https://pt.wikisource.org/wiki/Quero-mana",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "trovas-dos-folioes-do-divino",
@@ -127,7 +145,16 @@
     "scope": "regional"
    },
    "status": "published",
-   "seo_description": "Os versos que os foliões cantavam ao levar a bandeira do Divino Espírito Santo de casa em casa, pedindo esmola para a festa."
+   "seo_description": "Os versos que os foliões cantavam ao levar a bandeira do Divino Espírito Santo de casa em casa, pedindo esmola para a festa.",
+   "rights": {
+    "rights_type": "public_domain",
+    "rights_status": "approved",
+    "rights_author": "Autoria desconhecida, tradição oral",
+    "rights_evidence": "Lei 9.610/1998, art. 45, II: autor desconhecido. Versos recolhidos por João Simões Lopes Neto (1865–1916) e publicados no Cancioneiro Guasca, em 1910.",
+    "rights_source": "Wikisource — Trovas dos Foliões",
+    "rights_source_url": "https://pt.wikisource.org/wiki/Trovas_dos_Foli%C3%B5es",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "balaio-chimarrita-e-tirana",
@@ -184,7 +211,16 @@
     "scope": "regional"
    },
    "status": "published",
-   "seo_description": "Os versos de três danças do velho fandango, como corriam no Rio Grande do Sul no começo do século XX."
+   "seo_description": "Os versos de três danças do velho fandango, como corriam no Rio Grande do Sul no começo do século XX.",
+   "rights": {
+    "rights_type": "public_domain",
+    "rights_status": "approved",
+    "rights_author": "Autoria desconhecida, tradição oral",
+    "rights_evidence": "Lei 9.610/1998, art. 45, II: autor desconhecido. Versos recolhidos por João Simões Lopes Neto (1865–1916) e publicados no Cancioneiro Guasca, em 1910.",
+    "rights_source": "Wikisource — O Balaio",
+    "rights_source_url": "https://pt.wikisource.org/wiki/O_Balaio",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "quadras-campeiras-do-cancioneiro-guasca",
@@ -241,7 +277,16 @@
     "scope": "regional"
    },
    "status": "published",
-   "seo_description": "Tropeiro que não pode namorar, mate que afoga as mágoas, geada branqueando o campo: quadras populares da lida campeira."
+   "seo_description": "Tropeiro que não pode namorar, mate que afoga as mágoas, geada branqueando o campo: quadras populares da lida campeira.",
+   "rights": {
+    "rights_type": "public_domain",
+    "rights_status": "approved",
+    "rights_author": "Autoria desconhecida, tradição oral",
+    "rights_evidence": "Lei 9.610/1998, art. 45, II: autor desconhecido. Versos recolhidos por João Simões Lopes Neto (1865–1916) e publicados no Cancioneiro Guasca, em 1910.",
+    "rights_source": "Wikisource — Triste vida a do tropeiro",
+    "rights_source_url": "https://pt.wikisource.org/wiki/Triste_vida_a_do_tropeiro",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "bichos-do-cancioneiro-guasca",
@@ -297,7 +342,16 @@
     "scope": "regional"
    },
    "status": "published",
-   "seo_description": "Anu, guaraxaim, zorrilho e tatu: versos populares em que os bichos do campo fazem as vezes de gente."
+   "seo_description": "Anu, guaraxaim, zorrilho e tatu: versos populares em que os bichos do campo fazem as vezes de gente.",
+   "rights": {
+    "rights_type": "public_domain",
+    "rights_status": "approved",
+    "rights_author": "Autoria desconhecida, tradição oral",
+    "rights_evidence": "Lei 9.610/1998, art. 45, II: autor desconhecido. Versos recolhidos por João Simões Lopes Neto (1865–1916) e publicados no Cancioneiro Guasca, em 1910.",
+    "rights_source": "Wikisource — O Anu",
+    "rights_source_url": "https://pt.wikisource.org/wiki/O_Anu",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "pinheiro-polca-mancada-e-outros-versos",
@@ -352,7 +406,16 @@
     "scope": "regional"
    },
    "status": "published",
-   "seo_description": "Pinhas, pinhões, zelos e paixões: versos de amor e de troça recolhidos no Cancioneiro Guasca."
+   "seo_description": "Pinhas, pinhões, zelos e paixões: versos de amor e de troça recolhidos no Cancioneiro Guasca.",
+   "rights": {
+    "rights_type": "public_domain",
+    "rights_status": "approved",
+    "rights_author": "Autoria desconhecida, tradição oral",
+    "rights_evidence": "Lei 9.610/1998, art. 45, II: autor desconhecido. Versos recolhidos por João Simões Lopes Neto (1865–1916) e publicados no Cancioneiro Guasca, em 1910.",
+    "rights_source": "Wikisource — O Pinheiro",
+    "rights_source_url": "https://pt.wikisource.org/wiki/O_Pinheiro",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "lobo-da-costa-a-alguem",
@@ -386,7 +449,16 @@
     "municipality": "Pelotas"
    },
    "status": "published",
-   "seo_description": "Poema do pelotense Francisco Lobo da Costa (1853–1888), o mais conhecido romântico do Rio Grande do Sul, datado de Jaguarão, 1880."
+   "seo_description": "Poema do pelotense Francisco Lobo da Costa (1853–1888), o mais conhecido romântico do Rio Grande do Sul, datado de Jaguarão, 1880.",
+   "rights": {
+    "rights_type": "public_domain",
+    "rights_status": "approved",
+    "rights_author": "Francisco Lobo da Costa (1853–1888)",
+    "rights_evidence": "Lei 9.610/1998, art. 41: proteção por 70 anos contados de 1º de janeiro do ano seguinte à morte. Autor morto em 1888.",
+    "rights_source": "Wikisource — A Alguém",
+    "rights_source_url": "https://pt.wikisource.org/wiki/A_Algu%C3%A9m",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "cruz-e-sousa-antifona",
@@ -422,11 +494,14 @@
    },
    "status": "published",
    "seo_description": "O poema que abre Broquéis (1893) e inaugura o simbolismo no Brasil, escrito pelo poeta negro nascido em Desterro, atual Florianópolis.",
-   "image": {
-    "commons": "File:Cruz e Sousa.jpg",
-    "alt": "Retrato pintado do poeta Cruz e Sousa, de bigode e terno escuro",
-    "caption": "Cruz e Sousa (1861–1898).",
-    "year": "c. 1898"
+   "rights": {
+    "rights_type": "public_domain",
+    "rights_status": "approved",
+    "rights_author": "João da Cruz e Sousa (1861–1898)",
+    "rights_evidence": "Lei 9.610/1998, art. 41: proteção por 70 anos contados de 1º de janeiro do ano seguinte à morte. Autor morto em 1898.",
+    "rights_source": "Wikisource — Antífona (Cruz e Sousa)",
+    "rights_source_url": "https://pt.wikisource.org/wiki/Ant%C3%ADfona_%28Cruz_e_Sousa%29",
+    "rights_checked_at": "2026-12-16"
    }
   },
   {
@@ -471,6 +546,12 @@
     "caption": "Casa de Cultura Mario Quintana, antigo Hotel Majestic, em Porto Alegre.",
     "year": "2018",
     "location": "Porto Alegre, RS"
+   },
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
    }
   },
   {
@@ -500,12 +581,13 @@
    },
    "status": "draft",
    "seo_description": "O poeta simbolista de Uruguaiana morreu aos 28 anos, ferido na Revolução de 1923, no ano em que publicou seu soneto mais famoso.",
-   "image": {
-    "commons": "File:Alceu Wamosy.jpg",
-    "alt": "Retrato do poeta Alceu Wamosy, jovem, de bigode",
-    "caption": "Alceu Wamosy (1895–1923)."
-   },
-   "review_note": "Rascunho: localizar edição de Coroa de Sonhos (1923) ou Poesias (1925) digitalizada para transcrever \"Duas almas\" (domínio público) e incluir fonte além da Wikipédia."
+   "review_note": "Rascunho: localizar edição de Coroa de Sonhos (1923) ou Poesias (1925) digitalizada para transcrever \"Duas almas\" (domínio público) e incluir fonte além da Wikipédia.",
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "jayme-caetano-braun-o-payador",
@@ -541,7 +623,13 @@
     "municipality": "São Luiz Gonzaga"
    },
    "status": "published",
-   "seo_description": "Mestre do improviso em versos, o missioneiro de São Luiz Gonzaga levou a payada gaúcha ao Prata inteiro."
+   "seo_description": "Mestre do improviso em versos, o missioneiro de São Luiz Gonzaga levou a payada gaúcha ao Prata inteiro.",
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "eduardo-guimaraens-o-simbolista-de-porto-alegre",
@@ -569,7 +657,13 @@
    },
    "status": "draft",
    "seo_description": "Poeta e tradutor de Baudelaire, Eduardo Guimaraens é apontado como um dos maiores simbolistas brasileiros.",
-   "review_note": "Rascunho: confirmar ano de A divina quimera e localizar poemas digitalizados em domínio público."
+   "review_note": "Rascunho: confirmar ano de A divina quimera e localizar poemas digitalizados em domínio público.",
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "lila-ripoll-poesia-e-militancia",
@@ -597,7 +691,13 @@
    },
    "status": "draft",
    "seo_description": "A poeta de Quaraí, pianista e professora, estreou em 1938 e uniu lirismo e engajamento político.",
-   "review_note": "Rascunho: incluir fonte institucional (Assembleia Legislativa ou acervo Delfos/PUCRS) antes de publicar."
+   "review_note": "Rascunho: incluir fonte institucional (Assembleia Legislativa ou acervo Delfos/PUCRS) antes de publicar.",
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "aureliano-de-figueiredo-pinto-romances-de-estancia",
@@ -625,7 +725,13 @@
    },
    "status": "draft",
    "seo_description": "Médico em Santiago, o poeta de Tupanciretã escreveu versos campeiros reunidos em livro no ano de sua morte, 1959.",
-   "review_note": "Rascunho: incluir fonte institucional antes de publicar."
+   "review_note": "Rascunho: incluir fonte institucional antes de publicar.",
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   }
  ]
 }

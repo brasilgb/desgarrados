@@ -3,10 +3,15 @@ import type { ReactNode } from 'react';
 import PortalHeroImage from '@/components/portal-hero-image';
 import { cn } from '@/lib/utils';
 
+/*
+ * One official picture for every area, framed differently. The three older pictures left the portal
+ * in the copyright review because nothing proved where they came from (docs/auditoria-autoral).
+ */
+const official = { webpSrc: '/images/brand/hero-oficial.webp', fallbackSrc: '/images/brand/hero-oficial.png', width: 1672, height: 941 };
 const heroImages = {
-    'nossa-terra': { webpSrc: '/images/brand/hero-nossa-terra.webp?v=3', fallbackSrc: '/images/brand/hero-nossa-terra.png?v=3', width: 1920, height: 823 },
-    cultura: { webpSrc: '/images/brand/hero-cultura.webp', width: 1920, height: 823 },
-    sobre: { webpSrc: '/images/brand/hero-sobre.webp', width: 1920, height: 823 },
+    'nossa-terra': { ...official, position: '50% 88%' },
+    cultura: { ...official, position: '20% 30%' },
+    sobre: { ...official, position: '100% 55%' },
 } as const;
 
 const widths = { wide: 'max-w-7xl', medium: 'max-w-5xl', narrow: 'max-w-4xl', text: 'max-w-3xl' } as const;

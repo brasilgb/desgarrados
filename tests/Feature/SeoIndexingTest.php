@@ -7,10 +7,12 @@ use App\Models\Collection;
 use App\Models\ProductionGuide;
 use App\Models\Publication;
 use App\Models\RegionalEvent;
+use App\Models\Saying;
 use App\Models\SitePage;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -50,6 +52,10 @@ class SeoIndexingTest extends TestCase
     public function test_sitemap_lists_only_canonical_published_public_pages(): void
     {
         $visible = $this->publication('causo-publicado');
+        foreach (['historia', 'tradição'] as $type) {
+            $this->publication('texto-'.$type, ['slug' => 'texto-'.Str::slug($type), 'type' => $type]);
+        }
+        Saying::create(['phrase' => 'De grão em grão…', 'meaning' => 'Paciência.', 'status' => 'published']);
         $this->publication('causo-rascunho', ['status' => 'draft', 'published_at' => null]);
         $this->publication('causo-futuro', ['status' => 'scheduled', 'published_at' => now()->addWeek()]);
         Collection::create(['name' => 'Coleção viva', 'slug' => 'colecao-viva'])->publications()->attach($visible);
@@ -65,7 +71,7 @@ class SeoIndexingTest extends TestCase
         foreach (['/', '/nossa-terra', '/cadernos/historias', '/cadernos/tradicoes', '/ditados', '/sobre', '/proposta-cultural', '/termos-de-contribuicao', '/politica-de-privacidade', '/publicacao/causo-publicado', '/colecoes/colecao-viva', '/agenda-regional/festa-publicada', '/nossa-terra/producao/guia-publicado'] as $expected) {
             $this->assertContains($expected, $paths);
         }
-        foreach (['/publicacao/causo-rascunho', '/publicacao/causo-futuro', '/colecoes/colecao-vazia', '/agenda-regional/festa-rascunho', '/nossa-terra/producao/guia-rascunho', '/contato', '/privacidade', '/contribua/obrigado', '/login', '/admin', '/dashboard'] as $excluded) {
+        foreach (['/publicacao/causo-rascunho', '/publicacao/causo-futuro', '/colecoes/colecao-vazia', '/cadernos/poesia', '/agenda-regional/festa-rascunho', '/nossa-terra/producao/guia-rascunho', '/contato', '/privacidade', '/contribua/obrigado', '/login', '/admin', '/dashboard'] as $excluded) {
             $this->assertNotContains($excluded, $paths);
         }
         $this->assertSame([], array_values(array_filter($paths, fn (string $path) => str_contains($path, '?') || str_starts_with($path, '/admin'))));
@@ -122,6 +128,7 @@ class SeoIndexingTest extends TestCase
     {
         $this->app->detectEnvironment(fn () => 'staging');
 
+        $this->publication('uma-historia', ['type' => 'historia']);
         foreach (['/', '/sobre', '/nossa-terra', '/cadernos/historias'] as $path) {
             $this->get($path)->assertOk()->assertHeader('X-Robots-Tag', 'noindex, nofollow');
         }
@@ -142,6 +149,7 @@ class SeoIndexingTest extends TestCase
         auth()->logout();
         $this->getJson('/busca/sugestoes?q=causo')->assertHeader('X-Robots-Tag', 'noindex');
 
+        $this->publication('uma-historia', ['type' => 'historia']);
         foreach (['/?q=causo', '/calendario-rural?state=RS', '/agenda-regional?scope=state&state=RS', '/minha-regiao?state=RS&municipality_code=4314902', '/cadernos/historias?assunto=campo'] as $path) {
             $this->get($path)->assertHeader('X-Robots-Tag', 'noindex, follow');
         }

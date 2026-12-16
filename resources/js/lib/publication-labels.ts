@@ -1,0 +1,1 @@
+export const publicationLabels: Record<string, string> = { historia: 'Memória', causo: 'Causo', anedota: 'Humor', poema: 'Poesia', literatura: 'Literatura', musica: 'Patrimônio', tradição: 'Tradição' };

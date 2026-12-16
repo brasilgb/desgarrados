@@ -11,10 +11,9 @@ class PortalHeroAssetsTest extends TestCase
         foreach ([
             'images/brand/hero-oficial.png',
             'images/brand/hero-oficial.webp',
-            'images/brand/hero-cultura.webp',
-            'images/brand/hero-nossa-terra.webp',
-            'images/brand/hero-nossa-terra.png',
-            'images/brand/hero-sobre.webp',
+            'images/brand/hero-oficial-640.webp',
+            'images/brand/hero-oficial-960.webp',
+            'images/brand/hero-oficial-1280.webp',
         ] as $asset) {
             $path = public_path($asset);
 
@@ -32,16 +31,12 @@ class PortalHeroAssetsTest extends TestCase
         }
 
         $component = file_get_contents(resource_path('js/components/portal-page-hero.tsx'));
-        $sources = [
-            'nossa-terra' => ['/images/brand/hero-nossa-terra.webp', '/images/brand/hero-nossa-terra.png'],
-            'cultura' => ['/images/brand/hero-cultura.webp'],
-            'sobre' => ['/images/brand/hero-sobre.webp'],
-        ];
-        foreach ($sources as $urls) {
-            foreach ($urls as $url) {
-                $this->assertStringContainsString($url, $component, "portal-page-hero.tsx does not reference {$url}");
-                $this->assertFileExists(public_path(ltrim($url, '/')), "Missing hero asset: {$url}");
-            }
+        foreach (['/images/brand/hero-oficial.webp', '/images/brand/hero-oficial.png'] as $url) {
+            $this->assertStringContainsString($url, $component, "portal-page-hero.tsx does not reference {$url}");
+        }
+        // Pictures without proof of origin left the portal in the copyright review (DESG-18).
+        foreach (['hero-home', 'hero-nossa-terra', 'hero-cultura', 'hero-sobre'] as $withdrawn) {
+            $this->assertSame([], glob(public_path("images/brand/{$withdrawn}*")));
         }
 
         // Every Nossa Terra page, not only the hub, must show the regional photograph.

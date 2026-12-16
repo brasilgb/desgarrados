@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Http\Controllers\PortalController;
 use App\Models\PortalSetting;
 use App\Support\Ads\AdSettings;
 use App\Support\Games\Multiplayer;
@@ -60,6 +61,8 @@ class HandleInertiaRequests extends Middleware
             'support' => fn () => ['available' => app(SupportPix::class)->available()],
             // Null (the default) means that the pages have no ad, no reserved space and no Google script.
             'ads' => fn () => app(AdSettings::class)->forVisitor($request),
+            // Culture pages with something to read; the menus hide the others.
+            'cultureAreas' => fn () => $request->is('admin', 'admin/*') && ! $request->is('admin/publications/preview') ? [] : PortalController::cultureAreas(),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

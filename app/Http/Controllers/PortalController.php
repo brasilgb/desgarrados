@@ -9,6 +9,7 @@ use App\Models\Publication;
 use App\Models\RegionalEvent;
 use App\Models\Saying;
 use App\Support\Games\TrucoAccess;
+use App\Support\Rights\RightsPolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -37,9 +38,9 @@ class PortalController extends Controller
         $query = $this->publishedQuery($request);
         $featured = (clone $query)->where('is_featured', true)->latest('published_at')->first() ?? (clone $query)->latest('published_at')->first();
         $counts = Publication::query()->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now())->selectRaw('type, count(*) as total')->groupBy('type')->pluck('total', 'type');
-        $notebooks = collect(self::NOTEBOOKS)->map(fn (array $notebook, string $slug) => [...$notebook, 'slug' => $slug, 'count' => $counts[$notebook['type']] ?? 0])->values();
+        $notebooks = collect(self::NOTEBOOKS)->map(fn (array $notebook, string $slug) => [...$notebook, 'slug' => $slug, 'count' => $counts[$notebook['type']] ?? 0])->filter(fn (array $notebook) => $notebook['count'] > 0)->values();
 
-        $photographicMemories = Publication::query()->with(['author:id,name', 'category:id,name', 'coverMedia:id,path,alt_text,credit,mime_type,width,height'])
+        $photographicMemories = Publication::query()->with(['author:id,name', 'category:id,name', 'coverMedia:id,path,alt_text,credit,mime_type,width,height,rights_type,rights_author,rights_license,rights_source,rights_source_url'])
             ->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now())->whereNotNull('cover_path')
             ->whereHas('coverMedia', fn ($media) => $media->where('mime_type', 'like', 'image/%'))
             ->latest('published_at')->limit(8)
@@ -47,14 +48,15 @@ class PortalController extends Controller
 
         return Inertia::render('portal/home', [
             'featured' => $featured,
-            'publications' => $query->latest('published_at')->paginate(8)->withQueryString(),
+            // The highlight opens the first page, followed by six cards: full rows in two or three columns.
+            'publications' => $query->when($featured, fn (Builder $publications, Publication $first) => $publications->orderByRaw('publications.id = ? desc', [$first->id]))->latest('published_at')->paginate(7)->withQueryString(),
             'photographicMemories' => $photographicMemories,
             'notebooks' => $notebooks,
             'featuredTools' => RegionalHubController::featuredPublicTools(),
             'truco' => $truco->current(),
             'upcomingEvents' => RegionalEvent::query()->where('status', 'published')->whereRaw('COALESCE(ends_on, starts_on) >= ?', [now()->toDateString()])
                 ->orderBy('starts_on')->orderBy('id')->limit(3)->get(['id', 'name', 'slug', 'category', 'municipality', 'state', 'venue', 'starts_on', 'ends_on']),
-            'categories' => $this->optionalAreaEnabled('show_categories') ? Category::orderBy('name')->get(['name', 'slug']) : collect(),
+            'categories' => $this->optionalAreaEnabled('show_categories') ? Category::query()->whereHas('publications', fn (Builder $publication) => $publication->publiclyVisible())->orWhereHas('categorizedPublications', fn (Builder $publication) => $publication->publiclyVisible())->orderBy('name')->get(['name', 'slug']) : collect(),
             'collections' => $this->optionalAreaEnabled('show_collections') ? Collection::whereHas('publications', fn ($publication) => $publication->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now()))->withCount(['publications' => fn ($publication) => $publication->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now())])->orderByDesc('is_featured')->orderBy('name')->limit(4)->get(['id', 'name', 'slug', 'description']) : collect(),
             'saying' => $this->optionalAreaEnabled('show_sayings') ? Saying::where('status', 'published')->inRandomOrder()->first(['phrase', 'meaning', 'source_note']) : null,
             'query' => $request->query('q'),
@@ -66,6 +68,7 @@ class PortalController extends Controller
     {
         abort_unless(isset(self::NOTEBOOKS[$slug]), 404);
         $notebook = self::NOTEBOOKS[$slug];
+        abort_unless(Publication::query()->publiclyVisible()->where('type', $notebook['type'])->exists(), 404);
         $query = $this->publishedQuery($request)->where('type', $notebook['type']);
         if ($request->filled('assunto')) {
             $query->where(fn ($builder) => $builder->whereHas('category', fn ($category) => $category->where('slug', $request->query('assunto')))->orWhereHas('categories', fn ($category) => $category->where('slug', $request->query('assunto'))));
@@ -79,9 +82,25 @@ class PortalController extends Controller
         ]);
     }
 
+    /**
+     * Addresses of the culture area that have something to read. Empty ones leave the menus, the home
+     * page and the sitemap, and answer 404 until there is content again.
+     *
+     * @return list<string>
+     */
+    public static function cultureAreas(): array
+    {
+        $types = Publication::query()->publiclyVisible()->distinct()->pluck('type')->all();
+        $areas = array_map(fn (string $slug) => "/cadernos/{$slug}", array_keys(array_filter(self::NOTEBOOKS, fn (array $notebook) => in_array($notebook['type'], $types, true))));
+
+        return Saying::query()->where('status', 'published')->exists() ? [...$areas, '/ditados'] : $areas;
+    }
+
     public function show(string $slug): Response
     {
-        $publication = Publication::with(['author:id,name', 'category:id,name,slug', 'categories:id,name,slug', 'coverMedia:id,path,alt_text,credit,width,height', 'series', 'collections:id,name,slug', 'municipality:ibge_code,name,state_code'])->where('slug', $slug)->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now())->firstOrFail();
+        // Work taken down for copyright reasons is gone on purpose: 410 tells search engines to forget it.
+        abort_if(Publication::query()->where('slug', $slug)->where('rights_status', RightsPolicy::WITHDRAWN)->exists(), 410);
+        $publication = Publication::with(['author:id,name', 'category:id,name,slug', 'categories:id,name,slug', 'coverMedia:id,path,alt_text,credit,width,height,rights_type,rights_author,rights_license,rights_source,rights_source_url', 'series', 'collections:id,name,slug', 'municipality:ibge_code,name,state_code'])->where('slug', $slug)->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now())->firstOrFail();
         $related = Publication::with(['author:id,name', 'category:id,name,slug'])->where('id', '!=', $publication->id)->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now())
             ->where(fn ($query) => $query->where('type', $publication->type)->when($publication->category_id, fn ($query) => $query->orWhere('category_id', $publication->category_id)))
             ->latest('published_at')->limit(3)->get(self::LISTING_COLUMNS);

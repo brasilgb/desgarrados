@@ -8,6 +8,7 @@ use App\Models\Publication;
 use App\Models\TerritorialUnit;
 use App\Models\User;
 use App\Services\EditorialImport\EditorialImporter;
+use App\Support\Rights\RightsPolicy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -50,6 +51,7 @@ class EditorialImportTest extends TestCase
             'body' => '<p>Texto com fonte.</p><script>alert(1)</script>', 'status' => 'published',
             'credit' => 'Texto editorial', 'categories' => ['vida-campeira'], 'collections' => ['fronteira-e-campanha'],
             'location' => ['scope' => 'municipality', 'state' => 'RS', 'municipality' => 'Pelotas'],
+            'rights' => ['rights_type' => 'own', 'rights_status' => 'approved'],
             'sources' => [['name' => 'Atlas Socioeconômico do RS', 'url' => 'https://atlassocioeconomico.rs.gov.br/ocupacao-do-territorio', 'license' => 'Uso informativo', 'accessed_at' => '2026-10-14']],
             ...$overrides,
         ];
@@ -151,10 +153,12 @@ class EditorialImportTest extends TestCase
             },
             'upload.wikimedia.org/*' => Http::response($png, 200, ['Content-Type' => 'image/png']),
         ]);
+        $proof = ['rights_type' => 'public_domain', 'rights_status' => 'approved', 'rights_author' => 'Virgilio Calegari (1868–1937)', 'rights_evidence' => 'Autor morto em 1937.', 'rights_checked_at' => '2026-12-16'];
         $this->write('historias', ['type' => 'historia', 'items' => [$this->story([
-            'image' => ['commons' => 'File:Foto Livre.png', 'alt' => 'Bonde em 1908', 'caption' => 'Bondes, 1908'],
+            'image' => ['commons' => 'File:Foto Livre.png', 'alt' => 'Bonde em 1908', 'caption' => 'Bondes, 1908', 'rights' => $proof],
             'gallery' => [
-                ['commons' => 'File:Outra Livre.png', 'alt' => 'Praça', 'caption' => 'Praça, 1910'],
+                ['commons' => 'File:Outra Livre.png', 'alt' => 'Praça', 'caption' => 'Praça, 1910', 'rights' => $proof],
+                ['commons' => 'File:Livre sem prova.png', 'alt' => 'Sem prova'],
                 ['commons' => 'File:Restrita.png', 'alt' => 'Não usar'],
             ],
         ])]]);
@@ -171,7 +175,8 @@ class EditorialImportTest extends TestCase
         $this->assertStringContainsString('<figcaption>Praça, 1910', $publication->body);
         $this->assertStringContainsString('/storage/media/acervo/charqueadas-de-pelotas-1.png', $publication->body);
         $this->assertStringNotContainsString('Não usar', $publication->body);
-        $this->assertCount(1, $report['images']['refused']);
+        $this->assertStringNotContainsString('Sem prova', $publication->body);
+        $this->assertSame(['File:Livre sem prova.png', 'File:Restrita.png'], array_column($report['images']['refused'], 'file'));
         $this->assertSame(2, Media::query()->count());
         Storage::disk('public')->assertExists('media/acervo/charqueadas-de-pelotas.png');
 
@@ -196,6 +201,7 @@ class EditorialImportTest extends TestCase
             $data = json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
             foreach ($data['items'] ?? [] as $item) {
                 $this->assertContains($data['type'], EditorialImporter::TYPES, $item['slug']);
+                $this->assertSame([], RightsPolicy::problems($item['rights']), $item['slug']);
                 if ($item['status'] === 'published') {
                     $this->assertNotEmpty(array_filter($item['sources'], fn (array $source) => ! str_contains($source['url'], 'wikipedia.org')), $item['slug']);
                 }

@@ -13,6 +13,7 @@ use App\Models\TerritorialUnit;
 use App\Models\User;
 use App\Support\HtmlContentSanitizer;
 use App\Support\MediaVisibility;
+use App\Support\Rights\RightsPolicy;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
@@ -23,6 +24,8 @@ use Illuminate\Support\Str;
  *
  * Idempotent: items are matched by slug. A publication that already exists is never duplicated,
  * and one touched by a person in the admin panel is never overwritten, even with $update.
+ * Nothing is published without a copyright record: items without a complete `rights` stay as drafts,
+ * images without proof are refused, and what a review withdrew never comes back through an update.
  */
 class EditorialImporter
 {
@@ -113,13 +116,18 @@ class EditorialImporter
         }
 
         $existing = Publication::query()->where('slug', $item['slug'])->first();
-        if ($existing && (! $update || ! $this->untouchedByPeople($existing, $editor))) {
+        if ($existing && (! $update || $existing->rightsWithdrawn() || ! $this->untouchedByPeople($existing, $editor))) {
             $section['skipped']++;
 
             return;
         }
 
         $status = $item['status'];
+        $rights = [...array_fill_keys(RightsPolicy::FIELDS, null), ...array_intersect_key($item['rights'] ?? [], array_flip(RightsPolicy::FIELDS))];
+        if ($status === 'published' && ($problems = RightsPolicy::problems($rights))) {
+            $status = 'draft';
+            $this->report['warnings'][] = $item['slug'].': mantida como rascunho. '.implode(' ', $problems);
+        }
         $location = $this->location($item['location'] ?? null, $item['slug']);
         $coverPath = $withImages && isset($item['image']['commons']) ? $this->image($editor, $item['image'], $item['slug'], $item['slug']) : $existing?->cover_path;
         $body = $item['body'].($withImages ? $this->gallery($editor, $item) : '');
@@ -142,6 +150,7 @@ class EditorialImporter
             'credit' => $item['credit'] ?? null,
             'source_references' => $item['sources'] ?? [],
             'cover_path' => $coverPath,
+            ...$rights,
             'status' => $status,
             'published_at' => $status === 'published' ? ($existing->published_at ?? now()->subMinutes($this->position++)) : null,
             'seo_title' => $item['seo_title'] ?? null,
@@ -218,6 +227,8 @@ class EditorialImporter
             'sources.*.license' => ['nullable', 'string', 'max:180'],
             'sources.*.accessed_at' => ['nullable', 'date'],
             'categories' => ['array'], 'collections' => ['array'],
+            'rights' => ['array'],
+            ...collect(RightsPolicy::rules())->mapWithKeys(fn (array $rules, string $field) => ["rights.{$field}" => $rules])->all(),
         ]);
 
         return array_values($validator->errors()->all());
@@ -285,9 +296,11 @@ class EditorialImporter
             if (! $path) {
                 continue;
             }
-            $credit = Media::query()->where('path', $path)->value('credit');
-            $caption = collect([$photo['caption'] ?? null, $credit])->filter()->implode(' · ');
-            $figures .= '<figure><img src="/storage/'.e($path).'" alt="'.e($photo['alt'] ?? '').'"><figcaption>'.e($caption).'</figcaption></figure>';
+            $file = Media::query()->where('path', $path)->first();
+            $caption = e(collect([$photo['caption'] ?? null, $file?->credit])->filter()->implode(' · '));
+            $source = $file?->getAttribute('rights_source_url');
+            $caption .= $source ? ' · <a href="'.e($source).'">original</a>' : '';
+            $figures .= '<figure><img src="/storage/'.e($path).'" alt="'.e($photo['alt'] ?? '').'"><figcaption>'.$caption.'</figcaption></figure>';
         }
 
         return $figures;
@@ -298,6 +311,11 @@ class EditorialImporter
     {
         $title = (string) $spec['commons'];
         $existing = Media::query()->where('provenance->title', str_starts_with($title, 'File:') ? $title : 'File:'.$title)->first();
+        if ($existing && ! $existing->rightsCleared()) {
+            $this->report['images']['refused'][] = ['file' => $title, 'publication' => $publicationSlug, 'reason' => 'A imagem já está na biblioteca, sem comprovação autoral aprovada.'];
+
+            return null;
+        }
         if ($existing) {
             $this->report['images']['reused']++;
 
@@ -307,6 +325,12 @@ class EditorialImporter
         $inspection = $this->images->inspect($title);
         if (! $inspection['accepted'] || ! $inspection['url']) {
             $this->report['images']['refused'][] = ['file' => $title, 'publication' => $publicationSlug, 'reason' => $inspection['reason']];
+
+            return null;
+        }
+        $rights = $this->imageRights($spec, $inspection['provenance']);
+        if ($problems = RightsPolicy::problems($rights)) {
+            $this->report['images']['refused'][] = ['file' => $title, 'publication' => $publicationSlug, 'reason' => 'Sem comprovação autoral: a indicação de domínio público do Commons não basta. '.implode(' ', $problems)];
 
             return null;
         }
@@ -337,11 +361,31 @@ class EditorialImporter
             'width' => $size[0],
             'height' => $size[1],
             'is_public' => true,
+            ...$rights,
             'provenance' => [...$provenance, 'caption' => $spec['caption'] ?? null, 'location' => $spec['location'] ?? null, 'year' => $spec['year'] ?? null],
         ]);
         $this->report['images']['added']++;
 
         return $path;
+    }
+
+    /**
+     * A free licence is granted by the photographer on the Commons page itself. Public domain is only
+     * a claim of who uploaded the file, so the dataset must carry the proof checked by a person.
+     *
+     * @param  array<string, mixed>  $spec
+     * @param  array<string, string|null>  $provenance
+     * @return array<string, mixed>
+     */
+    private function imageRights(array $spec, array $provenance): array
+    {
+        $found = ['rights_source' => 'Wikimedia Commons', 'rights_source_url' => $provenance['source_url'] ?? null];
+        if (RightsPolicy::acceptsLicense((string) ($provenance['license'] ?? ''))) {
+            return [...$found, 'rights_type' => 'licensed', 'rights_status' => RightsPolicy::APPROVED, 'rights_author' => Str::limit((string) ($provenance['author'] ?? ''), 175), 'rights_license' => $provenance['license'],
+                'rights_evidence' => 'Licença lida na página do arquivo no Wikimedia Commons.', 'rights_checked_at' => now()->toDateString()];
+        }
+
+        return [...array_fill_keys(RightsPolicy::FIELDS, null), ...array_intersect_key($spec['rights'] ?? [], array_flip(RightsPolicy::FIELDS)), ...$found];
     }
 
     /** @return array<string, int> */

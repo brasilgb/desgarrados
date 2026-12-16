@@ -5,10 +5,13 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Media;
 use App\Models\Publication;
+use App\Support\MediaVisibility;
+use App\Support\Rights\RightsPolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -16,9 +19,11 @@ use Throwable;
 
 class MediaController extends Controller
 {
+    public function __construct(private readonly MediaVisibility $mediaVisibility) {}
+
     public function index(Request $request): Response
     {
-        $filters = $request->validate(['q' => ['nullable', 'string', 'max:180'], 'type' => ['nullable', 'in:image,document']]);
+        $filters = $request->validate(['q' => ['nullable', 'string', 'max:180'], 'type' => ['nullable', 'in:image,document'], 'rights' => ['nullable', 'in:unreviewed,pending,approved,withdrawn']]);
         $query = Media::query()->with(['uploader:id,name', 'sourceSubmission:id,title'])->latest();
         if (filled($filters['q'] ?? null)) {
             $term = '%'.addcslashes((string) $filters['q'], '%_\\').'%';
@@ -30,8 +35,12 @@ class MediaController extends Controller
             $query->where('mime_type', 'not like', 'image/%');
         }
 
+        if (filled($filters['rights'] ?? null)) {
+            $filters['rights'] === 'unreviewed' ? $query->whereNull('rights_type')->whereNull('rights_status') : $query->where('rights_status', $filters['rights']);
+        }
+
         $media = $query->paginate(24)->withQueryString();
-        $pageItems = $media->getCollection();
+        $pageItems = $media->getCollection()->makeVisible('rights_evidence');
         $paths = $pageItems->pluck('path')->all();
         $ids = $pageItems->pluck('id')->all();
         $references = Publication::query()->where(function (Builder $publications) use ($paths, $ids): void {
@@ -52,6 +61,7 @@ class MediaController extends Controller
                 'source_submission' => $item->sourceSubmission ? ['id' => $item->sourceSubmission->id, 'title' => $item->sourceSubmission->title] : null,
             ]),
             'filters' => $filters,
+            'rightsOptions' => RightsPolicy::options(),
         ]);
     }
 
@@ -68,7 +78,8 @@ class MediaController extends Controller
 
     public function store(Request $r): RedirectResponse
     {
-        $d = $r->validate(['file' => ['required', 'file', 'max:5120', 'mimes:jpg,jpeg,png,webp,gif,pdf'], 'alt_text' => 'nullable|string|max:180', 'credit' => 'nullable|string|max:180']);
+        $d = $r->validate(['file' => ['required', 'file', 'max:5120', 'mimes:jpg,jpeg,png,webp,gif,pdf'], 'alt_text' => 'nullable|string|max:180', 'credit' => 'nullable|string|max:180', ...RightsPolicy::rules(), 'rights_type' => ['required', Rule::in(array_keys(RightsPolicy::TYPES))]]);
+        $rights = $this->rights($d);
         $file = $d['file'];
         $path = $file->store('media', 'public');
         if (! $path) {
@@ -76,7 +87,8 @@ class MediaController extends Controller
         }
         try {
             $dimensions = str_starts_with((string) $file->getMimeType(), 'image/') ? (@getimagesize($file->getRealPath()) ?: null) : null;
-            Media::create([
+            $media = Media::create([
+                ...$rights,
                 'user_id' => $r->user()->id,
                 'path' => $path,
                 'original_name' => $file->getClientOriginalName(),
@@ -87,6 +99,9 @@ class MediaController extends Controller
                 'width' => $dimensions[0] ?? null,
                 'height' => $dimensions[1] ?? null,
             ]);
+            if (! $media->rightsCleared()) {
+                $this->mediaVisibility->syncPaths([$path]);
+            }
         } catch (Throwable $exception) {
             Storage::disk('public')->delete($path);
             report($exception);
@@ -94,7 +109,31 @@ class MediaController extends Controller
             return back()->with('error', 'Não foi possível salvar o arquivo. Tente novamente.');
         }
 
-        return back()->with('success', 'Arquivo adicionado à biblioteca.');
+        return back()->with('success', $media->rightsCleared() ? 'Arquivo adicionado à biblioteca.' : 'Arquivo guardado no acervo privado. Ele só poderá ser publicado com a comprovação autoral completa.');
+    }
+
+    public function update(Request $request, Media $media): RedirectResponse
+    {
+        $data = $request->validate(['alt_text' => ['nullable', 'string', 'max:180'], 'credit' => ['nullable', 'string', 'max:180'], ...RightsPolicy::rules(), 'rights_type' => ['required', Rule::in(array_keys(RightsPolicy::TYPES))]]);
+        $media->fill([...$request->only(['alt_text', 'credit']), ...$this->rights($data)])->save();
+        // Losing the clearance takes the file off the public disk; getting it back restores the ones in use.
+        $this->mediaVisibility->syncPaths([$media->path]);
+
+        return back()->with('success', $media->rightsCleared() ? 'Registro autoral aprovado.' : 'Registro salvo. Enquanto não estiver completo e aprovado, o arquivo fica fora do portal.');
+    }
+
+    /**
+     * Own work is approved at once; anything else waits for an explicit approval.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function rights(array $data): array
+    {
+        $rights = [...array_fill_keys(RightsPolicy::FIELDS, null), ...array_intersect_key($data, array_flip(RightsPolicy::FIELDS))];
+        $rights['rights_status'] ??= $rights['rights_type'] === 'own' ? RightsPolicy::APPROVED : RightsPolicy::PENDING;
+
+        return $rights;
     }
 
     public function destroy(Media $media): RedirectResponse

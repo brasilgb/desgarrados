@@ -10,6 +10,7 @@ use App\Models\StorySubmission;
 use App\Models\TerritorialUnit;
 use App\Support\HtmlContentSanitizer;
 use App\Support\InstitutionalPages;
+use App\Support\Rights\RightsPolicy;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -90,6 +91,11 @@ class StorySubmissionController extends Controller
                     'size' => Storage::disk('local')->size($submission->photo_path),
                     'width' => $dimensions[0] ?? null,
                     'height' => $dimensions[1] ?? null,
+                    'rights_type' => 'contribution',
+                    'rights_status' => RightsPolicy::APPROVED,
+                    'rights_author' => $submission->photo_credit,
+                    'rights_evidence' => "Fotografia da contribuição nº {$submission->id}, com autorização própria para a imagem.",
+                    'rights_checked_at' => now()->toDateString(),
                 ]);
                 $submission->publication()->update(['cover_path' => $publicPath]);
             });
@@ -158,6 +164,11 @@ class StorySubmissionController extends Controller
                 'origin_scope' => $municipality ? 'municipality' : ($submission->origin_state ? 'state' : 'regional'),
                 'municipality_code' => $municipality?->ibge_code,
                 'source_references' => [],
+                'rights_type' => 'contribution',
+                'rights_status' => RightsPolicy::APPROVED,
+                'rights_author' => $submission->contributor_name,
+                'rights_evidence' => "Contribuição nº {$submission->id}, com declaração de autoria e termos aceitos no envio.",
+                'rights_checked_at' => now()->toDateString(),
                 'status' => 'draft',
             ]);
             if ($data['category_id'] ?? null) {

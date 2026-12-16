@@ -32,7 +32,8 @@ class EditorialPortalTest extends TestCase
         $this->assertDatabaseCount('publications', 7);
         $this->get('/')->assertOk()->assertInertia(fn ($page) => $page->component('portal/home')->has('publications.data', 0));
         foreach (['historias', 'causos', 'anedotas', 'poesia', 'literatura', 'musica', 'tradicoes'] as $notebook) {
-            $this->get('/cadernos/'.$notebook)->assertOk()->assertInertia(fn ($page) => $page->component('portal/notebook'));
+            // Only drafts so far: an empty notebook does not exist for readers.
+            $this->get('/cadernos/'.$notebook)->assertNotFound();
         }
         $this->get('/publicacao/a-janela-de-onde-se-via-a-estacao')->assertNotFound();
         $this->assertDatabaseHas('publications', ['slug' => 'a-janela-de-onde-se-via-a-estacao', 'status' => 'draft', 'published_at' => null]);
@@ -68,6 +69,7 @@ class EditorialPortalTest extends TestCase
         $editor = $this->editor();
 
         $this->actingAs($editor)->post('/admin/media', [
+            'rights_type' => 'own',
             'file' => UploadedFile::fake()->image('campo.jpg'), 'alt_text' => 'Paisagem de demonstração', 'credit' => 'Acervo de demonstração',
         ])->assertSessionHasNoErrors()->assertRedirect();
 

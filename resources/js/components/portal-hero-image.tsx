@@ -10,6 +10,8 @@ type Props = {
     variants?: readonly number[];
     /** Below the first screen: downloaded only when the reader gets close, and never preloaded. */
     lazy?: boolean;
+    /** `object-position`: which part of the picture survives the crop. */
+    position?: string;
 };
 
 /*
@@ -25,7 +27,7 @@ function variantSrcSet(webpSrc: string, width: number, variants: readonly number
     return [...variants.map(variant => `${path.replace(/\.webp$/, `-${variant}.webp`)}${suffix} ${variant}w`), `${webpSrc} ${width}w`].join(', ');
 }
 
-export default function PortalHeroImage({ webpSrc, fallbackSrc, width, height, variants = [640, 960, 1280], lazy = false }: Props) {
+export default function PortalHeroImage({ webpSrc, fallbackSrc, width, height, variants = [640, 960, 1280], lazy = false, position }: Props) {
     const srcSet = variantSrcSet(webpSrc, width, variants);
 
     return (
@@ -37,6 +39,7 @@ export default function PortalHeroImage({ webpSrc, fallbackSrc, width, height, v
             <img
                 aria-hidden="true"
                 className="portal-hero-image"
+                style={position ? { objectPosition: position } : undefined}
                 src={webpSrc}
                 srcSet={srcSet}
                 sizes={HERO_SIZES}

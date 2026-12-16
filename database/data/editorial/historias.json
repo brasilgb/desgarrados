@@ -52,12 +52,11 @@
    },
    "status": "published",
    "seo_description": "Antes de ser capital, Porto Alegre foi o ponto às margens do Guaíba onde se fixaram casais vindos dos Açores em meados do século XVIII.",
-   "image": {
-    "commons": "File:Porto Alegre Casario Colonial sécXIX.jpg",
-    "alt": "Fotografia antiga em preto e branco de casario colonial de Porto Alegre",
-    "caption": "Casario colonial de Porto Alegre em fotografia antiga.",
-    "year": "início do século XX",
-    "location": "Porto Alegre, RS"
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
    }
   },
   {
@@ -115,7 +114,20 @@
     "alt": "Aquarela de 1851 com navios ancorados diante do porto e do casario de Rio Grande",
     "caption": "Vista do porto de Rio Grande, aquarela de Herrmann Wendroth, 1851.",
     "year": "1851",
-    "location": "Rio Grande, RS"
+    "location": "Rio Grande, RS",
+    "rights": {
+     "rights_type": "public_domain",
+     "rights_status": "approved",
+     "rights_author": "Hermann Rudolf Wendroth, 1851",
+     "rights_evidence": "Aquarela datada de 1851, há 175 anos: autor morto há mais de 70 anos (art. 41).",
+     "rights_checked_at": "2026-12-16"
+    }
+   },
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
    }
   },
   {
@@ -162,7 +174,13 @@
     "municipality": "Pelotas"
    },
    "status": "published",
-   "seo_description": "Às margens do arroio Pelotas e do canal São Gonçalo, a carne salgada enriqueceu uma elite — sustentada pelo trabalho de milhares de pessoas escravizadas."
+   "seo_description": "Às margens do arroio Pelotas e do canal São Gonçalo, a carne salgada enriqueceu uma elite — sustentada pelo trabalho de milhares de pessoas escravizadas.",
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "sao-leopoldo-1824-a-chegada-dos-imigrantes-alemaes",
@@ -217,14 +235,13 @@
    },
    "status": "published",
    "seo_description": "Em 25 de julho de 1824, as primeiras famílias alemãs chegaram à antiga Feitoria do Linho Cânhamo, no Vale do Rio dos Sinos.",
-   "image": {
-    "commons": "File:Colonos alemães em S Leopoldo.jpg",
-    "alt": "Grupo de colonos alemães posando diante de casa rural em São Leopoldo, fim do século XIX",
-    "caption": "Colonos alemães em São Leopoldo, fim do século XIX.",
-    "year": "fim do século XIX",
-    "location": "São Leopoldo, RS"
-   },
-   "featured": true
+   "featured": true,
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "1875-os-italianos-chegam-a-serra",
@@ -281,9 +298,22 @@
     "alt": "Família de colonos italianos posando diante de sua casa em Caxias do Sul, em 1904",
     "caption": "Família Boff diante de sua residência em Caxias do Sul, 1904.",
     "year": "1904",
-    "location": "Caxias do Sul, RS"
+    "location": "Caxias do Sul, RS",
+    "rights": {
+     "rights_type": "public_domain",
+     "rights_status": "approved",
+     "rights_author": "Domingos Mancuso (1885–1942)",
+     "rights_evidence": "Lei 9.610/1998, art. 41: proteção por 70 anos contados de 1º de janeiro do ano seguinte à morte. Fotógrafo morto em 1942.",
+     "rights_checked_at": "2026-12-16"
+    }
    },
-   "featured": true
+   "featured": true,
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "revolucao-farroupilha-dez-anos-de-guerra",
@@ -338,7 +368,20 @@
     "alt": "Retrato a óleo de Bento Gonçalves da Silva, de farda e barba",
     "caption": "Bento Gonçalves da Silva, retrato a óleo do acervo do Museu Júlio de Castilhos.",
     "year": "século XIX",
-    "location": "Porto Alegre, RS"
+    "location": "Porto Alegre, RS",
+    "rights": {
+     "rights_type": "public_domain",
+     "rights_status": "approved",
+     "rights_author": "Autoria desconhecida, 1844–1846",
+     "rights_evidence": "Pintura de 1844–1846, acervo do Museu Júlio de Castilhos. Autor desconhecido (Lei 9.610/1998, art. 45, II).",
+     "rights_checked_at": "2026-12-16"
+    }
+   },
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
    }
   },
   {
@@ -384,7 +427,13 @@
     "municipality": "Pinheiro Machado"
    },
    "status": "published",
-   "seo_description": "Homens escravizados lutaram na cavalaria farroupilha com a promessa de liberdade. Em novembro de 1844, muitos morreram no ataque de Porongos."
+   "seo_description": "Homens escravizados lutaram na cavalaria farroupilha com a promessa de liberdade. Em novembro de 1844, muitos morreram no ataque de Porongos.",
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "revolucao-federalista-a-guerra-da-degola",
@@ -419,12 +468,11 @@
    },
    "status": "published",
    "seo_description": "Entre 1893 e 1895, maragatos e pica-paus fizeram do Rio Grande do Sul o palco de uma das guerras civis mais violentas do Brasil.",
-   "image": {
-    "commons": "File:1893trincheira.jpg",
-    "alt": "Fotografia de 1893 com soldados em trincheira numa rua de Bagé",
-    "caption": "Trincheira na rua Sete de Setembro durante o cerco de Bagé, 1893–1894.",
-    "year": "1893–1894",
-    "location": "Bagé, RS"
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
    }
   },
   {
@@ -463,7 +511,13 @@
    },
    "status": "draft",
    "seo_description": "Em 1874, na antiga colônia de São Leopoldo, um movimento religioso de colonos alemães terminou em repressão sangrenta.",
-   "review_note": "Rascunho: a única referência específica verificável é a Wikipédia. Incluir bibliografia acadêmica antes de publicar."
+   "review_note": "Rascunho: a única referência específica verificável é a Wikipédia. Incluir bibliografia acadêmica antes de publicar.",
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "sete-povos-das-missoes-e-a-guerra-guaranitica",
@@ -529,7 +583,13 @@
     "year": "2015",
     "location": "São Miguel das Missões, RS"
    },
-   "featured": true
+   "featured": true,
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "tropeiros-o-caminho-do-sul-a-sorocaba",
@@ -571,12 +631,11 @@
    },
    "status": "published",
    "seo_description": "Durante quase dois séculos, tropas de mulas e gado subiram dos campos do Sul até as feiras paulistas, abrindo caminhos e fundando povoados.",
-   "image": {
-    "commons": "File:Porto Alegre Carreteiros na Várzea(Lunara) início sécXX.jpg",
-    "alt": "Carretas de bois paradas num campo aberto, em fotografia antiga de Lunara",
-    "caption": "Carreteiros na Várzea, Porto Alegre, fotografia de Lunara, início do século XX.",
-    "year": "início do século XX",
-    "location": "Porto Alegre, RS"
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
    }
   },
   {
@@ -622,14 +681,13 @@
    },
    "status": "draft",
    "seo_description": "Em abril de 1874, a ferrovia entre Porto Alegre e São Leopoldo inaugurou a era dos trilhos no estado.",
-   "image": {
-    "commons": "File:Porto Alegre Cia Carris de Ferro Porto-Alegrense sécXIX.jpg",
-    "alt": "Bonde puxado por animais da Companhia Carris de Ferro em Porto Alegre, século XIX",
-    "caption": "Companhia Carris de Ferro Porto-Alegrense, século XIX.",
-    "year": "século XIX",
-    "location": "Porto Alegre, RS"
-   },
-   "review_note": "Rascunho: confirmar a data exata de inauguração (14 ou 15 de abril de 1874) em fonte primária antes de publicar."
+   "review_note": "Rascunho: confirmar a data exata de inauguração (14 ou 15 de abril de 1874) em fonte primária antes de publicar.",
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "o-trem-chega-a-caxias-do-sul-1910",
@@ -674,7 +732,20 @@
     "alt": "Multidão na plataforma da estação de Caxias do Sul na chegada do primeiro trem, em 1910",
     "caption": "Inauguração da ferrovia em Caxias do Sul, 1º de junho de 1910.",
     "year": "1910",
-    "location": "Caxias do Sul, RS"
+    "location": "Caxias do Sul, RS",
+    "rights": {
+     "rights_type": "public_domain",
+     "rights_status": "approved",
+     "rights_author": "Domingos Mancuso (1885–1942)",
+     "rights_evidence": "Lei 9.610/1998, art. 41: proteção por 70 anos contados de 1º de janeiro do ano seguinte à morte. Fotógrafo morto em 1942.",
+     "rights_checked_at": "2026-12-16"
+    }
+   },
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
    }
   },
   {
@@ -713,7 +784,13 @@
    },
    "status": "draft",
    "seo_description": "Em abril e maio de 1941, o Guaíba chegou a 4,76 metros e deixou cerca de 70 mil pessoas desabrigadas na capital.",
-   "review_note": "Rascunho: sem fotografia de 1941 com licença verificada e números apoiados sobretudo na Wikipédia. Buscar acervo do Arquivo Histórico Municipal / UFRGS."
+   "review_note": "Rascunho: sem fotografia de 1941 com licença verificada e números apoiados sobretudo na Wikipédia. Buscar acervo do Arquivo Histórico Municipal / UFRGS.",
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "colonia-africana-territorio-negro-de-porto-alegre",
@@ -757,14 +834,13 @@
    },
    "status": "published",
    "seo_description": "A partir de 1884, pessoas libertas formaram no atual bairro Rio Branco uma comunidade com salões de baile, igreja e blocos de carnaval.",
-   "image": {
-    "commons": "File:Cordão Carnavalesco Os Turunas.jpg",
-    "alt": "Integrantes do cordão carnavalesco Os Turunas posando em grupo, em 1931",
-    "caption": "Cordão carnavalesco Os Turunas, da Colônia Africana de Porto Alegre, 1931.",
-    "year": "1931",
-    "location": "Porto Alegre, RS"
-   },
-   "featured": true
+   "featured": true,
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "areal-da-baronesa-chacara-quilombo-e-samba",
@@ -814,7 +890,20 @@
     "alt": "Arroio estreito entre árvores e margens de terra, em fotografia antiga",
     "caption": "O arroio Dilúvio no Areal da Baronesa, fotografia de Lunara, c. 1910.",
     "year": "c. 1910",
-    "location": "Porto Alegre, RS"
+    "location": "Porto Alegre, RS",
+    "rights": {
+     "rights_type": "public_domain",
+     "rights_status": "approved",
+     "rights_author": "Lunara, Luiz do Nascimento Ramos (1864–1937)",
+     "rights_evidence": "Lei 9.610/1998, art. 41: proteção por 70 anos contados de 1º de janeiro do ano seguinte à morte. Fotógrafo morto em 1937.",
+     "rights_checked_at": "2026-12-16"
+    }
+   },
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
    }
   },
   {
@@ -865,13 +954,19 @@
     "alt": "Ponte de concreto com arcos sobre o rio Jaguarão, ligando Brasil e Uruguai",
     "caption": "Ponte Internacional Barão de Mauá, em Jaguarão.",
     "location": "Jaguarão, RS"
+   },
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
    }
   },
   {
    "slug": "vila-de-santo-amaro-do-sul",
    "title": "Santo Amaro do Sul, uma vila açoriana à beira do Jacuí",
    "excerpt": "Casas geminadas, praça retangular e igreja barroca: o Iphan considera a vila um dos conjuntos de origem portuguesa mais significativos do estado.",
-   "body": "<p>Os primeiros habitantes civis chegaram a Santo Amaro em 1755. Em 1771, casais açorianos se instalaram e começaram a construir suas casas nos lotes distribuídos aos povoadores, junto ao rio Jacuí.</p>\n<p>Em 1938, com a criação do Arsenal de Guerra no distrito da Margem, a sede do município mudou-se para lá e passou a se chamar General Câmara. A velha vila ficou quase intacta.</p>\n<h2>O conjunto tombado</h2>\n<p>Em 1998, o Iphan tombou o centro histórico de Santo Amaro do Sul: a praça, 14 edificações com o casario típico da cultura portuguesa e a Igreja Matriz de Santo Amaro, construção barroca do século XVIII que domina a paisagem do alto da colina.</p>",
+   "body": "<p>Santo Amaro tem moradores civis desde 1755. Dezesseis anos depois vieram casais dos Açores, que receberam lotes perto do rio Jacuí e ergueram ali as próprias casas.</p>\n<p>A mudança que preservou a vila veio em 1938. O distrito da Margem ganhou um Arsenal de Guerra e virou sede do município, hoje General Câmara. Santo Amaro perdeu a função de centro e, sem pressa de crescer, manteve o traçado antigo.</p>\n<h2>O conjunto tombado</h2>\n<p>Em 1998, o Iphan tombou o centro histórico de Santo Amaro do Sul: a praça, 14 construções de feição portuguesa e a Igreja Matriz, barroca, do século XVIII, que se vê de longe no alto da colina.</p>",
    "sources": [
     {
      "name": "Iphan — Patrimônio material no Rio Grande do Sul",
@@ -902,13 +997,19 @@
     "municipality": "General Câmara"
    },
    "status": "published",
-   "seo_description": "Casas geminadas, praça retangular e igreja barroca: o Iphan considera a vila um dos conjuntos de origem portuguesa mais significativos do estado."
+   "seo_description": "Casas geminadas, praça retangular e igreja barroca: o Iphan considera a vila um dos conjuntos de origem portuguesa mais significativos do estado.",
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "santa-tereza-a-vila-italiana-tombada",
    "title": "Santa Tereza, a vila italiana tombada",
    "excerpt": "Na Serra gaúcha, o núcleo urbano de Santa Tereza é considerado o conjunto de imigração italiana mais íntegro do Rio Grande do Sul.",
-   "body": "<p>Santa Tereza foi construída nos séculos XIX e XX por imigrantes de diferentes regiões da Itália. Em 2012, o Iphan tombou o núcleo urbano, que considera o mais íntegro do estado. A área protegida lembra as comunas do Vêneto.</p>\n<p>Entre os bens tombados estão a Igreja Matriz, cuja torre de 45 metros reproduz a de Fagarè della Battaglia, na província de Treviso; o antigo Hotel Central; a prefeitura; e a Casa Ferri, onde funcionou a primeira fábrica de gaitas do Brasil, segundo o Iphan.</p>",
+   "body": "<p>Famílias vindas de várias partes da Itália ergueram Santa Tereza entre o fim do século XIX e o começo do XX. Em 2012, o Iphan tombou o núcleo urbano, que considera o mais íntegro do estado. A área protegida lembra as comunas do Vêneto.</p>\n<p>Entre os bens tombados estão a Igreja Matriz, cuja torre de 45 metros reproduz a de Fagarè della Battaglia, na província de Treviso; o antigo Hotel Central; a prefeitura; e a Casa Ferri, onde funcionou a primeira fábrica de gaitas do Brasil, segundo o Iphan.</p>",
    "sources": [
     {
      "name": "Iphan — Patrimônio material no Rio Grande do Sul",
@@ -940,7 +1041,13 @@
     "municipality": "Santa Tereza"
    },
    "status": "published",
-   "seo_description": "Na Serra gaúcha, o núcleo urbano de Santa Tereza é considerado o conjunto de imigração italiana mais íntegro do Rio Grande do Sul."
+   "seo_description": "Na Serra gaúcha, o núcleo urbano de Santa Tereza é considerado o conjunto de imigração italiana mais íntegro do Rio Grande do Sul.",
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "fotografos-da-porto-alegre-antiga-calegari-e-lunara",
@@ -983,9 +1090,22 @@
     "alt": "Retrato antigo de Luiz do Nascimento Ramos, o Lunara, de bigode e terno",
     "caption": "Lunara, retrato feito por Virgílio Calegari, c. 1900.",
     "year": "c. 1900",
-    "location": "Porto Alegre, RS"
+    "location": "Porto Alegre, RS",
+    "rights": {
+     "rights_type": "public_domain",
+     "rights_status": "approved",
+     "rights_author": "Virgilio Calegari (1868–1937)",
+     "rights_evidence": "Lei 9.610/1998, art. 41: proteção por 70 anos contados de 1º de janeiro do ano seguinte à morte. Fotógrafo morto em 1937.",
+     "rights_checked_at": "2026-12-16"
+    }
    },
-   "review_note": "Rascunho: as fontes biográficas verificáveis são a Wikipédia. Incluir referência acadêmica (p. ex. Zita Possamai) antes de publicar."
+   "review_note": "Rascunho: as fontes biográficas verificáveis são a Wikipédia. Incluir referência acadêmica (p. ex. Zita Possamai) antes de publicar.",
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "santa-maria-a-cidade-dos-trilhos",
@@ -1035,13 +1155,19 @@
     "municipality": "Santa Maria"
    },
    "status": "published",
-   "seo_description": "No centro geográfico do estado, Santa Maria virou o grande entroncamento ferroviário gaúcho e ganhou até um bairro belga."
+   "seo_description": "No centro geográfico do estado, Santa Maria virou o grande entroncamento ferroviário gaúcho e ganhou até um bairro belga.",
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "porto-alegre-1900-1930-em-fotografias",
-   "title": "Porto Alegre entre 1900 e 1930, em fotografias",
-   "excerpt": "Bondes, praças, o Mercado, a Festa dos Navegantes e o cais: a capital gaúcha nas lentes de Calegari, Lunara e fotógrafos anônimos.",
-   "body": "<p>Nas primeiras décadas do século XX, Porto Alegre se modernizava depressa: bondes elétricos, avenidas abertas, o novo cais, fábricas e cinemas. As fotografias abaixo, todas em domínio público, mostram a cidade desse período. As legendas trazem o ano e, quando conhecido, o autor.</p>",
+   "title": "Porto Alegre no começo do século XX, em fotografias",
+   "excerpt": "Os primeiros bondes elétricos, a velha Matriz e a venda de roscas: a capital gaúcha nas lentes de Virgilio Calegari e Lunara.",
+   "body": "<p>Nas primeiras décadas do século XX, Porto Alegre se modernizava depressa: bondes elétricos, avenidas abertas, o novo cais, fábricas e cinemas. As fotografias abaixo, de Virgilio Calegari e Lunara, são do começo desse período e estão em domínio público. As legendas trazem o ano e o autor.</p>",
    "sources": [
     {
      "name": "Wikipédia — Virgílio Calegari",
@@ -1079,72 +1205,57 @@
     "municipality": "Porto Alegre"
    },
    "status": "published",
-   "seo_description": "Bondes, praças, o Mercado, a Festa dos Navegantes e o cais: a capital gaúcha nas lentes de Calegari, Lunara e fotógrafos anônimos.",
-   "image": {
-    "commons": "File:Porto Alegre Centro visto da Igreja das Dores início séc XX.jpg",
-    "alt": "Vista do centro de Porto Alegre a partir da Igreja das Dores, com telhados e o Guaíba ao fundo",
-    "caption": "Centro de Porto Alegre visto da Igreja das Dores, início do século XX.",
-    "year": "início do século XX",
-    "location": "Porto Alegre, RS"
-   },
+   "seo_description": "Os primeiros bondes elétricos, a velha Matriz e a venda de roscas: a capital gaúcha nas lentes de Virgilio Calegari e Lunara.",
    "gallery": [
     {
      "commons": "File:5-Primeiros dias de circulação dos Bondes elétricos - 1908 - Virgilio Calegari.jpg",
      "alt": "Bonde elétrico em rua de Porto Alegre em 1908, com pedestres",
      "caption": "Primeiros dias dos bondes elétricos, 1908. Foto: Virgílio Calegari.",
      "year": "1908",
-     "location": "Porto Alegre, RS"
-    },
-    {
-     "commons": "File:Porto Alegre Carros Bonde e pedestres no Mercado 1913.jpg",
-     "alt": "Bondes, carros e pedestres diante do Mercado Público em 1913",
-     "caption": "Movimento diante do Mercado Público, 1913.",
-     "year": "1913",
-     "location": "Porto Alegre, RS"
-    },
-    {
-     "commons": "File:Porto Alegre Festa Navegantes 1925.jpg",
-     "alt": "Multidão às margens do Guaíba na Festa dos Navegantes de 1925",
-     "caption": "Festa de Nossa Senhora dos Navegantes, 1925.",
-     "year": "1925",
-     "location": "Porto Alegre, RS"
-    },
-    {
-     "commons": "File:Panorama geral da Praça da Alfandega.jpg",
-     "alt": "Vista panorâmica da Praça da Alfândega em 1929",
-     "caption": "Praça da Alfândega, 1929.",
-     "year": "1929",
-     "location": "Porto Alegre, RS"
-    },
-    {
-     "commons": "File:Porto Alegre Armazem do Porto 1925.jpg",
-     "alt": "Armazéns do cais do porto de Porto Alegre em 1925",
-     "caption": "Armazém do cais do porto, 1925.",
-     "year": "1925",
-     "location": "Porto Alegre, RS"
+     "location": "Porto Alegre, RS",
+     "rights": {
+      "rights_type": "public_domain",
+      "rights_status": "approved",
+      "rights_author": "Virgilio Calegari (1868–1937)",
+      "rights_evidence": "Lei 9.610/1998, art. 41: proteção por 70 anos contados de 1º de janeiro do ano seguinte à morte. Fotógrafo morto em 1937.",
+      "rights_checked_at": "2026-12-16"
+     }
     },
     {
      "commons": "File:Velha Matriz e a Capela do Divino - 1900 - Virgilio Calegari.jpg",
      "alt": "Antiga igreja Matriz e Capela do Divino Espírito Santo, em 1900",
      "caption": "Antiga Matriz e Capela do Divino, 1900. Foto: Virgílio Calegari.",
      "year": "1900",
-     "location": "Porto Alegre, RS"
+     "location": "Porto Alegre, RS",
+     "rights": {
+      "rights_type": "public_domain",
+      "rights_status": "approved",
+      "rights_author": "Virgilio Calegari (1868–1937)",
+      "rights_evidence": "Lei 9.610/1998, art. 41: proteção por 70 anos contados de 1º de janeiro do ano seguinte à morte. Fotógrafo morto em 1937.",
+      "rights_checked_at": "2026-12-16"
+     }
     },
     {
      "commons": "File:Lunara - Roscas de polvilho.jpg",
      "alt": "Vendedora de roscas de polvilho em fotografia de Lunara",
      "caption": "\"Roscas de polvilho\", fotografia de Lunara, c. 1900.",
      "year": "c. 1900",
-     "location": "Porto Alegre, RS"
-    },
-    {
-     "commons": "File:Concerto no Theatro São Pedro 1928.jpg",
-     "alt": "Orquestra e coro no palco do Theatro São Pedro em 1928",
-     "caption": "Concerto no Theatro São Pedro, 1928.",
-     "year": "1928",
-     "location": "Porto Alegre, RS"
+     "location": "Porto Alegre, RS",
+     "rights": {
+      "rights_type": "public_domain",
+      "rights_status": "approved",
+      "rights_author": "Lunara, Luiz do Nascimento Ramos (1864–1937)",
+      "rights_evidence": "Lei 9.610/1998, art. 41: proteção por 70 anos contados de 1º de janeiro do ano seguinte à morte. Fotógrafo morto em 1937.",
+      "rights_checked_at": "2026-12-16"
+     }
     }
-   ]
+   ],
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "caxias-do-sul-colonia-e-cidade-em-fotografias",
@@ -1187,66 +1298,31 @@
     "state": "RS",
     "municipality": "Caxias do Sul"
    },
-   "status": "published",
+   "status": "draft",
    "seo_description": "De 1876 a 1934: famílias de colonos, a banda, a cooperativa, a ferrovia e a Festa da Uva.",
-   "image": {
-    "commons": "File:Caxias do Sul Ano Novo 1899.jpg",
-    "alt": "Grupo de moradores reunidos numa festa de Ano-Novo em Caxias do Sul, 1899",
-    "caption": "Festa de Ano-Novo de 1899–1900 em Caxias do Sul.",
-    "year": "1899",
-    "location": "Caxias do Sul, RS"
-   },
    "gallery": [
-    {
-     "commons": "File:Caxias do Sul em torno de 1876.jpg",
-     "alt": "Primeiras casas de madeira em clareira na mata, Caxias do Sul por volta de 1876",
-     "caption": "Caxias do Sul por volta de 1876.",
-     "year": "c. 1876",
-     "location": "Caxias do Sul, RS"
-    },
-    {
-     "commons": "File:Colonas-italianas.jpg",
-     "alt": "Mulheres colonas italianas posando em grupo, fim do século XIX",
-     "caption": "Colonas italianas, fim do século XIX.",
-     "year": "c. 1890",
-     "location": "Caxias do Sul, RS"
-    },
-    {
-     "commons": "File:Banda Italo-Brasileira - Caxias do Sul.jpg",
-     "alt": "Músicos da Banda Ítalo-Brasileira com seus instrumentos",
-     "caption": "Banda Ítalo-Brasileira de Caxias do Sul, c. 1893.",
-     "year": "c. 1893",
-     "location": "Caxias do Sul, RS"
-    },
     {
      "commons": "File:Construção da ferrovia Montenegro-Caxias do Sul.jpg",
      "alt": "Trabalhadores abrindo o leito da ferrovia em corte de terreno, 1909",
      "caption": "Construção da ferrovia Montenegro–Caxias do Sul, 1909.",
      "year": "1909",
-     "location": "Caxias do Sul, RS"
-    },
-    {
-     "commons": "File:CantinaPieruccini1910.jpg",
-     "alt": "Fachada da Cantina Pieruccini com pipas de vinho, 1910",
-     "caption": "Cantina Pieruccini, 1910.",
-     "year": "1910",
-     "location": "Caxias do Sul, RS"
-    },
-    {
-     "commons": "File:Diretoria da primeira Cooperativa de Caxias.jpg",
-     "alt": "Homens de terno posando como diretoria da primeira cooperativa de Caxias, 1912",
-     "caption": "Diretoria da primeira cooperativa de Caxias, 1912.",
-     "year": "1912",
-     "location": "Caxias do Sul, RS"
-    },
-    {
-     "commons": "File:Estande da Sociedade Vinícola Rio-Grandense na Festa da Uva de 1934.jpg",
-     "alt": "Estande decorado com garrafas e uvas na Festa da Uva de 1934",
-     "caption": "Estande da Sociedade Vinícola Rio-Grandense na Festa da Uva, 1934.",
-     "year": "1934",
-     "location": "Caxias do Sul, RS"
+     "location": "Caxias do Sul, RS",
+     "rights": {
+      "rights_type": "public_domain",
+      "rights_status": "approved",
+      "rights_author": "Domingos Mancuso (1885–1942)",
+      "rights_evidence": "Lei 9.610/1998, art. 41: proteção por 70 anos contados de 1º de janeiro do ano seguinte à morte. Fotógrafo morto em 1942.",
+      "rights_checked_at": "2026-12-16"
+     }
     }
-   ]
+   ],
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   },
+   "review_note": "Retirada na revisão autoral de 16/12/2026: faltam fotografias com direitos comprovados."
   },
   {
    "slug": "colonia-africana-em-fotografias",
@@ -1282,52 +1358,15 @@
     "state": "RS",
     "municipality": "Porto Alegre"
    },
-   "status": "published",
+   "status": "draft",
    "seo_description": "Vista do bairro, a igreja da Piedade, o Salão Modelo e os blocos de carnaval: imagens de uma comunidade negra de Porto Alegre.",
-   "image": {
-    "commons": "File:Baile na Colônia Africana.jpg",
-    "alt": "Casais dançando num baile no Salão Modelo da Colônia Africana, anos 1930",
-    "caption": "Baile no Salão Modelo da Colônia Africana, década de 1930.",
-    "year": "década de 1930",
-    "location": "Porto Alegre, RS"
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
    },
-   "gallery": [
-    {
-     "commons": "File:Colônia Africana no fim do século XIX.jpg",
-     "alt": "Vista de casas esparsas em terreno aberto, início da Colônia Africana",
-     "caption": "Início da formação da Colônia Africana, fim do século XIX.",
-     "year": "fim do século XIX",
-     "location": "Porto Alegre, RS"
-    },
-    {
-     "commons": "File:Vista da Colônia Africana.jpg",
-     "alt": "Vista parcial do bairro da Colônia Africana com casas e ruas de terra",
-     "caption": "Vista parcial da Colônia Africana, c. 1910.",
-     "year": "c. 1910",
-     "location": "Porto Alegre, RS"
-    },
-    {
-     "commons": "File:Igreja de Nossa Senhora da Piedade da Colônia Africana.jpg",
-     "alt": "Igreja de Nossa Senhora da Piedade, de fachada simples, em 1918",
-     "caption": "Igreja de Nossa Senhora da Piedade, 1918.",
-     "year": "1918",
-     "location": "Porto Alegre, RS"
-    },
-    {
-     "commons": "File:Salão Modelo em torno de 1920.jpg",
-     "alt": "Festa no interior do Salão Modelo, com casais e decoração",
-     "caption": "Festa no Salão Modelo, c. 1920.",
-     "year": "c. 1920",
-     "location": "Porto Alegre, RS"
-    },
-    {
-     "commons": "File:Bloco carnavalesco Aí Vem a Marinha em 1931.jpg",
-     "alt": "Integrantes do bloco Aí Vem a Marinha fantasiados de marinheiros",
-     "caption": "Bloco Aí Vem a Marinha, 1931.",
-     "year": "1931",
-     "location": "Porto Alegre, RS"
-    }
-   ]
+   "review_note": "Retirada na revisão autoral de 16/12/2026: faltam fotografias com direitos comprovados."
   }
  ]
 }

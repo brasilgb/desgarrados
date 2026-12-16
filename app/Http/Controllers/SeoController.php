@@ -19,13 +19,13 @@ use Illuminate\Http\Response;
 class SeoController extends Controller
 {
     /** Public sections that are indexable without query parameters. */
-    private const SECTIONS = ['/', '/nossa-terra', '/minha-regiao', '/calendario-rural', '/agenda-regional', '/nossa-terra/producao', '/ditados', '/contribua', '/termos-de-uso', '/politica-de-privacidade'];
+    private const SECTIONS = ['/', '/nossa-terra', '/minha-regiao', '/calendario-rural', '/agenda-regional', '/nossa-terra/producao', '/contribua', '/termos-de-uso', '/politica-de-privacidade'];
 
     /** Canonical, published and indexable public pages only; unpublished content drops out automatically. */
     public function sitemap(Multiplayer $multiplayer): Response
     {
         $urls = collect(self::SECTIONS)->map(fn (string $path) => ['loc' => $path]);
-        $urls = $urls->merge(collect(array_keys(PortalController::NOTEBOOKS))->map(fn (string $slug) => ['loc' => "/cadernos/{$slug}"]));
+        $urls = $urls->merge(array_map(fn (string $path) => ['loc' => $path], PortalController::cultureAreas()));
         $urls = $urls->merge($this->institutionalPages());
         $urls = $urls->merge(array_map(fn (string $id) => ['loc' => RegionalHubController::toolPath($id)], RegionalHubController::publicTools()['enabled']));
         $urls = $urls->merge(array_map(fn (string $path) => ['loc' => $path], FreeFeatures::paths()));

@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use App\Support\Rights\HasRights;
+use App\Support\Rights\RightsNotCleared;
+use App\Support\Rights\RightsPolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,6 +14,8 @@ use Illuminate\Support\Carbon;
 
 class Publication extends Model
 {
+    use HasRights;
+
     protected $hidden = ['media_visibility_synced_at'];
 
     protected $fillable = ['user_id', 'category_id', 'title', 'slug', 'excerpt', 'body', 'type', 'credit', 'origin_state', 'origin_city', 'origin_scope', 'municipality_code', 'source_references', 'cover_path', 'status', 'published_at', 'seo_title', 'seo_description', 'is_featured', 'series_id', 'series_position'];
@@ -18,6 +23,17 @@ class Publication extends Model
     protected function casts(): array
     {
         return ['published_at' => 'datetime', 'media_visibility_synced_at' => 'datetime', 'is_featured' => 'boolean', 'lock_version' => 'integer', 'source_references' => 'array'];
+    }
+
+    /** Last line of defence for every path: panel, importer, seeders, bulk actions and restored versions. */
+    protected static function booted(): void
+    {
+        static::saving(function (Publication $publication): void {
+            $publishing = in_array($publication->status, ['published', 'scheduled'], true);
+            if ($publishing && (! $publication->exists || $publication->isDirty(['status', ...RightsPolicy::FIELDS])) && ($problems = $publication->rightsProblems())) {
+                throw new RightsNotCleared($problems);
+            }
+        });
     }
 
     /** @return HasMany<PublicationRevision, $this> */
@@ -30,7 +46,7 @@ class Publication extends Model
     {
         $snapshot = $this->only([
             'title', 'slug', 'excerpt', 'body', 'type', 'category_id', 'credit', 'origin_state', 'origin_city', 'origin_scope', 'municipality_code', 'source_references',
-            'cover_path', 'status', 'published_at', 'seo_title', 'seo_description', 'is_featured', 'series_id', 'series_position',
+            'cover_path', 'status', 'published_at', 'seo_title', 'seo_description', 'is_featured', 'series_id', 'series_position', ...RightsPolicy::FIELDS,
         ]);
         $publishedAt = $this->getAttribute('published_at');
         $snapshot['published_at'] = filled($publishedAt) ? Carbon::parse($publishedAt)->toISOString() : null;

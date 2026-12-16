@@ -12,6 +12,7 @@ use App\Models\TerritorialUnit;
 use App\Models\User;
 use App\Support\HtmlContentSanitizer;
 use App\Support\MediaVisibility;
+use App\Support\Rights\RightsPolicy;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,6 +20,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -39,6 +41,7 @@ class PublicationController extends Controller
             'place' => ['nullable', 'string', 'max:120'],
             'origin_scope' => ['nullable', 'in:municipality,state,regional'],
             'origin_state' => ['nullable', 'string', 'size:2'],
+            'rights' => ['nullable', 'in:unreviewed,pending,approved,withdrawn'],
         ]);
         $query = Publication::with(['category:id,name', 'author:id,name', 'municipality:ibge_code,name,state_code'])->latest('updated_at');
         if ($request->filled('q')) {
@@ -66,6 +69,9 @@ class PublicationController extends Controller
         if (filled($filters['origin_state'] ?? null)) {
             $query->where('origin_state', $filters['origin_state']);
         }
+        if (filled($filters['rights'] ?? null)) {
+            $filters['rights'] === 'unreviewed' ? $query->whereNull('rights_type')->whereNull('rights_status') : $query->where('rights_status', $filters['rights']);
+        }
         if (filled($filters['from'] ?? null)) {
             $query->whereDate('created_at', '>=', $filters['from']);
         }
@@ -84,7 +90,7 @@ class PublicationController extends Controller
 
     public function create(Request $request): Response
     {
-        return Inertia::render('admin/publications/form', ['publication' => null, 'categories' => Category::orderBy('name')->get(['id', 'name']), 'categoryIds' => [], 'media' => $this->mediaOptions(), 'collections' => Collection::orderBy('name')->get(['id', 'name']), 'series' => PublicationSeries::orderBy('title')->get(['id', 'title']), ...$this->territorialOptions($request->query('state'))]);
+        return Inertia::render('admin/publications/form', ['publication' => null, 'rightsOptions' => RightsPolicy::options(), 'categories' => Category::orderBy('name')->get(['id', 'name']), 'categoryIds' => [], 'media' => $this->mediaOptions(), 'collections' => Collection::orderBy('name')->get(['id', 'name']), 'series' => PublicationSeries::orderBy('title')->get(['id', 'title']), ...$this->territorialOptions($request->query('state'))]);
     }
 
     public function municipalities(Request $request): JsonResponse
@@ -127,7 +133,7 @@ class PublicationController extends Controller
             $publication->body = str_replace('/storage/'.$item->path, route('admin.media.file', $item), $publication->body);
         }
 
-        return Inertia::render('admin/publications/form', ['publication' => $publication, 'categories' => Category::orderBy('name')->get(['id', 'name']), 'categoryIds' => $publication->categories()->pluck('categories.id')->when($publication->category_id, fn ($ids) => $ids->push($publication->category_id))->unique()->values(), 'media' => $this->mediaOptions(), 'collections' => Collection::orderBy('name')->get(['id', 'name']), 'collectionIds' => $publication->collections()->pluck('collections.id'), 'series' => PublicationSeries::orderBy('title')->get(['id', 'title']), ...$this->territorialOptions($publication->origin_state)]);
+        return Inertia::render('admin/publications/form', ['publication' => $publication->makeVisible('rights_evidence'), 'rightsOptions' => RightsPolicy::options(), 'categories' => Category::orderBy('name')->get(['id', 'name']), 'categoryIds' => $publication->categories()->pluck('categories.id')->when($publication->category_id, fn ($ids) => $ids->push($publication->category_id))->unique()->values(), 'media' => $this->mediaOptions(), 'collections' => Collection::orderBy('name')->get(['id', 'name']), 'collectionIds' => $publication->collections()->pluck('collections.id'), 'series' => PublicationSeries::orderBy('title')->get(['id', 'title']), ...$this->territorialOptions($publication->origin_state)]);
     }
 
     public function update(Request $r, Publication $publication): RedirectResponse
@@ -319,7 +325,52 @@ class PublicationController extends Controller
             $rules['series_position'][] = $uniquePosition;
         }
 
-        return $r->validate($rules);
+        $data = $r->validate([...$rules, ...RightsPolicy::rules()]);
+        $this->normalizeRights($data, $r->route('publication'));
+        if (in_array($data['status'], ['published', 'scheduled'], true)) {
+            $this->requireRights($data);
+        }
+
+        return $data;
+    }
+
+    /**
+     * Own work needs no form to fill in, so it is approved at once, unless someone withdrew it.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function normalizeRights(array &$data, mixed $current): void
+    {
+        if (! array_key_exists('rights_type', $data)) {
+            $data = [...$data, ...($current instanceof Publication ? $current->only(RightsPolicy::FIELDS) : ['rights_type' => 'own'])];
+        }
+        $data['rights_status'] ??= ($data['rights_type'] ?? null) === 'own' ? RightsPolicy::APPROVED : RightsPolicy::PENDING;
+        if (($data['rights_type'] ?? null) === null && $data['rights_status'] !== RightsPolicy::WITHDRAWN) {
+            $data['rights_status'] = null;
+        }
+    }
+
+    /**
+     * The text and every file in it must be cleared.
+     *
+     * @param  array<string, mixed>  $data
+     *
+     * @throws ValidationException
+     */
+    private function requireRights(array $data): void
+    {
+        $problems = RightsPolicy::problems($data);
+        preg_match_all('~/admin/media/(\d+)/file~', $data['body'], $ids);
+        preg_match_all('~/storage/([^"\'\s<>?]+)~', $data['body'], $paths);
+        $files = Media::query()->whereIn('id', $ids[1])->orWhereIn('path', array_filter([...array_map('rawurldecode', $paths[1]), $data['cover_path'] ?? null]))->get();
+        foreach ($files as $file) {
+            if (! $file->rightsCleared()) {
+                $problems[$file->path === ($data['cover_path'] ?? null) ? 'cover_path' : 'body'] = "O arquivo “{$file->original_name}” não tem comprovação autoral aprovada. Complete o registro na biblioteca de mídia.";
+            }
+        }
+        if ($problems) {
+            throw ValidationException::withMessages($problems);
+        }
     }
 
     /** @return array<string, mixed> */
@@ -375,16 +426,16 @@ class PublicationController extends Controller
     /** @return array<string, mixed> */
     private function queryFilters(Request $request): array
     {
-        $allowed = ['q', 'status', 'category', 'author', 'from', 'to', 'type', 'place', 'origin_scope', 'origin_state'];
+        $allowed = ['q', 'status', 'category', 'author', 'from', 'to', 'type', 'place', 'origin_scope', 'origin_state', 'rights'];
         $filters = array_intersect_key($request->query->all(), array_flip($allowed));
 
         return array_filter($filters, static fn ($value): bool => filled($value));
     }
 
-    /** @return \Illuminate\Support\Collection<int, array{id: int<0, max>, path: string, original_name: string, alt_text: ?string, credit: ?string, preview_url: string}> */
+    /** @return \Illuminate\Support\Collection<int, array{id: int<0, max>, path: string, original_name: string, alt_text: ?string, credit: ?string, preview_url: string, cleared: bool}> */
     private function mediaOptions(): \Illuminate\Support\Collection
     {
-        return Media::latest()->get(['id', 'path', 'original_name', 'alt_text', 'credit'])
+        return Media::latest()->get()
             ->map(fn (Media $item) => [
                 'id' => $item->id,
                 'path' => $item->path,
@@ -392,6 +443,7 @@ class PublicationController extends Controller
                 'alt_text' => $item->alt_text,
                 'credit' => $item->credit,
                 'preview_url' => route('admin.media.file', $item),
+                'cleared' => $item->rightsCleared(),
             ]);
     }
 

@@ -17,6 +17,13 @@
                         document.documentElement.classList.add('dark');
                     }
                 }
+
+                // The cookie notice comes ready from the server: hide it before the first paint for who already answered.
+                try {
+                    if (localStorage.getItem('desgarrados-cookie-choice') === 'essential-only') {
+                        document.documentElement.classList.add('cookies-answered');
+                    }
+                } catch {}
             })();
         </script>
 

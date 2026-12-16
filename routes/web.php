@@ -90,6 +90,7 @@ Route::get('/colecoes/{slug}', [SitePageController::class, 'collection'])->name(
 Route::get('/ditados', [SitePageController::class, 'sayings'])->name('sayings.index');
 Route::get('/sobre', [SitePageController::class, 'show'])->defaults('slug', 'sobre')->name('pages.about');
 Route::get('/proposta-cultural', [SitePageController::class, 'show'])->defaults('slug', 'proposta-cultural')->name('pages.proposal');
+Route::get('/direitos-autorais', [SitePageController::class, 'show'])->defaults('slug', 'direitos-autorais')->name('pages.copyright');
 Route::get('/contato', [SitePageController::class, 'show'])->defaults('slug', 'contato')->name('pages.contact');
 Route::post('/contato', [ContactMessageController::class, 'store'])->middleware('throttle:5,10')->name('pages.contact.store');
 // The full policy is the official address; the old short page stays reachable for existing links.

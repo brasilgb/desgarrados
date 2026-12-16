@@ -41,6 +41,12 @@
     "alt": "Chaleira de ferro, cuia e bomba de chimarrão sobre uma mesa",
     "caption": "Conjunto de chimarrão: chaleira de ferro, cuia e bomba.",
     "year": "2014"
+   },
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
    }
   },
   {
@@ -88,6 +94,12 @@
     "alt": "Conjunto de pilcha gaúcha exposto, com chapéu, lenço, bombacha e botas",
     "caption": "Peças da indumentária gaúcha.",
     "year": "2023"
+   },
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
    }
   },
   {
@@ -129,7 +141,13 @@
     "municipality": "Porto Alegre"
    },
    "status": "published",
-   "seo_description": "Em 1947, oito estudantes acenderam uma chama na Pira da Pátria; em 1948 fundaram o primeiro Centro de Tradições Gaúchas."
+   "seo_description": "Em 1947, oito estudantes acenderam uma chama na Pira da Pátria; em 1948 fundaram o primeiro Centro de Tradições Gaúchas.",
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "festa-da-uva-de-caxias-do-sul",
@@ -174,12 +192,11 @@
    },
    "status": "published",
    "seo_description": "Criada em 1931 para celebrar a colheita e a produção dos colonos, a festa chegou à 95ª edição em 2026.",
-   "image": {
-    "commons": "File:Cortejo-festa-da-Uva-1950.jpg",
-    "alt": "Carro alegórico decorado com uvas desfilando numa rua de Caxias do Sul em 1950",
-    "caption": "Cortejo da Festa da Uva de 1950.",
-    "year": "1950",
-    "location": "Caxias do Sul, RS"
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
    }
   },
   {
@@ -223,6 +240,12 @@
     "caption": "O carro da cerveja na Oktoberfest de Santa Cruz do Sul, 2013.",
     "year": "2013",
     "location": "Santa Cruz do Sul, RS"
+   },
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
    }
   },
   {
@@ -264,7 +287,13 @@
     "state": "RS"
    },
    "status": "published",
-   "seo_description": "Missa ou culto, almoço, cucas e baile: o kerb é a festa comunitária que os imigrantes alemães trouxeram ao Sul."
+   "seo_description": "Missa ou culto, almoço, cucas e baile: o kerb é a festa comunitária que os imigrantes alemães trouxeram ao Sul.",
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "talian-a-lingua-das-colonias-italianas",
@@ -301,7 +330,13 @@
     "state": "RS"
    },
    "status": "published",
-   "seo_description": "Mistura de dialetos do norte da Itália com o português, o talian foi reconhecido pelo Iphan como referência cultural brasileira."
+   "seo_description": "Mistura de dialetos do norte da Itália com o português, o talian foi reconhecido pelo Iphan como referência cultural brasileira.",
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "a-tava-lugar-de-referencia-guarani",
@@ -352,7 +387,13 @@
     "year": "2006",
     "location": "São Miguel das Missões, RS"
    },
-   "review_note": "Conferir com lideranças ou pesquisadores Guarani a tradução e o uso do termo \"Tava\" antes de ampliar o texto."
+   "review_note": "Conferir com lideranças ou pesquisadores Guarani a tradução e o uso do termo \"Tava\" antes de ampliar o texto.",
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "comunidades-quilombolas-do-rio-grande-do-sul",
@@ -380,7 +421,13 @@
     "state": "RS"
    },
    "status": "published",
-   "seo_description": "O Censo 2022 contou 203 localidades quilombolas no estado, com mais de 17 mil pessoas, de Porto Alegre ao interior."
+   "seo_description": "O Censo 2022 contou 203 localidades quilombolas no estado, com mais de 17 mil pessoas, de Porto Alegre ao interior.",
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "churrasco-e-fogo-de-chao",
@@ -415,7 +462,13 @@
     "caption": "Churrasco de fogo de chão.",
     "year": "2022"
    },
-   "review_note": "Rascunho: incluir fonte histórica ou etnográfica sobre a origem do churrasco."
+   "review_note": "Rascunho: incluir fonte histórica ou etnográfica sobre a origem do churrasco.",
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "cavalo-crioulo",
@@ -451,7 +504,13 @@
     "year": "2013",
     "location": "Monte Alegre dos Campos, RS"
    },
-   "review_note": "Rascunho: incluir fonte da Associação Brasileira de Criadores de Cavalos Crioulos ou da Embrapa."
+   "review_note": "Rascunho: incluir fonte da Associação Brasileira de Criadores de Cavalos Crioulos ou da Embrapa.",
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   }
  ]
 }

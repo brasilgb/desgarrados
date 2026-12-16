@@ -35,7 +35,13 @@
     "scope": "regional"
    },
    "status": "published",
-   "seo_description": "Nascido em Corrientes, na Argentina, o chamamé atravessou o rio Uruguai, ganhou o Rio Grande do Sul e foi reconhecido pela UNESCO em 2020."
+   "seo_description": "Nascido em Corrientes, na Argentina, o chamamé atravessou o rio Uruguai, ganhou o Rio Grande do Sul e foi reconhecido pela UNESCO em 2020.",
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "chimarrita-a-danca-que-veio-dos-acores",
@@ -77,7 +83,13 @@
     "scope": "regional"
    },
    "status": "published",
-   "seo_description": "Trazida pelos colonos açorianos no século XVIII, a chamarrita virou chimarrita na boca dos campeiros e se espalhou pelo Sul e pelo Prata."
+   "seo_description": "Trazida pelos colonos açorianos no século XVIII, a chamarrita virou chimarrita na boca dos campeiros e se espalhou pelo Sul e pelo Prata.",
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "teixeirinha-o-rei-do-disco",
@@ -116,7 +128,20 @@
     "alt": "Estátua de bronze de Teixeirinha com violão, em praça de Passo Fundo",
     "caption": "Estátua de Teixeirinha em Passo Fundo.",
     "year": "2007",
-    "location": "Passo Fundo, RS"
+    "location": "Passo Fundo, RS",
+    "rights": {
+     "rights_type": "public_domain",
+     "rights_status": "approved",
+     "rights_author": "Felipe Araldi, 2007",
+     "rights_evidence": "Fotografia própria dedicada ao domínio público pelo autor no Wikimedia Commons. Escultura em logradouro público (art. 48).",
+     "rights_checked_at": "2026-12-16"
+    }
+   },
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
    }
   },
   {
@@ -160,7 +185,13 @@
     "municipality": "São Luiz Gonzaga"
    },
    "status": "published",
-   "seo_description": "Noel Guarany, Cenair Maicá, Jayme Caetano Braun e Pedro Ortaça deram à música das Missões uma voz própria, ligada à história guarani."
+   "seo_description": "Noel Guarany, Cenair Maicá, Jayme Caetano Braun e Pedro Ortaça deram à música das Missões uma voz própria, ligada à história guarani.",
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "a-gaita-e-a-primeira-fabrica-do-brasil",
@@ -191,7 +222,13 @@
     "municipality": "Santa Tereza"
    },
    "status": "published",
-   "seo_description": "O acordeão chegou com os imigrantes europeus e virou o instrumento da música gaúcha. A primeira fábrica de gaitas do país funcionou em Santa Tereza."
+   "seo_description": "O acordeão chegou com os imigrantes europeus e virou o instrumento da música gaúcha. A primeira fábrica de gaitas do país funcionou em Santa Tereza.",
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "sopapo-o-grande-tambor-de-pelotas",
@@ -228,7 +265,13 @@
     "municipality": "Pelotas"
    },
    "status": "published",
-   "seo_description": "Feito de tronco e couro, o sopapo nasceu entre os trabalhadores negros das charqueadas e deu ao samba gaúcho um som próprio."
+   "seo_description": "Feito de tronco e couro, o sopapo nasceu entre os trabalhadores negros das charqueadas e deu ao samba gaúcho um som próprio.",
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "elis-regina-a-pimentinha-de-porto-alegre",
@@ -262,7 +305,13 @@
     "municipality": "Porto Alegre"
    },
    "status": "published",
-   "seo_description": "A cantora que começou no rádio porto-alegrense virou uma das maiores vozes da música brasileira."
+   "seo_description": "A cantora que começou no rádio porto-alegrense virou uma das maiores vozes da música brasileira.",
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "lupicinio-rodrigues-e-a-dor-de-cotovelo",
@@ -293,7 +342,13 @@
    },
    "status": "draft",
    "seo_description": "O compositor da Ilhota fez do amor perdido uma arte e inventou uma expressão que o Brasil inteiro adotou.",
-   "review_note": "Rascunho: incluir fonte institucional ou acadêmica (Câmara de Porto Alegre, Acervo BN)."
+   "review_note": "Rascunho: incluir fonte institucional ou acadêmica (Câmara de Porto Alegre, Acervo BN).",
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "pedro-raymundo-o-gaucho-alegre-do-radio",
@@ -321,7 +376,13 @@
    },
    "status": "draft",
    "seo_description": "O gaiteiro catarinense que se instalou em Porto Alegre levou a pilcha e a gaita ao rádio nacional e inspirou Luiz Gonzaga.",
-   "review_note": "Rascunho: incluir fonte além da Wikipédia; confirmar a história da influência sobre Luiz Gonzaga."
+   "review_note": "Rascunho: incluir fonte além da Wikipédia; confirmar a história da influência sobre Luiz Gonzaga.",
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "bugio-o-ritmo-que-imita-o-macaco",
@@ -349,7 +410,13 @@
    },
    "status": "draft",
    "seo_description": "Dança de passos laterais e gaita que ronca: o bugio é apontado como um ritmo nascido no próprio Rio Grande do Sul.",
-   "review_note": "Rascunho: origem do ritmo é controversa; incluir pesquisa de folclorista antes de publicar."
+   "review_note": "Rascunho: origem do ritmo é controversa; incluir pesquisa de folclorista antes de publicar.",
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "california-da-cancao-nativa",
@@ -380,7 +447,13 @@
    },
    "status": "draft",
    "seo_description": "Criado em Uruguaiana em 1971, o festival abriu caminho para a música nativista e inspirou dezenas de festivais pelo interior.",
-   "review_note": "Rascunho: incluir fonte da organização do festival ou da prefeitura de Uruguaiana."
+   "review_note": "Rascunho: incluir fonte da organização do festival ou da prefeitura de Uruguaiana.",
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   },
   {
    "slug": "hino-rio-grandense-historia",
@@ -407,7 +480,13 @@
    },
    "status": "draft",
    "seo_description": "A música foi composta em 1838 por um maestro prisioneiro dos farroupilhas; a letra oficial é uma adaptação aprovada em 1966.",
-   "review_note": "Rascunho: conferir a lei de 1966 no site da Assembleia Legislativa (fora do ar no momento da pesquisa)."
+   "review_note": "Rascunho: conferir a lei de 1966 no site da Assembleia Legislativa (fora do ar no momento da pesquisa).",
+   "rights": {
+    "rights_type": "own",
+    "rights_status": "approved",
+    "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
+    "rights_checked_at": "2026-12-16"
+   }
   }
  ]
 }

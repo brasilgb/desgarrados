@@ -1,0 +1,433 @@
+{
+ "checked_at": "2026-12-16",
+ "publications": [
+  {
+   "slug": "caxias-do-sul-colonia-e-cidade-em-fotografias",
+   "title": "Caxias do Sul, de colônia a cidade, em fotografias",
+   "reason": "Galeria de fotografias: só uma imagem com direitos comprovados."
+  },
+  {
+   "slug": "colonia-africana-em-fotografias",
+   "title": "A Colônia Africana em fotografias (1890–1935)",
+   "reason": "Galeria de fotografias: nenhuma imagem com direitos comprovados."
+  }
+ ],
+ "images": [
+  {
+   "commons": "File:Porto Alegre Casario Colonial sécXIX.jpg",
+   "publication": "porto-dos-casais-a-origem-acoriana-de-porto-alegre",
+   "use": "capa",
+   "year": "início do século XX",
+   "reason": "Autor desconhecido e sem registro da primeira divulgação: o prazo do art. 44 não pode ser comprovado.",
+   "spec": {
+    "commons": "File:Porto Alegre Casario Colonial sécXIX.jpg",
+    "alt": "Fotografia antiga em preto e branco de casario colonial de Porto Alegre",
+    "caption": "Casario colonial de Porto Alegre em fotografia antiga.",
+    "year": "início do século XX",
+    "location": "Porto Alegre, RS"
+   }
+  },
+  {
+   "commons": "File:Colonos alemães em S Leopoldo.jpg",
+   "publication": "sao-leopoldo-1824-a-chegada-dos-imigrantes-alemaes",
+   "use": "capa",
+   "year": "fim do século XIX",
+   "reason": "Autor desconhecido e sem registro da primeira divulgação: o prazo do art. 44 não pode ser comprovado.",
+   "spec": {
+    "commons": "File:Colonos alemães em S Leopoldo.jpg",
+    "alt": "Grupo de colonos alemães posando diante de casa rural em São Leopoldo, fim do século XIX",
+    "caption": "Colonos alemães em São Leopoldo, fim do século XIX.",
+    "year": "fim do século XIX",
+    "location": "São Leopoldo, RS"
+   }
+  },
+  {
+   "commons": "File:1893trincheira.jpg",
+   "publication": "revolucao-federalista-a-guerra-da-degola",
+   "use": "capa",
+   "year": "1893–1894",
+   "reason": "Autor desconhecido e sem registro da primeira divulgação: o prazo do art. 44 não pode ser comprovado.",
+   "spec": {
+    "commons": "File:1893trincheira.jpg",
+    "alt": "Fotografia de 1893 com soldados em trincheira numa rua de Bagé",
+    "caption": "Trincheira na rua Sete de Setembro durante o cerco de Bagé, 1893–1894.",
+    "year": "1893–1894",
+    "location": "Bagé, RS"
+   }
+  },
+  {
+   "commons": "File:Porto Alegre Carreteiros na Várzea(Lunara) início sécXX.jpg",
+   "publication": "tropeiros-o-caminho-do-sul-a-sorocaba",
+   "use": "capa",
+   "year": "início do século XX",
+   "reason": "O nome do arquivo cita Lunara, mas o registro diz “autor desconhecido”.",
+   "spec": {
+    "commons": "File:Porto Alegre Carreteiros na Várzea(Lunara) início sécXX.jpg",
+    "alt": "Carretas de bois paradas num campo aberto, em fotografia antiga de Lunara",
+    "caption": "Carreteiros na Várzea, Porto Alegre, fotografia de Lunara, início do século XX.",
+    "year": "início do século XX",
+    "location": "Porto Alegre, RS"
+   }
+  },
+  {
+   "commons": "File:Porto Alegre Cia Carris de Ferro Porto-Alegrense sécXIX.jpg",
+   "publication": "1874-o-primeiro-trem-do-rio-grande-do-sul",
+   "use": "capa",
+   "year": "século XIX",
+   "reason": "Autor desconhecido e sem registro da primeira divulgação: o prazo do art. 44 não pode ser comprovado.",
+   "spec": {
+    "commons": "File:Porto Alegre Cia Carris de Ferro Porto-Alegrense sécXIX.jpg",
+    "alt": "Bonde puxado por animais da Companhia Carris de Ferro em Porto Alegre, século XIX",
+    "caption": "Companhia Carris de Ferro Porto-Alegrense, século XIX.",
+    "year": "século XIX",
+    "location": "Porto Alegre, RS"
+   }
+  },
+  {
+   "commons": "File:Cordão Carnavalesco Os Turunas.jpg",
+   "publication": "colonia-africana-territorio-negro-de-porto-alegre",
+   "use": "capa",
+   "year": "1931",
+   "reason": "Autor desconhecido e sem registro da primeira divulgação: o prazo do art. 44 não pode ser comprovado.",
+   "spec": {
+    "commons": "File:Cordão Carnavalesco Os Turunas.jpg",
+    "alt": "Integrantes do cordão carnavalesco Os Turunas posando em grupo, em 1931",
+    "caption": "Cordão carnavalesco Os Turunas, da Colônia Africana de Porto Alegre, 1931.",
+    "year": "1931",
+    "location": "Porto Alegre, RS"
+   }
+  },
+  {
+   "commons": "File:Porto Alegre Centro visto da Igreja das Dores início séc XX.jpg",
+   "publication": "porto-alegre-1900-1930-em-fotografias",
+   "use": "capa",
+   "year": "início do século XX",
+   "reason": "Autor desconhecido e sem registro da primeira divulgação: o prazo do art. 44 não pode ser comprovado.",
+   "spec": {
+    "commons": "File:Porto Alegre Centro visto da Igreja das Dores início séc XX.jpg",
+    "alt": "Vista do centro de Porto Alegre a partir da Igreja das Dores, com telhados e o Guaíba ao fundo",
+    "caption": "Centro de Porto Alegre visto da Igreja das Dores, início do século XX.",
+    "year": "início do século XX",
+    "location": "Porto Alegre, RS"
+   }
+  },
+  {
+   "commons": "File:Porto Alegre Carros Bonde e pedestres no Mercado 1913.jpg",
+   "publication": "porto-alegre-1900-1930-em-fotografias",
+   "use": "galeria",
+   "year": "1913",
+   "reason": "Autor desconhecido e sem registro da primeira divulgação: o prazo do art. 44 não pode ser comprovado.",
+   "spec": {
+    "commons": "File:Porto Alegre Carros Bonde e pedestres no Mercado 1913.jpg",
+    "alt": "Bondes, carros e pedestres diante do Mercado Público em 1913",
+    "caption": "Movimento diante do Mercado Público, 1913.",
+    "year": "1913",
+    "location": "Porto Alegre, RS"
+   }
+  },
+  {
+   "commons": "File:Porto Alegre Festa Navegantes 1925.jpg",
+   "publication": "porto-alegre-1900-1930-em-fotografias",
+   "use": "galeria",
+   "year": "1925",
+   "reason": "Autor desconhecido e sem registro da primeira divulgação: o prazo do art. 44 não pode ser comprovado.",
+   "spec": {
+    "commons": "File:Porto Alegre Festa Navegantes 1925.jpg",
+    "alt": "Multidão às margens do Guaíba na Festa dos Navegantes de 1925",
+    "caption": "Festa de Nossa Senhora dos Navegantes, 1925.",
+    "year": "1925",
+    "location": "Porto Alegre, RS"
+   }
+  },
+  {
+   "commons": "File:Panorama geral da Praça da Alfandega.jpg",
+   "publication": "porto-alegre-1900-1930-em-fotografias",
+   "use": "galeria",
+   "year": "1929",
+   "reason": "Autor desconhecido e sem registro da primeira divulgação: o prazo do art. 44 não pode ser comprovado.",
+   "spec": {
+    "commons": "File:Panorama geral da Praça da Alfandega.jpg",
+    "alt": "Vista panorâmica da Praça da Alfândega em 1929",
+    "caption": "Praça da Alfândega, 1929.",
+    "year": "1929",
+    "location": "Porto Alegre, RS"
+   }
+  },
+  {
+   "commons": "File:Porto Alegre Armazem do Porto 1925.jpg",
+   "publication": "porto-alegre-1900-1930-em-fotografias",
+   "use": "galeria",
+   "year": "1925",
+   "reason": "Autor desconhecido e sem registro da primeira divulgação: o prazo do art. 44 não pode ser comprovado.",
+   "spec": {
+    "commons": "File:Porto Alegre Armazem do Porto 1925.jpg",
+    "alt": "Armazéns do cais do porto de Porto Alegre em 1925",
+    "caption": "Armazém do cais do porto, 1925.",
+    "year": "1925",
+    "location": "Porto Alegre, RS"
+   }
+  },
+  {
+   "commons": "File:Concerto no Theatro São Pedro 1928.jpg",
+   "publication": "porto-alegre-1900-1930-em-fotografias",
+   "use": "galeria",
+   "year": "1928",
+   "reason": "Autor desconhecido e sem registro da primeira divulgação: o prazo do art. 44 não pode ser comprovado.",
+   "spec": {
+    "commons": "File:Concerto no Theatro São Pedro 1928.jpg",
+    "alt": "Orquestra e coro no palco do Theatro São Pedro em 1928",
+    "caption": "Concerto no Theatro São Pedro, 1928.",
+    "year": "1928",
+    "location": "Porto Alegre, RS"
+   }
+  },
+  {
+   "commons": "File:Caxias do Sul Ano Novo 1899.jpg",
+   "publication": "caxias-do-sul-colonia-e-cidade-em-fotografias",
+   "use": "capa",
+   "year": "1899",
+   "reason": "Autor desconhecido e sem registro da primeira divulgação: o prazo do art. 44 não pode ser comprovado.",
+   "spec": {
+    "commons": "File:Caxias do Sul Ano Novo 1899.jpg",
+    "alt": "Grupo de moradores reunidos numa festa de Ano-Novo em Caxias do Sul, 1899",
+    "caption": "Festa de Ano-Novo de 1899–1900 em Caxias do Sul.",
+    "year": "1899",
+    "location": "Caxias do Sul, RS"
+   }
+  },
+  {
+   "commons": "File:Caxias do Sul em torno de 1876.jpg",
+   "publication": "caxias-do-sul-colonia-e-cidade-em-fotografias",
+   "use": "galeria",
+   "year": "c. 1876",
+   "reason": "Autor desconhecido e sem registro da primeira divulgação: o prazo do art. 44 não pode ser comprovado.",
+   "spec": {
+    "commons": "File:Caxias do Sul em torno de 1876.jpg",
+    "alt": "Primeiras casas de madeira em clareira na mata, Caxias do Sul por volta de 1876",
+    "caption": "Caxias do Sul por volta de 1876.",
+    "year": "c. 1876",
+    "location": "Caxias do Sul, RS"
+   }
+  },
+  {
+   "commons": "File:Colonas-italianas.jpg",
+   "publication": "caxias-do-sul-colonia-e-cidade-em-fotografias",
+   "use": "galeria",
+   "year": "c. 1890",
+   "reason": "Autor desconhecido e sem registro da primeira divulgação: o prazo do art. 44 não pode ser comprovado.",
+   "spec": {
+    "commons": "File:Colonas-italianas.jpg",
+    "alt": "Mulheres colonas italianas posando em grupo, fim do século XIX",
+    "caption": "Colonas italianas, fim do século XIX.",
+    "year": "c. 1890",
+    "location": "Caxias do Sul, RS"
+   }
+  },
+  {
+   "commons": "File:Banda Italo-Brasileira - Caxias do Sul.jpg",
+   "publication": "caxias-do-sul-colonia-e-cidade-em-fotografias",
+   "use": "galeria",
+   "year": "c. 1893",
+   "reason": "Autor desconhecido e sem registro da primeira divulgação: o prazo do art. 44 não pode ser comprovado.",
+   "spec": {
+    "commons": "File:Banda Italo-Brasileira - Caxias do Sul.jpg",
+    "alt": "Músicos da Banda Ítalo-Brasileira com seus instrumentos",
+    "caption": "Banda Ítalo-Brasileira de Caxias do Sul, c. 1893.",
+    "year": "c. 1893",
+    "location": "Caxias do Sul, RS"
+   }
+  },
+  {
+   "commons": "File:CantinaPieruccini1910.jpg",
+   "publication": "caxias-do-sul-colonia-e-cidade-em-fotografias",
+   "use": "galeria",
+   "year": "1910",
+   "reason": "Autor desconhecido e sem registro da primeira divulgação: o prazo do art. 44 não pode ser comprovado.",
+   "spec": {
+    "commons": "File:CantinaPieruccini1910.jpg",
+    "alt": "Fachada da Cantina Pieruccini com pipas de vinho, 1910",
+    "caption": "Cantina Pieruccini, 1910.",
+    "year": "1910",
+    "location": "Caxias do Sul, RS"
+   }
+  },
+  {
+   "commons": "File:Diretoria da primeira Cooperativa de Caxias.jpg",
+   "publication": "caxias-do-sul-colonia-e-cidade-em-fotografias",
+   "use": "galeria",
+   "year": "1912",
+   "reason": "Autor desconhecido e sem registro da primeira divulgação: o prazo do art. 44 não pode ser comprovado.",
+   "spec": {
+    "commons": "File:Diretoria da primeira Cooperativa de Caxias.jpg",
+    "alt": "Homens de terno posando como diretoria da primeira cooperativa de Caxias, 1912",
+    "caption": "Diretoria da primeira cooperativa de Caxias, 1912.",
+    "year": "1912",
+    "location": "Caxias do Sul, RS"
+   }
+  },
+  {
+   "commons": "File:Estande da Sociedade Vinícola Rio-Grandense na Festa da Uva de 1934.jpg",
+   "publication": "caxias-do-sul-colonia-e-cidade-em-fotografias",
+   "use": "galeria",
+   "year": "1934",
+   "reason": "Autor desconhecido e sem registro da primeira divulgação: o prazo do art. 44 não pode ser comprovado.",
+   "spec": {
+    "commons": "File:Estande da Sociedade Vinícola Rio-Grandense na Festa da Uva de 1934.jpg",
+    "alt": "Estande decorado com garrafas e uvas na Festa da Uva de 1934",
+    "caption": "Estande da Sociedade Vinícola Rio-Grandense na Festa da Uva, 1934.",
+    "year": "1934",
+    "location": "Caxias do Sul, RS"
+   }
+  },
+  {
+   "commons": "File:Baile na Colônia Africana.jpg",
+   "publication": "colonia-africana-em-fotografias",
+   "use": "capa",
+   "year": "década de 1930",
+   "reason": "Autor desconhecido e sem registro da primeira divulgação: o prazo do art. 44 não pode ser comprovado.",
+   "spec": {
+    "commons": "File:Baile na Colônia Africana.jpg",
+    "alt": "Casais dançando num baile no Salão Modelo da Colônia Africana, anos 1930",
+    "caption": "Baile no Salão Modelo da Colônia Africana, década de 1930.",
+    "year": "década de 1930",
+    "location": "Porto Alegre, RS"
+   }
+  },
+  {
+   "commons": "File:Colônia Africana no fim do século XIX.jpg",
+   "publication": "colonia-africana-em-fotografias",
+   "use": "galeria",
+   "year": "fim do século XIX",
+   "reason": "Autor desconhecido e sem registro da primeira divulgação: o prazo do art. 44 não pode ser comprovado.",
+   "spec": {
+    "commons": "File:Colônia Africana no fim do século XIX.jpg",
+    "alt": "Vista de casas esparsas em terreno aberto, início da Colônia Africana",
+    "caption": "Início da formação da Colônia Africana, fim do século XIX.",
+    "year": "fim do século XIX",
+    "location": "Porto Alegre, RS"
+   }
+  },
+  {
+   "commons": "File:Vista da Colônia Africana.jpg",
+   "publication": "colonia-africana-em-fotografias",
+   "use": "galeria",
+   "year": "c. 1910",
+   "reason": "Autor desconhecido e sem registro da primeira divulgação: o prazo do art. 44 não pode ser comprovado.",
+   "spec": {
+    "commons": "File:Vista da Colônia Africana.jpg",
+    "alt": "Vista parcial do bairro da Colônia Africana com casas e ruas de terra",
+    "caption": "Vista parcial da Colônia Africana, c. 1910.",
+    "year": "c. 1910",
+    "location": "Porto Alegre, RS"
+   }
+  },
+  {
+   "commons": "File:Igreja de Nossa Senhora da Piedade da Colônia Africana.jpg",
+   "publication": "colonia-africana-em-fotografias",
+   "use": "galeria",
+   "year": "1918",
+   "reason": "Autor desconhecido e sem registro da primeira divulgação: o prazo do art. 44 não pode ser comprovado.",
+   "spec": {
+    "commons": "File:Igreja de Nossa Senhora da Piedade da Colônia Africana.jpg",
+    "alt": "Igreja de Nossa Senhora da Piedade, de fachada simples, em 1918",
+    "caption": "Igreja de Nossa Senhora da Piedade, 1918.",
+    "year": "1918",
+    "location": "Porto Alegre, RS"
+   }
+  },
+  {
+   "commons": "File:Salão Modelo em torno de 1920.jpg",
+   "publication": "colonia-africana-em-fotografias",
+   "use": "galeria",
+   "year": "c. 1920",
+   "reason": "Autor desconhecido e sem registro da primeira divulgação: o prazo do art. 44 não pode ser comprovado.",
+   "spec": {
+    "commons": "File:Salão Modelo em torno de 1920.jpg",
+    "alt": "Festa no interior do Salão Modelo, com casais e decoração",
+    "caption": "Festa no Salão Modelo, c. 1920.",
+    "year": "c. 1920",
+    "location": "Porto Alegre, RS"
+   }
+  },
+  {
+   "commons": "File:Bloco carnavalesco Aí Vem a Marinha em 1931.jpg",
+   "publication": "colonia-africana-em-fotografias",
+   "use": "galeria",
+   "year": "1931",
+   "reason": "Autor desconhecido e sem registro da primeira divulgação: o prazo do art. 44 não pode ser comprovado.",
+   "spec": {
+    "commons": "File:Bloco carnavalesco Aí Vem a Marinha em 1931.jpg",
+    "alt": "Integrantes do bloco Aí Vem a Marinha fantasiados de marinheiros",
+    "caption": "Bloco Aí Vem a Marinha, 1931.",
+    "year": "1931",
+    "location": "Porto Alegre, RS"
+   }
+  },
+  {
+   "commons": "File:João Simões Lopes Neto (c. 1915).jpg",
+   "publication": "joao-simoes-lopes-neto-vida-e-obra",
+   "use": "capa",
+   "year": "c. 1915",
+   "reason": "Autor desconhecido e sem registro da primeira divulgação: o prazo do art. 44 não pode ser comprovado.",
+   "spec": {
+    "commons": "File:João Simões Lopes Neto (c. 1915).jpg",
+    "alt": "Retrato em preto e branco de João Simões Lopes Neto, de bigode, por volta de 1915",
+    "caption": "João Simões Lopes Neto por volta de 1915.",
+    "year": "c. 1915",
+    "location": "Pelotas, RS"
+   }
+  },
+  {
+   "commons": "File:Caldre Fião.jpg",
+   "publication": "a-divina-pastora-o-romance-perdido",
+   "use": "capa",
+   "year": "século XIX",
+   "reason": "Autor desconhecido e sem registro da primeira divulgação: o prazo do art. 44 não pode ser comprovado.",
+   "spec": {
+    "commons": "File:Caldre Fião.jpg",
+    "alt": "Retrato antigo de Caldre e Fião, de barba e casaca",
+    "caption": "José Antônio do Vale Caldre e Fião (1821–1876).",
+    "year": "século XIX"
+   }
+  },
+  {
+   "commons": "File:Cruz e Sousa.jpg",
+   "publication": "cruz-e-sousa-antifona",
+   "use": "capa",
+   "year": "c. 1898",
+   "reason": "Autor conhecido (Maurício Jobim), mas sem data de morte comprovada.",
+   "spec": {
+    "commons": "File:Cruz e Sousa.jpg",
+    "alt": "Retrato pintado do poeta Cruz e Sousa, de bigode e terno escuro",
+    "caption": "Cruz e Sousa (1861–1898).",
+    "year": "c. 1898"
+   }
+  },
+  {
+   "commons": "File:Alceu Wamosy.jpg",
+   "publication": "alceu-wamosy-duas-almas",
+   "use": "capa",
+   "year": null,
+   "reason": "Autor desconhecido e sem registro da primeira divulgação: o prazo do art. 44 não pode ser comprovado.",
+   "spec": {
+    "commons": "File:Alceu Wamosy.jpg",
+    "alt": "Retrato do poeta Alceu Wamosy, jovem, de bigode",
+    "caption": "Alceu Wamosy (1895–1923)."
+   }
+  },
+  {
+   "commons": "File:Cortejo-festa-da-Uva-1950.jpg",
+   "publication": "festa-da-uva-de-caxias-do-sul",
+   "use": "capa",
+   "year": "1950",
+   "reason": "Autor desconhecido e sem registro da primeira divulgação: o prazo do art. 44 não pode ser comprovado.",
+   "spec": {
+    "commons": "File:Cortejo-festa-da-Uva-1950.jpg",
+    "alt": "Carro alegórico decorado com uvas desfilando numa rua de Caxias do Sul em 1950",
+    "caption": "Cortejo da Festa da Uva de 1950.",
+    "year": "1950",
+    "location": "Caxias do Sul, RS"
+   }
+  }
+ ]
+}
