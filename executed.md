@@ -1,3 +1,151 @@
+# DESG-22.1 e DESG-23 — Confiabilidade das importações e "Divulgue seu evento"
+
+Data: 16/12/2026. As duas etapas foram implementadas, testadas e gravadas em commits locais separados. Sem push, deploy, VPS, e-mail real ou mudança na infraestrutura compartilhada. A DESG-24 não foi iniciada.
+
+| Etapa | Commit | Resumo |
+|---|---|---|
+| DESG-22.1 | `86e8180` | Simulação e importação usam a mesma decisão; avisos de ausência e de fim da cobertura |
+| DESG-23 | `2ea681c` | Envio público de eventos, correções e cancelamentos, com confirmação de e-mail e decisão da redação |
+
+**Preservado no banco local:** `AGENDA_AUTO_PUBLISH=false`, 2 fontes do MTG inativas, 5 eventos em revisão, 53 rascunhos e nenhum envio público. Truco, limite de 3 eventos na home e publicidade desligada não mudaram.
+
+**Precisa de você antes de abrir ao público:** configurar o e-mail de envio e aprovar o texto da Política de Privacidade (seção 8).
+
+## 1. DESG-22.1: a divergência de 4 contra 5
+
+**Paridade atual, comprovada.** Banco SQLite descartável, estado inicial igual, relógio congelado em 16/12/2026 17:25 (America/Sao_Paulo) e os mesmos bytes:
+
+| Arquivo | SHA-256 | Bytes | Itens comparados | Divergências | Simulação | Importação | 2ª importação |
+|---|---|---|---|---|---|---|---|
+| Rodeios 2026 | `26429930fbda072c42e9b37232e5688ab9fd3a5b470967eb401c74ea77390611` | 21.942 | 333 | **0** | 5 novos | 5 novos | **0 novos**, 5 iguais |
+| Geral 2026 | `d902a848d50d9bb7b48ecfaf9a1b62b4cd1b71ed39c3a183986c2ac649f21112` | 6.138 | 39 | **0** | 0 | 0 | 0 |
+
+- A comparação foi linha a linha: identificador, decisão, motivo e duplicidade. Não há linhas repetidas nesses arquivos; o caso é coberto por teste.
+- A simulação não gravou eventos nem alterações, não mexeu nas fontes e não pôs nada na fila. Ela grava só o próprio registro e a cópia dos bytes.
+
+**Causa histórica: provável, não comprovada.** As duas execuções tiveram 333 linhas e 21.942 bytes, com 11 minutos entre elas. Nos avisos guardados, as mesmas linhas passaram de "Sem data de início" para "Evento já encerrado". Isso indica que **o leitor de datas foi alterado entre a simulação e a importação**, durante o desenvolvimento da DESG-22. Os bytes não foram guardados, e só os 50 primeiros avisos ficaram. Por isso não dá para provar qual dos cinco eventos faltava.
+
+**Para não repetir:** cada leitura agora guarda SHA-256, cópia dos bytes por 30 dias, estatísticas e a decisão de cada linha. `agenda:reprocessar` relê os mesmos bytes com o relógio congelado.
+
+## 2. Calendário geral reconciliado
+
+A fonte não mudou de tamanho. As "79 linhas" eram quebras de linha: o arquivo não termina com uma, então tem **80 linhas**.
+
+| Parte | Linhas |
+|---|---|
+| Título, linhas vazias e nota | 4 |
+| Cabeçalho (linha 5) | 1 |
+| Sem nome: nota final e legenda de cores | 8 |
+| Excluídas por palavra: reuniões, prazos, inscrições, cursos, seminários, posse | 28 |
+| **Itens lidos** | **39** |
+| **Total** | **80** |
+
+- **Dos 39 itens:** 37 já encerrados e 2 "TRANSFERIDO" sem data (linhas 13 e 30). Antes do ajuste do leitor eram 18 encerrados e 21 sem data.
+- **Cobertos por teste:** intervalos entre meses e "TRANSFERIDO" sem data. Nenhuma data é adivinhada.
+- **Decisão editorial possível:** os três seminários excluídos (2 estaduais e o de Cultura Campeira) podem interessar ao público. Para incluí-los, retire "seminario" das palavras excluídas.
+
+**Os cinco rodeios conferem com a fonte**, sem divergência de nome, município ou data (18 a 20/12): linhas 58, 104, 213, 274 e 319. Continuam em revisão. Dos outros 328, 327 já terminaram e 1 tem data com erro de digitação na fonte ("30 de janero", linha 7).
+
+**Atenção ao prazo:** os cinco começam em **18/12, daqui a dois dias**.
+
+## 3. Ausências e cobertura anual
+
+- **Aviso de ausência:** aparece em "Alterações detectadas" quando um evento futuro falta em duas leituras completas seguidas da mesma fonte e temporada. É um aviso só, que se resolve se o evento voltar, com histórico. Nunca cancela, apaga ou despublica.
+- **Comparação antes dos filtros editoriais.** Não contam: simulação, falha, leitura vazia ou cortada, ou com menos da metade dos itens da anterior. Uma resposta "sem mudança" (304) repete a última leitura completa.
+- **Completude não verificável:** RSS e páginas JSON-LD não dizem se a lista está inteira. O painel pede a revisão da fonte.
+- **Fim da cobertura:** campo novo na fonte, com aviso a partir de 30 dias antes e depois do vencimento. As duas fontes do MTG foram marcadas até 31/12/2026, e **o painel já avisa**.
+- **MTG 2027:** consulta em 16/12/2026 às 19h07. **Ainda não há calendário oficial de 2027.** Foram vistos a [página de calendários](https://www.mtg.org.br/calendarios-de-rodeio/), que só liga às duas planilhas de 2026, a página inicial, o [RSS](https://www.mtg.org.br/feed/) e a busca do site. Nenhum endereço foi deduzido.
+
+## 4. DESG-23: o que o público vê
+
+- **"Divulgue seu evento"** fica junto ao título da lista e no estado vazio, e leva a `/divulgue-seu-evento`. A volta à agenda mantém os filtros.
+- **Antes do formulário:** explica que é gratuito, sem cadastro, com confirmação de e-mail e análise da redação.
+- **Prévia:** separa o que é público do contato privado.
+- **Erros:** ao lado dos campos, com foco no primeiro. Os dados ficam depois de uma falha; depois de recarregar, voltam os dados públicos, mas não o e-mail nem o arquivo, e a página avisa para escolhê-lo de novo.
+- **Depois de confirmar:** "Recebemos seu evento para revisão".
+- **Em cada evento:** "Informar correção ou cancelamento", com explicação, e-mail e link opcional, pelo mesmo fluxo de confirmação.
+- **Campo a mais:** incluí "Endereço", opcional. Sem ele, uma correção de local deixaria o endereço antigo publicado.
+
+**No painel, fila "Enviados pelo público":** possíveis duplicidades (manuais, importadas, da comunidade e outros envios), correção dos dados, aprovação com ou sem imagem, vínculo a evento existente e rejeição com motivo interno. Nas correções, a tabela mostra o valor na época do envio, o atual e o proposto, e a redação escolhe os campos.
+
+## 5. Segurança e privacidade
+
+- **Link:** token aleatório, uso único, 24 horas, só o hash no banco. Vem depois de `#`, fora de logs e do Referer. Abrir o link não confirma; só o botão.
+- **Contato:** cifrado no banco, visível só para a redação, apagado 90 dias depois da decisão. Envios não confirmados são apagados em 7 dias.
+- **Limites:** por IP e por caixa de e-mail, com teto de 6 mensagens por dia a uma mesma caixa. Respostas neutras e campo-armadilha.
+- **Imagem:** até 5 MB, 6.000 pixels de lado e 24 megapixels, conferidos antes de decodificar. É regravada em WebP sem metadados e só fica pública enquanto o evento estiver publicado.
+
+**Revisão independente de um trabalhador:** 3 achados médios e 8 baixos, **todos corrigidos**. Os principais ganharam testes de regressão.
+
+| Achado médio | Correção |
+|---|---|
+| JPEG forjado mostrava um tamanho na conferência e outro ao decodificar, e podia esgotar a memória | Leitura própria do cabeçalho; formatos ambíguos são recusados |
+| O reenvio permitia 219 e-mails em 24 h à mesma pessoa | Teto diário por caixa, uma mensagem por pedido, e `nome+algo@` conta como `nome@` |
+| Corrigir o local mantinha o endereço antigo | Endereço no formulário e aviso ao editor |
+
+**Defeito que só o MySQL mostrou:** o cancelamento falhava porque o tipo da alteração não cabia na coluna. Os testes em SQLite passavam; o ensaio pegou, e foi corrigido.
+
+## 6. Reais e simulados
+
+**Reais (internet):** uma leitura de cada planilha do MTG, como simulação, em que o banco ficou igual antes e depois; e a consulta sobre 2027.
+
+**Simulados (ambiente descartável, dados fictícios):** paridade e reimportação com os bytes reais, todos os envios, correções, cancelamentos, imagens e e-mails. Os e-mails foram capturados por um servidor local. **Nenhum e-mail saiu.** As ausências foram verificadas só com arquivos de teste; nenhuma ocorreu na fonte real.
+
+## 7. Testes e evidências
+
+| Verificação | Resultado |
+|---|---|
+| PHP | **446 aprovados** (21 novos) |
+| JavaScript e servidor de jogos | 136 e 63 aprovados |
+| TypeScript, PHPStan, Pint, build e SSR | Sem erros |
+| `composer audit` e `npm audit` | 0 falhas |
+| Concorrência no MySQL | 6 aprovações simultâneas: **1 evento**. 6 confirmações simultâneas: **1 aceita** |
+| Migração e rollback | Duas idas e voltas em MySQL descartável, com dados |
+| Playwright, percurso da DESG-23 | 72 verificações aprovadas e 1 aviso, explicado abaixo |
+| Playwright, regressões | Agenda 50, home 14, cultura e sabores 98, sem falhas; jogos 21 |
+
+- **Percurso coberto:** envio até a publicação, depois correção e cancelamento; teclado, contraste, axe e rolagem lateral em 320, 390, 768 e 1440 px.
+- **O aviso do percurso:** um erro de console da página em branco do próprio roteiro, não do portal. Ajustei o roteiro e repeti no mesmo banco. A repetição **parou na aprovação**, porque o envio era quase igual ao evento da rodada anterior e o painel exigiu a comparação de duplicidades, como deve. Não houve uma terceira rodada em banco limpo.
+- **Jogos:** o único erro é o 404 já conhecido do terceiro jogador barrado na mesa cheia.
+
+**Lighthouse** (celular / computador): agenda 96 / 100, formulário 95 / 100, home 96 / 100. Acessibilidade 100 e CLS 0 nas três.
+
+**Evidências:** `docs/imagens/desg-23/`, só com dados fictícios. `painel-analise.webp` mostra o aviso de duplicidade.
+
+## 8. Pendências e decisões
+
+1. **Revisar os cinco rodeios até 18/12**, se quiser publicá-los a tempo.
+2. **E-mail de envio:** hoje o ambiente local usa `MAIL_MAILER=log`. Para abrir ao público, configure SMTP, o worker e o agendador. Sem isso, o link não chega.
+3. **Política de Privacidade:** o formulário aponta para ela, mas não alterei textos legais publicados. Sugiro incluir a finalidade do e-mail e os prazos de 7 e 90 dias.
+4. **Calendários de 2027:** cadastrar quando o MTG publicar. A cobertura atual termina em 31/12/2026.
+5. **Continuam da DESG-22:** confirmação formal do MTG sobre o reuso e ativação das fontes.
+
+**Limitações:**
+- A pessoa não recebe aviso quando o envio é aprovado ou rejeitado.
+- A duplicidade depende de nome parecido, mesmo município e datas que se cruzam; nomes muito diferentes não são apontados.
+- O container de desenvolvimento aceita arquivos só até 2 MB; a imagem de produção aceita os 5 MB.
+
+## 9. Arquivos e comandos
+
+- **Migrações:** `2026_12_16_500000`, `2026_12_16_500001` e `2026_12_16_600000`. Já aplicadas no banco local.
+- **DESG-22.1:** `ImportEventSource`, adaptadores, `ReplayAgendaRead`, `PruneAgendaReads`, telas de fontes, importações e filas, `AgendaReliabilityTest`.
+- **DESG-23:** `SubmitEvent`, `ConfirmSubmission`, `DecideSubmission`, `DuplicateFinder`, `EventImage`, `EventFieldRules`, `SendSubmissionConfirmation`, `PruneEventSubmissions`, `EventSubmissionPolicy`, páginas em `portal/event-submission` e `admin/agenda/submission`, `EventSubmissionTest`.
+- **Documentação:** `docs/agenda-regional.md` (fluxo, e-mail, fila, agendador e variáveis), `docs/producao.md` e `.env.example`.
+
+```bash
+php artisan agenda:reprocessar {fonte} --leitura=N --data=2026-12-16T17:25   # relê os mesmos bytes, sem gravar eventos
+php artisan agenda:limpar-leituras     # diário, 03:40
+php artisan agenda:limpar-envios       # diário, 03:50
+php artisan queue:work                 # envia os links de confirmação
+php artisan test --filter="AgendaReliability|EventSubmission|AgendaImport"
+```
+
+**Fora dos commits:** `correio.md`, `README.md`, `compose.yaml`, `compose.lan.yaml`, `Dockerfile.dev` e `setup-docker.sh`.
+
+Aguardo aprovação antes de iniciar a DESG-24.
+
+## Histórico preservado
+
 # DESG-22 — Agenda Regional Inteligente
 
 Data: 16/12/2026. Origem: novo `correio.md`, que aprova a DESG-21.1 e autoriza a DESG-22. Trabalho só local: sem push, deploy, VPS ou infraestrutura compartilhada. Canastra e DESG-23 não foram iniciadas. A publicidade continua desligada.
