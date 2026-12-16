@@ -1,3 +1,111 @@
+# DESG-21.1 — Simplificação da home e ajustes de navegação
+
+Data: 16/12/2026. Origem: novo `correio.md`, com a **DESG-21.1** e a **DESG-22**. O correio manda executar a DESG-21.1 antes e **aguardar aprovação antes da DESG-22**. Por isso, **só a DESG-21.1 foi feita**; a agenda inteligente e o motor de importação de eventos não foram iniciados. Trabalho só local: sem push, deploy ou VPS. A publicidade continua desligada.
+
+**Situação:** implementada, homologada e no commit local `12bd0c8`.
+
+**Precisa de você:** aprovar esta etapa para eu começar a DESG-22 (seção 6).
+
+## 1. Sabores da Terra no menu
+
+- **Sempre visível** no menu do computador e do celular, mesmo sem receita publicada.
+- `/sabores-da-terra` responde **200 vazio**, com a mensagem "As primeiras receitas estão no fogo" e links para contribuir e para a Cultura Regional.
+- Nenhum rascunho foi publicado. As **nove categorias** foram mantidas, e os 53 conteúdos novos continuam em rascunho.
+
+## 2. Nova home
+
+| Seção | Antes | Agora |
+|---|---|---|
+| Truco Gaúcho | Primeiro destaque | **Igual, primeiro destaque** |
+| Mosaico das áreas | Cartões com desenho | Igual no computador. No celular, os cartões pequenos ficam sem o desenho, que repetia a mesma altura |
+| Jogos | 4 jogos | 4 jogos (seleção) |
+| Ferramentas | 3 gerais + as da Central Campeira | **No máximo 4** |
+| Cultura e "Da nossa gente" | Faixa da cultura + boxes + lista paginada de 7 histórias por página, com busca própria | **Uma seção só:** faixa, boxes das categorias culturais (seções da Cultura Regional, com ícones Lucide), **4 histórias** (escolhidas pela redação primeiro) e o botão **"Explorar todas as histórias"**, para a Cultura Regional. **Sem paginação** |
+| Receitas | Até 3 | Até 3, quando publicadas |
+| Eventos | Até 3 | Até 3, com "**Ver agenda completa**" |
+| Galeria de fotos (8 imagens) | Na home | **Saiu**. As fotos continuam nas páginas das histórias |
+| Assuntos, coleções e ditado | Na home | **Saíram**. Continuam em `/ditados`, nas coleções e na Cultura Regional |
+| Links "Minha Região / Calendário / Produção" | Repetiam o mosaico | **Saíram**. Continuam em "Nossa Terra" |
+| Carrossel automático | Não havia | Não há. As receitas deslizam para o lado no celular só com o dedo |
+
+**O que foi preservado:**
+- **Busca:** `/?q=` e `/?categoria=` continuam abrindo os resultados, com paginação, e a busca pela lupa não mudou.
+- **Endereços antigos:** `/?page=2` não dá erro; mostra a home normal.
+- **SSR, SEO e canonical** sem mudança.
+
+**No painel:** em Configurações do portal, os botões "ditado, coleções e assuntos na página inicial" não tinham mais efeito. Foram trocados por uma nota que explica onde esses itens estão agora. Os valores salvos não foram apagados.
+
+## 3. Engenharia
+
+- **Limites no servidor:** 4 histórias, 3 receitas e 3 eventos já vêm limitados do banco. O React não recebe listas para cortar.
+- **Menos consultas:** sem pesquisa, a home não faz mais as consultas de galeria, assuntos, coleções e ditado.
+- **Número de consultas** igual com 2 ou com 42 publicações (teste automático).
+- **Componentes reaproveitados:** `BentoGrid`, `GameCard`, `ToolCard`, `RecipeCard`, `SectionHeading` e o seletor de seções da Cultura Regional.
+
+## 4. Medições (ensaio parecido com produção, mesmo banco, antes e depois)
+
+**Altura total da home**, com o acervo completo (130 textos, 53 rascunhos publicados só no ensaio, 3 eventos e 8 fotos):
+
+| Largura | Antes | Depois | Redução |
+|---|---|---|---|
+| 320 px | 9.729 | 5.329 | **−45%** |
+| 390 px | 9.106 | 4.941 | **−46%** |
+| 768 px | 9.273 | 4.554 | **−51%** |
+| 1440 px | 6.688 | 3.489 | **−48%** |
+
+Com o banco local real (sem receitas nem eventos publicados), a 390 px a home caiu de 7.213 para 4.066 px (−44%). Com o acervo vazio, a home tem 3.188 px e mostra o convite para contribuir.
+
+**A meta de 40% foi atingida em todas as larguras, sem alturas artificiais.**
+
+**Lighthouse da home** (mediana de 3):
+
+| | Antes | Depois |
+|---|---|---|
+| Desempenho no celular | 95 | **96** |
+| Processamento no carregamento (TBT) | 96 ms | **58 ms** |
+| Maior elemento (LCP) | 2,41 s | 2,41 s |
+| CLS | 0 | 0 |
+| Peso | 302 KB | 292 KB |
+| Computador | 100 | 100 |
+| Acessibilidade, boas práticas, SEO | 100 | 100 |
+
+**Evidências** em `docs/imagens/desg-21-1/`: `home-antes-*` e `home-depois-*` em 320, 390, 768 e 1440 px, e `home-depois-vazio-*`.
+
+## 5. Testes
+
+| Suíte | Resultado |
+|---|---|
+| PHP | **407 aprovados**: 4 testes novos, e 9 testes antigos ajustados porque testavam o que saiu de propósito (galeria, ditado, coleções e paginação na home; Sabores fora do menu quando vazio) |
+| JavaScript | 136 aprovados |
+| TypeScript, PHPStan, Pint, build e SSR | Sem erros |
+| `composer audit`, `npm audit` | 0 falhas |
+| Playwright, home (ensaio) | Ver abaixo |
+
+**O que o Playwright conferiu na home:**
+- **Acervo vazio:** 320, 390, 768 e 1440 px com resposta 200, sem rolagem lateral, sem violação do axe e sem erro no console. Os boxes culturais não aparecem, como devem.
+- **Acervo completo:** as mesmas 4 larguras, com o Truco em primeiro, sem paginação, 4 histórias, 3 receitas e 3 eventos, e 7 boxes. Os **36 links** da home respondem. "Explorar todas as histórias" leva a `/cultura-regional`, e Sabores da Terra está no menu.
+
+**Os 4 testes novos** conferem:
+- no máximo 4 histórias, com a escolhida pela redação primeiro;
+- `?page=` ignorado fora da busca, e a busca da home continua paginada;
+- o mesmo número de consultas com acervo pequeno ou grande;
+- Sabores da Terra respondendo vazio, sem publicar rascunho.
+
+**Jogos e ferramentas** não foram alterados nesta etapa; as páginas responderam 200 e os testes PHP deles passaram.
+
+## 6. Pendências e decisões
+
+1. **Aprovar a DESG-21.1** para eu iniciar a **DESG-22** (agenda inteligente e motor de importação de eventos), que já está descrita neste correio.
+2. **Coleções:** com a saída da home, elas só são achadas pelas páginas das histórias e pelo sitemap. Se quiser, podem ganhar um lugar na Cultura Regional.
+3. Os 53 conteúdos novos (21 culturais, 27 receitas e 5 artigos) continuam aguardando revisão humana.
+
+## 7. Estado do Git
+
+- Commit local `12bd0c8` (DESG-21.1), mais o deste relatório, sem push.
+- Fora dos commits: `correio.md`, `README.md`, `compose.yaml`, `compose.lan.yaml`, `Dockerfile.dev` e `setup-docker.sh`.
+
+## Histórico preservado
+
 # DESG-21 (correio revisado) — Sabores da Terra
 
 Data: 16/12/2026. Origem: o `correio.md` mudou às 15:07, **depois** da entrega da DESG-21 (relatório logo abaixo). A versão nova é mais curta, mas tem o mesmo título. Comparei item por item com o que já estava pronto e fiz só o que faltava. Trabalho só local: sem push, deploy ou VPS. Canastra e a agenda de eventos não foram iniciadas, e a publicidade continua desligada.
