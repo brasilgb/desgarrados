@@ -217,7 +217,7 @@ class ImportEventSource
                 ->where(fn ($query) => $event->externalId !== null ? $query->where('external_id', $event->externalId) : $query->where('fingerprint', $fingerprint))
                 ->first(['id', 'imported_data']);
             if ($existing === null) {
-                $plan[] = [...$base, 'action' => 'create', 'data' => $data, 'problems' => $normalized['problems'], 'duplicate_of' => $this->duplicates->candidates($data, exceptSourceId: $source->id)->first()?->id];
+                $plan[] = [...$base, 'action' => 'create', 'data' => $data, 'problems' => $normalized['problems'], 'duplicate_of' => $this->duplicates->candidates($data, exceptSourceId: $source->id)->first()['event']->id ?? null];
 
                 continue;
             }

@@ -8,6 +8,7 @@ use App\Models\EventSubmission;
 use App\Models\RegionalEvent;
 use App\Models\RegionalEventChange;
 use App\Models\TerritorialUnit;
+use App\Services\Agenda\DuplicateFinder;
 use App\Services\Agenda\EventNormalizer;
 use App\Support\Agenda\EventImage;
 use Illuminate\Database\Eloquent\Builder;
@@ -52,10 +53,16 @@ class RegionalEventAdminController extends Controller
                 ->when($filters['state'] ?? null, fn (Builder $query, $state) => $query->where('state', $state))
                 ->when($filters['municipality'] ?? null, fn (Builder $query, $city) => $query->where('municipality', $city))
                 ->when($filters['category'] ?? null, fn (Builder $query, $category) => $query->where('category', $category))
-                ->with('duplicateOf:id,name,slug,starts_on,municipality,state,source_name,status')
+                ->with('duplicateOf:id,name,slug,category,starts_on,starts_at_time,ends_on,ends_at_time,municipality,municipality_code,state,venue,address,organizer,source_name,status')
                 ->orderBy($queue === 'revisao' ? 'starts_on' : 'id', $queue === 'revisao' ? 'asc' : 'desc')
-                ->paginate(20, ['id', 'name', 'slug', 'category', 'municipality', 'municipality_code', 'state', 'starts_on', 'ends_on', 'status', 'event_status', 'is_featured', 'source_name', 'event_source_id', 'duplicate_of_id', 'duplicate_status', 'last_seen_at', 'locked_fields'])
+                ->paginate(20, ['id', 'name', 'slug', 'category', 'municipality', 'municipality_code', 'state', 'venue', 'address', 'organizer', 'starts_on', 'starts_at_time', 'ends_on', 'ends_at_time', 'status', 'event_status', 'is_featured', 'source_name', 'event_source_id', 'duplicate_of_id', 'duplicate_status', 'last_seen_at', 'locked_fields'])
                 ->withQueryString();
+            foreach ($events->items() as $event) {
+                if ($event->duplicate_status === 'suspected' && $event->duplicateOf !== null) {
+                    [$one, $other] = [$event->attributesToArray(), $event->duplicateOf->attributesToArray()];
+                    $event->setAttribute('comparison', ['reasons' => array_map(fn (string $reason) => DuplicateFinder::REASONS[$reason], DuplicateFinder::reasons($one, $other)), 'differences' => DuplicateFinder::differences($one, $other)]);
+                }
+            }
         }
 
         return Inertia::render('admin/regional-events/index', [

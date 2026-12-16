@@ -40,7 +40,10 @@ class EventSubmissionController extends Controller
             'current' => $event !== null ? SubmitEvent::snapshot($event) : null,
             'locked' => $event !== null ? ($event->locked_fields ?? []) : [],
             'version' => $event !== null ? DecideSubmission::version($event) : null,
-            'duplicates' => $isNew && $submission->state === 'review' ? $duplicates->candidates($submission->proposed)->map(fn (RegionalEvent $item) => [...$item->only(['id', 'name', 'municipality', 'state', 'venue', 'organizer', 'source_name', 'status']), 'starts_on' => $item->starts_on->toDateString(), 'ends_on' => $item->ends_on?->toDateString(), 'origin' => RegionalEvent::ORIGINS[$item->origin] ?? $item->origin]) : [],
+            'duplicates' => $isNew && $submission->state === 'review' ? $duplicates->candidates($submission->proposed)->map(fn (array $match) => [
+                ...$match['event']->only(['id', 'name', 'municipality', 'state', 'venue', 'organizer', 'source_name', 'status']), 'starts_on' => $match['event']->starts_on->toDateString(), 'ends_on' => $match['event']->ends_on?->toDateString(),
+                'origin' => RegionalEvent::ORIGINS[$match['event']->origin] ?? $match['event']->origin, 'reasons' => array_map(fn (string $reason) => DuplicateFinder::REASONS[$reason], $match['reasons']), 'differences' => $match['differences'],
+            ]) : [],
             'similarRequests' => $isNew && $submission->state === 'review' ? $this->similarRequests($submission) : [],
             'logs' => $submission->logs()->with('user:id,name')->get(['id', 'event_submission_id', 'action', 'user_id', 'created_at']),
             'labels' => ['types' => EventSubmission::TYPES, 'states' => EventSubmission::STATES, 'eventStatuses' => RegionalEvent::EVENT_STATUSES],
@@ -108,11 +111,14 @@ class EventSubmissionController extends Controller
     {
         $proposed = $submission->proposed;
 
-        return array_values(EventSubmission::query()->where('state', 'review')->where('type', 'event')->whereKeyNot($submission->id)->latest('confirmed_at')->limit(200)->get(['id', 'proposed'])
-            ->filter(function (EventSubmission $other) use ($proposed): bool {
-                similar_text(EventNormalizer::comparable((string) $proposed['name']), EventNormalizer::comparable((string) $other->proposed['name']), $percent);
+        $end = $proposed['ends_on'] ?? $proposed['starts_on'];
 
-                return $percent >= 80 && $other->proposed['municipality_code'] === $proposed['municipality_code'] && $other->proposed['starts_on'] <= ($proposed['ends_on'] ?? $proposed['starts_on']) && ($other->proposed['ends_on'] ?? $other->proposed['starts_on']) >= $proposed['starts_on'];
-            })->map(fn (EventSubmission $other) => ['id' => $other->id, 'name' => $other->proposed['name'], 'starts_on' => $other->proposed['starts_on']])->all());
+        // Municipality and first day in the database; the texts only of what is left.
+        return array_values(EventSubmission::query()->where('state', 'review')->where('type', 'event')->whereKeyNot($submission->id)
+            ->where('proposed->municipality_code', (int) $proposed['municipality_code'])->where('proposed->starts_on', '<=', $end)
+            ->latest('confirmed_at')->limit(200)->get(['id', 'proposed'])
+            ->filter(fn (EventSubmission $other) => ($other->proposed['ends_on'] ?? $other->proposed['starts_on']) >= $proposed['starts_on'])
+            ->map(fn (EventSubmission $other) => ['id' => $other->id, 'name' => $other->proposed['name'], 'starts_on' => $other->proposed['starts_on'], 'reasons' => array_map(fn (string $reason) => DuplicateFinder::REASONS[$reason], DuplicateFinder::reasons($proposed, $other->proposed)), 'differences' => DuplicateFinder::differences($proposed, $other->proposed)])
+            ->filter(fn (array $other) => $other['reasons'] !== [])->all());
     }
 }

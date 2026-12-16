@@ -31,8 +31,10 @@ class DecideSubmission
     {
         return $this->once($submission, function (EventSubmission $submission) use ($editor, $data, $withImage, $distinct): void {
             abort_unless($submission->type === 'event', 422);
-            if (! $distinct && $this->duplicates->candidates($data)->isNotEmpty()) {
-                throw ValidationException::withMessages(['distinct' => 'Há eventos parecidos. Compare e confirme que é outro evento, ou vincule ao existente.']);
+            $similar = $distinct ? collect() : $this->duplicates->candidates($data);
+            if ($similar->isNotEmpty()) {
+                // With the names: after the editor changes a date or a place, they may not be on the screen.
+                throw ValidationException::withMessages(['distinct' => 'Compare antes com: '.$similar->take(5)->map(fn (array $match) => '“'.$match['event']->name.'” (nº '.$match['event']->id.')')->implode(', ').'. Confirme que é outro evento, ou vincule ao existente.']);
             }
             $path = $withImage && $submission->image_path !== null ? EventImage::copyForEvent($submission->image_path) : null;
             $event = new RegionalEvent;
