@@ -18,11 +18,11 @@ export default function WordCounter() {
 
     return <div className="grid gap-5">
         <label className="block text-sm font-semibold text-[#3c3a31]">Seu texto
-            <textarea value={text} onChange={event => setText(event.target.value)} rows={9} spellCheck className="mt-1 block w-full rounded-md border border-[#cfc4b2] bg-white p-3 text-base leading-7 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb623e]" />
+            <textarea value={text} onChange={event => setText(event.target.value)} rows={9} spellCheck className="mt-1 block w-full rounded-md border border-linha-forte bg-white p-3 text-base leading-7 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracota" />
         </label>
         <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-            {items.map(([label, value]) => <div key={label} className="rounded-xl bg-[#31453b] px-4 py-3 text-[#f5f0e6]"><dt className="text-xs font-semibold uppercase tracking-wider text-[#d4a476]">{label}</dt><dd className="mt-1 text-xl font-bold">{value}</dd></div>)}
+            {items.map(([label, value]) => <div key={label} className="rounded-xl bg-mate px-4 py-3 text-creme"><dt className="text-xs font-semibold uppercase tracking-wider text-ouro">{label}</dt><dd className="mt-1 text-xl font-bold">{value}</dd></div>)}
         </dl>
-        {text && <button type="button" onClick={() => setText('')} className="justify-self-start text-sm font-semibold text-[#31453b] underline">Apagar texto</button>}
+        {text && <button type="button" onClick={() => setText('')} className="justify-self-start text-sm font-semibold text-mate underline">Apagar texto</button>}
     </div>;
 }

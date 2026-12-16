@@ -3,8 +3,8 @@
  * (docs/privacidade-mesas-online.md): changing what it says needs a new approval.
  */
 export default function OnlineTablesPolicy() {
-    return <section id="mesas-online" className="space-y-3 rounded-2xl border border-[#ded5c5] bg-white p-5 text-sm leading-6">
-        <h2 className="font-serif text-xl font-bold text-[#31453b]">Mesas online de jogos</h2>
+    return <section id="mesas-online" className="space-y-3 rounded-2xl border border-linha bg-white p-5 text-sm leading-6">
+        <h2 className="font-serif text-xl font-bold text-mate">Mesas online de jogos</h2>
         <p>As mesas com outras pessoas são só para maiores de 18 anos. Antes de sentar, a pessoa declara que tem 18 anos ou mais, e guardamos a data dessa declaração. Não pedimos data de nascimento nem documento. Jogar contra o computador não exige declaração nem conta.</p>
         <p>Para a partida acontecer, guardamos o apelido usado na mesa, as jogadas e o resultado. Quem está na mesa vê o apelido e as jogadas. Quem abre uma mesa no salão tem o apelido, a modalidade, os lugares ocupados, as regras escolhidas e a situação da mesa exibidos na lista pública enquanto ela existir e por até cinco minutos depois do fim. Quem senta em mesa de outra pessoa não aparece na lista. Mesas privadas nunca aparecem.</p>
         <p>Quem entra por convite não precisa de conta: informa só um apelido e recebe um cookie necessário, válido por 24 horas, que mantém o seu lugar. A presença no salão é um sinal temporário, que some em menos de um minuto depois que a pessoa sai.</p>

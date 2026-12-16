@@ -1,55 +1,72 @@
 import { Link, usePage } from '@inertiajs/react';
-import { Calculator, Gamepad2, Search } from 'lucide-react';
+import { Wheat } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import ClubAccess from '@/components/club/club-access';
 import AdSlot from '@/components/features/ad-slot';
+import { GameCard, ToolCard } from '@/components/portal/catalog-cards';
+import CategoryFilter from '@/components/portal/category-filter';
+import FeaturedGameCard, { type TrucoAccess } from '@/components/portal/featured-game-card';
 import PortalBreadcrumb from '@/components/portal-breadcrumb';
 import PortalSeo from '@/components/portal-seo';
-import { Input } from '@/components/ui/input';
-import { AREAS, KIND_LABELS, areaFeatures, categoriesOf, featurePath, type FeatureArea } from '@/lib/features/catalog';
+import { AREAS, areaFeatures, categoriesOf, featurePath, type FeatureArea } from '@/lib/features/catalog';
+import { toolIcon } from '@/lib/features/tool-icons';
 
-type Props = { area: FeatureArea; regionalTools?: { enabled: string[]; titles: Partial<Record<string, string>> } };
+type Props = { area: FeatureArea; truco?: TrucoAccess; regionalTools?: { enabled: string[]; titles: Partial<Record<string, string>> } };
 
+const ALL = 'Todas';
+const TRUCO = 'truco-gaucho';
 const normalize = (value: string) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('pt-BR');
+/** Columns of a category in the three-column catalogue, so short ones share a line. */
+const spans = ['', 'lg:col-span-1', 'md:col-span-2 lg:col-span-2', 'md:col-span-2 lg:col-span-3'];
+const columns = ['', '', 'md:grid-cols-2', 'md:grid-cols-2 lg:grid-cols-3'];
 
-/** Index of the free tools or of the games, grouped by category, with search and category filter. */
+/** Catalogue of the games (with Truco always on top) or of the free tools (by purpose), with search and category filter. */
 export default function FeatureDirectory() {
-    const { area, regionalTools } = usePage<Props>().props;
+    const { area, truco, regionalTools } = usePage<Props>().props;
     const section = AREAS[area];
+    const games = area === 'jogos';
     const items = useMemo(() => areaFeatures(area, regionalTools), [area, regionalTools]);
-    const categories = categoriesOf(items);
-    const [category, setCategory] = useState('Todas');
+    const [category, setCategory] = useState(ALL);
     const [query, setQuery] = useState('');
     const needle = normalize(query.trim());
-    const visible = items.filter(item => (category === 'Todas' || item.category === category) && (!needle || normalize(`${item.title} ${item.description} ${item.category}`).includes(needle)));
-    const Icon = area === 'jogos' ? Gamepad2 : Calculator;
-    const other = area === 'jogos' ? AREAS.ferramentas : AREAS.jogos;
+    const filtered = category !== ALL || needle !== '';
+    // Truco already has the highlight above, so it joins the grid only as the answer to a filter.
+    const visible = items.filter(item => (filtered || item.slug !== TRUCO) && (category === ALL || item.category === category) && (!needle || normalize(`${item.title} ${item.description} ${item.category}`).includes(needle)));
+    const other = games ? AREAS.ferramentas : AREAS.jogos;
 
     return <>
-        <PortalSeo title={area === 'jogos' ? 'Jogos e passatempos online grátis' : 'Ferramentas e calculadoras online grátis'} description={section.description} />
-        <header className="bg-[#31453b] px-5 pb-8 pt-8 text-[#f5f0e6] md:pb-10 md:pt-12">
-            <div className="mx-auto max-w-5xl">
-                <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.22em] text-[#d4a476]"><Icon aria-hidden="true" className="h-4 w-4" />Desgarrados</p>
-                <h1 className="mt-3 font-serif text-3xl font-bold md:text-5xl">{section.title}</h1>
-                <p className="mt-3 max-w-3xl leading-7 text-[#dbe0d8]">{section.description}</p>
-            </div>
-        </header>
+        <PortalSeo title={games ? 'Jogos e passatempos online grátis' : 'Ferramentas e calculadoras online grátis'} description={section.description} />
         <PortalBreadcrumb items={[{ label: 'Portal', href: '/' }, { label: section.title }]} />
-        <section className="mx-auto max-w-5xl px-5 pb-12 pt-4">
-            {area === 'jogos' && <div className="mb-6"><ClubAccess playHref="/jogos/truco-gaucho" /></div>}
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div role="group" aria-label="Filtrar por categoria" className="flex flex-wrap gap-2">{['Todas', ...categories].map(name => <button type="button" key={name} aria-pressed={category === name} onClick={() => setCategory(name)} className={`min-h-11 rounded-full border px-4 py-2 text-sm font-semibold ${category === name ? 'border-[#31453b] bg-[#31453b] text-white' : 'border-[#cfc4b2] bg-white hover:border-[#31453b]'}`}>{name}</button>)}</div>
-                <label className="relative w-full sm:max-w-xs"><span className="sr-only">Buscar em {section.title.toLocaleLowerCase('pt-BR')}</span><Search aria-hidden="true" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-600" /><Input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Buscar" className="h-11 border-[#cfc4b2] bg-white pl-9" /></label>
-            </div>
-            <p role="status" aria-live="polite" className="sr-only">{visible.length} {visible.length === 1 ? 'resultado' : 'resultados'}</p>
-            {visible.length === 0 ? <p className="mt-8 rounded-2xl bg-[#e8dfcf] p-5 text-[#31453b]">Nada encontrado para “{query}”. <button type="button" onClick={() => { setQuery(''); setCategory('Todas'); }} className="font-semibold underline">Ver tudo</button></p>
-                : categoriesOf(visible).map(name => <section key={name} aria-labelledby={`cat-${normalize(name).replace(/\W+/g, '-')}`} className="mt-8">
-                    <h2 id={`cat-${normalize(name).replace(/\W+/g, '-')}`} className="font-serif text-2xl font-bold text-[#31453b]">{name}</h2>
-                    <ul className="mt-3 divide-y divide-[#e2d9c9] rounded-2xl border border-[#ded5c5] bg-[#fbf8f1]">{visible.filter(item => item.category === name).map(item => <li key={item.slug}><Link href={featurePath(item)} className="flex flex-col gap-1 px-5 py-4 hover:bg-[#f3ede1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#bb623e] sm:flex-row sm:items-baseline sm:gap-4"><span className="font-semibold text-[#31453b] sm:w-64 sm:shrink-0">{item.title}</span><span className="text-sm leading-6 text-[#625f55]">{item.description}{item.regionalTool && <span className="ml-1 text-xs text-[#9a4a2a]">· Central Campeira</span>}</span></Link></li>)}</ul>
-                    {area === 'ferramentas' && name === 'Viagem e transporte' && <p className="mt-2 text-sm text-[#625f55]">Mais calculadoras para o campo na <Link href="/nossa-terra#ferramentas" className="font-semibold text-[#31453b] underline">Central Campeira</Link>.</p>}
-                </section>)}
-            <AdSlot placement="directory-after-list" />
-            <p className="mt-10 text-sm text-[#625f55]">Veja também: <Link href={other.path} className="font-semibold text-[#31453b] underline">{other.title}</Link></p>
-        </section>
+        <div className="mx-auto max-w-7xl px-5 pb-4">
+            <header className="pb-5 pt-2">
+                <h1 className="font-serif text-3xl font-bold leading-tight text-mate md:text-5xl">{section.title}</h1>
+                <p className="mt-1.5 max-w-3xl leading-6 text-[#5c5a50] md:mt-2 md:text-lg md:leading-7">{section.description}</p>
+            </header>
+            {games && truco && <FeaturedGameCard access={truco} className="mb-8 md:mb-10" />}
+            <CategoryFilter all={ALL} categories={categoriesOf(items)} category={category} onCategory={setCategory} query={query} onQuery={setQuery} searchLabel={games ? 'Buscar jogo' : 'Buscar ferramenta'} results={visible.length} />
+            {visible.length === 0 && <p className="mt-6 rounded-2xl bg-areia p-5 text-mate">Nada encontrado para “{query}”{category !== ALL && ` em ${category}`}. <button type="button" onClick={() => { setQuery(''); setCategory(ALL); }} className="min-h-11 font-semibold underline">Ver tudo</button></p>}
+            {games ? <>
+                {visible.length > 0 && <section aria-labelledby="games-title" className="mt-6">
+                    <h2 id="games-title" className="sr-only">{filtered ? 'Jogos encontrados' : 'Mais jogos'}</h2>
+                    <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">{visible.map((game, index) => { const wide = !filtered && index === 0; return <li key={game.slug} className={wide ? 'col-span-full lg:col-span-2' : undefined}><GameCard game={game} wide={wide} /></li>; })}</ul>
+                </section>}
+                <AdSlot placement="games-directory" />
+                <div className="mt-10"><ClubAccess /></div>
+            </> : <ToolCategories items={visible} withAd={!filtered} />}
+            <p className="mt-8 text-sm text-[#5c5a50]">Veja também: <Link href={other.path} className="inline-flex min-h-11 items-center font-semibold text-mate underline">{other.title}</Link></p>
+        </div>
     </>;
+}
+
+function ToolCategories({ items, withAd }: { items: ReturnType<typeof areaFeatures>; withAd: boolean }) {
+    const groups = categoriesOf(items).map(name => ({ name, id: `cat-${normalize(name).replace(/\W+/g, '-')}`, tools: items.filter(item => item.category === name) }));
+    const renderGroups = (list: typeof groups) => <div className="grid gap-x-4 gap-y-8 md:grid-cols-2 lg:grid-cols-3">{list.map(group => { const size = Math.min(group.tools.length, 3); return <section key={group.name} aria-labelledby={group.id} className={spans[size]}>
+        <h2 id={group.id} className="font-serif text-xl font-bold text-mate md:text-2xl">{group.name}</h2>
+        <ul className={`mt-3 grid gap-3 md:gap-4 ${columns[size]}`}>{group.tools.map(tool => <li key={tool.slug}><ToolCard href={featurePath(tool)} icon={toolIcon(tool.slug)} title={tool.title} description={tool.description} note={tool.regionalTool && 'Central Campeira'} /></li>)}</ul>
+    </section>; })}</div>;
+
+    return <div className="mt-6">
+        {withAd ? <>{renderGroups(groups.slice(0, 2))}<AdSlot placement="tools-directory" /><div className="mt-8">{renderGroups(groups.slice(2))}</div></> : renderGroups(groups)}
+        <Link href="/nossa-terra#ferramentas" className="portal-card group mt-8 flex items-center gap-4 rounded-2xl border border-[#cfdcc3] bg-[#dfe8d6] p-5"><Wheat aria-hidden="true" className="card-art size-7 shrink-0 text-mate" /><span><span className="block font-serif text-lg font-bold text-mate">Mais calculadoras para o campo</span><span className="mt-0.5 block text-sm leading-5 text-grafite">Sementes, arrobas, lotação, leite, lã e outras contas na Central Campeira</span></span></Link>
+    </div>;
 }

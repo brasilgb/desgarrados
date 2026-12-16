@@ -8,6 +8,7 @@ use App\Models\Publication;
 use App\Models\RegionalEvent;
 use App\Models\SitePage;
 use App\Models\Tournament;
+use App\Support\Ads\AdSettings;
 use App\Support\FreeFeatures;
 use App\Support\Games\Multiplayer;
 use App\Support\InstitutionalPages;
@@ -66,6 +67,15 @@ class SeoController extends Controller
             : ['User-agent: *', 'Disallow: /'];
 
         return response(implode("\n", $lines)."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8', 'Cache-Control' => 'public, max-age=3600']);
+    }
+
+    /** Who may sell the ads of the portal. Absent until the advertising is configured. */
+    public function adsTxt(AdSettings $ads): Response
+    {
+        $line = $ads->adsTxt();
+        abort_if($line === null, 404);
+
+        return response($line, 200, ['Content-Type' => 'text/plain; charset=UTF-8', 'Cache-Control' => 'public, max-age=3600']);
     }
 
     /** @return list<array{loc: string, lastmod?: CarbonInterface|null}> */

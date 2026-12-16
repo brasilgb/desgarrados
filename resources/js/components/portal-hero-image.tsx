@@ -8,6 +8,8 @@ type Props = {
     height: number;
     /** Widths of the `<name>-<width>.webp` variants generated next to the original. */
     variants?: readonly number[];
+    /** Below the first screen: downloaded only when the reader gets close, and never preloaded. */
+    lazy?: boolean;
 };
 
 /*
@@ -23,15 +25,15 @@ function variantSrcSet(webpSrc: string, width: number, variants: readonly number
     return [...variants.map(variant => `${path.replace(/\.webp$/, `-${variant}.webp`)}${suffix} ${variant}w`), `${webpSrc} ${width}w`].join(', ');
 }
 
-export default function PortalHeroImage({ webpSrc, fallbackSrc, width, height, variants = [640, 960, 1280] }: Props) {
+export default function PortalHeroImage({ webpSrc, fallbackSrc, width, height, variants = [640, 960, 1280], lazy = false }: Props) {
     const srcSet = variantSrcSet(webpSrc, width, variants);
 
     return (
         <>
             {/* The hero is the LCP element: announce it in <head> so it is not queued behind scripts and fonts. */}
-            <Head>
+            {!lazy && <Head>
                 <link head-key="hero-image-preload" rel="preload" as="image" href={webpSrc} imageSrcSet={srcSet} imageSizes={HERO_SIZES} fetchPriority="high" />
-            </Head>
+            </Head>}
             <img
                 aria-hidden="true"
                 className="portal-hero-image"
@@ -52,7 +54,8 @@ export default function PortalHeroImage({ webpSrc, fallbackSrc, width, height, v
                     }
                 }}
                 alt=""
-                fetchPriority="high"
+                fetchPriority={lazy ? undefined : 'high'}
+                loading={lazy ? 'lazy' : undefined}
                 decoding="async"
             />
         </>

@@ -14,8 +14,8 @@ export default function SupportNudge({ show, className = '' }: { show: boolean; 
     if (!show || !available) return null;
 
     return <p className={`flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-center text-sm text-[#5c5a50] ${className}`}>
-        <HandHeart aria-hidden="true" className="h-4 w-4 shrink-0 text-[#9a4a2a]" />
+        <HandHeart aria-hidden="true" className="h-4 w-4 shrink-0 text-terracota-escura" />
         <span>Gostou de jogar? O Desgarrados é gratuito.</span>
-        <Link href="/apoie" className="font-semibold text-[#7e402b] underline underline-offset-2 hover:text-[#5e3420]">Ajude a mantê-lo no ar</Link>
+        <Link href="/apoie" className="font-semibold text-terracota-escura underline underline-offset-2 hover:text-[#5e3420]">Ajude a mantê-lo no ar</Link>
     </p>;
 }

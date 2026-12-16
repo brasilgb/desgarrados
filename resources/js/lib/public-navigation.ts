@@ -23,6 +23,6 @@ export const landLinks: PublicNavigationLink[] = [
 
 /** Top-level areas of free tools and games. */
 export const freeAreaLinks: { href: string; label: string }[] = [
-    { href: '/ferramentas', label: 'Ferramentas' },
     { href: '/jogos', label: 'Jogos' },
+    { href: '/ferramentas', label: 'Ferramentas' },
 ];

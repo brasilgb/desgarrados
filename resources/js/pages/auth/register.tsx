@@ -23,15 +23,15 @@ export default function Register({ passwordRules }: Props) {
     return (
         <>
             <Head title="Criar conta no Clube Desgarrados" />
-            <div className="mb-6 flex items-center gap-3 rounded-xl border border-[#ded5c5] bg-white/80 p-4 lg:hidden">
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#31453b] text-[#f4e9d6]"><AppLogoIcon className="size-8 fill-current" /></span>
-                <span><strong className="block font-serif text-lg text-[#31453b]">Desgarrados</strong><span className="text-sm text-stone-600">Clube Desgarrados</span></span>
+            <div className="mb-6 flex items-center gap-3 rounded-xl border border-linha bg-white/80 p-4 lg:hidden">
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-mate text-[#f4e9d6]"><AppLogoIcon className="size-8 fill-current" /></span>
+                <span><strong className="block font-serif text-lg text-mate">Desgarrados</strong><span className="text-sm text-stone-600">Clube Desgarrados</span></span>
             </div>
 
             <div className="space-y-6">
                 <div>
-                    <p className="text-xs font-bold uppercase tracking-[.18em] text-[#9a4a2a]">Clube Desgarrados</p>
-                    <h1 className="mt-2 font-serif text-3xl font-bold text-[#31453b]">Criar conta</h1>
+                    <p className="text-xs font-bold uppercase tracking-[.18em] text-terracota-escura">Clube Desgarrados</p>
+                    <h1 className="mt-2 font-serif text-3xl font-bold text-mate">Criar conta</h1>
                     <p className="mt-2 text-sm leading-6 text-stone-600">A conta reserva o seu apelido para as mesas online, a classificação e os campeonatos. Para jogar contra o computador, não precisa de conta.</p>
                 </div>
 
@@ -74,13 +74,13 @@ export default function Register({ passwordRules }: Props) {
                                 <div className="flex items-start gap-3">
                                     <Checkbox id="terms" name="terms" value="1" required className="mt-0.5" aria-invalid={errors.terms ? true : undefined} />
                                     <Label htmlFor="terms" className="text-sm font-normal leading-6 text-stone-700">
-                                        <span>Li e aceito os <Link href="/termos-de-uso" target="_blank" className="font-semibold text-[#31453b] underline">Termos de Uso</Link> e a <Link href="/politica-de-privacidade" target="_blank" className="font-semibold text-[#31453b] underline">Política de Privacidade</Link>.</span>
+                                        <span>Li e aceito os <Link href="/termos-de-uso" target="_blank" className="font-semibold text-mate underline">Termos de Uso</Link> e a <Link href="/politica-de-privacidade" target="_blank" className="font-semibold text-mate underline">Política de Privacidade</Link>.</span>
                                     </Label>
                                 </div>
                                 <InputError message={errors.terms} />
                             </div>
 
-                            <Button type="submit" className="min-h-12 w-full bg-[#31453b] text-base font-semibold text-white hover:bg-[#26382f]" disabled={processing} data-test="register-button">
+                            <Button type="submit" className="min-h-12 w-full bg-mate text-base font-semibold text-white hover:bg-mate-escuro" disabled={processing} data-test="register-button">
                                 {processing && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
                                 {processing ? 'Criando a conta…' : 'Criar conta'}
                             </Button>
@@ -88,7 +88,7 @@ export default function Register({ passwordRules }: Props) {
                     )}
                 </Form>
 
-                <p className="text-sm text-stone-700">Já tem conta? <TextLink href="/login" className="font-semibold text-[#31453b]">Entrar</TextLink></p>
+                <p className="text-sm text-stone-700">Já tem conta? <TextLink href="/login" className="font-semibold text-mate">Entrar</TextLink></p>
                 <TextLink href="/jogos" className="inline-flex items-center gap-2 text-sm text-stone-600"><ArrowLeft className="size-4" aria-hidden="true" /> Voltar aos jogos</TextLink>
             </div>
         </>

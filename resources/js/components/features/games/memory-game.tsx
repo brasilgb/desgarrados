@@ -41,7 +41,7 @@ export default function MemoryGame() {
                 const matched = game.matched.includes(card.id);
                 return <li key={card.id}>
                     <button type="button" onClick={() => setGame(current => flip(current, card.id))} disabled={matched} aria-label={visible ? `${card.text}${matched ? ', par encontrado' : ''}` : `Carta ${card.id + 1}, fechada`}
-                        className={`flex aspect-[3/4] w-full items-center justify-center rounded-xl border-2 p-1 text-center text-xs font-bold leading-tight transition-colors duration-200 sm:text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#bb623e] ${matched ? 'border-[#31453b] bg-[#dbe5d6] text-[#31453b]' : visible ? 'border-[#a4532f] bg-white text-[#7e402b]' : 'border-[#31453b] bg-[#31453b] text-[#d4a476] hover:bg-[#3d5649]'}`}>
+                        className={`flex aspect-[3/4] w-full items-center justify-center rounded-xl border-2 p-1 text-center text-xs font-bold leading-tight transition-colors duration-200 sm:text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracota ${matched ? 'border-mate bg-[#dbe5d6] text-mate' : visible ? 'border-terracota bg-white text-terracota-escura' : 'border-mate bg-mate text-ouro hover:bg-[#3d5649]'}`}>
                         {visible ? <span className="break-words">{card.text}{card.kind === 'meaning' && <span className="mt-1 block text-[10px] font-normal uppercase tracking-wide opacity-70">significado</span>}</span> : <span aria-hidden="true" className="font-serif text-2xl">D</span>}
                     </button>
                 </li>;

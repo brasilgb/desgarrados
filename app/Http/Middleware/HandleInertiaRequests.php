@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\PortalSetting;
+use App\Support\Ads\AdSettings;
 use App\Support\Games\Multiplayer;
 use App\Support\Games\RankingSettings;
 use App\Support\SupportPix;
@@ -45,7 +46,7 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'appUrl' => rtrim((string) config('app.url'), '/'),
             'flash' => ['success' => fn () => $request->session()->get('success'), 'error' => fn () => $request->session()->get('error')],
-            'portalSettings' => PortalSetting::query()->whereNotIn('key', [...SupportPix::KEYS, ...Multiplayer::KEYS, ...RankingSettings::KEYS])->pluck('value', 'key'),
+            'portalSettings' => PortalSetting::query()->whereNotIn('key', [...SupportPix::KEYS, ...Multiplayer::KEYS, ...RankingSettings::KEYS, ...AdSettings::KEYS])->pluck('value', 'key'),
             'auth' => [
                 'user' => $request->user()?->only(['id', 'name', 'email', 'role', 'is_active']),
                 // Players see their nickname in the club box of the games page.
@@ -57,6 +58,8 @@ class HandleInertiaRequests extends Middleware
             ],
             // Discreet "Apoie" links (footer, mobile menu, end of matches) only while the Pix is configured and on.
             'support' => fn () => ['available' => app(SupportPix::class)->available()],
+            // Null (the default) means that the pages have no ad, no reserved space and no Google script.
+            'ads' => fn () => app(AdSettings::class)->forVisitor($request),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 export default function PlayerAvatar({ nickname, size = 'md', className }: { nickname: string; size?: 'sm' | 'md' | 'lg'; className?: string }) {
     const sizes = { sm: 'size-9 text-sm', md: 'size-14 text-lg', lg: 'size-20 text-2xl' };
 
-    return <span aria-hidden="true" style={{ backgroundColor: avatarColour(nickname) }} className={cn('inline-flex shrink-0 select-none items-center justify-center rounded-full font-serif font-bold tracking-wide text-[#f5f0e6]', sizes[size], className)}>
+    return <span aria-hidden="true" style={{ backgroundColor: avatarColour(nickname) }} className={cn('inline-flex shrink-0 select-none items-center justify-center rounded-full font-serif font-bold tracking-wide text-creme', sizes[size], className)}>
         {nicknameInitials(nickname)}
     </span>;
 }

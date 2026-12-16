@@ -10,11 +10,11 @@ import type { Auth } from '@/types';
 
 type Props = { account: { name: string; email: string; email_verified: boolean }; passwordRules: string };
 
-const inputClass = 'min-h-12 border-[#cfc4b2] bg-white text-base';
+const inputClass = 'min-h-12 border-linha-forte bg-white text-base';
 const labelClass = 'text-sm font-semibold text-stone-700';
 
 function SubmitButton({ processing, idle, busy, tone = 'default' }: { processing: boolean; idle: string; busy: string; tone?: 'default' | 'danger' }) {
-    return <Button type="submit" disabled={processing} className={`min-h-12 px-6 text-base font-semibold text-white ${tone === 'danger' ? 'bg-[#8f2f1c] hover:bg-[#74261a]' : 'bg-[#31453b] hover:bg-[#26382f]'}`}>
+    return <Button type="submit" disabled={processing} className={`min-h-12 px-6 text-base font-semibold text-white ${tone === 'danger' ? 'bg-[#8f2f1c] hover:bg-[#74261a]' : 'bg-mate hover:bg-mate-escuro'}`}>
         {processing && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
         {processing ? busy : idle}
     </Button>;

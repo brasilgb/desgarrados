@@ -1,0 +1,45 @@
+# Publicidade (Google AdSense)
+
+Preparada na DESG-17 e **desativada**. Nenhum anúncio real, nem script do Google, é carregado enquanto faltar qualquer item da lista abaixo.
+
+## O que precisa estar cumprido
+
+1. Chave geral ligada em `/admin/publicidade`.
+2. ID do publicador (`pub-` e 16 números) da conta real.
+3. Ao menos um espaço ativo, com o identificador do bloco (10 números).
+4. Texto de privacidade sobre publicidade aprovado e publicado, com `LEGAL_ADS_APPROVED=true`. Hoje a política diz que não há pixels publicitários: ela precisa mudar antes.
+5. Portal em produção. No ambiente local nada é carregado, mesmo com todo o resto.
+6. Permissão do visitante no aviso de cookies. Sem resposta ou com recusa, a página nem menciona os espaços.
+
+A regra fica em `App\Support\Ads\AdSettings::forVisitor`, no servidor. O painel guarda só identificadores e chaves (em `portal_settings`), nunca código.
+
+## Espaços
+
+A lista está em `App\Support\Ads\AdPlacements` e em `resources/js/lib/ads/placements.ts`; um teste compara as duas. Para criar um espaço, acrescente nos dois e use `<AdSlot placement="..." />`, o único componente de anúncio do portal.
+
+- Altura fixa e largura da página: o espaço é reservado desde o servidor. Faixa de 100 px no celular e 90 px no computador; bloco de 250 px; coluna de 600 px.
+- O pedido é feito quando o espaço chega perto da tela, uma vez por visita à página. Não há atualização automática.
+- As colunas laterais só fazem pedido onde são visíveis.
+- Anúncio não preenchido ou bloqueado: o espaço some se ainda estiver abaixo da tela; se já apareceu, fica vazio, para o texto não pular.
+- Nada dentro de mesas, jogos, calculadoras e formulários. Nos jogos, o espaço vem depois das regras, a mais de 150 px da área de jogo.
+
+## Consentimento e público jovem
+
+O cookie `desgarrados_ads` guarda a escolha por seis meses. O rodapé ganha “Preferências de publicidade” quando há anúncios. Todos os pedidos são de anúncios **não personalizados** (`requestNonPersonalizedAds`). A marcação por idade do Google (`data-tag-for-age-treatment`) depende de decisão jurídica sobre o público do portal.
+
+## `/ads.txt`
+
+Responde com a linha do publicador em produção, com a chave geral ligada e o ID informado; nos outros casos, 404. Não exige espaço ativo, porque o Google confere o arquivo durante a análise do site.
+
+## Prévia
+
+“Ligar a prévia”, em `/admin/publicidade`, mostra caixas em todos os espaços, só na sessão daquele administrador.
+
+## Políticas consultadas em 16/12/2026
+
+- [Posição de anúncios](https://support.google.com/adsense/answer/1346295?hl=pt-BR): rótulo “Publicidade” ou “Links Patrocinados”; 150 px entre anúncios e jogos.
+- [Anúncios em páginas de jogos](https://support.google.com/adsense/answer/2768340?hl=pt-BR)
+- [Anúncios não preenchidos](https://support.google.com/adsense/answer/10762946?hl=pt-BR)
+- [Código para anúncios não personalizados](https://support.google.com/adsense/answer/9042142?hl=en)
+- [Tratamento por idade](https://support.google.com/adsense/answer/3248194?hl=en)
+- [Arquivo ads.txt](https://support.google.com/adsense/answer/12171612?hl=pt-BR)

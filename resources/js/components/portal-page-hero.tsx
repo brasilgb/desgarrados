@@ -24,11 +24,11 @@ type Props = {
 
 export default function PortalPageHero({ image, eyebrow, title, intro, icon: Icon, width = 'wide', aside, titleClassName }: Props) {
     return (
-        <section className="portal-section-hero px-5 text-[#f5f0e6]">
+        <section className="portal-section-hero px-5 text-creme">
             <PortalHeroImage {...heroImages[image]} />
             <div className={cn('portal-section-hero__content mx-auto grid w-full gap-10', widths[width], aside && 'md:grid-cols-[1.3fr_.7fr] md:items-end')}>
                 <div>
-                    <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.22em] text-[#d4a476]">
+                    <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.22em] text-ouro">
                         {Icon && <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />}
                         {eyebrow}
                     </p>

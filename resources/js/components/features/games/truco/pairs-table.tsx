@@ -27,7 +27,7 @@ function Plate({ view, seat, place, rival, active, info }: { view: PlayerView; s
     const folded = view.folded[seat];
     const cards = view.cardCounts[seat];
     const label = [`${name}, ${ours ? 'seu parceiro' : 'da outra dupla'}`, view.mao === seat && 'é o mão', folded ? 'foi ao baralho' : `${cards} ${cards === 1 ? 'carta' : 'cartas'} na mão`, active && 'está na vez', info?.offline && 'sem conexão'].filter(Boolean).join(', ');
-    return <div role="group" aria-label={label} className={`flex min-w-0 items-center gap-1.5 rounded-xl border-2 p-1.5 text-center tiny:p-1 ${ours ? 'mx-auto w-full max-w-[17rem] justify-center' : 'flex-col justify-center gap-1'} ${active ? 'border-[#d4a476] bg-black/20' : folded ? 'border-transparent bg-black/10' : 'border-transparent bg-white/5'}`}>
+    return <div role="group" aria-label={label} className={`flex min-w-0 items-center gap-1.5 rounded-xl border-2 p-1.5 text-center tiny:p-1 ${ours ? 'mx-auto w-full max-w-[17rem] justify-center' : 'flex-col justify-center gap-1'} ${active ? 'border-ouro bg-black/20' : folded ? 'border-transparent bg-black/10' : 'border-transparent bg-white/5'}`}>
         <div className={`min-w-0 ${ours ? 'flex-1 text-left' : 'w-full'}`}>
             <p title={name} className={`flex min-w-0 items-center gap-1 text-xs font-semibold leading-4 sm:text-sm ${folded ? 'text-[#d4dccf]' : 'text-white'} ${ours ? '' : 'justify-center'}`}><TeamMark ours={ours} className={folded ? 'opacity-60' : ''} /><span className="truncate">{name}</span></p>
             <p aria-hidden="true" className={`flex min-h-4 flex-wrap items-center gap-x-1 text-[.6875rem] leading-4 text-[#d4dccf] ${ours ? '' : 'justify-center'}`}>{ours && <span>parceiro</span>}{view.mao === seat && <span className="rounded-full bg-white/20 px-1.5 font-semibold text-white">mão</span>}{info?.offline && <span className="inline-flex items-center gap-0.5 font-semibold text-[#f6c8b2]"><WifiOff className="h-3 w-3" />caiu</span>}</p>
@@ -64,7 +64,7 @@ export default function PairsTable({ view, rival, turns, seats = {}, children }:
         <div className="col-span-3">{plate(front, 'front')}</div>
         {plate(left, 'left')}
         <div className="flex flex-col items-center">
-            <div role="img" aria-label={`${index + 1}ª vaza: ${described}${result === undefined ? '' : `; resultado: ${resultText(result, team).toLowerCase()}`}.`} className={`grid grid-cols-3 justify-items-center gap-x-0.5 rounded-xl px-1 py-1.5 sm:gap-x-2 sm:px-3 ${result === undefined ? 'bg-white/10 ring-1 ring-[#d4a476]/60' : 'bg-black/10'}`}>
+            <div role="img" aria-label={`${index + 1}ª vaza: ${described}${result === undefined ? '' : `; resultado: ${resultText(result, team).toLowerCase()}`}.`} className={`grid grid-cols-3 justify-items-center gap-x-0.5 rounded-xl px-1 py-1.5 sm:gap-x-2 sm:px-3 ${result === undefined ? 'bg-white/10 ring-1 ring-ouro/60' : 'bg-black/10'}`}>
                 {([front, left, right, me] as Seat[]).map(seat => {
                     const place = placeOf(seat, me);
                     const card = trick[seat];
@@ -78,7 +78,7 @@ export default function PairsTable({ view, rival, turns, seats = {}, children }:
         <ol aria-label="Vazas da mão" className="col-span-3 flex justify-center gap-1.5">
             {[0, 1, 2].map(number => {
                 const outcome = view.results[number];
-                const style = outcome === undefined ? 'border border-white/30 text-[#d4dccf]' : outcome === 'parda' ? 'bg-[#f5f0e6] text-[#1f2f27]' : outcome === team ? 'bg-[#b9e0a5] text-[#1f2f27]' : 'bg-[#f0b49a] text-[#3a2216]';
+                const style = outcome === undefined ? 'border border-white/30 text-[#d4dccf]' : outcome === 'parda' ? 'bg-creme text-[#1f2f27]' : outcome === team ? 'bg-[#b9e0a5] text-[#1f2f27]' : 'bg-[#f0b49a] text-[#3a2216]';
                 return <li key={number} className={`inline-flex min-h-5 items-center gap-1 whitespace-nowrap rounded-full px-2 text-xs font-bold leading-5 ${style}`}>{number + 1}ª{outcome !== undefined && <>{outcome !== 'parda' && <TeamMark ours={outcome === team} />}{resultText(outcome, team)}</>}<span className="sr-only">{outcome === undefined ? ' vaza: em aberto' : ' vaza'}</span></li>;
             })}
         </ol>

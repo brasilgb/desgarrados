@@ -37,19 +37,19 @@ export default function PasswordGenerator() {
         <fieldset className="space-y-4">
             <legend className="sr-only">Opções da senha</legend>
             <label className="block text-sm font-semibold text-[#3c3a31]">Tamanho: {length} caracteres
-                <input type="range" min={8} max={64} value={length} onChange={event => setLength(Number(event.target.value))} className="mt-2 block w-full accent-[#31453b]" />
+                <input type="range" min={8} max={64} value={length} onChange={event => setLength(Number(event.target.value))} className="mt-2 block w-full accent-mate" />
             </label>
-            {SETS.map(set => <label key={set.key} className="flex min-h-11 items-center gap-3 text-sm text-[#3c3a31]"><input type="checkbox" checked={sets.includes(set.key)} onChange={event => setSets(current => event.target.checked ? [...current, set.key] : current.filter(key => key !== set.key))} className="h-5 w-5 accent-[#31453b]" />{set.label}</label>)}
-            <label className="flex min-h-11 items-center gap-3 text-sm text-[#3c3a31]"><input type="checkbox" checked={avoidAmbiguous} onChange={event => setAvoidAmbiguous(event.target.checked)} className="h-5 w-5 accent-[#31453b]" />Evitar caracteres parecidos (l, I, 1, O, 0)</label>
+            {SETS.map(set => <label key={set.key} className="flex min-h-11 items-center gap-3 text-sm text-[#3c3a31]"><input type="checkbox" checked={sets.includes(set.key)} onChange={event => setSets(current => event.target.checked ? [...current, set.key] : current.filter(key => key !== set.key))} className="h-5 w-5 accent-mate" />{set.label}</label>)}
+            <label className="flex min-h-11 items-center gap-3 text-sm text-[#3c3a31]"><input type="checkbox" checked={avoidAmbiguous} onChange={event => setAvoidAmbiguous(event.target.checked)} className="h-5 w-5 accent-mate" />Evitar caracteres parecidos (l, I, 1, O, 0)</label>
         </fieldset>
-        <div className="rounded-2xl bg-[#31453b] p-5 text-[#f5f0e6]">
-            <p className="text-xs font-bold uppercase tracking-widest text-[#d4a476]">Sua senha</p>
+        <div className="rounded-2xl bg-mate p-5 text-creme">
+            <p className="text-xs font-bold uppercase tracking-widest text-ouro">Sua senha</p>
             {error ? <p role="alert" className="mt-4 rounded-lg bg-white/10 p-3 text-sm">{error}</p> : <>
                 <output aria-label="Senha gerada" className="mt-3 block break-all rounded-lg bg-white/10 px-3 py-3 font-mono text-lg">{password}</output>
                 <p className="mt-3 text-sm text-[#dbe0d8]">Força: <strong className="text-white">{strengthLabel(bits)}</strong> ({Math.round(bits)} bits de entropia)</p>
             </>}
             <div className="mt-4 flex flex-wrap gap-2">
-                <button type="button" onClick={regenerate} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#f5f0e6] px-4 text-sm font-semibold text-[#31453b]"><RefreshCw aria-hidden="true" className="h-4 w-4" />Gerar nova senha</button>
+                <button type="button" onClick={regenerate} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-creme px-4 text-sm font-semibold text-mate"><RefreshCw aria-hidden="true" className="h-4 w-4" />Gerar nova senha</button>
                 <button type="button" disabled={!password} onClick={() => void copy()} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/40 px-4 text-sm font-semibold hover:bg-white/10 disabled:opacity-50">{copied ? <Check aria-hidden="true" className="h-4 w-4" /> : <Copy aria-hidden="true" className="h-4 w-4" />}{copied ? 'Copiada' : 'Copiar'}</button>
             </div>
             <p role="status" className="sr-only">{copied ? 'Senha copiada' : ''}</p>

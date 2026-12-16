@@ -28,6 +28,7 @@ use Inertia\Inertia;
 Route::get('/', [PortalController::class, 'index'])->name('home');
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
+Route::get('/ads.txt', [SeoController::class, 'adsTxt'])->name('ads-txt');
 Route::get('/nossa-terra', RegionalHubController::class)->name('nossa-terra');
 Route::get('/nossa-terra/ferramentas/{slug}', [RegionalHubController::class, 'tool'])->name('regional-tools.show');
 Route::get('/ferramentas', [FreeFeatureController::class, 'tools'])->name('tools.index');

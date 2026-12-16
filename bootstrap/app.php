@@ -14,6 +14,7 @@ use App\Http\Middleware\KeepPlayersOutOfAdmin;
 use App\Http\Middleware\RedirectPlayersToClub;
 use App\Http\Middleware\TrackLastSeen;
 use App\Http\Middleware\VerifyGameServer;
+use App\Support\Ads\AdSettings;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -41,7 +42,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('games:prune')->everyTenMinutes()->withoutOverlapping(30);
     })
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
+        $middleware->encryptCookies(except: ['appearance', 'sidebar_state', AdSettings::CONSENT_COOKIE]);
 
         $middleware->web(append: [
             HandleAppearance::class,

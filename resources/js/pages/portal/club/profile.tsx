@@ -23,7 +23,7 @@ type Props = { gameStats: GameStat[]; historyDays: number; profile: Profile; sta
 type Municipality = { code: string; name: string };
 type LoadState = 'idle' | 'loading' | 'ready' | 'error';
 
-const fieldClass = 'min-h-12 w-full rounded-lg border border-[#cfc4b2] bg-white px-3.5 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#bb623e] disabled:cursor-not-allowed disabled:bg-stone-100';
+const fieldClass = 'min-h-12 w-full rounded-lg border border-linha-forte bg-white px-3.5 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-terracota disabled:cursor-not-allowed disabled:bg-stone-100';
 
 /** The player's own profile: public nickname, optional UF and municipality, and privacy choices. */
 export default function ClubProfile({ gameStats, historyDays, profile, states, municipalitiesAvailable }: Props) {
@@ -68,7 +68,7 @@ export default function ClubProfile({ gameStats, historyDays, profile, states, m
                     <div className="grid gap-5">
                         <div className="grid gap-2">
                             <label htmlFor="nickname" className="text-sm font-semibold text-stone-700">Apelido público</label>
-                            <Input id="nickname" value={data.nickname} onChange={event => setData('nickname', event.target.value)} required maxLength={NICKNAME_MAX} autoCapitalize="none" spellCheck={false} aria-describedby="nickname-help" aria-invalid={errors.nickname || nicknameHint ? true : undefined} className="min-h-12 border-[#cfc4b2] bg-white text-base" />
+                            <Input id="nickname" value={data.nickname} onChange={event => setData('nickname', event.target.value)} required maxLength={NICKNAME_MAX} autoCapitalize="none" spellCheck={false} aria-describedby="nickname-help" aria-invalid={errors.nickname || nicknameHint ? true : undefined} className="min-h-12 border-linha-forte bg-white text-base" />
                             <p id="nickname-help" className="text-xs text-stone-600">{nicknameHint ?? 'Letras sem acento, números e . _ - (de 3 a 20 caracteres).'}</p>
                             <InputError message={errors.nickname} />
                         </div>
@@ -96,11 +96,11 @@ export default function ClubProfile({ gameStats, historyDays, profile, states, m
                             </div>
                         </div>
                     </div>
-                    <aside aria-label="Prévia do perfil público" className="rounded-2xl border border-dashed border-[#cfc4b2] bg-white p-5 text-center">
-                        <p className="text-xs font-bold uppercase tracking-widest text-[#9a4a2a]">Como os outros veem</p>
+                    <aside aria-label="Prévia do perfil público" className="rounded-2xl border border-dashed border-linha-forte bg-white p-5 text-center">
+                        <p className="text-xs font-bold uppercase tracking-widest text-terracota-escura">Como os outros veem</p>
                         {data.is_public ? <>
                             <PlayerAvatar nickname={data.nickname || profile.nickname} size="lg" className="mx-auto mt-4" />
-                            <p className="mt-3 break-words font-serif text-xl font-bold text-[#31453b]">{data.nickname || profile.nickname}</p>
+                            <p className="mt-3 break-words font-serif text-xl font-bold text-mate">{data.nickname || profile.nickname}</p>
                             {joined && <p className="mt-1 text-sm text-stone-600">No Clube desde {joined}</p>}
                             {previewLocation && <p className="mt-1 text-sm text-stone-600">{previewLocation}</p>}
                         </> : <p className="mt-4 text-sm leading-6 text-stone-600">Perfil oculto. A página pública do seu apelido não fica disponível, e você não aparece na classificação.</p>}
@@ -112,32 +112,32 @@ export default function ClubProfile({ gameStats, historyDays, profile, states, m
                 <fieldset className="grid gap-4">
                     <legend className="sr-only">Preferências de privacidade</legend>
                     <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#e2d9c9] bg-white p-4">
-                        <input type="checkbox" checked={data.is_public} onChange={event => setData('is_public', event.target.checked)} className="mt-1 size-5 shrink-0 accent-[#31453b]" />
-                        <span><span className="block font-semibold text-[#31453b]">Perfil público visível</span><span className="block text-sm leading-6 text-stone-600">Outras pessoas podem abrir a página do seu apelido no Clube e ver você na classificação dos jogos.</span></span>
+                        <input type="checkbox" checked={data.is_public} onChange={event => setData('is_public', event.target.checked)} className="mt-1 size-5 shrink-0 accent-mate" />
+                        <span><span className="block font-semibold text-mate">Perfil público visível</span><span className="block text-sm leading-6 text-stone-600">Outras pessoas podem abrir a página do seu apelido no Clube e ver você na classificação dos jogos.</span></span>
                     </label>
                     <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#e2d9c9] bg-white p-4">
-                        <input type="checkbox" checked={data.show_location} onChange={event => setData('show_location', event.target.checked)} className="mt-1 size-5 shrink-0 accent-[#31453b]" />
-                        <span><span className="block font-semibold text-[#31453b]">Mostrar UF e município no perfil</span><span className="block text-sm leading-6 text-stone-600">Desmarcado, a localização fica guardada só para você.</span></span>
+                        <input type="checkbox" checked={data.show_location} onChange={event => setData('show_location', event.target.checked)} className="mt-1 size-5 shrink-0 accent-mate" />
+                        <span><span className="block font-semibold text-mate">Mostrar UF e município no perfil</span><span className="block text-sm leading-6 text-stone-600">Desmarcado, a localização fica guardada só para você.</span></span>
                     </label>
                 </fieldset>
             </ClubSection>
 
-            <div className="sticky bottom-0 z-10 -mx-5 mt-6 flex flex-wrap items-center gap-3 border-t border-[#ded5c5] bg-[#f5f0e6]/95 px-5 py-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0">
-                <Button type="submit" disabled={processing || !isDirty} className="min-h-12 bg-[#31453b] px-6 text-base font-semibold text-white hover:bg-[#26382f]">
+            <div className="sticky bottom-0 z-10 -mx-5 mt-6 flex flex-wrap items-center gap-3 border-t border-linha bg-creme/95 px-5 py-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0">
+                <Button type="submit" disabled={processing || !isDirty} className="min-h-12 bg-mate px-6 text-base font-semibold text-white hover:bg-mate-escuro">
                     {processing && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
                     {processing ? 'Salvando…' : 'Salvar perfil'}
                 </Button>
-                <p role="status" aria-live="polite" className="text-sm text-[#31453b]">{recentlySuccessful ? 'Perfil salvo.' : ''}</p>
-                {profile.is_public && <Link href={`/clube/jogadores/${encodeURIComponent(profile.nickname)}`} className="ml-auto inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-[#31453b] underline">Ver perfil público<ExternalLink aria-hidden="true" className="size-4" /></Link>}
+                <p role="status" aria-live="polite" className="text-sm text-mate">{recentlySuccessful ? 'Perfil salvo.' : ''}</p>
+                {profile.is_public && <Link href={`/clube/jogadores/${encodeURIComponent(profile.nickname)}`} className="ml-auto inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-mate underline">Ver perfil público<ExternalLink aria-hidden="true" className="size-4" /></Link>}
             </div>
         </form>
 
         <ClubSection id="online-games" title="Suas partidas online" description={`Só você vê estes totais. O histórico detalhado de cada partida é apagado depois de ${historyDays} dias; os totais ficam enquanto a conta existir.`}>
-            {gameStats.length === 0 ? <p className="text-sm leading-6 text-stone-700">Nenhuma partida terminada ainda. <Link href="/jogos/mesas/nova" className="font-semibold text-[#31453b] underline">Abra uma mesa de truco</Link> e chame um amigo.</p>
+            {gameStats.length === 0 ? <p className="text-sm leading-6 text-stone-700">Nenhuma partida terminada ainda. <Link href="/jogos/mesas/nova" className="font-semibold text-mate underline">Abra uma mesa de truco</Link> e chame um amigo.</p>
                 : <ul className="grid gap-3 sm:grid-cols-2">{gameStats.map(stat => <li key={`${stat.game}-${stat.format}-${stat.against_guests}`} className="rounded-xl border border-[#e2d9c9] bg-white p-4">
-                    <p className="font-semibold text-[#31453b]">{stat.game}</p>
+                    <p className="font-semibold text-mate">{stat.game}</p>
                     <p className="text-sm text-stone-600">{stat.format} · {stat.against_guests ? 'com convidados na mesa' : 'só com jogadores do clube'}</p>
-                    <dl className="mt-3 grid grid-cols-3 gap-2 text-center">{[['Partidas', stat.played], ['Vitórias', stat.won], ['Derrotas', stat.played - stat.won]].map(([label, value]) => <div key={label} className="flex flex-col-reverse"><dt className="text-xs text-stone-600">{label}</dt><dd className="font-serif text-2xl font-bold tabular-nums text-[#31453b]">{value}</dd></div>)}</dl>
+                    <dl className="mt-3 grid grid-cols-3 gap-2 text-center">{[['Partidas', stat.played], ['Vitórias', stat.won], ['Derrotas', stat.played - stat.won]].map(([label, value]) => <div key={label} className="flex flex-col-reverse"><dt className="text-xs text-stone-600">{label}</dt><dd className="font-serif text-2xl font-bold tabular-nums text-mate">{value}</dd></div>)}</dl>
                     <p className="mt-3 text-sm text-stone-700">Tentos: {stat.points_for} a favor, {stat.points_against} contra.{stat.abandoned > 0 && ` Abandonos: ${stat.abandoned}.`}</p>
                 </li>)}</ul>}
         </ClubSection>

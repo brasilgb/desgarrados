@@ -3,7 +3,7 @@ import InputError from '@/components/input-error';
 import { primaryButton } from '@/components/games/table-shell';
 import { Button } from '@/components/ui/button';
 
-export const textField = 'min-h-12 w-full rounded-lg border border-[#cfc4b2] bg-white px-3.5 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#bb623e]';
+export const textField = 'min-h-12 w-full rounded-lg border border-linha-forte bg-white px-3.5 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-terracota';
 
 /** Invites someone else, while the pair is not complete. */
 export default function PartnerForm({ slug, label }: { slug: string; label: string }) {

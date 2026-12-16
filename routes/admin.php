@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdSettingsController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CollectionController;
 use App\Http\Controllers\Admin\ContactMessageController;
@@ -124,6 +125,9 @@ Route::middleware(['auth', 'active', 'players-out-of-admin', 'verified', 'can:ac
         });
         Route::get('apoios', [SupportSettingsController::class, 'edit'])->name('support.edit');
         Route::put('apoios', [SupportSettingsController::class, 'update'])->middleware('throttle:20,1')->name('support.update');
+        Route::get('publicidade', [AdSettingsController::class, 'edit'])->name('ads.edit');
+        Route::put('publicidade', [AdSettingsController::class, 'update'])->middleware('throttle:20,1')->name('ads.update');
+        Route::put('publicidade/previa', [AdSettingsController::class, 'preview'])->middleware('throttle:20,1')->name('ads.preview');
         Route::resource('users', UserController::class)->except(['show', 'destroy']);
         Route::post('users/{user}/password-reset', [UserController::class, 'sendPasswordReset'])->middleware('throttle:3,60')->name('users.password-reset');
     });

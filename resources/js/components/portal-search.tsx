@@ -28,7 +28,7 @@ const sections: Item[] = [
     { title: 'Compartilhe uma história', section: 'Participe', description: 'Envie um relato para a equipe editorial', url: '/contribua' },
     { title: 'Sobre o Desgarrados', section: 'Desgarrados', description: null, url: '/sobre' },
 ];
-const quickAccess = ['/', '/cadernos/historias', '/cadernos/causos', '/cadernos/poesia', '/nossa-terra', '/calendario-rural', '/agenda-regional', '/contribua'];
+const quickAccess = ['/', '/jogos', '/ferramentas', '/cadernos/historias', '/cadernos/causos', '/cadernos/poesia', '/nossa-terra', '/calendario-rural', '/agenda-regional', '/contribua'];
 
 const normalize = (value: string) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('pt-BR');
 
@@ -73,12 +73,12 @@ export default function PortalSearch() {
     }, []);
 
     return <>
-        <button ref={desktopTriggerRef} type="button" onClick={event => openFrom(event.currentTarget)} aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" className="hidden h-10 w-64 shrink-0 items-center gap-2 rounded-full border border-[#cfc4b2] bg-white pl-3 pr-1.5 text-left text-sm text-[#625f55] transition-colors hover:border-[#31453b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#bb623e] md:inline-flex">
+        <button ref={desktopTriggerRef} type="button" onClick={event => openFrom(event.currentTarget)} aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" className="hidden h-11 w-52 shrink-0 items-center gap-2 rounded-full border border-linha-forte bg-white pl-3 pr-1.5 text-left text-sm text-[#625f55] transition-colors hover:border-mate focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracota md:inline-flex 2xl:w-64">
             <Search aria-hidden="true" className="h-4 w-4 shrink-0 text-[#625f55]" />
             <span className="min-w-0 flex-1 truncate">Buscar no Desgarrados...</span>
-            <kbd aria-hidden="true" className="rounded-md border border-[#d9d0bf] bg-[#f5f0e6] px-1.5 py-0.5 font-sans text-[11px] font-semibold text-[#625f55]">{shortcutLabel}</kbd>
+            <kbd aria-hidden="true" className="rounded-md border border-linha bg-creme px-1.5 py-0.5 font-sans text-[11px] font-semibold text-[#625f55]">{shortcutLabel}</kbd>
         </button>
-        <button ref={mobileTriggerRef} type="button" onClick={event => openFrom(event.currentTarget)} aria-haspopup="dialog" aria-label="Buscar no Desgarrados" className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#cfc4b2] text-[#31453b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#bb623e] md:hidden">
+        <button ref={mobileTriggerRef} type="button" onClick={event => openFrom(event.currentTarget)} aria-haspopup="dialog" aria-label="Buscar no Desgarrados" className="inline-flex size-11 items-center justify-center rounded-lg border border-linha-forte text-mate focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracota md:hidden">
             <Search aria-hidden="true" className="h-5 w-5" />
         </button>
         <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
@@ -87,7 +87,7 @@ export default function PortalSearch() {
                 <DialogPrimitive.Content
                     aria-describedby={undefined}
                     onCloseAutoFocus={event => { event.preventDefault(); returnFocusRef.current?.focus(); }}
-                    className="fixed left-1/2 top-4 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 flex-col overflow-hidden rounded-2xl border border-[#d9d0bf] bg-[#fbf8f1] text-[#28271f] shadow-2xl data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 sm:top-[12vh] sm:max-h-[min(38rem,76dvh)]"
+                    className="fixed left-1/2 top-4 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 flex-col overflow-hidden rounded-2xl border border-linha bg-papel text-grafite shadow-2xl data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 sm:top-[12vh] sm:max-h-[min(38rem,76dvh)]"
                 >
                     {open && <SearchPanel onNavigate={() => setOpen(false)} />}
                 </DialogPrimitive.Content>
@@ -220,7 +220,7 @@ function SearchPanel({ onNavigate }: { onNavigate: () => void }) {
     return <>
         <DialogPrimitive.Title className="sr-only">Buscar no Desgarrados</DialogPrimitive.Title>
         <div className="flex items-center gap-3 border-b border-[#e6ddce] px-4">
-            {loading ? <LoaderCircle aria-hidden="true" className="h-5 w-5 shrink-0 animate-spin text-[#9a4a2a]" /> : <Search aria-hidden="true" className="h-5 w-5 shrink-0 text-[#625f55]" />}
+            {loading ? <LoaderCircle aria-hidden="true" className="h-5 w-5 shrink-0 animate-spin text-terracota-escura" /> : <Search aria-hidden="true" className="h-5 w-5 shrink-0 text-[#625f55]" />}
             <input
                 autoFocus
                 type="search"
@@ -235,9 +235,9 @@ function SearchPanel({ onNavigate }: { onNavigate: () => void }) {
                 onChange={event => setQuery(event.target.value)}
                 onKeyDown={onKeyDown}
                 placeholder="Buscar no Desgarrados..."
-                className="h-14 min-w-0 flex-1 bg-transparent text-base text-[#28271f] placeholder:text-[#625f55] outline-none [&::-webkit-search-cancel-button]:hidden"
+                className="h-14 min-w-0 flex-1 bg-transparent text-base text-grafite placeholder:text-[#625f55] outline-none [&::-webkit-search-cancel-button]:hidden"
             />
-            <DialogPrimitive.Close aria-label="Fechar busca" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#625f55] hover:bg-[#e8dfcf] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#bb623e]">
+            <DialogPrimitive.Close aria-label="Fechar busca" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#625f55] hover:bg-areia focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracota">
                 <X aria-hidden="true" className="h-5 w-5" />
             </DialogPrimitive.Close>
         </div>
@@ -252,7 +252,7 @@ function SearchPanel({ onNavigate }: { onNavigate: () => void }) {
                         const index = options.indexOf(option);
                         const Icon = option.icon;
                         const selected = index === active;
-                        return <div key={option.id} id={option.id} role="option" aria-selected={selected} onMouseMove={() => setActive(index)} onClick={() => go(option)} className={`flex cursor-pointer items-start gap-3 rounded-xl px-3 py-2.5 ${selected ? 'bg-[#31453b] text-white' : 'text-[#28271f]'}`}>
+                        return <div key={option.id} id={option.id} role="option" aria-selected={selected} onMouseMove={() => setActive(index)} onClick={() => go(option)} className={`flex cursor-pointer items-start gap-3 rounded-xl px-3 py-2.5 ${selected ? 'bg-mate text-white' : 'text-grafite'}`}>
                             <Icon aria-hidden="true" className={`mt-0.5 h-4 w-4 shrink-0 ${selected ? 'text-[#e6d4b5]' : 'text-[#625f55]'}`} />
                             <span className="min-w-0 flex-1">
                                 <span className="block truncate text-sm font-semibold">{option.title}</span>

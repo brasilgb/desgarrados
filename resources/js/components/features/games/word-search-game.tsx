@@ -92,12 +92,12 @@ export default function WordSearchGame() {
                     const isAnchor = anchor?.row === r && anchor.col === c;
                     return <button key={id} type="button" role="gridcell" data-cell={id} tabIndex={isFocus ? 0 : -1} onFocus={() => setFocus({ row: r, col: c })} onClick={() => select({ row: r, col: c })}
                         aria-label={`${letter}, linha ${r + 1}, coluna ${c + 1}${foundCells.has(id) ? ', em palavra encontrada' : ''}${isAnchor ? ', início da seleção' : ''}`}
-                        className={`flex aspect-square min-h-7 items-center justify-center rounded text-sm font-bold sm:text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#bb623e] ${isAnchor ? 'bg-[#a4532f] text-white' : previewCells.has(id) && anchor ? 'bg-[#f1d6c1] text-[#7e402b]' : foundCells.has(id) ? 'bg-[#dbe5d6] text-[#31453b]' : 'bg-white text-[#3c3a31]'}`}>{letter}</button>;
+                        className={`flex aspect-square min-h-7 items-center justify-center rounded text-sm font-bold sm:text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracota ${isAnchor ? 'bg-terracota text-white' : previewCells.has(id) && anchor ? 'bg-[#f1d6c1] text-terracota-escura' : foundCells.has(id) ? 'bg-[#dbe5d6] text-mate' : 'bg-white text-[#3c3a31]'}`}>{letter}</button>;
                 }))}
             </div>
             <div>
-                <h3 className="text-xs font-bold uppercase tracking-widest text-[#9a4a2a]">Palavras</h3>
-                <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3 lg:grid-cols-1">{puzzle.words.map(item => <li key={item.word} className={`font-mono text-sm ${found.includes(item.word) ? 'text-[#9b9585] line-through' : 'font-semibold text-[#31453b]'}`}>{item.word}{found.includes(item.word) && <span className="sr-only"> (encontrada)</span>}</li>)}</ul>
+                <h3 className="text-xs font-bold uppercase tracking-widest text-terracota-escura">Palavras</h3>
+                <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3 lg:grid-cols-1">{puzzle.words.map(item => <li key={item.word} className={`font-mono text-sm ${found.includes(item.word) ? 'text-[#9b9585] line-through' : 'font-semibold text-mate'}`}>{item.word}{found.includes(item.word) && <span className="sr-only"> (encontrada)</span>}</li>)}</ul>
             </div>
         </div>
     </div>;

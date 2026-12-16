@@ -6,7 +6,9 @@ use App\Models\Category;
 use App\Models\Collection;
 use App\Models\PortalSetting;
 use App\Models\Publication;
+use App\Models\RegionalEvent;
 use App\Models\Saying;
+use App\Support\Games\TrucoAccess;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -30,7 +32,7 @@ class PortalController extends Controller
         'tradicoes' => ['type' => 'tradição', 'title' => 'Tradições vivas', 'intro' => 'Costumes, saberes e encontros que seguem vivos em cada comunidade.'],
     ];
 
-    public function index(Request $request): Response
+    public function index(Request $request, TrucoAccess $truco): Response
     {
         $query = $this->publishedQuery($request);
         $featured = (clone $query)->where('is_featured', true)->latest('published_at')->first() ?? (clone $query)->latest('published_at')->first();
@@ -49,6 +51,9 @@ class PortalController extends Controller
             'photographicMemories' => $photographicMemories,
             'notebooks' => $notebooks,
             'featuredTools' => RegionalHubController::featuredPublicTools(),
+            'truco' => $truco->current(),
+            'upcomingEvents' => RegionalEvent::query()->where('status', 'published')->whereRaw('COALESCE(ends_on, starts_on) >= ?', [now()->toDateString()])
+                ->orderBy('starts_on')->orderBy('id')->limit(3)->get(['id', 'name', 'slug', 'category', 'municipality', 'state', 'venue', 'starts_on', 'ends_on']),
             'categories' => $this->optionalAreaEnabled('show_categories') ? Category::orderBy('name')->get(['name', 'slug']) : collect(),
             'collections' => $this->optionalAreaEnabled('show_collections') ? Collection::whereHas('publications', fn ($publication) => $publication->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now()))->withCount(['publications' => fn ($publication) => $publication->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now())])->orderByDesc('is_featured')->orderBy('name')->limit(4)->get(['id', 'name', 'slug', 'description']) : collect(),
             'saying' => $this->optionalAreaEnabled('show_sayings') ? Saying::where('status', 'published')->inRandomOrder()->first(['phrase', 'meaning', 'source_note']) : null,

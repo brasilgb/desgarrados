@@ -33,10 +33,10 @@ export default function QuizGame({ slug }: WidgetProps) {
 
     if (finished) {
         return <div className="space-y-4">{bar}
-            <div className="rounded-2xl bg-[#31453b] p-6 text-center text-white">
+            <div className="rounded-2xl bg-mate p-6 text-center text-white">
                 <h3 ref={heading} tabIndex={-1} className="font-serif text-3xl font-bold focus:outline-none">{score} de {state.rounds.length}</h3>
                 <p className="mt-2 text-[#dbe0d8]">{score === state.rounds.length ? 'Gabaritou! Tchê, que conhecimento.' : score >= 7 ? 'Muito bom!' : score >= 4 ? 'Nada mal. Que tal mais uma rodada?' : 'Vale tentar de novo: as perguntas mudam a cada rodada.'}{newRecord ? ' Novo recorde!' : ''}</p>
-                <button type="button" onClick={restart} className="mt-5 min-h-11 rounded-lg bg-[#f5f0e6] px-5 font-semibold text-[#31453b]">Jogar de novo</button>
+                <button type="button" onClick={restart} className="mt-5 min-h-11 rounded-lg bg-creme px-5 font-semibold text-mate">Jogar de novo</button>
             </div>
             <SupportNudge show />
         </div>;
@@ -48,12 +48,12 @@ export default function QuizGame({ slug }: WidgetProps) {
 
     return <div className="space-y-4">{bar}
         <fieldset>
-            <legend className="w-full"><h3 ref={heading} tabIndex={-1} className="font-serif text-xl font-bold leading-snug text-[#31453b] focus:outline-none sm:text-2xl">{round.question}</h3></legend>
+            <legend className="w-full"><h3 ref={heading} tabIndex={-1} className="font-serif text-xl font-bold leading-snug text-mate focus:outline-none sm:text-2xl">{round.question}</h3></legend>
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
                 {round.options.map((option, index) => {
                     const correct = index === round.correct;
-                    const style = !answered ? 'border-[#cfc4b2] bg-white hover:border-[#31453b]' : correct ? 'border-[#31453b] bg-[#dbe5d6]' : index === chosen ? 'border-[#a4532f] bg-[#f1d6c1]' : 'border-[#e2d9c9] bg-[#fbf8f1] text-[#625f55]';
-                    return <button key={option} type="button" disabled={answered} onClick={() => setState(current => answer(current, index))} className={`min-h-12 rounded-xl border-2 px-4 py-3 text-left font-semibold text-[#31453b] ${style}`}>
+                    const style = !answered ? 'border-linha-forte bg-white hover:border-mate' : correct ? 'border-mate bg-[#dbe5d6]' : index === chosen ? 'border-terracota bg-[#f1d6c1]' : 'border-[#e2d9c9] bg-papel text-[#625f55]';
+                    return <button key={option} type="button" disabled={answered} onClick={() => setState(current => answer(current, index))} className={`min-h-12 rounded-xl border-2 px-4 py-3 text-left font-semibold text-mate ${style}`}>
                         {option}{answered && correct && <span className="sr-only"> (resposta certa)</span>}{answered && index === chosen && !correct && <span className="sr-only"> (sua resposta)</span>}
                     </button>;
                 })}
@@ -61,7 +61,7 @@ export default function QuizGame({ slug }: WidgetProps) {
         </fieldset>
         {answered && <>
             <GameStatus tone={chosen === round.correct ? 'win' : 'lose'}>{chosen === round.correct ? 'Certo! ' : `Errou. A resposta é ${round.options[round.correct]}. `}{round.explanation}</GameStatus>
-            <button type="button" onClick={() => setState(nextQuestion)} className="min-h-11 w-full rounded-lg bg-[#a4532f] px-5 font-semibold text-white sm:w-auto">{state.current + 1 === state.rounds.length ? 'Ver resultado' : 'Próxima pergunta'}</button>
+            <button type="button" onClick={() => setState(nextQuestion)} className="min-h-11 w-full rounded-lg bg-terracota px-5 font-semibold text-white sm:w-auto">{state.current + 1 === state.rounds.length ? 'Ver resultado' : 'Próxima pergunta'}</button>
         </>}
     </div>;
 }

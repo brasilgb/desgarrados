@@ -19,9 +19,9 @@ export default function SupportIndex() {
         <PortalBreadcrumb items={[{ label: 'Portal', href: '/' }, { label: 'Apoie' }]} />
 
         <div className="mx-auto max-w-3xl px-5 py-10">
-            {pix ? <PixCard code={pix.code} qrUrl={pix.qr_url} /> : <section className="rounded-2xl border border-[#ded5c5] bg-[#fbf8f1] p-6 sm:p-8">
-                <h2 className="font-serif text-2xl font-bold text-[#31453b]">Em preparação</h2>
-                <p className="mt-3 leading-7 text-stone-700">O apoio financeiro pelo portal ainda não está disponível. Enquanto isso, você pode ajudar compartilhando o Desgarrados com quem gosta da nossa cultura ou <Link href="/contribua" className="font-semibold text-[#7e402b] underline">enviando uma história</Link>.</p>
+            {pix ? <PixCard code={pix.code} qrUrl={pix.qr_url} /> : <section className="rounded-2xl border border-linha bg-papel p-6 sm:p-8">
+                <h2 className="font-serif text-2xl font-bold text-mate">Em preparação</h2>
+                <p className="mt-3 leading-7 text-stone-700">O apoio financeiro pelo portal ainda não está disponível. Enquanto isso, você pode ajudar compartilhando o Desgarrados com quem gosta da nossa cultura ou <Link href="/contribua" className="font-semibold text-terracota-escura underline">enviando uma história</Link>.</p>
                 <Link href="/" className="portal-button-secondary mt-5 inline-flex">Voltar ao início</Link>
             </section>}
             <p className="mt-6 text-sm leading-6 text-stone-700">O Desgarrados continua gratuito para todo mundo, com ou sem apoio. A contribuição é voluntária e não dá vantagens em jogos ou conteúdos.</p>
@@ -47,10 +47,10 @@ function PixCard({ code, qrUrl }: { code: string; qrUrl: string }) {
         if (copied) window.setTimeout(() => setCopy('idle'), 4000);
     }
 
-    return <section aria-labelledby="pix-title" className="rounded-2xl border border-[#ded5c5] bg-[#fbf8f1] p-5 sm:p-8">
-        <h2 id="pix-title" className="font-serif text-2xl font-bold text-[#31453b]">Contribua com Pix</h2>
+    return <section aria-labelledby="pix-title" className="rounded-2xl border border-linha bg-papel p-5 sm:p-8">
+        <h2 id="pix-title" className="font-serif text-2xl font-bold text-mate">Contribua com Pix</h2>
         <div className="mt-5 grid gap-6 md:grid-cols-[15rem_minmax(0,1fr)] md:items-start">
-            <img src={qrUrl} alt="QR Code do Pix para apoiar o Desgarrados" width={240} height={240} className="mx-auto aspect-square w-full max-w-[15rem] rounded-xl border border-[#ded5c5] bg-white object-contain p-3" />
+            <img src={qrUrl} alt="QR Code do Pix para apoiar o Desgarrados" width={240} height={240} className="mx-auto aspect-square w-full max-w-[15rem] rounded-xl border border-linha bg-white object-contain p-3" />
             <div className="min-w-0 space-y-4">
                 <ol className="list-decimal space-y-1.5 pl-5 text-sm leading-6 text-stone-700">
                     <li>No app do seu banco, escolha <strong>Pix</strong> e leia o QR Code ou cole o código abaixo.</li>
@@ -64,7 +64,7 @@ function PixCard({ code, qrUrl }: { code: string; qrUrl: string }) {
                 <button type="button" onClick={copyCode} className="portal-button inline-flex min-h-11 w-full items-center justify-center gap-2 sm:w-auto">
                     {copy === 'done' ? <Check aria-hidden="true" className="h-4 w-4" /> : <Copy aria-hidden="true" className="h-4 w-4" />}{copy === 'done' ? 'Código copiado' : 'Copiar código Pix'}
                 </button>
-                <p role="status" className={copy === 'manual' ? 'text-sm text-[#7e402b]' : 'sr-only'}>{copy === 'done' ? 'Código Pix copiado.' : copy === 'manual' ? 'Não foi possível copiar sozinho. O código está selecionado: copie pelo menu do aparelho.' : ''}</p>
+                <p role="status" className={copy === 'manual' ? 'text-sm text-terracota-escura' : 'sr-only'}>{copy === 'done' ? 'Código Pix copiado.' : copy === 'manual' ? 'Não foi possível copiar sozinho. O código está selecionado: copie pelo menu do aparelho.' : ''}</p>
                 <p className="text-xs leading-5 text-stone-600">Não pedimos cadastro nem identificação. O pagamento acontece no seu banco e o portal não recebe a confirmação: guarde o comprovante do app. Veja a <Link href="/politica-de-privacidade" className="font-semibold underline">Política de Privacidade</Link>.</p>
             </div>
         </div>

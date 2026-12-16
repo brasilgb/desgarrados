@@ -60,8 +60,8 @@ export default function Ranking() {
                 <ChoiceGroup<Format> label="Modalidade" value={filters.format} onChange={format => load(format, search.trim())} options={[{ value: 'individual', label: 'Individual' }, { value: 'duplas', label: 'Em duplas' }]} />
                 <form role="search" onSubmit={submit} className="flex gap-2">
                     <label htmlFor="ranking-search" className="sr-only">Buscar por apelido</label>
-                    <input id="ranking-search" type="search" value={search} onChange={event => setSearch(event.target.value)} maxLength={20} placeholder="Buscar apelido" autoCapitalize="none" spellCheck={false} className="min-h-11 min-w-0 flex-1 rounded-full border border-[#cfc4b2] bg-white px-4 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#bb623e] sm:w-56" />
-                    <button className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[#31453b] text-white hover:bg-[#26382f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#bb623e]"><Search aria-hidden="true" className="h-5 w-5" /><span className="sr-only">Buscar</span></button>
+                    <input id="ranking-search" type="search" value={search} onChange={event => setSearch(event.target.value)} maxLength={20} placeholder="Buscar apelido" autoCapitalize="none" spellCheck={false} className="min-h-11 min-w-0 flex-1 rounded-full border border-linha-forte bg-white px-4 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-terracota sm:w-56" />
+                    <button className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-mate text-white hover:bg-mate-escuro focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracota"><Search aria-hidden="true" className="h-5 w-5" /><span className="sr-only">Buscar</span></button>
                 </form>
             </div>
             <p role="status" className="mt-3 text-sm text-[#5c5a50]">{loading ? 'Carregando a classificação…' : filters.q ? `${plural(standings.total, 'jogador encontrado', 'jogadores encontrados')} para “${filters.q}”.` : standings.total > 0 ? `${plural(standings.total, 'jogador', 'jogadores')} na classificação ${filters.format === 'duplas' ? 'em duplas' : 'individual'}.` : ''}</p>
@@ -86,15 +86,15 @@ function Shell({ children }: { children: ReactNode }) {
 function Mine({ me }: { me: Me }) {
     const text = me.hidden ? 'O seu perfil está oculto, então você não aparece na lista. Dá para mudar isso no seu perfil.'
         : me.missing > 0 ? `${me.missing === 1 ? 'Falta 1 partida' : `Faltam ${me.missing} partidas`} valendo pontos para entrar na lista.` : null;
-    return <section aria-labelledby="mine-title" className="rounded-2xl border-2 border-[#31453b] bg-white p-4 sm:flex sm:items-center sm:justify-between sm:gap-6">
+    return <section aria-labelledby="mine-title" className="rounded-2xl border-2 border-mate bg-white p-4 sm:flex sm:items-center sm:justify-between sm:gap-6">
         <div className="flex items-center gap-3">
-            {me.position !== null ? <p className="shrink-0 font-serif text-3xl font-bold tabular-nums text-[#31453b]"><span className="sr-only">Sua posição: </span>{place(me.position)}</p> : <PlayerAvatar nickname={me.nickname} size="sm" />}
-            <div className="min-w-0"><h2 id="mine-title" className="truncate font-serif text-xl font-bold text-[#31453b]">{me.position !== null ? me.nickname : 'Você'}</h2>
-                {me.rating !== undefined && <p className="text-sm text-[#5c5a50]"><strong className="text-[#31453b]">{me.rating} pontos</strong> · {plural(me.won ?? 0, 'vitória', 'vitórias')}, {plural(me.lost ?? 0, 'derrota', 'derrotas')}</p>}
+            {me.position !== null ? <p className="shrink-0 font-serif text-3xl font-bold tabular-nums text-mate"><span className="sr-only">Sua posição: </span>{place(me.position)}</p> : <PlayerAvatar nickname={me.nickname} size="sm" />}
+            <div className="min-w-0"><h2 id="mine-title" className="truncate font-serif text-xl font-bold text-mate">{me.position !== null ? me.nickname : 'Você'}</h2>
+                {me.rating !== undefined && <p className="text-sm text-[#5c5a50]"><strong className="text-mate">{me.rating} pontos</strong> · {plural(me.won ?? 0, 'vitória', 'vitórias')}, {plural(me.lost ?? 0, 'derrota', 'derrotas')}</p>}
                 {text && <p className="text-sm leading-6 text-[#5c5a50]">{text}</p>}
             </div>
         </div>
-        <Link href={me.hidden ? '/clube/perfil' : '/clube/partidas'} className="mt-2 inline-flex min-h-11 shrink-0 items-center font-semibold text-[#31453b] underline underline-offset-4 sm:mt-0">{me.hidden ? 'Abrir o meu perfil' : 'Ver as minhas partidas'}</Link>
+        <Link href={me.hidden ? '/clube/perfil' : '/clube/partidas'} className="mt-2 inline-flex min-h-11 shrink-0 items-center font-semibold text-mate underline underline-offset-4 sm:mt-0">{me.hidden ? 'Abrir o meu perfil' : 'Ver as minhas partidas'}</Link>
     </section>;
 }
 
@@ -102,10 +102,10 @@ function Mine({ me }: { me: Me }) {
 function List({ rows, mine }: { rows: Row[]; mine: string | null }) {
     const head = 'px-2 py-3 text-right font-semibold sm:px-4';
     const cell = 'px-2 py-3 text-right tabular-nums sm:px-4';
-    return <div className="overflow-hidden rounded-2xl border border-[#ded5c5] bg-white">
+    return <div className="overflow-hidden rounded-2xl border border-linha bg-white">
         <table className="w-full table-fixed text-sm sm:table-auto">
             <caption className="sr-only">Classificação, da maior para a menor pontuação</caption>
-            <thead className="border-b border-[#ded5c5] bg-[#f3ede1] text-[#5c5a50]"><tr>
+            <thead className="border-b border-linha bg-[#f3ede1] text-[#5c5a50]"><tr>
                 <th scope="col" className="w-14 px-2 py-3 text-center font-semibold sm:w-20"><span aria-hidden="true">Pos.</span><span className="sr-only">Posição</span></th>
                 <th scope="col" className="px-2 py-3 text-left font-semibold sm:px-4">Jogador</th>
                 <th scope="col" className={`${head} w-20 sm:w-auto`}>Pontos</th>
@@ -118,11 +118,11 @@ function List({ rows, mine }: { rows: Row[]; mine: string | null }) {
                 const own = row.nickname === mine;
                 return <tr key={row.nickname} className={`border-b border-[#ece4d6] last:border-0 ${own ? 'bg-[#eef2ea]' : ''}`}>
                     <td className="px-2 py-3 text-center"><span className={`inline-flex h-8 min-w-8 items-center justify-center rounded-full px-1.5 font-semibold tabular-nums ${MEDALS[row.position - 1] ?? 'text-[#5c5a50]'}`}>{place(row.position)}</span></td>
-                    <th scope="row" className="px-2 py-3 text-left font-semibold text-[#31453b] sm:px-4">
-                        <Link href={`/clube/jogadores/${encodeURIComponent(row.nickname)}`} className="block truncate underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#bb623e]">{row.nickname}{own && <span className="font-normal text-[#5c5a50]"> (você)</span>}</Link>
+                    <th scope="row" className="px-2 py-3 text-left font-semibold text-mate sm:px-4">
+                        <Link href={`/clube/jogadores/${encodeURIComponent(row.nickname)}`} className="block truncate underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracota">{row.nickname}{own && <span className="font-normal text-[#5c5a50]"> (você)</span>}</Link>
                         <span className="block text-xs font-normal text-[#5c5a50] sm:hidden">{plural(row.played, 'partida', 'partidas')} · {row.won} V · {row.lost} D · {row.rate}%</span>
                     </th>
-                    <td className={`${cell} text-base font-bold text-[#31453b]`}>{row.rating}</td>
+                    <td className={`${cell} text-base font-bold text-mate`}>{row.rating}</td>
                     <td className={`${cell} hidden sm:table-cell`}>{row.played}</td>
                     <td className={`${cell} hidden sm:table-cell`}>{row.won}</td>
                     <td className={`${cell} hidden sm:table-cell`}>{row.lost}</td>
@@ -134,13 +134,13 @@ function List({ rows, mine }: { rows: Row[]; mine: string | null }) {
 }
 
 function Skeleton() {
-    return <div aria-hidden="true" className="divide-y divide-[#ece4d6] rounded-2xl border border-[#ded5c5] bg-white motion-safe:animate-pulse">{[0, 1, 2, 3, 4, 5].map(index => <div key={index} className="flex h-[3.75rem] items-center gap-4 px-4"><span className="size-8 rounded-full bg-[#e8dfcf]" /><span className="h-4 w-2/5 rounded bg-[#efe8da]" /><span className="ml-auto h-4 w-12 rounded bg-[#e8dfcf]" /></div>)}</div>;
+    return <div aria-hidden="true" className="divide-y divide-[#ece4d6] rounded-2xl border border-linha bg-white motion-safe:animate-pulse">{[0, 1, 2, 3, 4, 5].map(index => <div key={index} className="flex h-[3.75rem] items-center gap-4 px-4"><span className="size-8 rounded-full bg-areia" /><span className="h-4 w-2/5 rounded bg-[#efe8da]" /><span className="ml-auto h-4 w-12 rounded bg-areia" /></div>)}</div>;
 }
 
 function Box({ title, text, alert = false, children }: { title: string; text: string; alert?: boolean; children: ReactNode }) {
-    return <div role={alert ? 'alert' : undefined} className="rounded-2xl border-2 border-dashed border-[#cfc4b2] bg-[#fbf8f1] px-5 py-8 text-center">
+    return <div role={alert ? 'alert' : undefined} className="rounded-2xl border-2 border-dashed border-linha-forte bg-papel px-5 py-8 text-center">
         {!alert && <Trophy aria-hidden="true" className="mx-auto mb-3 h-10 w-10 text-[#b98a3c]" strokeWidth={1.5} />}
-        <h3 className="font-serif text-xl font-bold text-[#31453b]">{title}</h3>
+        <h3 className="font-serif text-xl font-bold text-mate">{title}</h3>
         <p className="mx-auto mt-2 max-w-md leading-7 text-[#5c5a50]">{text}</p>
         <div className="mt-5 flex justify-center">{children}</div>
     </div>;
@@ -156,5 +156,5 @@ function Rules({ rules }: { rules: NonNullable<Props['rules']> }) {
         `Aparece na lista quem tem ${rules.minimum} partidas ou mais e deixa o perfil visível.`,
         ...(rules.limit === null ? [] : [`Contra o mesmo adversário, ${rules.limit === 1 ? 'vale 1 partida' : `valem até ${rules.limit} partidas`} a cada 24 horas.`]),
     ];
-    return <details className="rounded-2xl border border-[#ded5c5] bg-[#fbf8f1] px-4 sm:px-5"><summary className="flex min-h-12 cursor-pointer items-center font-semibold text-[#31453b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#bb623e]">Como os pontos são contados</summary><ul className="list-disc space-y-2 pb-4 pl-5 text-sm leading-6 text-[#3c3a31]">{items.map(item => <li key={item}>{item}</li>)}</ul></details>;
+    return <details className="rounded-2xl border border-linha bg-papel px-4 sm:px-5"><summary className="flex min-h-12 cursor-pointer items-center font-semibold text-mate focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracota">Como os pontos são contados</summary><ul className="list-disc space-y-2 pb-4 pl-5 text-sm leading-6 text-[#3c3a31]">{items.map(item => <li key={item}>{item}</li>)}</ul></details>;
 }

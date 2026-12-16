@@ -14,5 +14,7 @@ return [
     ],
     // Section of the privacy policy about the online tables: approved by the person responsible on 2026-12-15. False hides it.
     'online_tables_approved' => env('LEGAL_ONLINE_TABLES_APPROVED', true),
+    // Text of the privacy policy about advertising. Without this approval the portal never loads ads (App\Support\Ads\AdSettings).
+    'ads_approved' => env('LEGAL_ADS_APPROVED', false),
     'reviewed_for_production' => env('LEGAL_DOCUMENTS_REVIEWED_FOR_PRODUCTION', false),
 ];

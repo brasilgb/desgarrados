@@ -4,7 +4,7 @@ import { formDefaults, formTools } from '@/lib/features/form-tools';
 import { IncompleteInputError } from '@/lib/tools/numbers';
 import type { WidgetProps } from '@/lib/features/widgets';
 
-const fieldClass = 'mt-1 block h-11 w-full rounded-md border border-[#cfc4b2] bg-white px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb623e]';
+const fieldClass = 'mt-1 block h-11 w-full rounded-md border border-linha-forte bg-white px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracota';
 
 /** Generic form + live result for the calculators and converters. */
 export default function FormTool({ slug }: WidgetProps) {
@@ -42,10 +42,10 @@ export default function FormTool({ slug }: WidgetProps) {
                     : <input id={`${id}-${field.key}`} type={field.type === 'number' ? 'text' : field.type} inputMode={field.type === 'number' ? 'decimal' : undefined} autoComplete="off" enterKeyHint="done" value={values[field.key]} onChange={event => update(field.key, event.target.value)} aria-describedby={field.hint ? `${id}-${field.key}-hint` : undefined} className={fieldClass} />}
                 {field.hint && <p id={`${id}-${field.key}-hint`} className="mt-1 text-xs text-[#625f55]">{field.hint}</p>}
             </div>)}
-            <button type="button" onClick={() => { setValues(formDefaults(tool)); setCopied(false); }} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#cfc4b2] bg-white px-4 text-sm font-semibold text-[#31453b] hover:border-[#31453b]"><RotateCcw aria-hidden="true" className="h-4 w-4" />Limpar valores</button>
+            <button type="button" onClick={() => { setValues(formDefaults(tool)); setCopied(false); }} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-linha-forte bg-white px-4 text-sm font-semibold text-mate hover:border-mate"><RotateCcw aria-hidden="true" className="h-4 w-4" />Limpar valores</button>
         </form>
-        <div aria-live="polite" aria-atomic="true" className="rounded-2xl bg-[#31453b] p-5 text-[#f5f0e6]">
-            <p className="text-xs font-bold uppercase tracking-widest text-[#d4a476]">{tool.kind === 'conversion' ? 'Conversão' : 'Resultado'}</p>
+        <div aria-live="polite" aria-atomic="true" className="rounded-2xl bg-mate p-5 text-creme">
+            <p className="text-xs font-bold uppercase tracking-widest text-ouro">{tool.kind === 'conversion' ? 'Conversão' : 'Resultado'}</p>
             {result.pending ? <p className="mt-4 text-sm text-[#dbe0d8]">{result.pending}</p>
                 : result.error ? <p role="alert" className="mt-4 rounded-lg bg-white/10 p-3 text-sm">{result.error}</p>
                 : result.value && <>

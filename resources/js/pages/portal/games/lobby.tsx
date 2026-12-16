@@ -78,11 +78,11 @@ export default function Lobby() {
         {flash?.success && <Notice>{flash.success}</Notice>}
         {(flash?.error || problems.length > 0) && <Notice tone="warning">{[flash?.error, ...problems].filter(Boolean).join(' ')}</Notice>}
 
-        {myTable ? <section aria-labelledby="mine-title" className="flex flex-col gap-3 rounded-2xl border-2 border-[#31453b] bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div><h2 id="mine-title" className="font-serif text-xl font-bold text-[#31453b]">Você tem uma mesa no salão</h2><p className="text-sm text-[#5c5a50]">Se ficar fora dela por 2 minutos, o lugar é liberado.</p></div>
+        {myTable ? <section aria-labelledby="mine-title" className="flex flex-col gap-3 rounded-2xl border-2 border-mate bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div><h2 id="mine-title" className="font-serif text-xl font-bold text-mate">Você tem uma mesa no salão</h2><p className="text-sm text-[#5c5a50]">Se ficar fora dela por 2 minutos, o lugar é liberado.</p></div>
             <Button asChild className={primaryButton}><Link href={`/jogos/mesas/${myTable}`}>Voltar à mesa</Link></Button>
-        </section> : allowed ? <section aria-labelledby="quick-title" className="rounded-2xl border border-[#ded5c5] bg-[#fbf8f1] p-4 sm:p-5">
-            <h2 id="quick-title" className="font-serif text-xl font-bold text-[#31453b]">Como você quer jogar?</h2>
+        </section> : allowed ? <section aria-labelledby="quick-title" className="rounded-2xl border border-linha bg-papel p-4 sm:p-5">
+            <h2 id="quick-title" className="font-serif text-xl font-bold text-mate">Como você quer jogar?</h2>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 <div className="sm:col-span-2"><FormatChoice value={format} onChange={setFormat} /></div>
                 <div className={filter}><p className={filterLabel}>Tentos</p><ChoiceGroup<Target> label="Tentos" value={target} onChange={setTarget} options={[{ value: 'any', label: 'Tanto faz' }, { value: '12', label: '12' }, { value: '24', label: '24' }]} /></div>
@@ -94,7 +94,7 @@ export default function Lobby() {
 
         <section aria-labelledby="tables-title">
             <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h2 id="tables-title" className="font-serif text-2xl font-bold text-[#31453b]">Mesas livres{format === 'duplas' ? ' em duplas' : format === 'individual' ? ' individuais' : ''}</h2>
+                <h2 id="tables-title" className="font-serif text-2xl font-bold text-mate">Mesas livres{format === 'duplas' ? ' em duplas' : format === 'individual' ? ' individuais' : ''}</h2>
                 {hall && <p className="flex flex-wrap items-center gap-x-3 text-sm text-[#5c5a50]">
                     <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className={`size-2 rounded-full ${connection === 'online' && !hall.stale ? 'bg-[#4f7a3a]' : 'bg-[#b9ad97]'}`} />{count(hall.players, 'pessoa no salão', 'pessoas no salão')}</span>
                     <span>{count(hall.playing, 'partida em andamento', 'partidas em andamento')}</span>
@@ -103,16 +103,16 @@ export default function Lobby() {
             {(!allowed || myTable) && <div className="mb-3 max-w-md"><FormatChoice value={format} onChange={setFormat} /></div>}
             {/* Only the number of tables is announced: the whole list would be read at each change. */}
             <p role="status" className="sr-only">{hall ? count(free, 'mesa livre', 'mesas livres') : ''}</p>
-            {hall && (connection !== 'online' || hall.stale) && <p role="status" className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#7e402b]"><LoaderCircle aria-hidden="true" className="h-4 w-4 motion-safe:animate-spin" />Reconectando ao salão. A lista pode estar desatualizada.</p>}
+            {hall && (connection !== 'online' || hall.stale) && <p role="status" className="mb-3 flex items-center gap-2 text-sm font-semibold text-terracota-escura"><LoaderCircle aria-hidden="true" className="h-4 w-4 motion-safe:animate-spin" />Reconectando ao salão. A lista pode estar desatualizada.</p>}
             {unreachable ? <Empty alert title="Não foi possível chegar ao salão" text="O servidor de jogos não respondeu. Continuamos tentando, e a lista aparece aqui assim que ele voltar."><Button type="button" onClick={feed.connect} className={primaryButton}>Tentar agora</Button><ComputerLink /></Empty>
                 : !hall ? <TablesSkeleton />
                     : open.length === 0 ? <Empty title="Ninguém esperando agora" text={myTable ? 'Assim que alguém abrir outra mesa, ela aparece aqui.' : 'Crie uma mesa pública, e quem chegar ao salão já vê que você está esperando. Ou treine contra o computador enquanto isso.'} />
                         : <OpenTables tables={open} now={now + offset} onSit={allowed ? choose : null} asking={asking?.room ?? null} disabled={asking !== null || connection !== 'online' || myTable !== null} reasons={reportReasons} />}
         </section>
 
-        {ranking && <p className="rounded-xl bg-[#f3ede1] px-4 py-3 text-sm leading-6 text-[#31453b]"><strong>As partidas do salão valem pontos.</strong> <Link href="/jogos/classificacao" className="font-semibold underline underline-offset-4">Ver a classificação</Link></p>}
+        {ranking && <p className="rounded-xl bg-[#f3ede1] px-4 py-3 text-sm leading-6 text-mate"><strong>As partidas do salão valem pontos.</strong> <Link href="/jogos/classificacao" className="font-semibold underline underline-offset-4">Ver a classificação</Link></p>}
 
-        {others.length > 0 && <section aria-labelledby="others-title"><h2 id="others-title" className="mb-3 font-serif text-xl font-bold text-[#31453b]">Movimento do salão</h2><OtherTables tables={others} now={now + offset} /></section>}
+        {others.length > 0 && <section aria-labelledby="others-title"><h2 id="others-title" className="mb-3 font-serif text-xl font-bold text-mate">Movimento do salão</h2><OtherTables tables={others} now={now + offset} /></section>}
 
         <p className="text-sm leading-6 text-[#5c5a50]">O salão é para maiores de 18 anos. Aqui se joga por gosto: não há apostas, fichas nem prêmios. Viu um apelido ofensivo? Use a bandeirinha ao lado dele.</p>
 
@@ -142,7 +142,7 @@ function OtherWays({ format }: { format: Format }) {
     ];
     return <nav aria-label="Outras formas de jogar" className="mt-2">
         <ul className="grid grid-cols-3 gap-2">
-            {ways.map(({ href, icon: Icon, title, text }) => <li key={href}><Link href={href} className="flex h-full min-h-16 flex-col items-center justify-center gap-1 rounded-xl border border-[#cfc4b2] bg-white px-1.5 py-2 text-center text-[#31453b] hover:border-[#31453b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#bb623e] sm:flex-row sm:justify-start sm:gap-3 sm:px-4 sm:py-3 sm:text-left">
+            {ways.map(({ href, icon: Icon, title, text }) => <li key={href}><Link href={href} className="flex h-full min-h-16 flex-col items-center justify-center gap-1 rounded-xl border border-linha-forte bg-white px-1.5 py-2 text-center text-mate hover:border-mate focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracota sm:flex-row sm:justify-start sm:gap-3 sm:px-4 sm:py-3 sm:text-left">
                 <Icon aria-hidden="true" className="h-5 w-5 shrink-0" /><span className="min-w-0"><span className="block text-sm leading-5 font-semibold sm:text-base">{title}</span><span className="hidden text-sm text-[#5c5a50] md:block">{text}</span></span>
             </Link></li>)}
         </ul>
@@ -154,9 +154,9 @@ function ComputerLink({ primary = false }: { primary?: boolean }) {
 }
 
 function Empty({ title, text, alert = false, children }: { title: string; text: string; alert?: boolean; children?: ReactNode }) {
-    return <div role={alert ? 'alert' : undefined} className="rounded-2xl border-2 border-dashed border-[#cfc4b2] bg-[#fbf8f1] px-5 py-8 text-center">
+    return <div role={alert ? 'alert' : undefined} className="rounded-2xl border-2 border-dashed border-linha-forte bg-papel px-5 py-8 text-center">
         {!alert && <Mate />}
-        <h3 className="font-serif text-xl font-bold text-[#31453b]">{title}</h3>
+        <h3 className="font-serif text-xl font-bold text-mate">{title}</h3>
         <p className="mx-auto mt-2 max-w-md leading-7 text-[#5c5a50]">{text}</p>
         {children && <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">{children}</div>}
     </div>;
@@ -176,8 +176,8 @@ function SignIn({ access }: { access: Props['access'] }) {
     const [title, text] = access === 'unverified' ? ['Confirme o seu e-mail', 'Falta só isso para sentar às mesas. Use o link que enviamos ou peça outro.']
         : access === 'guest' ? ['Entre para jogar', 'Olhar é livre. Para sentar ou abrir uma mesa, use a sua conta gratuita do clube.']
             : ['Conta da equipe do portal', 'Para jogar, use uma conta do Clube Desgarrados.'];
-    return <section aria-labelledby="signin-title" className="flex flex-col gap-4 rounded-2xl border border-[#ded5c5] bg-[#fbf8f1] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-        <div className="flex items-start gap-3"><Users aria-hidden="true" className="mt-1 h-5 w-5 shrink-0 text-[#31453b]" /><div><h2 id="signin-title" className="font-serif text-xl font-bold text-[#31453b]">{title}</h2><p className="text-sm leading-6 text-[#5c5a50]">{text}</p></div></div>
+    return <section aria-labelledby="signin-title" className="flex flex-col gap-4 rounded-2xl border border-linha bg-papel p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <div className="flex items-start gap-3"><Users aria-hidden="true" className="mt-1 h-5 w-5 shrink-0 text-mate" /><div><h2 id="signin-title" className="font-serif text-xl font-bold text-mate">{title}</h2><p className="text-sm leading-6 text-[#5c5a50]">{text}</p></div></div>
         {access === 'guest' && <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex"><Button asChild className={primaryButton}><Link href="/login">Entrar</Link></Button><Button asChild variant="outline" className={secondaryButton}><Link href="/clube/cadastro">Criar conta</Link></Button></div>}
         {access === 'unverified' && <Button asChild className={primaryButton}><Link href="/email/verify">Confirmar e-mail</Link></Button>}
     </section>;
@@ -188,8 +188,8 @@ function AdultDialog({ wish, sending, onClose, onConfirm }: { wish: Wish | null;
     const [checked, setChecked] = useState(false);
     useEffect(() => { if (wish) setChecked(false); }, [wish]);
     return <Dialog open={wish !== null} onOpenChange={open => { if (!open) onClose(); }}>
-        <DialogContent className="border-[#ded5c5] bg-[#fbf8f1] text-[#3c3a31]">
-            <DialogHeader><DialogTitle className="font-serif text-xl text-[#31453b]">Antes de sentar</DialogTitle><DialogDescription className="leading-6 text-[#5c5a50]">Só perguntamos uma vez. A data da sua resposta fica guardada na sua conta.</DialogDescription></DialogHeader>
+        <DialogContent className="border-linha bg-papel text-[#3c3a31]">
+            <DialogHeader><DialogTitle className="font-serif text-xl text-mate">Antes de sentar</DialogTitle><DialogDescription className="leading-6 text-[#5c5a50]">Só perguntamos uma vez. A data da sua resposta fica guardada na sua conta.</DialogDescription></DialogHeader>
             <AdultCheck checked={checked} onChange={setChecked} />
             <DialogFooter>
                 <DialogClose asChild><Button type="button" variant="outline" className={secondaryButton}>Voltar ao salão</Button></DialogClose>
