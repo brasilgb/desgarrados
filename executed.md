@@ -1,3 +1,185 @@
+# DESG-19 — Auditoria final e preparação para produção
+
+Data: 16/12/2026. Origem: novo `correio.md` (DESG-19), diferente do anterior (DESG-18). Trabalho só local: sem push, deploy, VPS ou mudança na infraestrutura compartilhada. Canastra não foi implementada, a publicidade continua **desativada** e nenhuma regra de jogo mudou.
+
+**Situação:** auditoria concluída, com correções aplicadas e testadas, no commit local `f9e0061` (feito ao receber a DESG-20, para não misturar as etapas). Sem push.
+
+**Como foi provado:** montei um ambiente isolado parecido com produção: MySQL 8.4, PHP-FPM com `APP_ENV=production`, Nginx com gzip, um proxy HTTPS na frente, SSR, worker, scheduler, Redis e servidor de jogos por `wss`. Ele foi construído duas vezes, com a versão anterior (`b1217ea`) e com a nova, para ensaiar atualização e retorno. O ambiente já foi desmontado. O banco local principal não recebeu conteúdo fictício.
+
+**Precisa de você:** seção 9.
+
+## 1. Direitos autorais
+
+| Item | Resultado |
+|---|---|
+| As "dez fontes" não lidas na DESG-18 | São 10 citações de **7 endereços**. Todos foram lidos: 5 em cópia do Wayback Machine (`portal.iphan.gov.br` não resolve no DNS, Unisc 428, CNFCP 403) e 2 direto. **Nenhuma cópia:** a maior sequência igual tem 8 palavras e é nome de instituição ou de obra |
+| Erro de fato | A Festa da Uva de 2026 é a **35ª edição** (95 anos), não a "95ª". Corrigido no resumo, no corpo e na descrição para buscadores. Saiu também "produtos da indústria nascente" em 1931, que a fonte não sustenta |
+| Atribuições corrigidas | Sopapo e charqueadas: a "publicação do Iphan" é a tese de **Mario de Souza Maia** (UFRGS, 2008). Ponte de Jaguarão: é o dossiê de candidatura a **Patrimônio Cultural do Mercosul** (Iphan, 2015), não um dossiê de tombamento. Partenon (3 textos): o PDF do IHGRGS é de **Múcio Teixeira**, *Memórias dignas de memória* (1911). Fonte da UCS: artigo de Samantha M. Toni e Susana Gastal |
+| Paráfrase mais próxima | A frase do sopapo sobre o samba gaúcho foi reescrita por prudência, com a data da tese (saída das baterias nos anos 1970, retomada com o CABOBU em 2000) |
+| Conteúdo sem comprovação | Continua fora do ar. No ensaio, as duas galerias retiradas respondem **410** e as imagens de topo retiradas respondem **404** |
+| Imagens retiradas por URL | **Achado:** se a produção mantiver o volume antigo de `public/`, as quatro imagens retiradas continuam abrindo (200). Com o volume recriado, dão 404. Isso entrou no guia e na lista de conferência |
+| Auditoria do banco de produção | Ensaiada nos dois modos. Simulação: 130 publicações auditadas, 128 mantidas, 2 retiradas, banco sem nenhuma mudança (somas idênticas). `--aplicar`: guarda uma cópia antes e retira. Procedimento em `docs/producao.md`, seção 9 |
+| Política editorial e painel | Nenhum caminho do painel publica conteúdo sem situação autoral: ações em lote não publicam e a cópia nasce como rascunho. `docs/auditoria-autoral.md` foi atualizado |
+
+## 2. Experiência do usuário
+
+| Item | Resultado |
+|---|---|
+| Home com acervo completo (banco isolado) | No celular, caiu de **9.970 px para 8.699 px**. Histórias, imagens e coleções ficaram mais compactas **só no celular**, sem remover nenhum caminho. No computador nada mudou (6.055 px) |
+| Truco | Continua sendo a primeira seção ("Bah, vamos de truco?"). Mosaicos, identidade e animações foram mantidos |
+| Menu lateral do painel | O aviso de acessibilidade foi corrigido: o menu do celular agora tem título e descrição ("Menu da administração", "Seções do painel."), e o botão de fechar diz "Fechar" |
+| Links | 423 endereços internos (links e imagens) sem erro; 198 externos distintos listados |
+| Páginas e estados vazios | 30 endereços conferidos, entre eles busca sem resultado e página inexistente (404). Com o catálogo vazio, `/ditados` responde 404 de propósito, desde a DESG-18 |
+| Formulários | Enviados vazios, todos avisam (contato 6, contribua 4, login 3, nova senha 2, cadastro 7). Preenchidos, contato e contribuição gravam |
+| Painel | 32 telas em 1280 e em 390 px, sem violações do axe. Os filtros de calendário rural, agenda e guias ganharam rótulo acessível |
+| **Textos em inglês corrigidos** | O botão público "Email password reset link", "Reset password" e "Confirm password". "Settings" e "Log out" no menu da conta, e "Loading". **Os e-mails de confirmação de conta e de nova senha saíam em inglês:** agora saem em português |
+| Contraste | Dois textos cinza e vermelho escurecidos para atingir o mínimo |
+
+## 3. Jogos (ensaio por `https` e `wss`)
+
+| Cenário | Resultado |
+|---|---|
+| Contra o computador | Partida até o fim, sem usar a rede de jogos |
+| Mesa privada | Convite com visitante sem conta; a mesa não aparece no salão; o convite usado não abre para um terceiro (404); partida até o fim |
+| Mesa pública | Entrada pelo salão; o adversário vê a ausência; reconexão com as mesmas cartas, sem perder jogada; volta depois de ficar sem internet; partida até o fim |
+| Abandono | O abandono declarado dá a vitória a quem ficou; quem cai e não volta perde no prazo |
+| Duplas | Quatro pessoas, partida até o fim, igual para os quatro |
+| Classificação | Contou só as 3 mesas públicas entre contas, como manda a regra (+16/−16 a partir de 1000). A página e o histórico do jogador abrem |
+| Campeonato | Inscrição, sorteio, confirmação de presença, um **W.O. de propósito** aplicado pela rotina, final jogada, campeão e vice registrados |
+| Isolamento das cartas | Os quadros de WebSocket de cada navegador foram capturados: **0 vazamentos** em todas as partidas (210 a 1.986 verificações por cenário), e a semente nunca sai |
+| Publicidade | Nenhum pedido ao Google em nenhuma página de jogo |
+
+**Achado no ensaio:** `/jogos/salao` respondia **502** atrás do Nginx, porque os cabeçalhos de pré-carregamento passavam de 4 KB. Agora vão só os 6 primeiros (cerca de 2 KB), e um teste garante isso. Nenhuma regra consolidada foi alterada.
+
+## 4. Segurança
+
+A auditoria foi feita por um trabalhador só de leitura e conferida por mim no código. Não houve falha crítica.
+
+| Achado | Gravidade | Correção |
+|---|---|---|
+| CPF, endereço e nome do controlador iam para todas as páginas públicas assim que fossem salvos, mesmo marcados como privados | Alta | As páginas recebem só uma lista fechada de configurações públicas |
+| Inertia DevTools aberto sem login na rede local (`APP_ENV=local`), com e-mails e links de convite | Alta | Desligado por padrão; só liga com `INERTIA_DEVTOOLS_ENABLED=true`. A pasta não entra na imagem |
+| Link `javascript:1/...` passava pelo limpador de HTML | Média | Só aceita `http(s)`, `mailto`, caminho do próprio site e âncora |
+| Limites de pedidos sem nome dividiam o mesmo contador (3 buscas bloqueavam a contribuição) | Média | Os 22 limites ganharam nome próprio, inclusive os de confirmação de e-mail |
+| Guias de produção e calendário rural não eram editados nem excluídos, mas o painel dizia que sim | Média | Parâmetros das rotas corrigidos |
+| Trocar ou redefinir a senha não encerrava as outras sessões | Média | Encerra |
+| Link de nova senha usava o `Host` do pedido | Média | Em produção, links e e-mails usam sempre `APP_URL`. Provado no ensaio com `Host` forjado |
+| Portal atrás de proxy HTTPS gerava CSS e JS com `http://` | Baixa, que vira bloqueante | `TRUSTED_PROXIES` e `SESSION_SECURE_COOKIE`. No ensaio, a versão anterior gerava `http://` e a nova não |
+| Sem cabeçalhos de proteção; `X-Powered-By` exposto | Baixa | `nosniff`, `SAMEORIGIN`, `Referrer-Policy` e CSP `frame-ancestors/object-src/base-uri` em todas as respostas; `expose_php = Off` |
+| Foto de contribuição levava o GPS ao acervo público | Baixa (LGPD) | A foto é regravada sem metadados e na posição certa. O original fica só no disco privado |
+| Nova senha dizia se o e-mail tinha conta, sem limite | Baixa | Mesma mensagem para todos e limite de 10 a cada 15 min |
+| Login limitado só por e-mail | Baixa | Também 30 por minuto por IP |
+| `/?q[]=1` respondia 500 | Informativa | Listas no endereço são ignoradas |
+| Imagem Docker | Baixa | `.dockerignore` deixa de fora storage privado, docs, testes, correio e DevTools. GD com JPEG e WebP. Limites de envio (6 MB por arquivo, 384 MB de memória) medidos com foto de 5900×5900 |
+
+**Conferido e correto:** permissões do painel (editor recebe 403 nas áreas de admin), acesso por objeto, envio de arquivos (tipo pelo conteúdo, SVG e HTML recusados), CSRF sem exceções, WebSocket (origem, tíquete e retomada falsos recusados), arquivos privados e `.env` fora do alcance público. Nenhuma credencial nos 45 commits; `.env` nunca foi versionado. `composer audit` e `npm audit` (portal e servidor de jogos) sem nenhuma falha.
+
+**Não corrigido, recomendado:** a troca de e-mail não pede a senha (perfil da equipe e conta do clube). Mudar isso seria funcionalidade nova, fora do escopo.
+
+## 5. Preparação operacional
+
+Tudo em **`docs/producao.md`**, com os comandos executados como estão escritos no ensaio:
+
+| Procedimento | Prova no ensaio |
+|---|---|
+| Cópia do banco e dos arquivos | `mysqldump` + `tar`; restaurada em um banco novo com somas idênticas nas 57 tabelas |
+| Migração | 1 pendente (direitos autorais), 662 ms |
+| Build do frontend e SSR | Dentro do `Dockerfile`, sem nada no servidor |
+| Worker, scheduler, servidor de jogos | Precisam da migração antes; sem as tabelas, param. Use `restart: unless-stopped` |
+| WebSocket e proxy reverso | Exemplo de Nginx completo, testado com HTTPS e `wss` |
+| Cache e compressão | gzip; assets imutáveis por um ano; páginas `no-cache, private` |
+| robots.txt e sitemap | `Sitemap: https://…`; 194 endereços |
+| Health checks | `/up` 200; 404 em `/.env`, `/composer.json`, `/internal/`, `/ads.txt`, DevTools |
+| Auditoria autoral | Simulação e aplicação (seção 1) |
+| Retorno | Código da versão anterior **com o banco novo** funcionou (sem `migrate:rollback`). Troca de versão em 24 s |
+| Cabeçalho de país | Requisitos na seção 10 do guia (Cloudflare `CF-IPCountry` ou Nginx `geoip2`). Anúncios **não** foram ativados |
+
+`.env.example` ganhou `TRUSTED_PROXIES`, `SESSION_SECURE_COOKIE`, `GAMES_TRUSTED_PROXIES` e `INERTIA_DEVTOOLS_ENABLED`; `compose.games.yaml` passa `TRUSTED_PROXIES` ao servidor de jogos.
+
+## 6. Suítes de testes (estado final)
+
+| Suíte | Resultado |
+|---|---|
+| PHP (Pest/PHPUnit) | **383 aprovados** (8.833 verificações), com 25 novos em `tests/Feature/ProductionReadinessTest.php` |
+| JavaScript | **136 aprovados** |
+| Servidor de jogos | **63 aprovados** |
+| TypeScript, PHPStan, Pint | Sem erros |
+| Build e SSR | Sem erros |
+| `composer audit`, `npm audit` (2) | 0 falhas |
+| Jornadas no navegador (ensaio) | Jogos, links, formulários, painel e home aprovados. Os únicos erros de console são os 404 esperados (terceiro barrado na mesa e `/ditados` vazio) |
+
+O portal local foi reconstruído e responde 200 nas páginas principais. Banco local: 1 conta, 1 perfil, 5 configurações (mesas, salão e classificação ligados; Pix desligado), como antes.
+
+## 7. Lista de conferência para publicar
+
+1. Cópia do banco e de `storage/app`, guardada fora do servidor e restaurada em um banco de prova.
+2. Variáveis: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` com https, a **mesma** `APP_KEY`, `TRUSTED_PROXIES`, `SESSION_SECURE_COOKIE=true`, e-mail real, `ALLOWED_ORIGINS` do servidor de jogos só com o domínio.
+3. Imagem atual marcada como `:anterior`.
+4. Migração aplicada **antes** de subir worker, scheduler e servidor de jogos.
+5. Volume de `public/` **recriado**, `storage:link`, Nginx recarregado.
+6. Conferência pós-publicação (seção 8 do guia) sem falhas: páginas 200, arquivos sensíveis e imagens retiradas 404, nenhum `http://`.
+7. Auditoria autoral simulada, lida e aprovada; só então `--aplicar`.
+8. Dados do controlador, contato e vigência da política preenchidos no painel.
+9. Verificação em duas etapas em todas as contas da equipe.
+10. AdSense e Pix desligados.
+
+## 8. Comandos de deploy e de retorno
+
+Publicação (detalhes em `docs/producao.md`, seção 3):
+
+```bash
+docker image tag desgarrados:atual desgarrados:anterior
+docker build -t desgarrados:atual .
+docker build -t desgarrados-jogos:atual -f services/game-server/Dockerfile .
+docker compose run --rm app php artisan migrate --force
+docker compose rm -sf app worker scheduler ssr nginx
+docker volume rm desgarrados_public
+docker compose up -d
+docker compose exec -T app php artisan storage:link
+docker compose exec -T nginx nginx -s reload
+docker compose exec -T -u www-data app php artisan desgarrados:editorial-import --update --dry-run
+docker compose exec -T -u www-data app php artisan desgarrados:editorial-import --update
+```
+
+Retorno (seção 11):
+
+```bash
+docker image tag desgarrados:anterior desgarrados:atual
+docker compose rm -sf app worker scheduler ssr nginx && docker volume rm desgarrados_public
+docker compose up -d && docker compose exec -T app php artisan storage:link && docker compose exec -T nginx nginx -s reload
+```
+
+Não use `migrate:rollback`. A versão anterior traz de volta as imagens retiradas e os defeitos de segurança: use só em emergência.
+
+Os nomes de serviços e volumes são os do ensaio. **Confira-os com os da VPS**, que não foi acessada.
+
+## 9. Pendências e limitações
+
+**Precisa de você:**
+
+1. **Aprovar esta etapa.** O commit local `f9e0061` foi feito ao chegar a DESG-20; se não aprovar, ele pode ser desfeito.
+2. **Dados do controlador em produção:** se CPF ou endereço já foram salvos no painel de produção, eles estiveram visíveis no código das páginas. Considere-os expostos.
+3. **Imagens de topo:** a prova de origem das quatro continua pendente (DESG-18).
+4. **Rede local:** apague `storage/inertia-devtools` (61 MB, com e-mails e links de convite gravados antes da correção).
+5. **Links do Iphan:** `portal.iphan.gov.br` não abriu daqui. Vale testar de outra rede; se estiver fora do ar, os leitores também não abrem as três fontes.
+
+**Limitações:** a VPS, o Nginx real e o banco de produção não foram acessados. Os testes de celular foram em navegador simulado, sem aparelho físico nem leitor de tela. A comparação de fontes cobriu as 7 da lista; as outras 123 não foram refeitas.
+
+## 10. Estado final do Git
+
+- Commit local `f9e0061`, branch `main`, sem push. Antes dele, `HEAD` estava em `c265af5`.
+- Modificados por esta etapa: código (`app/`, `bootstrap/`, `config/`, `routes/`, `resources/js/`, `lang/`), acervo (`database/data/editorial/`), `Dockerfile`, `.dockerignore`, `.env.example`, `compose.games.yaml`, `docs/auditoria-autoral.md` e este `executed.md`.
+- Novos: `app/Http/Middleware/AddSecurityHeaders.php`, `app/Http/Responses/PasswordResetFailedResponse.php`, `app/Support/PhotoMetadata.php`, `config/trustedproxy.php`, `docs/producao.md`, `tests/Feature/ProductionReadinessTest.php`.
+- Fora de qualquer commit: `correio.md`, `README.md`, `compose.yaml`, `compose.lan.yaml`, `Dockerfile.dev`, `setup-docker.sh`.
+
+## 11. Parecer técnico
+
+**O código está pronto para produção**, com as correções desta etapa: as suítes passam, as jornadas principais e os jogos funcionaram atrás de HTTPS em ambiente de produção, e a atualização, a cópia e o retorno foram ensaiados de ponta a ponta.
+
+**A publicação depende de configuração**, não de código. Os pontos que podem quebrar o site são `TRUSTED_PROXIES` (sem ele, o portal fica sem estilo atrás do proxy), a migração antes dos serviços e a recriação do volume de `public/`. Os três estão no guia. Recomendo publicar só depois da sua aprovação desta etapa, da cópia de segurança e da conferência dos nomes da VPS. Aguardo a sua autorização.
+
+## Histórico preservado
+
 # DESG-18 — Direitos autorais, desempenho, refinamento visual e segurança
 
 Data: 16/12/2026. Origem: novo `correio.md` (DESG-18, com o adendo de direitos autorais), diferente do anterior (DESG-17). Trabalho só local: sem push, deploy, VPS ou mudança nos arquivos particulares de infraestrutura.
