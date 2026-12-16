@@ -1,3 +1,176 @@
+# DESG-20 — Recuperação cultural, causos, lendas e mistérios
+
+Data: 16/12/2026. Origem: novo `correio.md` (DESG-20), diferente do anterior (DESG-19). Trabalho só local: sem push, deploy ou VPS. DESG-21 a DESG-24 não foram iniciadas.
+
+**Situação:** implementada, homologada e no commit local `1da38f4`, como o correio pede. Antes de começar, a DESG-19, que estava sem commit, foi gravada em commits próprios (`f9e0061` e `b84db26`), para as etapas não se misturarem. Se você não aprovar a DESG-19, esses dois commits podem ser desfeitos.
+
+**Precisa de você:** seção 10.
+
+## 1. O que aconteceu com a Cultura Regional
+
+**Nada foi apagado.** O menu ficou escondido porque a área estava vazia.
+
+| Pergunta | Resposta |
+|---|---|
+| Menu ocultado ou removido? | **Ocultado.** Desde a DESG-18 (`fbc3177`), o menu "Cultura Gaúcha" e os cadernos só aparecem quando há texto publicado. Com o banco vazio, somem |
+| Por que vazio? | **O banco local nunca recebeu o acervo.** Os 130 textos pesquisados existem só nos arquivos `database/data/editorial/*.json` e entram com `desgarrados:editorial-import`, que nunca rodou aqui. Hoje há 0 publicações, 0 assuntos e 0 mídias |
+| Rotas e páginas? | Todas existem: `/cadernos/*`, `/publicacao/*`, `/colecoes/*`, `/ditados`. Caderno vazio responde 404 de propósito (DESG-18) |
+| Conteúdo excluído ou desativado? | Nenhum excluído. Só saiu do ar o que a revisão de direitos retirou na DESG-18: duas galerias (respondem 410) e quatro imagens de topo. **Nada disso foi restaurado** |
+| Estruturas reaproveitáveis | Publicações, assuntos, coleções, séries, direitos autorais, importador idempotente, revisões, busca, breadcrumbs, SEO e o cabeçalho "Cultura, memória e pertencimento" da home |
+
+No histórico do Git, os commits que mexeram na área foram os da DESG-17 (novo visual) e da DESG-18 (`fbc3177`, regra de área vazia e revisão de direitos). Nenhum deles remove rotas ou dados da área.
+
+## 2. O que foi recuperado e implementado
+
+Tudo sobre a estrutura existente. **Nenhuma tabela, painel ou serviço paralelo.**
+
+| Item | Como ficou |
+|---|---|
+| Sete seções | Memórias e pertencimento, Histórias e tradições, Costumes gaúchos, Causos de galpão, Lendas e folclore, Assombrações e mistérios, Contos fantásticos. São **assuntos do painel**; os assuntos atuais foram colocados dentro delas (ex.: "Lendas e assombrações" em Lendas e folclore, "Humor campeiro" em Causos de galpão) |
+| Subcategorias | Assunto pode ficar dentro de outro (dois níveis), escolhido em **Painel → Assuntos**. As sete seções não podem ser excluídas |
+| Classificação editorial | Campo novo no formulário: Registro histórico, Tradição oral, Lenda e folclore, Relato popular ou Ficção. O artigo mostra ao leitor o que o texto é. Sobrenatural nunca aparece como fato |
+| Página `/cultura-regional` | Cabeçalho com "Cultura, memória e pertencimento", mosaico das sete seções, destaques da redação, cartões com imagem (ou a marca da seção), seção, título, resumo, tempo de leitura e tipo de texto, busca, filtros por seção e tipo, paginação, breadcrumbs e estados vazios |
+| Página de cada seção | `/cultura-regional/{seção}`, com troca rápida entre seções. Seção sem texto responde 404 |
+| Artigo | Breadcrumb Portal › Cultura Regional › Seção, tempo de leitura, quadro "que tipo de texto é este" e leituras relacionadas **da mesma seção** primeiro |
+| Tempo de leitura | Calculado ao salvar (200 palavras por minuto) e guardado; as listas não carregam o texto inteiro |
+| Ilustração por IA | Marcação na biblioteca de mídia; o portal mostra "Ilustração gerada por inteligência artificial, meramente ilustrativa" |
+| Menu | **"Cultura Regional" sempre visível**, no computador e no celular, logo depois de Início, com a visão geral, as seções com texto e os cadernos. Área vazia mostra um convite, não some |
+| Navegação futura | Ordem pronta: Início, Cultura Regional, Sabores da Terra, Agenda Regional, Jogos, Ferramentas. **Sabores da Terra não aparece** (chega na DESG-21). A Agenda vira item principal só quando há evento anunciado, a partir de telas largas; continua em "Nossa Terra" |
+| Home | O bloco "Cultura regional" ganhou o botão "Explorar a Cultura Regional" e mostra as seções com texto. O Truco continua em primeiro. Os espaços de anúncio não mudaram (continuam desligados) |
+| Painel | Formulário da publicação já tinha título, slug, resumo, conteúdo, imagem, autoria, fontes, direitos, rascunho, agendamento, destaque e SEO. Ganhou a classificação editorial |
+| Busca do portal | Inclui a Cultura Regional e as seções |
+
+## 3. Conteúdo novo
+
+**21 textos originais**, em `database/data/editorial/cultura-regional.json`, todos como **rascunho**:
+
+| Seção | Textos | Tipo |
+|---|---|---|
+| Lendas e folclore | Negrinho do Pastoreio, Boitatá, Salamanca do Jarau, mula sem cabeça, lobisomem, Caá-Yari (erva-mate) | Lenda e folclore |
+| Assombrações e mistérios | A luz da estrada velha, O casarão da coxilha, A porteira que batia sozinha | Ficção |
+| | O que se conta das luzes do banhado | Relato popular |
+| Causos de galpão | O tordilho que sabia a volta, A carreira de domingo, O gaiteiro que tocou até o sol raiar, O mate que esfriou na roda | Ficção |
+| Contos fantásticos | O relógio parado da estância, A guria que conversava com o minuano | Ficção |
+| Costumes gaúchos | Palavras do galpão (glossário), O mate da madrugada | Tradição oral |
+| Memórias e pertencimento | A mala de quem parte, O sotaque que a gente leva | Ficção (crônica) |
+| Histórias e tradições | Como nasce um causo | Tradição oral |
+
+- Foram redigidos **com apoio de IA**, por um trabalhador, e isso está registrado em cada texto. Por isso entram como rascunho: **precisam da sua leitura antes de publicar**.
+- **Sem cópia:** comparei cada texto com os 151 do acervo. A maior sequência igual tem 6 palavras, e é expressão comum ("do Rio Grande do Sul e"). As três recontagens não reaproveitam o texto de Simões Lopes Neto e apontam para a versão clássica do acervo.
+- **Sem fontes inventadas:** nenhum texto cita bibliografia. Fatos incertos ficaram de fora.
+- Cada texto termina com "Sobre este texto", dizendo o que ele é. O de Caá-Yari diz que é uma versão popular e não substitui as narrativas dos próprios Guarani.
+- 4 marcados como destaque: Salamanca, O casarão da coxilha, O gaiteiro, A mala de quem parte.
+- **Para conferir na revisão:** os detalhes da Salamanca contra a versão clássica (Blau Nunes, as sete provas), a palavra "cacetinho" (uso de Porto Alegre) em "O sotaque que a gente leva" e o verbete "china" do glossário.
+
+O povoamento é **idempotente**: rodar duas vezes não duplica, e não sobrescreve o que alguém editou no painel. A hierarquia dos assuntos só é dada a quem ainda não tem uma; a escolha do painel prevalece.
+
+## 4. Arquivos
+
+**Novos:** `app/Support/CulturalRegion.php`, `app/Support/PublicNavigation.php`, `app/Http/Controllers/CulturalRegionController.php`, `resources/js/pages/portal/cultural-region.tsx`, `resources/js/components/portal/culture-card.tsx`, `resources/js/hooks/use-navigation.ts`, a migração, `database/data/editorial/cultura-regional.json`, `tests/Feature/CulturalRegionTest.php` e as capturas em `docs/imagens/desg-20/`.
+
+**Alterados:** modelos `Publication`, `Category` e `Media`; controladores do portal, do sitemap e do painel (publicações, assuntos e mídia); importador; middleware do Inertia; rotas; cabeçalho, rodapé, busca, home e artigo; telas do painel; `taxonomy.json`; `docs/politica-editorial.md` (nova seção sobre lendas, classificação e IA); e um teste de jogos (ver seção 6).
+
+## 5. Migração
+
+`2026_12_16_200000_add_cultural_region_fields`, aplicada no banco local em 596 ms:
+
+- `categories.parent_id` (assunto-mãe);
+- `publications.narrative` (classificação, com índice) e `publications.reading_minutes` (preenchido para o que já existe);
+- `media.ai_generated`.
+
+Só acrescenta colunas. A versão anterior do código funciona com o banco novo (ensaiado).
+
+## 6. Testes
+
+| Suíte | Resultado |
+|---|---|
+| PHP | **393 aprovados** (eram 383), com 10 novos em `CulturalRegionTest` |
+| JavaScript | 136 aprovados |
+| Servidor de jogos | 63 aprovados |
+| TypeScript, PHPStan, Pint | Sem erros |
+| Build e SSR | Sem erros |
+| `composer audit`, `npm audit` (2) | 0 falhas |
+| Playwright, Cultura Regional (ensaio) | **62 verificações, 0 falhas** |
+| Playwright, jogos (ensaio) | Contra o computador, mesa privada, pública, reconexão, abandono, duplas, classificação e isolamento das cartas: aprovados. Único erro de console: o 404 esperado do terceiro jogador barrado |
+
+**O ensaio:** o mesmo ambiente parecido com produção da DESG-19 (MySQL 8.4, PHP-FPM, Nginx com gzip, HTTPS, SSR, worker, scheduler e servidor de jogos), construído com o `Dockerfile` de produção. Recebeu o acervo inteiro (151 textos) e a auditoria de direitos aplicada. **Só nele** os 21 rascunhos foram publicados, para simular a aprovação editorial. Já foi desmontado.
+
+**O que o Playwright conferiu:**
+
+- **Larguras:** as cinco páginas (área, seção, filtro, artigo e home) em 320, 375, 768 e 1440 px, sem rolagem lateral e sem violações do axe.
+- **Menu:** a ordem certa e a ausência de Sabores da Terra. O submenu abre e fecha com Esc. No celular, o menu leva à seção. O cabeçalho cabe em uma linha em 1280, 1536 e 1920 px.
+- **Busca e filtros:** busca pelo texto, seção e tipo de texto pelo formulário, e o aviso quando não há resultado. A busca fica fora dos buscadores.
+- **SEO e acessibilidade:** canonical, Open Graph, BreadcrumbList e Article com `timeRequired`. Sem animação quando o sistema pede movimento reduzido.
+- **CLS:** 0,0000 na área e na home do celular.
+- **Rotas antigas:** `/cadernos/*`, publicações, coleções, jogos, ferramentas e agenda respondem 200. A galeria retirada continua 410. O sitemap traz a área e as sete seções.
+- **Painel:** assuntos com as seções marcadas e a escolha do assunto-mãe, formulário com a classificação explicada e mídia com a marcação de IA.
+- **Console:** nenhum erro e nenhum pedido ao Google.
+
+**Corrigido durante a homologação:**
+
+- Contraste de textos no mosaico.
+- Cabeçalho quebrando em duas linhas quando a Agenda aparece: em telas largas, "Sobre o Desgarrados" virou "Sobre"; o nome completo continua para leitores de tela e no celular.
+- Página longa demais no celular: de 9.134 px para 6.492 px. No celular, texto sem foto mostra só a marca da seção.
+- Cartão de destaque esticado no computador.
+
+**Teste de jogos ajustado:** `GamesRankingTest` comparava o número de consultas da primeira visita (cache frio) com o da segunda. O menu novo guarda um minuto de cache, então o teste agora aquece o cache antes de medir. A intenção dele continua a mesma: o número de consultas não cresce com o número de jogadores. O cálculo das seções com cache frio usa 3 consultas, com uma única `UNION`.
+
+## 7. Evidências visuais
+
+Em `docs/imagens/desg-20/`: `cultura-regional-375` e `-1440`, `secao-lendas-375` e `-1440`, `artigo-375` e `-1440`, `home-375` e `-1440`, `menu-1280`, `menu-375`, `painel-assuntos` e `painel-classificacao`.
+
+Nas capturas de página inteira, as fotos de teste abaixo da dobra aparecem em branco. Elas carregam só quando a pessoa rola a página (*lazy loading*), e a captura não rola; o arquivo responde 200.
+
+## 8. Desempenho (Lighthouse, mediana de 3, ensaio com gzip)
+
+| Página | Celular antes → depois | Computador | Acessibilidade, boas práticas, SEO | CLS |
+|---|---|---|---|---|
+| Home | 96 → **97** (LCP 2,4 → 2,3 s) | 100 → 100 | 100 | 0 |
+| Artigo | 99 → **99** | 100 → 100 | 100 | 0 |
+| Jogos | 98 → **98** | 100 → 100 | 100 | 0 |
+| `/cultura-regional` (nova) | **95** (LCP 2,7 s, 373 KB) | 100 | 100 | 0 |
+| Seção (nova) | **95** | 100 | 100 | 0 |
+
+"Antes" é o commit anterior (`b84db26`), no mesmo banco. Nada piorou. As páginas novas ficam em 95 no celular por terem 12 cartões e o cabeçalho com foto.
+
+## 9. SEO
+
+- URLs amigáveis em `/cultura-regional/{seção}`, com canonical, Open Graph e meta description.
+- JSON-LD de Article, com seção, gênero e tempo de leitura, e de BreadcrumbList.
+- O sitemap traz a área e as seções com texto; área vazia fica fora e com `noindex`. Buscas e filtros também ficam fora dos buscadores.
+- Dimensões reservadas e carregamento tardio abaixo da dobra.
+- **Nenhuma URL antiga mudou**, então não há redirecionamento 301 a fazer.
+
+## 10. Pendências e riscos
+
+**Precisa de você:**
+
+1. **Ler e aprovar os 21 textos.** Estão como rascunho. Publique pelo painel os que aprovar (a autoria já está registrada como produção própria).
+2. **Banco local vazio:** quer que eu importe o acervo (`desgarrados:editorial-import`) no banco local, para ver a Cultura Regional preenchida aqui? Os rascunhos novos continuariam como rascunho.
+3. **Aprovar a DESG-19** (commits `f9e0061` e `b84db26`).
+
+**Riscos e limites:**
+
+- **Produção:** depois do deploy, rode a migração e `desgarrados:editorial-import --update --dry-run`, depois sem `--dry-run`. Assim os assuntos ganham as seções e os rascunhos entram. Se a equipe já editou assuntos lá, a hierarquia precisa ser conferida em Painel → Assuntos.
+- **Imagens WebP responsivas:** o portal ainda não gera versões menores das fotos enviadas, e os 21 textos não têm imagem. Gerar variantes seria funcionalidade nova, então ficou de fora.
+- **Cabeçalho:** com Sabores da Terra (DESG-21), o menu largo vai precisar de outro ajuste de espaço.
+- **Mosaico:** seções sem texto aparecem como "Em preparação", sem link.
+- Não houve teste em aparelho físico nem com leitor de tela real.
+
+## 11. Estado do Git
+
+- **Commits locais desta rodada, sem push:**
+  - `f9e0061`: DESG-19, código;
+  - `b84db26`: DESG-19, relatório;
+  - `1da38f4`: DESG-20;
+  - mais o commit deste relatório.
+- **Fora dos commits:** `correio.md`, `README.md`, `compose.yaml`, `compose.lan.yaml`, `Dockerfile.dev` e `setup-docker.sh`.
+- **Banco local:** só a migração; nenhum conteúdo.
+
+Aguardo a sua aprovação antes de iniciar a DESG-21 (Sabores da Terra).
+
+## Histórico preservado
+
 # DESG-19 — Auditoria final e preparação para produção
 
 Data: 16/12/2026. Origem: novo `correio.md` (DESG-19), diferente do anterior (DESG-18). Trabalho só local: sem push, deploy, VPS ou mudança na infraestrutura compartilhada. Canastra não foi implementada, a publicidade continua **desativada** e nenhuma regra de jogo mudou.
