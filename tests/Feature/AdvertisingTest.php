@@ -4,7 +4,10 @@ namespace Tests\Feature;
 
 use App\Enums\UserRole;
 use App\Models\AdminAuditLog;
+use App\Models\Media;
 use App\Models\PortalSetting;
+use App\Models\Publication;
+use App\Models\StorySubmission;
 use App\Models\User;
 use App\Support\Ads\AdPlacements;
 use App\Support\Ads\AdSettings;
@@ -32,21 +35,60 @@ class AdvertisingTest extends TestCase
     public function test_real_ads_need_every_requirement_and_the_consent_of_the_visitor(): void
     {
         $this->configure(enabled: true);
-        config(['legal.ads_approved' => true]);
-        $this->get('/jogos')->assertInertia(fn (Assert $page) => $page->where('ads', null));
+        $this->get('/ferramentas')->assertInertia(fn (Assert $page) => $page->where('ads', null));
 
         $this->app->instance('env', 'production');
-        $this->get('/jogos')->assertInertia(fn (Assert $page) => $page->where('ads.consent', null)->where('ads.placements', []));
-        $this->withUnencryptedCookie(AdSettings::CONSENT_COOKIE, 'denied')->get('/jogos')->assertInertia(fn (Assert $page) => $page->where('ads.consent', 'denied')->where('ads.placements', []));
-        $this->withUnencryptedCookie(AdSettings::CONSENT_COOKIE, 'qualquer')->get('/jogos')->assertInertia(fn (Assert $page) => $page->where('ads.consent', null)->where('ads.placements', []));
-        $this->withUnencryptedCookie(AdSettings::CONSENT_COOKIE, 'granted')->get('/jogos')->assertInertia(fn (Assert $page) => $page
-            ->where('ads.client', 'ca-'.self::PUBLISHER)->where('ads.preview', false)->where('ads.placements', ['games-directory' => '1234567890']));
+        $this->get('/ferramentas')->assertInertia(fn (Assert $page) => $page->where('ads.consent', null)->where('ads.placements', []));
+        $this->withUnencryptedCookie(AdSettings::CONSENT_COOKIE, 'denied')->get('/ferramentas')->assertInertia(fn (Assert $page) => $page->where('ads.consent', 'denied')->where('ads.placements', []));
+        $this->withUnencryptedCookie(AdSettings::CONSENT_COOKIE, 'qualquer')->get('/ferramentas')->assertInertia(fn (Assert $page) => $page->where('ads.consent', null)->where('ads.placements', []));
+        $this->withUnencryptedCookie(AdSettings::CONSENT_COOKIE, 'granted')->get('/ferramentas')->assertInertia(fn (Assert $page) => $page
+            ->where('ads.client', 'ca-'.self::PUBLISHER)->where('ads.preview', false)->where('ads.placements', ['tools-directory' => '1234567890']));
 
         config(['legal.ads_approved' => false]);
-        $this->get('/jogos')->assertInertia(fn (Assert $page) => $page->where('ads', null));
+        $this->get('/ferramentas')->assertInertia(fn (Assert $page) => $page->where('ads', null));
         config(['legal.ads_approved' => true]);
         $this->configure(enabled: false);
-        $this->get('/jogos')->assertInertia(fn (Assert $page) => $page->where('ads', null));
+        $this->get('/ferramentas')->assertInertia(fn (Assert $page) => $page->where('ads', null));
+    }
+
+    public function test_games_have_no_place_for_ads(): void
+    {
+        foreach (AdPlacements::ALL as $id => $placement) {
+            $this->assertStringNotContainsString('/jogos', $placement['pages'].$placement['example'], $id);
+            $this->assertStringStartsNotWith('game', $id);
+        }
+    }
+
+    public function test_contributions_of_the_community_never_receive_ads(): void
+    {
+        $admin = $this->user(UserRole::Admin);
+        $article = fn (string $slug, array $values = []): Publication => Publication::create([
+            'user_id' => $admin->id, 'title' => $slug, 'slug' => $slug, 'body' => '<p>Texto.</p>', 'type' => 'historia', 'status' => 'published', 'published_at' => now()->subDay(),
+            'rights_type' => 'own', 'rights_status' => 'approved', ...$values,
+        ]);
+        $photo = Media::create(['user_id' => $admin->id, 'path' => 'editorial/foto-enviada.jpg', 'original_name' => 'foto.jpg', 'mime_type' => 'image/jpeg', 'size' => 1, 'rights_type' => 'contribution', 'rights_status' => 'approved', 'rights_author' => 'Pessoa', 'rights_evidence' => 'Contribuição nº 1', 'rights_checked_at' => now()->toDateString()]);
+        $article('da-redacao');
+        $article('relato-enviado', ['rights_type' => 'contribution', 'rights_author' => 'Pessoa', 'rights_evidence' => 'Contribuição nº 1', 'rights_checked_at' => now()->toDateString()]);
+        $article('capa-enviada', ['cover_path' => $photo->path]);
+        $article('foto-no-texto', ['body' => '<p>Texto.</p><img src="/storage/editorial/foto-enviada.jpg">']);
+        // The panel may have reclassified the text: the link with the submission still counts.
+        $reclassified = $article('relato-reclassificado');
+        (new StorySubmission)->forceFill(['title' => 'Relato', 'story' => 'Texto', 'rights_confirmed' => true, 'publication_consent' => true, 'status' => 'approved', 'publication_id' => $reclassified->id])->save();
+
+        $contributions = ['relato-enviado', 'capa-enviada', 'foto-no-texto', 'relato-reclassificado'];
+        $this->configure(enabled: true);
+        $this->app->instance('env', 'production');
+        $this->withUnencryptedCookie(AdSettings::CONSENT_COOKIE, 'granted');
+        $this->get('/publicacao/da-redacao')->assertOk()->assertInertia(fn (Assert $page) => $page->where('ads.placements', ['tools-directory' => '1234567890']));
+        foreach ($contributions as $slug) {
+            $this->get("/publicacao/{$slug}")->assertOk()->assertInertia(fn (Assert $page) => $page->where('ads.placements', []));
+        }
+
+        $this->app->instance('env', 'testing');
+        $this->actingAs($admin)->put('/admin/publicidade/previa', ['active' => true])->assertSessionHasNoErrors();
+        foreach ($contributions as $slug) {
+            $this->get("/publicacao/{$slug}")->assertInertia(fn (Assert $page) => $page->where('ads.preview', true)->where('ads.placements', []));
+        }
     }
 
     public function test_ads_txt_has_only_the_configured_publisher_in_production(): void
@@ -107,7 +149,7 @@ class AdvertisingTest extends TestCase
     private function configure(bool $enabled): void
     {
         $settings = app(AdSettings::class)->settings();
-        $settings['placements']['games-directory'] = ['enabled' => true, 'slot' => '1234567890'];
+        $settings['placements']['tools-directory'] = ['enabled' => true, 'slot' => '1234567890'];
         $settings['placements']['home-inline'] = ['enabled' => false, 'slot' => '1234567891'];
         app(AdSettings::class)->save(['enabled' => $enabled, 'publisher_id' => self::PUBLISHER, 'placements' => $settings['placements']]);
     }

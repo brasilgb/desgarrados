@@ -103,6 +103,22 @@ class Publication extends Model
         return $this->belongsTo(PublicationSeries::class, 'series_id');
     }
 
+    /** Text or image sent by the community, under terms that do not authorize commercial use. */
+    public function hasContribution(): bool
+    {
+        if ($this->getAttribute('rights_type') === 'contribution' || StorySubmission::query()->where('publication_id', $this->id)->exists()) {
+            return true;
+        }
+        $body = (string) $this->getAttribute('body');
+        preg_match_all('~/admin/media/(\d+)/file~', $body, $ids);
+        preg_match_all('~storage/([^"\'\s<>?]+)~', $body, $paths);
+
+        return Media::query()
+            ->where(fn (Builder $media) => $media->where('rights_type', 'contribution')->orWhereNotNull('source_submission_id'))
+            ->where(fn (Builder $media) => $media->whereIn('id', $ids[1])->orWhereIn('path', array_filter([...array_map('rawurldecode', $paths[1]), $this->getAttribute('cover_path')])))
+            ->exists();
+    }
+
     /** Only what readers may see: published, or scheduled with a publication time already reached. */
     /**
      * @param  Builder<Publication>  $query

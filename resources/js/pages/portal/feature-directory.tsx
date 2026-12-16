@@ -50,7 +50,6 @@ export default function FeatureDirectory() {
                     <h2 id="games-title" className="sr-only">{filtered ? 'Jogos encontrados' : 'Mais jogos'}</h2>
                     <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">{visible.map((game, index) => { const wide = !filtered && index === 0; return <li key={game.slug} className={wide ? 'col-span-full lg:col-span-2' : undefined}><GameCard game={game} wide={wide} /></li>; })}</ul>
                 </section>}
-                <AdSlot placement="games-directory" />
                 <div className="mt-10"><ClubAccess /></div>
             </> : <ToolCategories items={visible} withAd={!filtered} />}
             <p className="mt-8 text-sm text-[#5c5a50]">Veja também: <Link href={other.path} className="inline-flex min-h-11 items-center font-semibold text-mate underline">{other.title}</Link></p>

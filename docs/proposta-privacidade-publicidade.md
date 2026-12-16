@@ -1,18 +1,18 @@
-# Proposta: texto de privacidade para publicidade
+# Texto de privacidade para publicidade
 
-**Situação: aguardando aprovação do responsável. Não publicado.** A Política de Privacidade no ar não mudou, e a publicidade continua desativada (`LEGAL_ADS_APPROVED` ausente). Recomenda-se revisão por advogado.
+**Situação: texto aprovado pelo responsável do projeto em 16/12/2026** e colocado na Política de Privacidade (`resources/js/components/legal/advertising-policy.tsx`). Mudar o que ele diz exige nova aprovação. `LEGAL_ADS_APPROVED=false` volta ao texto anterior e bloqueia os anúncios. A publicidade continua desativada. Recomenda-se revisão por advogado.
 
-## Decisões que são suas
+## Decisões
 
-| Decisão | Recomendação |
+| Decisão | Situação |
 | --- | --- |
-| Público menor de idade | Os jogos podem atrair crianças e adolescentes. Enviar todos os pedidos com a marcação de tratamento por idade do Google, ou deixar os jogos sem anúncios |
-| Visitantes da Europa, Reino Unido e Suíça | Não mostrar anúncios a eles, ou contratar uma plataforma de consentimento (CMP) certificada |
-| Contribuições da comunidade | Não mostrar anúncios nessas páginas: os termos aceitos “não autorizam exploração comercial” |
-| Redes de terceiros no AdSense | Desativar na conta. Se ficarem ligadas, a política precisa listar cada uma |
-| Data de vigência e canal do controlador | Definir antes de publicar |
+| Público menor de idade | **Decidido em 16/12/2026:** páginas de jogos sem anúncios |
+| Visitantes da Europa, Reino Unido e Suíça | **Em aberto.** Recomendação: não mostrar anúncios a eles, ou contratar uma plataforma de consentimento (CMP) certificada |
+| Contribuições da comunidade | **Decidido em 16/12/2026:** sem anúncios nessas páginas. Os termos aceitos “não autorizam exploração comercial” |
+| Redes de terceiros no AdSense | **Em aberto.** Recomendação: desativar na conta. Se ficarem ligadas, a política precisa listar cada uma |
+| Data de vigência e canal do controlador | **Em aberto.** Definir antes da produção |
 
-## Texto proposto
+## Texto aprovado
 
 ### Substituir, em “Compartilhamento, serviços externos e transferências”
 
@@ -36,7 +36,9 @@ Trecho atual: “A auditoria do código da aplicação não encontrou analytics,
 
 ### Acrescentar, em “Conservação, segurança e crianças e adolescentes”
 
-> Não usamos perfis de crianças ou adolescentes para publicidade e não pedimos anúncios personalizados para nenhum visitante. [Completar conforme a decisão: “As páginas de jogos não têm anúncios.” ou “Os pedidos de anúncio levam a marcação de tratamento por idade do Google.”]
+> Não usamos perfis de crianças ou adolescentes para publicidade e não pedimos anúncios personalizados para nenhum visitante. As páginas de jogos não têm anúncios.
+
+Na mesma seção de cookies, saiu a frase “A auditoria de código não encontrou analytics, pixels publicitários nem tags opcionais de terceiros”, que contradiria o texto novo.
 
 ### Aviso de cookies
 
@@ -60,13 +62,11 @@ Páginas consultadas em 16/12/2026.
 | Mudar ou retirar pelo rodapé | Pronto, aparece quando há anúncios |
 | Só anúncios não personalizados | Pronto |
 | Seis meses de validade | Pronto |
-| Marcação por idade | **Falta**, depende da sua decisão |
-| Sem anúncios para Europa, Reino Unido e Suíça | **Falta**, depende da sua decisão |
-| Sem anúncios nas contribuições | **Falta**, depende da sua decisão |
+| Jogos sem anúncios | Pronto: não há espaço nas páginas de jogos |
+| Sem anúncios para Europa, Reino Unido e Suíça | **Falta**, depende de decisão. O texto não promete isso |
+| Sem anúncios nas contribuições | Pronto, decidido no servidor e testado |
 
-## Depois da aprovação
+## Antes de ligar a publicidade
 
-1. Publicar o texto na Política de Privacidade, com a nova data.
-2. Implementar as decisões marcadas como “Falta”.
-3. Definir `LEGAL_ADS_APPROVED=true` em produção.
-4. Seguir a lista de `docs/publicidade.md`.
+1. Resolver as decisões em aberto.
+2. Seguir a lista de `docs/publicidade.md`.

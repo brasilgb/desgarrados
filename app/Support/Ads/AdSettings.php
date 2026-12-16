@@ -30,6 +30,15 @@ final class AdSettings
     /** Set while an administrator looks at the places, with boxes instead of ads. */
     public const PREVIEW_SESSION = 'ads_preview';
 
+    /** Request attribute of the pages that never show ads. */
+    private const WITHOUT_ADS = 'ads_not_allowed';
+
+    /** Keeps every ad out of the page being answered. */
+    public static function withoutAds(Request $request): void
+    {
+        $request->attributes->set(self::WITHOUT_ADS, true);
+    }
+
     /** @return array{enabled: bool, publisher_id: string, placements: array<string, array{enabled: bool, slot: string}>} */
     public function settings(): array
     {
@@ -88,9 +97,10 @@ final class AdSettings
      */
     public function forVisitor(Request $request): ?array
     {
+        $allowed = ! $request->attributes->getBoolean(self::WITHOUT_ADS);
         $user = $request->user();
         if ($user instanceof User && $user->can('manage-users') && $request->hasSession() && $request->session()->get(self::PREVIEW_SESSION) === true) {
-            return ['preview' => true, 'client' => null, 'consent' => null, 'placements' => array_fill_keys(AdPlacements::ids(), '')];
+            return ['preview' => true, 'client' => null, 'consent' => null, 'placements' => $allowed ? array_fill_keys(AdPlacements::ids(), '') : []];
         }
 
         $settings = $this->settings();
@@ -105,7 +115,7 @@ final class AdSettings
             'preview' => false,
             'client' => "ca-{$settings['publisher_id']}",
             'consent' => $consent,
-            'placements' => $consent === 'granted' ? $this->slots($settings) : [],
+            'placements' => $allowed && $consent === 'granted' ? $this->slots($settings) : [],
         ];
     }
 

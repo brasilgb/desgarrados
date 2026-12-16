@@ -29,7 +29,7 @@ export default function AdSettings() {
         <header>
             <p className="text-sm font-medium uppercase tracking-wider text-muted-foreground">Administração</p>
             <h1 className="mt-1 text-3xl font-semibold">Publicidade</h1>
-            <p className="mt-1 max-w-3xl text-muted-foreground">Google AdSense: identificadores e espaços do portal. Nunca há anúncio dentro de mesas, jogos, calculadoras ou formulários.</p>
+            <p className="mt-1 max-w-3xl text-muted-foreground">Google AdSense: identificadores e espaços do portal. Não há anúncios nas páginas de jogos nem nas contribuições da comunidade, e nunca dentro de calculadoras ou formulários.</p>
         </header>
 
         <div className="mt-6 grid gap-4 lg:grid-cols-2">

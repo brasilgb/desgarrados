@@ -3,7 +3,7 @@ import { ArrowRight, BookOpen, HandHeart, MapPin, Search } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import AdminPagination from '@/components/admin-pagination';
-import AdSlot, { useAdActive } from '@/components/features/ad-slot';
+import AdSlot from '@/components/features/ad-slot';
 import JsonLd from '@/components/json-ld';
 import { BentoGrid, FeatureCard } from '@/components/portal/bento-grid';
 import type { PhotographicMemory } from '@/components/portal/photo-memory-dialog';
@@ -48,7 +48,6 @@ export default function Home({ truco, upcomingEvents = [], featured, publication
     const supportAvailable = useSupportAvailable();
     const cultureLinks = useCultureLinks();
     const [PhotoDialog, loadDialog] = useOnDemand(loadPhotoDialog);
-    const withSidebar = useAdActive('home-sidebar');
     const [selectedMemory, setSelectedMemory] = useState<PhotographicMemory | null>(null);
     // A search, a subject or another page of the stories: the answer comes before the mosaic.
     const searching = /[?&](q|categoria|page)=/.test(url);
@@ -67,13 +66,10 @@ export default function Home({ truco, upcomingEvents = [], featured, publication
                 {searching ? <Link href="/" className="inline-flex min-h-11 items-center text-sm font-semibold text-mate underline">Voltar ao início</Link> : <Link href="/contribua" className="inline-flex min-h-11 items-center text-sm font-semibold text-mate underline">Envie uma lembrança</Link>}
             </div>
         </div>
-        <div className={withSidebar ? 'grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]' : undefined}>
-            <div>
+        <div>
             {featured && publications.data.some(item => item.id === featured.id) && <Link href={`/publicacao/${featured.slug}`} className="group mb-4 grid overflow-hidden rounded-3xl bg-papel md:grid-cols-[1.1fr_.9fr]"><div className="flex min-h-48 md:min-h-72 flex-col justify-between bg-ouro p-5 md:p-12"><span className="w-fit rounded-full bg-mate px-4 py-2 text-xs font-bold uppercase tracking-wider text-white">{featured.is_featured ? 'Escolha da redação' : 'Destaque recente'} · {labels[featured.type] ?? featured.type}</span><div><p className="text-sm font-semibold text-mate">{featured.category?.name ?? 'Caderno de memórias'}</p><p className="mt-2 font-serif text-3xl md:text-4xl font-bold leading-tight text-grafite">{featured.title}</p></div></div><div className="flex flex-col justify-center p-5 md:p-12"><p className="text-xs font-bold uppercase tracking-[.18em] text-terracota-escura">Em destaque</p><p className="mt-5 text-lg leading-8 text-[#555247]">{featured.excerpt ?? 'Uma lembrança atravessa o tempo e encontra lugar na vida de quem partiu.'}</p><span className="mt-8 font-semibold text-mate">Ler história <span className="transition group-hover:ml-2">→</span></span></div></Link>}
-                {publications.data.length > 0 ? <div className={`grid gap-3 md:grid-cols-2 md:gap-4 ${withSidebar ? '' : 'lg:grid-cols-3'}`}>{publications.data.filter(item => item.id !== featured?.id).map(item => <Link key={item.id} href={`/publicacao/${item.slug}`} className="portal-card group flex flex-col rounded-2xl border border-linha bg-papel p-4 md:min-h-56 md:p-6"><div className="flex items-center justify-between"><span className="text-xs font-bold uppercase tracking-widest text-terracota-escura">{labels[item.type] ?? item.type}</span><span className="text-xs text-[#625f55]">{item.category?.name ?? 'Caderno aberto'}</span></div><h3 className="mt-3 font-serif text-xl md:mt-8 md:text-2xl font-bold leading-tight group-hover:text-terracota-escura">{item.title}</h3><p className="mt-2 line-clamp-2 text-sm leading-6 text-[#625f55] md:mt-3 md:line-clamp-3">{item.excerpt}</p><div className="mt-auto flex justify-between pt-3 text-xs text-[#625f55] md:pt-6"><span>{item.author.name}</span><span>{new Date(item.published_at).toLocaleDateString('pt-BR')}</span></div></Link>)}</div> : <div className="rounded-2xl bg-papel p-6 leading-7 text-[#555247]">{searching ? 'Nenhuma história encontrada nesta busca. Tente outro termo.' : <p>As primeiras histórias estão a caminho. Tem uma para contar? <Link href="/contribua" className="inline-flex min-h-11 items-center font-semibold text-mate underline">Envie a sua história</Link></p>}</div>}
-                {publications.links.length > 3 && <AdminPagination links={publications.links} label="Paginação das histórias" />}
-            </div>
-            {withSidebar && <div className="hidden lg:block"><AdSlot placement="home-sidebar" /></div>}
+            {publications.data.length > 0 ? <div className="grid gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3">{publications.data.filter(item => item.id !== featured?.id).map(item => <Link key={item.id} href={`/publicacao/${item.slug}`} className="portal-card group flex flex-col rounded-2xl border border-linha bg-papel p-4 md:min-h-56 md:p-6"><div className="flex items-center justify-between"><span className="text-xs font-bold uppercase tracking-widest text-terracota-escura">{labels[item.type] ?? item.type}</span><span className="text-xs text-[#625f55]">{item.category?.name ?? 'Caderno aberto'}</span></div><h3 className="mt-3 font-serif text-xl md:mt-8 md:text-2xl font-bold leading-tight group-hover:text-terracota-escura">{item.title}</h3><p className="mt-2 line-clamp-2 text-sm leading-6 text-[#625f55] md:mt-3 md:line-clamp-3">{item.excerpt}</p><div className="mt-auto flex justify-between pt-3 text-xs text-[#625f55] md:pt-6"><span>{item.author.name}</span><span>{new Date(item.published_at).toLocaleDateString('pt-BR')}</span></div></Link>)}</div> : <div className="rounded-2xl bg-papel p-6 leading-7 text-[#555247]">{searching ? 'Nenhuma história encontrada nesta busca. Tente outro termo.' : <p>As primeiras histórias estão a caminho. Tem uma para contar? <Link href="/contribua" className="inline-flex min-h-11 items-center font-semibold text-mate underline">Envie a sua história</Link></p>}</div>}
+            {publications.links.length > 3 && <AdminPagination links={publications.links} label="Paginação das histórias" />}
         </div>
     </div></section>;
 

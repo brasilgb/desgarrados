@@ -61,6 +61,7 @@ class LegalDocumentController extends Controller
             'document' => $document,
             'controller' => $visibleController,
             'onlineTables' => (bool) $legal['online_tables_approved'],
+            'advertising' => (bool) $legal['ads_approved'],
             'reviewedForProduction' => (bool) $legal['reviewed_for_production'],
         ]);
     }

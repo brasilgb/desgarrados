@@ -94,4 +94,11 @@ class LegalDocumentsTest extends TestCase
         config(['legal.online_tables_approved' => false]);
         $this->get('/politica-de-privacidade')->assertInertia(fn ($page) => $page->where('onlineTables', false));
     }
+
+    public function test_the_approved_text_about_advertising_is_shown_and_can_be_hidden(): void
+    {
+        $this->get('/politica-de-privacidade')->assertInertia(fn ($page) => $page->where('advertising', true));
+        config(['legal.ads_approved' => false]);
+        $this->get('/politica-de-privacidade')->assertInertia(fn ($page) => $page->where('advertising', false));
+    }
 }

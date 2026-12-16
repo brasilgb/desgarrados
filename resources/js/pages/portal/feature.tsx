@@ -59,7 +59,7 @@ export default function FeaturePage() {
                 </section>)}
                 {content.note && <p className="mt-6 rounded-xl border-l-4 border-terracota bg-[#f3ede1] px-4 py-3 text-sm leading-6 text-[#3c3a31]">{content.note}</p>}
                 <p className="mt-6 text-sm leading-6 text-[#625f55]">{game ? 'Gratuito e sem cadastro. Recordes ficam guardados só neste navegador.' : 'Gratuito e sem cadastro. Os valores ficam só neste aparelho: nada é salvo nem enviado.'}</p>
-                <AdSlot placement={game ? 'game-after-content' : 'tool-after-content'} />
+                {!game && <AdSlot placement="tool-after-content" />}
             </div>
             <aside className="space-y-4">
                 {related.length > 0 && <nav aria-labelledby="related-features-title" className="rounded-2xl bg-areia p-5">

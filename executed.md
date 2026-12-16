@@ -4,7 +4,7 @@ Data: 16/12/2026. Origem: novo `correio.md` (DESG-18, com o adendo de direitos a
 
 **Situação:** implementada e homologada no ambiente local, no commit `fbc3177`. A publicidade continua **desativada**. Canastra, regras do Truco, classificação, campeonatos e jogos não foram alterados.
 
-**Precisa de você:** as decisões da seção 9.
+**Precisa de você:** as decisões em aberto da seção 9.
 
 ## 1. Segurança
 
@@ -89,7 +89,7 @@ Inventário completo: `docs/auditoria-autoral.md`.
 
 ## 6. Publicidade e privacidade
 
-Proposta em `docs/proposta-privacidade-publicidade.md`, com fontes do Google, da ANPD e da lei. **Nada foi publicado.** Anúncio não personalizado ainda usa cookies, portanto também depende de permissão. O aviso do portal não é uma plataforma de consentimento certificada pelo Google, exigida para anúncios personalizados na Europa, no Reino Unido e na Suíça.
+Texto em `docs/proposta-privacidade-publicidade.md`, com fontes do Google, da ANPD e da lei. Foi aprovado depois deste relatório (seção 9). Anúncio não personalizado ainda usa cookies, portanto também depende de permissão. O aviso do portal não é uma plataforma de consentimento certificada pelo Google, exigida para anúncios personalizados na Europa, no Reino Unido e na Suíça.
 
 ## 7. Homologação
 
@@ -116,14 +116,25 @@ O banco principal não recebeu conteúdo fictício. Duas contas de teste foram c
 - No painel, no celular, o axe aponta um aviso leve no título oculto do menu lateral.
 - A análise de direitos segue a Lei 9.610/1998, mas não substitui um advogado.
 
-## 9. Pendências suas
+## 9. Decisões de 16/12/2026 e o que falta
 
-1. **Texto de privacidade:** aprovar ou ajustar a proposta.
-2. **Contribuições e anúncios:** os termos aceitos "não autorizam exploração comercial". Recomendo não mostrar anúncios nessas páginas.
-3. **Menores de idade:** jogos sem anúncios, ou anúncios com a marcação de idade do Google.
-4. **Europa, Reino Unido e Suíça:** não mostrar anúncios, ou contratar uma plataforma certificada.
-5. **Imagens de topo:** se você tem a prova de origem das quatro, elas podem voltar.
-6. **Produção, depois do deploy:** rodar a migração e `php artisan desgarrados:auditoria-autoral`. Confira a lista antes de repetir com `--aplicar`, que tira do ar o que não tem comprovação, inclusive texto próprio ainda sem registro.
+Depois do relatório, você **aprovou o texto de privacidade** e decidiu **não ter anúncios nos jogos nem nas contribuições**.
+
+| Decisão | O que mudou |
+|---|---|
+| Texto de privacidade | Está na Política de Privacidade, como foi aprovado, com a frase "As páginas de jogos não têm anúncios." Saiu também uma frase antiga que o contradizia ("não encontrou pixels publicitários") |
+| Jogos | Os dois espaços de anúncio dos jogos foram removidos, do código e do painel. Restam sete, contando a home |
+| Contribuições | O servidor retira todos os espaços da página, tanto no texto enviado quanto em página que usa foto enviada |
+| Home | O espaço lateral, ao lado das histórias, foi removido: ali podem aparecer trechos de contribuições. Fica só a faixa entre as ferramentas e a cultura regional. A captura com anúncios simulados é de antes dessa mudança |
+
+A publicidade continua **desativada**. Verificação: 357 testes PHP e 136 JavaScript aprovados; TypeScript, PHPStan, Pint e builds sem erros; política, jogos e ferramentas conferidos no navegador, sem nenhum pedido ao Google.
+
+**Ainda em aberto:**
+
+1. **Europa, Reino Unido e Suíça:** não mostrar anúncios, ou contratar uma plataforma certificada.
+2. **Imagens de topo:** se você tem a prova de origem das quatro, elas podem voltar.
+3. **Conta do AdSense, quando existir:** manter desligados os anúncios automáticos e as redes de terceiros.
+4. **Produção, depois do deploy:** rodar a migração e `php artisan desgarrados:auditoria-autoral`. Confira a lista antes de repetir com `--aplicar`, que tira do ar o que não tem comprovação, inclusive texto próprio ainda sem registro.
 
 ## Histórico preservado
 

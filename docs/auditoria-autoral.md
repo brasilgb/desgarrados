@@ -132,5 +132,5 @@ No Commons, todas estão marcadas como domínio público. Falta a prova exigida 
 
 1. Rodar a auditoria no banco de produção.
 2. Confirmar a origem das quatro imagens de topo retiradas. Com a prova, podem voltar.
-3. Os termos de envio dizem que a contribuição “não autoriza exploração comercial”. Antes de ligar anúncios, decidir: sem anúncios nessas páginas, ou termos novos para os próximos envios. Os envios antigos seguem os termos que a pessoa aceitou.
+3. Os termos de envio dizem que a contribuição “não autoriza exploração comercial”. **Decidido em 16/12/2026:** essas páginas não têm anúncios.
 4. As imagens retiradas continuam no histórico do Git, que não é servido pelo portal.

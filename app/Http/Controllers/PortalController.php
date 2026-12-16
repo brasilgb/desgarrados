@@ -8,6 +8,7 @@ use App\Models\PortalSetting;
 use App\Models\Publication;
 use App\Models\RegionalEvent;
 use App\Models\Saying;
+use App\Support\Ads\AdSettings;
 use App\Support\Games\TrucoAccess;
 use App\Support\Rights\RightsPolicy;
 use Illuminate\Database\Eloquent\Builder;
@@ -96,11 +97,14 @@ class PortalController extends Controller
         return Saying::query()->where('status', 'published')->exists() ? [...$areas, '/ditados'] : $areas;
     }
 
-    public function show(string $slug): Response
+    public function show(Request $request, string $slug): Response
     {
         // Work taken down for copyright reasons is gone on purpose: 410 tells search engines to forget it.
         abort_if(Publication::query()->where('slug', $slug)->where('rights_status', RightsPolicy::WITHDRAWN)->exists(), 410);
         $publication = Publication::with(['author:id,name', 'category:id,name,slug', 'categories:id,name,slug', 'coverMedia:id,path,alt_text,credit,width,height,rights_type,rights_author,rights_license,rights_source,rights_source_url', 'series', 'collections:id,name,slug', 'municipality:ibge_code,name,state_code'])->where('slug', $slug)->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now())->firstOrFail();
+        if ($publication->hasContribution()) {
+            AdSettings::withoutAds($request);
+        }
         $related = Publication::with(['author:id,name', 'category:id,name,slug'])->where('id', '!=', $publication->id)->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now())
             ->where(fn ($query) => $query->where('type', $publication->type)->when($publication->category_id, fn ($query) => $query->orWhere('category_id', $publication->category_id)))
             ->latest('published_at')->limit(3)->get(self::LISTING_COLUMNS);
