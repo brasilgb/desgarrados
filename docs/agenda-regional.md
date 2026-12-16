@@ -1,0 +1,68 @@
+# Agenda Regional Inteligente (DESG-22)
+
+A agenda continua sendo a tabela `regional_events`, a mesma das etapas anteriores. A DESG-22 acrescentou o motor de importação, as filas de revisão e a nova página pública. **Nenhum evento importado é publicado sem revisão:** a publicação automática existe, mas está desligada.
+
+## Fontes reais verificadas (16/12/2026)
+
+| Fonte | Formato | Situação |
+|---|---|---|
+| MTG RS: Calendário de Rodeios 2026 (planilha Google ligada a https://www.mtg.org.br/calendarios-de-rodeio/) | CSV | Cadastrada, inativa, `force_category` = Rodeios crioulos |
+| MTG RS: Calendário Geral 2026 | CSV | Cadastrada, inativa, com palavras excluídas (reunião, prazo, inscrições, cursos…) |
+
+- Nenhum órgão oficial do RS publica eventos em iCalendar, JSON-LD `schema.org/Event` ou API. As duas planilhas do MTG são o único dado estruturado encontrado.
+- Fontes que **não** podem ser lidas automaticamente: Secretaria de Turismo do RS (só HTML), Porto Alegre (`/agenda` responde 403), Caxias do Sul (`robots.txt` proíbe robôs), Passo Fundo (o RSS não traz a data do evento e o site reserva os direitos), Pelotas, Santa Maria, CBTG e FEGART.
+- Os endereços das planilhas do MTG **mudam a cada temporada**: confira a página do MTG e cadastre os novos.
+- O MTG não tem termos que autorizem ou proíbam o reuso. Importamos só fatos (nome, município, datas) e citamos a fonte com link. É recomendável pedir ao MTG uma confirmação formal.
+
+O relatório completo da pesquisa está no `executed.md` da DESG-22.
+
+## Arquitetura
+
+| Peça | Arquivo | Papel |
+|---|---|---|
+| Fontes | `event_sources`, `App\Models\EventSource` | Endereço, formato, frequência, ativação, oficial, publicação automática, configurações |
+| Execuções | `event_imports`, `App\Models\EventImport` | Cada leitura: resultado, HTTP, bytes, contadores, avisos |
+| Alterações | `regional_event_changes` | O que mudou em cada evento: aplicado ou retido por correção manual |
+| Leitura segura | `App\Services\Agenda\SafeFetcher` | Só http/https nas portas 80/443, IPs públicos fixados na conexão, redirecionamentos conferidos, 2 MB, tempo limite |
+| Adaptadores | `App\Services\Agenda\Adapters\*` | iCalendar, JSON-LD Event, RSS (só com data do evento) e CSV (colunas configuradas) |
+| Normalização | `App\Services\Agenda\EventNormalizer` | Município pelo código do IBGE, texto puro e curto (400 caracteres), categoria por palavras ou padrão da fonte |
+| Importação | `App\Actions\Agenda\ImportEventSource` | Trava por fonte, intervalo por domínio, conciliação, duplicidades, simulação |
+| Fila | `App\Jobs\ImportEventSourceJob` | 3 tentativas (2 e 10 minutos), sem sobreposição por fonte |
+| Agendador | `bootstrap/app.php` | `agenda:importar --devidas` a cada 5 minutos, só para as fontes vencidas |
+
+**Regras da conciliação:**
+
+- Mesmo evento é identificado pela fonte com o identificador externo ou, sem ele, por nome, data e município.
+- O que mudou é comparado com a **última importação**, não com o que está no portal. Uma correção feita no painel não é confundida com mudança na fonte.
+- Campo corrigido à mão fica protegido (`locked_fields`). A diferença é registrada como "não aplicada".
+- Data diferente marca o evento como **remarcado**. `STATUS:CANCELLED` ou `EventCancelled` marca como **cancelado**.
+- Evento parecido de outra fonte (mesmo município, datas que se cruzam, nome 80% igual) vai para **Possíveis duplicidades**. Nada é fundido nem apagado.
+- Fonte com falha ou evento que sumiu do feed: nada é apagado. A fonte espera mais antes de tentar de novo (até oito vezes a frequência).
+- Evento rejeitado não volta para a fila em novas importações.
+
+## Comandos
+
+```bash
+php artisan migrate                                    # tabelas e categorias da agenda
+php artisan agenda:fontes                              # cadastra as fontes verificadas (inativas)
+php artisan agenda:importar mtg-calendario-de-rodeios-2026 --dry-run   # simula: lê e compara, não grava
+php artisan agenda:importar mtg-calendario-de-rodeios-2026             # importa para a fila de revisão
+php artisan agenda:importar --devidas                  # o que o agendador roda
+```
+
+Em produção, o worker da fila precisa estar no ar para "Ler agora" no painel e para as leituras agendadas.
+
+## Variáveis
+
+| Variável | Padrão | Para quê |
+|---|---|---|
+| `AGENDA_AUTO_PUBLISH` | `false` | Liga a publicação sem revisão. Mesmo ligada, só vale para fonte oficial marcada, com dados completos e sem suspeita de duplicidade |
+| `AGENDA_USER_AGENT` | genérico | Identificação do importador nos pedidos |
+| `AGENDA_MAX_BYTES` | 2097152 | Tamanho máximo de uma resposta |
+| `AGENDA_HOST_INTERVAL` | 10 | Segundos entre dois pedidos ao mesmo domínio |
+
+## Painel
+
+- **Agenda regional:** filas Aguardando revisão, Possíveis duplicidades, Alterações detectadas, Cancelados e Publicados, com Publicar, Rejeitar e Editar.
+  - Publicar exige município do catálogo do IBGE e categoria definida.
+- **Fontes da agenda** (só administradores): cadastro, simulação, leitura imediata, ativação e histórico de importações.

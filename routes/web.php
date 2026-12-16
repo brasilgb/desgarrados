@@ -77,6 +77,7 @@ Route::get('/calendario-rural', [RuralCalendarController::class, 'index'])->name
 Route::get('/localidades/municipios', [RuralCalendarController::class, 'municipalities'])->name('localities.municipalities');
 Route::post('/calendario-rural/localizacao', [RuralCalendarController::class, 'reverseGeocode'])->middleware('throttle:5,1,rural-calendar-reverse-geocode')->name('rural-calendar.reverse-geocode');
 Route::get('/agenda-regional', [RegionalEventController::class, 'index'])->name('regional-events.index');
+Route::get('/agenda-regional/{event:slug}/calendario.ics', [RegionalEventController::class, 'calendar'])->middleware('throttle:60,1,agenda-ics')->name('regional-events.calendar');
 Route::get('/agenda-regional/{event:slug}', [RegionalEventController::class, 'show'])->name('regional-events.show');
 Route::get('/nossa-terra/producao', [ProductionGuideController::class, 'index'])->name('production-guides.index');
 Route::get('/nossa-terra/producao/{guide:slug}', [ProductionGuideController::class, 'show'])->name('production-guides.show');

@@ -1,0 +1,64 @@
+{
+    "_sobre": "Fontes reais verificadas na DESG-22 (16/12/2026). Entram INATIVAS e sem publicação automática; um administrador liga cada uma no painel. Os endereços das planilhas mudam a cada temporada: confira em https://www.mtg.org.br/calendarios-de-rodeio/.",
+    "fontes": [
+        {
+            "name": "MTG RS — Calendário de Rodeios 2026",
+            "slug": "mtg-calendario-de-rodeios-2026",
+            "adapter": "csv",
+            "url": "https://docs.google.com/spreadsheets/d/1_9zuVdFQM3b9HExXpcwQcrLDji3Xszws/export?format=csv",
+            "homepage_url": "https://www.mtg.org.br/calendarios-de-rodeio/",
+            "state": "RS",
+            "default_category": "Rodeios crioulos",
+            "official": true,
+            "frequency_minutes": 1440,
+            "settings": {
+                "columns": {
+                    "title": "EVENTO",
+                    "municipality": "MUNICÍPIO",
+                    "date": "DATA DO EVENTO",
+                    "region": "RT"
+                },
+                "year": 2026,
+                "force_category": true
+            },
+            "terms_note": "Planilha pública ligada à página oficial do MTG. robots.txt do MTG e do Google Docs (Allow: /spreadsheet) não restringem. Não há termos que autorizem ou proíbam o reuso: importar só os fatos (nome, município, data) e citar o MTG com link. O MTG avisa que o calendário está sujeito a alteração.",
+            "notes": "Datas em texto livre; as que não forem claras ficam fora e aparecem no histórico como inválidas. Sem marcação de cancelamento."
+        },
+        {
+            "name": "MTG RS — Calendário Geral 2026",
+            "slug": "mtg-calendario-geral-2026",
+            "adapter": "csv",
+            "url": "https://docs.google.com/spreadsheets/d/1dSfm6bZBUolATS4RBNKXTOiX3hY4eTxx6iTi1lAfBFU/export?format=csv",
+            "homepage_url": "https://www.mtg.org.br/calendarios-de-rodeio/",
+            "state": "RS",
+            "default_category": "Festivais tradicionalistas",
+            "official": true,
+            "frequency_minutes": 1440,
+            "settings": {
+                "columns": {
+                    "title": "EVENTO",
+                    "date": "DATA",
+                    "time": "HORÁRIO",
+                    "location": "LOCAL"
+                },
+                "year": 2026,
+                "exclude": [
+                    "reuniao",
+                    "assembleia",
+                    "prazo",
+                    "inscricao",
+                    "inscricoes",
+                    "entrega",
+                    "conselho",
+                    "diretoria",
+                    "curso",
+                    "seminario",
+                    "capacitacao",
+                    "posse"
+                ]
+            },
+            "terms_note": "Mesma origem e ressalvas do calendário de rodeios. O cabeçalho da planilha avisa que datas e locais estão sujeitos a alteração.",
+            "notes": "Mistura atividades internas do MTG com eventos públicos: palavras como reunião, prazo e inscrições ficam de fora pelas configurações; o resto passa pela revisão."
+        }
+    ]
+}

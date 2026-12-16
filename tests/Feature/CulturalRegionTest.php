@@ -152,9 +152,10 @@ class CulturalRegionTest extends TestCase
         $this->get('/cultura-regional/contos-fantasticos')->assertInertia(fn ($page) => $page->where('publications.data.0.cover.ai', true)->where('publications.data.0.cover.width', 1200));
     }
 
-    public function test_the_agenda_is_a_main_area_only_while_it_announces_something(): void
+    public function test_the_agenda_is_always_a_main_area(): void
     {
-        $this->get('/')->assertInertia(fn ($page) => $page->where('navigation.areas.agenda', false));
+        // DESG-22: reachable from the menu even when empty.
+        $this->get('/')->assertInertia(fn ($page) => $page->where('navigation.areas.agenda', true));
         RegionalEvent::query()->forceCreate(['name' => 'Rodeio', 'slug' => 'rodeio', 'category' => 'Rodeio', 'municipality' => 'Vacaria', 'state' => 'RS', 'starts_on' => now()->addWeek()->toDateString(), 'status' => 'published', 'source_name' => 'Prefeitura', 'source_url' => 'https://example.com', 'verified_at' => now()->toDateString()]);
         Cache::flush();
         $this->get('/')->assertInertia(fn ($page) => $page->where('navigation.areas.agenda', true));

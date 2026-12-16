@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Services\Agenda;
+
+use Carbon\CarbonImmutable;
+
+/** An event as a source describes it, before it is matched with the agenda. Only facts, no picture. */
+final class ExternalEvent
+{
+    public function __construct(
+        public readonly ?string $externalId,
+        public readonly string $title,
+        public readonly ?CarbonImmutable $startDate,
+        public readonly ?string $startTime = null,
+        public readonly ?CarbonImmutable $endDate = null,
+        public readonly ?string $endTime = null,
+        public readonly ?string $description = null,
+        public readonly ?string $location = null,
+        public readonly ?string $municipality = null,
+        public readonly ?string $state = null,
+        public readonly ?string $address = null,
+        public readonly ?string $organizer = null,
+        public readonly ?string $url = null,
+        public readonly string $status = 'scheduled',
+        public readonly ?string $admission = null,
+        public readonly ?string $category = null,
+    ) {}
+}

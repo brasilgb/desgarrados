@@ -189,8 +189,10 @@ class SeoIndexingTest extends TestCase
 
         $event = File::get(resource_path('js/pages/portal/regional-event.tsx'));
         $this->assertStringContainsString("'@type': 'Event'", $event);
-        $this->assertStringContainsString("organizer: event.organizer ? { '@type': 'Organization', name: event.organizer } : null", $event);
-        $this->assertStringNotContainsString('eventStatus', $event);
+        $this->assertStringContainsString("organizer: event.organizer ? { '@type': 'Organization', name: event.organizer } : undefined", $event);
+        // Since DESG-22 the situation is a real field of the event (cancelled, rescheduled): it may be declared.
+        $this->assertStringContainsString('eventStatus: `https://schema.org/${schemaStatus[event.event_status]', $event);
+        $this->assertStringNotContainsString('offers', $event);
 
         $this->assertStringContainsString("'@type': 'BreadcrumbList'", File::get(resource_path('js/components/portal-breadcrumb.tsx')));
         $jsonLd = File::get(resource_path('js/components/json-ld.tsx'));

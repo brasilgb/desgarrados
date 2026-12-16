@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CollectionController;
 use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\EventSourceController;
 use App\Http\Controllers\Admin\GameRoomController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\PlayerController;
@@ -85,6 +86,23 @@ Route::middleware(['auth', 'active', 'players-out-of-admin', 'verified', 'can:ac
     Route::put('regional-events/{event}', [RegionalEventAdminController::class, 'update'])->name('regional-events.update');
     Route::post('regional-events/{event}/duplicate', [RegionalEventAdminController::class, 'duplicate'])->name('regional-events.duplicate');
     Route::delete('regional-events/{event}', [RegionalEventAdminController::class, 'destroy'])->name('regional-events.destroy');
+    Route::post('regional-events/{event}/aprovar', [RegionalEventAdminController::class, 'approve'])->middleware('throttle:120,1,admin-events-review')->name('regional-events.approve');
+    Route::post('regional-events/{event}/rejeitar', [RegionalEventAdminController::class, 'reject'])->middleware('throttle:120,1,admin-events-review')->name('regional-events.reject');
+    Route::post('regional-events/{event}/duplicidade', [RegionalEventAdminController::class, 'resolveDuplicate'])->middleware('throttle:120,1,admin-events-review')->name('regional-events.duplicate-resolve');
+    Route::post('regional-events/alteracoes/{change}/conferida', [RegionalEventAdminController::class, 'reviewChange'])->middleware('throttle:120,1,admin-events-review')->name('regional-events.change-reviewed');
+    // Sources make the server read an address: administrators only.
+    Route::middleware('can:manage-users')->prefix('agenda')->name('agenda.')->group(function () {
+        Route::get('fontes', [EventSourceController::class, 'index'])->name('sources.index');
+        Route::get('fontes/nova', [EventSourceController::class, 'create'])->name('sources.create');
+        Route::post('fontes', [EventSourceController::class, 'store'])->middleware('throttle:20,1,admin-agenda-sources')->name('sources.store');
+        Route::get('fontes/{source}/editar', [EventSourceController::class, 'edit'])->name('sources.edit');
+        Route::put('fontes/{source}', [EventSourceController::class, 'update'])->middleware('throttle:20,1,admin-agenda-sources')->name('sources.update');
+        Route::post('fontes/{source}/ativar', [EventSourceController::class, 'toggle'])->middleware('throttle:20,1,admin-agenda-sources')->name('sources.toggle');
+        Route::post('fontes/{source}/ler', [EventSourceController::class, 'run'])->middleware('throttle:6,1,admin-agenda-run')->name('sources.run');
+        Route::post('fontes/{source}/simular', [EventSourceController::class, 'dryRun'])->middleware('throttle:6,1,admin-agenda-run')->name('sources.dry-run');
+        Route::delete('fontes/{source}', [EventSourceController::class, 'destroy'])->middleware('throttle:20,1,admin-agenda-sources')->name('sources.destroy');
+        Route::get('importacoes', [EventSourceController::class, 'imports'])->name('imports.index');
+    });
     Route::resource('production-guides', ProductionGuideAdminController::class)->except('show')->parameters(['production-guides' => 'guide'])->names('production-guides');
     Route::get('media', [MediaController::class, 'index'])->name('media.index');
     Route::get('media/{media}/file', [MediaController::class, 'file'])->name('media.file');

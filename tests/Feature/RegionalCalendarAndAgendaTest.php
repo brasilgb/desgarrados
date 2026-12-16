@@ -118,8 +118,9 @@ class RegionalCalendarAndAgendaTest extends TestCase
 
         $this->get('/agenda-regional?month=2026-10&state=RS&page=2')->assertOk()->assertInertia(fn ($page) => $page
             ->where('events.current_page', 2)
-            ->has('events.data', 1)
-            ->where('events.data.0.name', 'Evento 19')
+            // Twelve per page since DESG-22 (compact cards): page 2 has events 13 to 19.
+            ->has('events.data', 7)
+            ->where('events.data.0.name', 'Evento 13')
             ->where('events.links.0.url', fn ($url) => str_contains($url, 'month=2026-10') && str_contains($url, 'state=RS') && str_contains($url, 'page=1')));
     }
 

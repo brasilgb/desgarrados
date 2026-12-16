@@ -3,7 +3,7 @@
  * Heights are fixed and the width follows the page, so the space of an ad is known before it loads.
  */
 export type AdFormat = 'banner' | 'block' | 'column';
-export type AdPlacement = 'home-inline' | 'tools-directory' | 'tool-after-content' | 'article-inline' | 'article-sidebar' | 'article-after-content' | 'agenda-inline' | 'flavors-inline' | 'recipe-after-content';
+export type AdPlacement = 'home-inline' | 'tools-directory' | 'tool-after-content' | 'article-inline' | 'article-sidebar' | 'article-after-content' | 'agenda-inline' | 'event-after-content' | 'flavors-inline' | 'recipe-after-content';
 
 export const adPlacements: Record<AdPlacement, AdFormat> = {
     'home-inline': 'banner',
@@ -13,6 +13,7 @@ export const adPlacements: Record<AdPlacement, AdFormat> = {
     'article-sidebar': 'column',
     'article-after-content': 'block',
     'agenda-inline': 'banner',
+    'event-after-content': 'block',
     'flavors-inline': 'banner',
     'recipe-after-content': 'block',
 };

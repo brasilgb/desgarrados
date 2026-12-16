@@ -19,11 +19,12 @@ type Props = {
     narratives: { value: string; label: string }[];
     filters: { q?: string; natureza?: string };
     hasContent: boolean;
+    collections?: { id: number; name: string; slug: string; publications_count: number }[];
 };
 
 const TAGLINE = 'Histórias de quem partiu, lembranças que ficaram e tradições que viajam junto com a gente.';
 
-export default function CulturalRegionPage({ section, sections, featured, publications, narratives, filters, hasContent }: Props) {
+export default function CulturalRegionPage({ section, sections, featured, publications, narratives, filters, hasContent, collections = [] }: Props) {
     const filtered = Boolean(filters.q || filters.natureza);
     const title = section?.title ?? 'Cultura Regional';
 
@@ -92,6 +93,10 @@ export default function CulturalRegionPage({ section, sections, featured, public
                     : <div className="mt-6 rounded-2xl bg-areia p-8"><h3 className="font-serif text-xl font-bold text-mate">Nada encontrado com essa busca.</h3><p className="mt-2 text-stone-600">Tente outra palavra, outra seção ou outro tipo de texto. Se a história que falta é sua, envie para a equipe editorial avaliar.</p><Link href="/contribua" className="mt-2 inline-flex min-h-11 items-center font-semibold text-mate underline">Contribua com uma história →</Link></div>}
                 <AdminPagination links={publications.links} label="Paginação da Cultura Regional" />
             </section>
+            {collections.length > 0 && <nav aria-labelledby="culture-collections-title" className="mx-auto max-w-7xl px-4 pt-10 sm:px-5">
+                <h2 id="culture-collections-title" className="text-xs font-bold uppercase tracking-[.2em] text-terracota-escura">Coleções da redação</h2>
+                <ul className="mt-3 flex flex-wrap gap-2">{collections.map(item => <li key={item.id}><Link href={`/colecoes/${item.slug}`} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-linha-forte px-4 text-sm font-semibold text-mate hover:bg-areia">{item.name}<span className="text-xs font-normal text-[#5c5a50]">{item.publications_count}</span></Link></li>)}</ul>
+            </nav>}
         </>}
     </>;
 }

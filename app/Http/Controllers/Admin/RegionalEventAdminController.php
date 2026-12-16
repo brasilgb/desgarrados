@@ -4,36 +4,67 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\RegionalEvent;
+use App\Models\RegionalEventChange;
+use App\Models\TerritorialUnit;
+use App\Services\Agenda\EventNormalizer;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/**
+ * Events of the agenda and the queues of the importer (DESG-22): awaiting review, possible duplicates,
+ * detected changes and cancelled events. Nothing imported is published without a person here.
+ */
 class RegionalEventAdminController extends Controller
 {
     private const STATES = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'];
 
-    private const CATEGORIES = ['Festa municipal', 'Festa da uva e vitivinicultura', 'Feira agropecuária', 'Exposição rural', 'Rodeio e tradicionalismo', 'Evento cultural', 'Festa comunitária', 'Feriado'];
+    /** Categories used before DESG-22. Events that already have one keep it; new ones use the subjects. */
+    private const LEGACY_CATEGORIES = ['Festa municipal', 'Festa da uva e vitivinicultura', 'Feira agropecuária', 'Exposição rural', 'Rodeio e tradicionalismo', 'Evento cultural', 'Festa comunitária', 'Feriado'];
+
+    private const QUEUES = ['revisao' => 'Aguardando revisão', 'duplicidades' => 'Possíveis duplicidades', 'alteracoes' => 'Alterações detectadas', 'cancelados' => 'Cancelados', 'publicados' => 'Publicados', 'todos' => 'Todos'];
 
     public function index(Request $request): Response
     {
-        $filters = $request->validate(['q' => ['nullable', 'string', 'max:120'], 'state' => ['nullable', Rule::in(self::STATES)], 'municipality' => ['nullable', 'string', 'max:120'], 'category' => ['nullable', Rule::in(self::CATEGORIES)], 'status' => ['nullable', 'in:draft,published,unconfirmed']]);
-        $events = RegionalEvent::query()
-            ->when($filters['q'] ?? null, fn ($query, $term) => $query->where('name', 'like', "%{$term}%"))
-            ->when($filters['state'] ?? null, fn ($query, $state) => $query->where('state', $state))
-            ->when($filters['municipality'] ?? null, fn ($query, $city) => $query->where('municipality', $city))
-            ->when($filters['category'] ?? null, fn ($query, $category) => $query->where('category', $category))
-            ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
-            ->orderByDesc('starts_on')->paginate(20)->withQueryString();
+        $filters = $request->validate(['q' => ['nullable', 'string', 'max:120'], 'state' => ['nullable', Rule::in(self::STATES)], 'municipality' => ['nullable', 'string', 'max:120'], 'category' => ['nullable', 'string', 'max:120'], 'fila' => ['nullable', Rule::in(array_keys(self::QUEUES))]]);
+        $queue = $filters['fila'] ?? (RegionalEvent::query()->where('status', 'review')->exists() ? 'revisao' : 'todos');
 
-        return Inertia::render('admin/regional-events/index', ['events' => $events, 'filters' => $filters, 'states' => self::STATES, 'categories' => self::CATEGORIES]);
+        $changes = null;
+        $events = null;
+        if ($queue === 'alteracoes') {
+            $changes = RegionalEventChange::query()->with(['event:id,name,slug,starts_on,status,event_status,municipality,state', 'import.source:id,name'])
+                ->whereNull('reviewed_at')->where('kind', '!=', 'created')->latest('created_at')->paginate(20)->withQueryString();
+        } else {
+            $events = $this->queue($queue)->with('source:id,name')
+                ->when($filters['q'] ?? null, fn (Builder $query, $term) => $query->where('name', 'like', '%'.addcslashes((string) $term, '\\%_').'%'))
+                ->when($filters['state'] ?? null, fn (Builder $query, $state) => $query->where('state', $state))
+                ->when($filters['municipality'] ?? null, fn (Builder $query, $city) => $query->where('municipality', $city))
+                ->when($filters['category'] ?? null, fn (Builder $query, $category) => $query->where('category', $category))
+                ->with('duplicateOf:id,name,slug,starts_on,municipality,state,source_name,status')
+                ->orderBy($queue === 'revisao' ? 'starts_on' : 'id', $queue === 'revisao' ? 'asc' : 'desc')
+                ->paginate(20, ['id', 'name', 'slug', 'category', 'municipality', 'municipality_code', 'state', 'starts_on', 'ends_on', 'status', 'event_status', 'is_featured', 'source_name', 'event_source_id', 'duplicate_of_id', 'duplicate_status', 'last_seen_at', 'locked_fields'])
+                ->withQueryString();
+        }
+
+        return Inertia::render('admin/regional-events/index', [
+            'queue' => $queue,
+            'queues' => collect(self::QUEUES)->map(fn (string $label, string $key) => ['key' => $key, 'label' => $label, 'count' => $key === 'alteracoes' ? RegionalEventChange::query()->whereNull('reviewed_at')->where('kind', '!=', 'created')->count() : $this->queue($key)->count()])->values(),
+            'events' => $events,
+            'changes' => $changes,
+            'filters' => $filters,
+            'states' => self::STATES,
+            'categories' => self::categories(),
+        ]);
     }
 
     public function create(): Response
     {
-        return Inertia::render('admin/regional-events/form', ['event' => null, 'states' => self::STATES, 'categories' => self::CATEGORIES]);
+        return Inertia::render('admin/regional-events/form', ['event' => null, ...$this->formOptions()]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -48,31 +79,138 @@ class RegionalEventAdminController extends Controller
 
     public function edit(RegionalEvent $event): Response
     {
-        return Inertia::render('admin/regional-events/form', ['event' => $event, 'states' => self::STATES, 'categories' => self::CATEGORIES]);
+        // Editors see which source brought the event, not the address the server reads.
+        $event->load(['source:id,name', 'duplicateOf:id,name,slug,starts_on,municipality,state,source_name']);
+
+        return Inertia::render('admin/regional-events/form', [
+            'event' => $event,
+            'changes' => $event->changes()->limit(20)->get(['id', 'kind', 'changes', 'applied', 'reviewed_at', 'created_at']),
+            ...$this->formOptions(),
+        ]);
     }
 
     public function update(Request $request, RegionalEvent $event): RedirectResponse
     {
         $data = $this->validated($request, $event);
         $data['slug'] = $this->slug($data['name'], $event->id);
-        $event->update([...$data, 'updated_by' => $request->user()->id]);
+        // A person's correction of an imported event is kept: the importer will not overwrite these fields.
+        if ($event->event_source_id !== null) {
+            $corrected = array_keys(array_filter(array_intersect_key($data, array_flip(RegionalEvent::IMPORTED_FIELDS)), fn ($value, string $field) => (string) $value !== (string) ($event->imported_data[$field] ?? ''), ARRAY_FILTER_USE_BOTH));
+            $data['locked_fields'] = array_values(array_unique([...($event->locked_fields ?? []), ...$corrected]));
+        }
+        $event->forceFill([...$data, 'updated_by' => $request->user()->id])->save();
 
         return back()->with('success', 'Evento atualizado.');
     }
 
+    /** Publishes an event of the review queue. Date, municipality and category must be real by now. */
+    public function approve(Request $request, RegionalEvent $event): RedirectResponse
+    {
+        abort_unless(in_array($event->status, ['review', 'draft', 'unconfirmed'], true), 422, 'Só eventos em revisão ou rascunho podem ser publicados por aqui.');
+        $problems = [];
+        if (blank($event->municipality) || $event->municipality_code === null) {
+            $problems[] = 'informe o município (do catálogo do IBGE)';
+        }
+        if ($event->category === EventNormalizer::UNCLASSIFIED || blank($event->category)) {
+            $problems[] = 'escolha a categoria';
+        }
+        if ($event->duplicate_status === 'suspected') {
+            $problems[] = 'resolva a possível duplicidade';
+        }
+        if ($problems !== []) {
+            throw ValidationException::withMessages(['event' => 'Antes de publicar, '.implode(', ', $problems).'.']);
+        }
+        $event->forceFill(['status' => 'published', 'verified_at' => now()->toDateString(), 'updated_by' => $request->user()->id])->save();
+
+        return back()->with('success', 'Evento publicado.');
+    }
+
+    public function reject(Request $request, RegionalEvent $event): RedirectResponse
+    {
+        $event->forceFill(['status' => 'rejected', 'is_featured' => false, 'updated_by' => $request->user()->id])->save();
+
+        return back()->with('success', 'Evento rejeitado. Ele não volta à fila em novas importações.');
+    }
+
+    /** Decides a possible duplicate: "distinct" keeps both; "same" rejects this one and keeps the other. */
+    public function resolveDuplicate(Request $request, RegionalEvent $event): RedirectResponse
+    {
+        $decision = $request->validate(['decision' => ['required', 'in:distinct,same']])['decision'];
+        abort_if($event->duplicate_status !== 'suspected', 422, 'Este evento não está marcado como possível duplicidade.');
+        $event->forceFill($decision === 'distinct'
+            ? ['duplicate_status' => 'dismissed', 'updated_by' => $request->user()->id]
+            : ['duplicate_status' => 'confirmed', 'status' => 'rejected', 'is_featured' => false, 'updated_by' => $request->user()->id])->save();
+
+        return back()->with('success', $decision === 'distinct' ? 'Marcado como evento diferente.' : 'Marcado como o mesmo evento. Esta cópia foi rejeitada; a outra continua.');
+    }
+
+    /** Marks a detected change as seen; with "apply", copies the new values the importer held back. */
+    public function reviewChange(Request $request, RegionalEventChange $change): RedirectResponse
+    {
+        $apply = $request->boolean('apply');
+        $event = $change->event;
+        if ($apply && $event !== null && ! $change->applied) {
+            $values = [];
+            foreach ($change->changes as $field => $pair) {
+                if (in_array($field, RegionalEvent::IMPORTED_FIELDS, true) && is_array($pair) && ! in_array($field, $event->locked_fields ?? [], true)) {
+                    $values[$field] = $pair[1] ?? null;
+                }
+            }
+            if (isset($values['starts_on']) && ($values['event_status'] ?? $event->event_status) === 'scheduled') {
+                $values['event_status'] = 'rescheduled';
+            }
+            $event->forceFill([...$values, 'verified_at' => now()->toDateString(), 'updated_by' => $request->user()->id])->save();
+        }
+        $change->forceFill(['reviewed_at' => now(), 'reviewed_by' => $request->user()->id, 'applied' => $change->applied || $apply])->save();
+
+        return back()->with('success', $apply ? 'Alteração aplicada ao evento.' : 'Alteração conferida.');
+    }
+
     public function duplicate(RegionalEvent $event): RedirectResponse
     {
-        $copy = $event->replicate();
-        $copy->forceFill(['name' => Str::limit($event->name.' (nova edição)', 180, ''), 'slug' => $this->slug($event->name.' nova edicao'), 'status' => 'draft', 'is_featured' => false])->save();
+        $copy = $event->replicate(['event_source_id', 'external_id', 'fingerprint', 'imported_data', 'locked_fields', 'duplicate_of_id', 'duplicate_status', 'last_checked_at', 'last_seen_at']);
+        $copy->forceFill(['name' => Str::limit($event->name.' (nova edição)', 180, ''), 'slug' => $this->slug($event->name.' nova edicao'), 'status' => 'draft', 'event_status' => 'scheduled', 'is_featured' => false])->save();
 
         return to_route('admin.regional-events.edit', $copy)->with('success', 'Cópia criada como rascunho. Revise datas, fonte e local antes de publicar.');
     }
 
     public function destroy(RegionalEvent $event): RedirectResponse
     {
+        // An imported event would come back with the next import: it is rejected instead, and stays out.
+        if ($event->event_source_id !== null) {
+            $event->forceFill(['status' => 'rejected', 'is_featured' => false])->save();
+
+            return to_route('admin.regional-events.index')->with('success', 'Evento importado rejeitado: ele não volta em novas importações.');
+        }
         $event->delete();
 
         return to_route('admin.regional-events.index')->with('success', 'Evento removido.');
+    }
+
+    /** @return Builder<RegionalEvent> */
+    private function queue(string $queue): Builder
+    {
+        $query = RegionalEvent::query();
+
+        return match ($queue) {
+            'revisao' => $query->where('status', 'review')->where(fn (Builder $builder) => $builder->whereNull('duplicate_status')->orWhere('duplicate_status', '!=', 'suspected')),
+            'duplicidades' => $query->where('duplicate_status', 'suspected')->where('status', '!=', 'rejected'),
+            'cancelados' => $query->where('event_status', 'cancelled')->where('status', '!=', 'rejected'),
+            'publicados' => $query->where('status', 'published'),
+            default => $query,
+        };
+    }
+
+    /** @return list<string> */
+    private static function categories(): array
+    {
+        return array_values(array_unique([...EventNormalizer::categories(), ...self::LEGACY_CATEGORIES]));
+    }
+
+    /** @return array<string, mixed> */
+    private function formOptions(): array
+    {
+        return ['states' => self::STATES, 'categories' => self::categories(), 'statuses' => RegionalEvent::STATUSES, 'eventStatuses' => RegionalEvent::EVENT_STATUSES];
     }
 
     /** @return array<string, mixed> */
@@ -81,21 +219,32 @@ class RegionalEventAdminController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:180'],
             'description' => ['nullable', 'string', 'max:5000'],
-            'category' => ['required', Rule::in(self::CATEGORIES)],
+            'category' => ['required', Rule::in([...self::categories(), ...($event ? [$event->category] : [])])],
             'municipality' => ['required', 'string', 'max:120'],
             'state' => ['required', Rule::in(self::STATES)],
             'venue' => ['nullable', 'string', 'max:255'],
+            'address' => ['nullable', 'string', 'max:255'],
             'starts_on' => ['required', 'date'],
+            'starts_at_time' => ['nullable', 'date_format:H:i'],
             'ends_on' => ['nullable', 'date', 'after_or_equal:starts_on'],
+            'ends_at_time' => ['nullable', 'date_format:H:i'],
             'organizer' => ['nullable', 'string', 'max:180'],
             'source_name' => ['required', 'string', 'max:180'],
             'source_url' => ['required', 'url', 'max:2048', 'regex:/^https?:\/\//i'],
             'verified_at' => ['required', 'date', 'before_or_equal:today'],
             'additional_url' => ['nullable', 'url', 'max:2048', 'regex:/^https?:\/\//i'],
-            'status' => ['required', 'in:draft,published,unconfirmed'],
+            'status' => ['required', Rule::in(array_keys(RegionalEvent::STATUSES))],
+            'event_status' => ['required', Rule::in(array_keys(RegionalEvent::EVENT_STATUSES))],
+            'admission' => ['nullable', 'in:free,paid'],
             'is_featured' => ['required', 'boolean'],
         ]);
         $data['is_featured'] = (bool) $data['is_featured'];
+        // The IBGE code follows the name and the state typed, when the catalogue knows them.
+        $data['municipality_code'] = TerritorialUnit::query()->where('unit_type', 'municipality')->where('state_code', $data['state'])
+            ->whereRaw('LOWER(name) = ?', [mb_strtolower(trim($data['municipality']))])->value('ibge_code');
+        if ($data['status'] === 'published' && $data['category'] === EventNormalizer::UNCLASSIFIED) {
+            throw ValidationException::withMessages(['category' => 'Escolha a categoria antes de publicar.']);
+        }
 
         return $data;
     }

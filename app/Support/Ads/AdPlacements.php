@@ -20,6 +20,7 @@ final class AdPlacements
         'article-sidebar' => ['label' => 'Artigo, lateral', 'pages' => 'Publicações, só em telas largas', 'position' => 'Coluna ao lado do texto', 'example' => null],
         'article-after-content' => ['label' => 'Fim do artigo', 'pages' => 'Publicações com oito parágrafos ou mais', 'position' => 'Depois do texto e das fontes', 'example' => null],
         'agenda-inline' => ['label' => 'Agenda, entre eventos', 'pages' => '/agenda-regional, em meses com mais de seis eventos', 'position' => 'Depois do sexto evento', 'example' => '/agenda-regional'],
+        'event-after-content' => ['label' => 'Fim do evento', 'pages' => 'Página de cada evento da agenda', 'position' => 'Depois das informações e dos links oficiais', 'example' => null],
         'flavors-inline' => ['label' => 'Sabores da Terra, entre receitas', 'pages' => '/sabores-da-terra, em listas com mais de seis receitas', 'position' => 'Depois da sexta receita', 'example' => '/sabores-da-terra'],
         'recipe-after-content' => ['label' => 'Fim da receita', 'pages' => 'Cada receita, menos as que contêm álcool ou vieram da comunidade', 'position' => 'Depois do modo de preparo e das dicas, antes da história do prato', 'example' => null],
     ];

@@ -48,7 +48,8 @@ class SeoController extends Controller
             ->map(fn (Publication $publication) => ['loc' => $publication->type === Flavors::TYPE ? Flavors::url($publication->slug) : "/publicacao/{$publication->slug}", 'lastmod' => $publication->updated_at]));
         $urls = $urls->merge(Collection::query()->whereHas('publications', fn (Builder $publication) => $publication->publiclyVisible())->orderBy('slug')->get(['slug', 'updated_at'])
             ->map(fn (Collection $collection) => ['loc' => "/colecoes/{$collection->slug}", 'lastmod' => $collection->updated_at]));
-        $urls = $urls->merge(RegionalEvent::query()->where('status', 'published')->orderBy('slug')->get(['slug', 'updated_at'])
+        // Events that people may still look for: upcoming, or ended in the last 30 days.
+        $urls = $urls->merge(RegionalEvent::query()->where('status', 'published')->whereRaw('COALESCE(ends_on, starts_on) >= ?', [now()->subDays(30)->toDateString()])->orderBy('slug')->get(['slug', 'updated_at'])
             ->map(fn (RegionalEvent $event) => ['loc' => "/agenda-regional/{$event->slug}", 'lastmod' => $event->updated_at]));
         $urls = $urls->merge(ProductionGuide::query()->where('status', 'published')->orderBy('slug')->get(['slug', 'updated_at'])
             ->map(fn (ProductionGuide $guide) => ['loc' => "/nossa-terra/producao/{$guide->slug}", 'lastmod' => $guide->updated_at]));

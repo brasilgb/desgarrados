@@ -20,7 +20,8 @@ final class PublicNavigation
             'areas' => [
                 // Sabores da Terra is always in the menu (DESG-21.1): an empty area shows its own waiting page.
                 'flavors' => true,
-                'agenda' => self::agendaHasEvents(),
+                // The agenda is always in the menu (DESG-22), with its own page when there is nothing yet.
+                'agenda' => true,
             ],
         ];
     }

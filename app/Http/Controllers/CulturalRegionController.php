@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Collection;
 use App\Models\Publication;
 use App\Support\CulturalRegion;
 use App\Support\ImageVariants;
@@ -54,6 +55,9 @@ class CulturalRegionController extends Controller
             'narratives' => collect(CulturalRegion::NARRATIVES)->map(fn (array $item, string $value) => ['value' => $value, 'label' => $item['label']])->values(),
             'filters' => array_filter(['q' => $term, 'natureza' => $narrative], 'is_string'),
             'hasContent' => CulturalRegion::hasContent(),
+            // Discreet way into the collections (DESG-22): only on the overview, only those with texts to read.
+            'collections' => $section === null ? Collection::query()->whereHas('publications', fn ($publication) => $publication->publiclyVisible())
+                ->withCount(['publications' => fn ($publication) => $publication->publiclyVisible()])->orderByDesc('is_featured')->orderBy('name')->limit(8)->get(['id', 'name', 'slug']) : [],
         ]);
     }
 

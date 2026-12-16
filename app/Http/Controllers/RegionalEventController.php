@@ -5,89 +5,126 @@ namespace App\Http\Controllers;
 use App\Models\RegionalEvent;
 use App\Models\RegionalHoliday;
 use App\Models\TerritorialUnit;
+use App\Support\Agenda\EventCalendarFile;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
+/**
+ * Agenda Regional (DESG-22): upcoming events by default, this weekend, a month, a municipality, a
+ * category and a search. Only published events; the list is paged on the server.
+ */
 class RegionalEventController extends Controller
 {
-    public function show(RegionalEvent $event): Response
-    {
-        abort_unless($event->status === 'published', 404);
+    private const PER_PAGE = 12;
 
-        return Inertia::render('portal/regional-event', ['event' => $event]);
-    }
+    private const CARD = ['id', 'name', 'slug', 'category', 'municipality', 'municipality_code', 'state', 'venue', 'starts_on', 'starts_at_time', 'ends_on', 'ends_at_time', 'event_status', 'admission', 'is_featured'];
 
     public function index(Request $request): Response
     {
-        $filters = $request->validate([
-            'q' => ['nullable', 'string', 'max:120'],
-            'month' => ['nullable', 'date_format:Y-m'],
-            'scope' => ['nullable', 'in:municipality,state,regional'],
-            'state' => ['nullable', 'string', 'size:2'],
-            'municipality' => ['nullable', 'string', 'max:120'],
-            'municipality_code' => ['nullable', 'regex:/^\d{7}$/'],
-            'category' => ['nullable', 'string', 'max:80'],
-        ]);
-        if (isset($filters['municipality_code'])) {
-            $unit = TerritorialUnit::query()->where('unit_type', 'municipality')->where('ibge_code', $filters['municipality_code'])->first(['name', 'state_code']);
-            if ($unit) {
-                $filters['municipality'] = $unit->name;
-                $filters['state'] = $unit->state_code;
-            }
-        }
-        if (($filters['scope'] ?? null) === 'regional') {
-            unset($filters['state'], $filters['municipality'], $filters['municipality_code']);
-        } elseif (($filters['scope'] ?? null) === 'state') {
-            unset($filters['municipality'], $filters['municipality_code']);
-        } elseif (! isset($filters['scope']) && ! isset($filters['state']) && ! isset($filters['municipality']) && ! isset($filters['municipality_code'])) {
-            $defaultMunicipality = TerritorialUnit::query()->where('unit_type', 'municipality')->where('ibge_code', '4314902')->first(['name', 'state_code']);
-            if ($defaultMunicipality !== null) {
-                $filters['state'] = $defaultMunicipality->state_code;
-                $filters['municipality'] = $defaultMunicipality->name;
-            } else {
-                $filters['state'] = 'RS';
-                $filters['municipality'] = 'Porto Alegre';
-            }
-            $filters['municipality_code'] = '4314902';
-            $filters['scope'] = 'municipality';
-        }
-        $month = $filters['month'] ?? now()->format('Y-m');
-        $start = $month.'-01';
-        $end = Carbon::parse($start)->endOfMonth()->toDateString();
-        $holidayCategory = $filters['category'] ?? null;
-        $events = RegionalEvent::query()->where('status', 'published')
-            ->whereDate('starts_on', '<=', $end)->whereRaw('COALESCE(ends_on, starts_on) >= ?', [$start])
-            ->when(in_array($holidayCategory, ['Feriado nacional', 'Feriado estadual'], true), fn ($query) => $query->whereRaw('1 = 0'))
-            ->when($filters['q'] ?? null, fn ($query, $term) => $query->where(fn ($subquery) => $subquery->where('name', 'like', "%{$term}%")->orWhere('description', 'like', "%{$term}%")))
-            ->when($filters['state'] ?? null, fn ($query, $state) => $query->where('state', $state))
-            ->when($filters['municipality'] ?? null, fn ($query, $municipality) => $query->where('municipality', $municipality))
-            ->when($filters['category'] ?? null, fn ($query, $category) => $query->where('category', $category))
-            ->orderBy('starts_on')->orderBy('id')->paginate(18)->withQueryString();
+        $zone = (string) config('agenda.timezone');
+        $today = CarbonImmutable::now($zone)->startOfDay();
+        $text = fn (string $key): ?string => is_string($request->query($key)) && $request->query($key) !== '' ? mb_substr((string) $request->query($key), 0, 120) : null;
 
-        $holidays = RegionalHoliday::query()->whereBetween('date', [$start, $end])
-            ->when($filters['state'] ?? null, fn ($query, $state) => $query->where(fn ($subquery) => $subquery->whereNull('state_code')->orWhere('state_code', $state)))
-            ->when($holidayCategory === 'Feriado nacional', fn ($query) => $query->where('scope', 'national'))
-            ->when($holidayCategory === 'Feriado estadual', fn ($query) => $query->where('scope', 'state'))
-            ->when($holidayCategory && ! in_array($holidayCategory, ['Feriado nacional', 'Feriado estadual'], true), fn ($query) => $query->whereRaw('1 = 0'))
-            ->when($filters['q'] ?? null, fn ($query, $term) => $query->where('name', 'like', "%{$term}%"))
-            ->orderBy('date')->orderBy('name')->get();
-        $catalogueExists = TerritorialUnit::query()->where('unit_type', 'municipality')->exists();
-        $catalogueStates = TerritorialUnit::query()->where('unit_type', 'state')->orderBy('name')->pluck('state_code')->all();
-        $catalogueMunicipalities = TerritorialUnit::query()->where('unit_type', 'municipality')->when($filters['state'] ?? null, fn ($query, $state) => $query->where('state_code', $state))->orderBy('name')->get(['ibge_code', 'name'])->map(fn ($unit) => ['code' => (string) $unit->ibge_code, 'name' => $unit->name])->all();
-        $selectedMunicipalityCode = $filters['municipality_code'] ?? (isset($filters['municipality'], $filters['state']) ? TerritorialUnit::query()->where('unit_type', 'municipality')->where('state_code', $filters['state'])->where('name', $filters['municipality'])->value('ibge_code') : null);
-        $categories = RegionalEvent::query()->where('status', 'published')->distinct()->orderBy('category')->pluck('category')->merge(['Feriado nacional', 'Feriado estadual'])->unique()->values();
+        // Addresses of the old agenda (?month=, ?municipality_code=) keep working.
+        $period = $text('periodo') ?? ($text('month') ? 'mes' : 'proximos');
+        $period = in_array($period, ['proximos', 'fim-de-semana', 'mes'], true) ? $period : 'proximos';
+        $month = $text('mes') ?? $text('month');
+        $month = $month !== null && preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $month) ? $month : $today->format('Y-m');
+        $code = $text('municipio') ?? $text('municipality_code');
+        $unit = $code !== null && preg_match('/^\d{7}$/', $code) ? TerritorialUnit::query()->where('unit_type', 'municipality')->where('ibge_code', $code)->first(['ibge_code', 'name', 'state_code']) : null;
+        $category = $text('categoria') ?? $text('category');
+        $term = $text('q');
+
+        [$from, $to] = match ($period) {
+            'fim-de-semana' => self::weekend($today),
+            'mes' => [CarbonImmutable::createFromFormat('!Y-m', $month, $zone)->startOfMonth(), CarbonImmutable::createFromFormat('!Y-m', $month, $zone)->endOfMonth()],
+            default => [$today, null],
+        };
+
+        // "Feriado nacional/estadual" was a category of the old agenda: it lists holidays, not events.
+        $holidayScope = ['Feriado nacional' => 'national', 'Feriado estadual' => 'state'][$category ?? ''] ?? null;
+        $state = $unit->state_code ?? (preg_match('/^[A-Z]{2}$/', (string) $text('state')) ? (string) $text('state') : 'RS');
+
+        $events = RegionalEvent::query()->select(self::CARD)->where('status', 'published')
+            ->when($holidayScope, fn (Builder $query) => $query->whereRaw('1 = 0'))
+            ->whereRaw('COALESCE(ends_on, starts_on) >= ?', [$from->toDateString()])
+            ->when($to, fn (Builder $query, CarbonImmutable $end) => $query->whereDate('starts_on', '<=', $end->toDateString()))
+            ->when($unit, fn (Builder $query, TerritorialUnit $place) => $query->where(fn (Builder $builder) => $builder->where('municipality_code', $place->ibge_code)->orWhere(fn (Builder $legacy) => $legacy->whereNull('municipality_code')->where('municipality', $place->name)->where('state', $place->state_code))))
+            ->when($category, fn (Builder $query, string $name) => $query->where('category', $name))
+            ->when($term, fn (Builder $query, string $search) => $query->where(fn (Builder $builder) => $builder->where('name', 'like', '%'.addcslashes($search, '\\%_').'%')->orWhere('description', 'like', '%'.addcslashes($search, '\\%_').'%')->orWhere('municipality', 'like', '%'.addcslashes($search, '\\%_').'%')))
+            ->orderBy('starts_on')->orderBy('starts_at_time')->orderBy('id')
+            ->paginate(self::PER_PAGE)->withQueryString();
+
+        $holidays = RegionalHoliday::query()->where('date', '>=', $from->toDateString())->where('date', '<=', ($to ?? $today->addDays(45))->toDateString())
+            ->where(fn (Builder $query) => $query->whereNull('state_code')->orWhere('state_code', $state))
+            ->when($holidayScope, fn (Builder $query, string $scope) => $query->where('scope', $scope))
+            ->orderBy('date')->limit($holidayScope ? 40 : 4)->get(['id', 'name', 'date', 'scope']);
 
         return Inertia::render('portal/regional-events', [
             'events' => $events,
-            'holidays' => $holidays,
-            'month' => $month,
-            'filters' => $filters,
-            'municipalities' => $catalogueExists ? $catalogueMunicipalities : RegionalEvent::query()->where('status', 'published')->distinct()->orderBy('municipality')->pluck('municipality')->map(fn ($name) => ['code' => null, 'name' => $name]),
-            'selectedMunicipalityCode' => $selectedMunicipalityCode ? (string) $selectedMunicipalityCode : '',
-            'states' => $catalogueExists ? $catalogueStates : RegionalEvent::query()->where('status', 'published')->distinct()->orderBy('state')->pluck('state'),
-            'categories' => $categories,
+            'holidays' => $term || ($category && ! $holidayScope) ? [] : $holidays,
+            'filters' => array_filter(['periodo' => $period, 'mes' => $period === 'mes' ? $month : null, 'municipio' => $unit ? (string) $unit->ibge_code : null, 'categoria' => $category, 'q' => $term], fn ($value) => $value !== null),
+            'place' => $unit ? ['code' => (string) $unit->ibge_code, 'name' => $unit->name, 'state' => $unit->state_code] : null,
+            'range' => ['from' => $from->toDateString(), 'to' => $to?->toDateString()],
+            ...self::facets(),
         ]);
+    }
+
+    public function show(RegionalEvent $event): Response
+    {
+        abort_unless($event->status === 'published', 404);
+        $related = RegionalEvent::query()->select(self::CARD)->where('status', 'published')->whereKeyNot($event->id)
+            ->whereRaw('COALESCE(ends_on, starts_on) >= ?', [now(config('agenda.timezone'))->toDateString()])
+            ->where(fn (Builder $query) => $query->where('category', $event->category)->orWhere('municipality', $event->municipality))
+            ->orderBy('starts_on')->limit(3)->get();
+
+        return Inertia::render('portal/regional-event', [
+            'event' => $event->only(['name', 'slug', 'description', 'category', 'municipality', 'state', 'venue', 'address', 'starts_on', 'starts_at_time', 'ends_on', 'ends_at_time', 'organizer', 'source_name', 'source_url', 'verified_at', 'additional_url', 'event_status', 'admission', 'updated_at']),
+            'related' => $related,
+        ]);
+    }
+
+    /** The event as an iCalendar file, for the phone's calendar. */
+    public function calendar(RegionalEvent $event): HttpResponse
+    {
+        abort_unless($event->status === 'published', 404);
+
+        return response(EventCalendarFile::for($event, rtrim((string) config('app.url'), '/')), 200, [
+            'Content-Type' => 'text/calendar; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="'.$event->slug.'.ics"',
+            'Cache-Control' => 'public, max-age=900',
+        ]);
+    }
+
+    /** @return array{0: CarbonImmutable, 1: CarbonImmutable} Saturday and Sunday of this weekend (today on a Sunday). */
+    private static function weekend(CarbonImmutable $today): array
+    {
+        $saturday = $today->isSunday() ? $today->subDay() : ($today->isSaturday() ? $today : $today->next(CarbonImmutable::SATURDAY));
+
+        return [$today->isSunday() ? $today : $saturday, $saturday->addDay()];
+    }
+
+    /**
+     * Only the municipalities and categories that have upcoming events: short lists, not the 5.570 of Brazil.
+     *
+     * @return array{municipalities: list<array{code: string, name: string, state: string}>, categories: list<array{name: string, count: int}>}
+     */
+    private static function facets(): array
+    {
+        return Cache::remember('agenda:facets', 600, function (): array {
+            $upcoming = fn () => RegionalEvent::query()->where('status', 'published')->whereRaw('COALESCE(ends_on, starts_on) >= ?', [now(config('agenda.timezone'))->toDateString()]);
+
+            return [
+                'municipalities' => array_values($upcoming()->whereNotNull('municipality_code')->distinct()->orderBy('municipality')->get(['municipality_code', 'municipality', 'state'])
+                    ->map(fn (RegionalEvent $event) => ['code' => (string) $event->municipality_code, 'name' => (string) $event->municipality, 'state' => (string) $event->state])->unique('code')->all()),
+                'categories' => array_values($upcoming()->selectRaw('category as name, count(*) as total')->groupBy('category')->orderBy('category')->get()
+                    ->map(fn ($row) => ['name' => (string) $row->getAttribute('name'), 'count' => (int) $row->getAttribute('total')])->all()),
+            ];
+        });
     }
 }

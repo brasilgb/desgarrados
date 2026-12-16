@@ -42,6 +42,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('media:sync-scheduled-visibility')->everyMinute()->withoutOverlapping();
         $schedule->command('tournaments:run')->everyMinute()->withoutOverlapping(5);
         $schedule->command('games:prune')->everyTenMinutes()->withoutOverlapping(30);
+        // Agenda Regional (DESG-22): each source has its own frequency; this only queues the ones that are due.
+        $schedule->command('agenda:importar --devidas')->everyFiveMinutes()->withoutOverlapping(10);
     })
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state', AdSettings::CONSENT_COOKIE]);

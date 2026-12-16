@@ -1,5 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { Archive, BookOpen, CalendarDays, CalendarRange, Calculator, ChevronDown, ExternalLink, FileText, FolderOpen, Gamepad2, HandCoins, Home, Images, Library, LogOut, Mail, Megaphone, MessageSquareText, Moon, Palette, Radio, Settings, Spade, Swords, Trophy, Sprout, Sun, Tags, Users } from 'lucide-react';
+import { Archive, BookOpen, CalendarDays, CalendarRange, Calculator, ChevronDown, ExternalLink, FileText, FolderOpen, Gamepad2, HandCoins, Home, Images, Library, LogOut, Mail, Megaphone, MessageSquareText, Moon, Palette, Radio, Settings, Spade, Swords, Trophy, Sprout, Sun, Tags, Users, Rss } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { PropsWithChildren } from 'react';
 import { useEffect } from 'react';
@@ -67,6 +67,7 @@ export default function AdminLayout({ children }: PropsWithChildren) {
             { href: '/admin/regional-events', label: 'Agenda regional', icon: CalendarRange },
             { href: '/admin/production-guides', label: 'Conteúdos produtivos', icon: Sprout },
             ...(capabilities.manageUsers ? [
+                { href: '/admin/agenda/fontes', label: 'Fontes da agenda', icon: Rss },
                 { href: '/admin/integrations', label: 'Fontes e integrações', icon: Radio },
                 { href: '/admin/campeira', label: 'Ferramentas públicas', icon: Calculator },
             ] : []),
