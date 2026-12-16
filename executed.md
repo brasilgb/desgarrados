@@ -1,3 +1,132 @@
+# DESG-18 — Direitos autorais, desempenho, refinamento visual e segurança
+
+Data: 16/12/2026. Origem: novo `correio.md` (DESG-18, com o adendo de direitos autorais), diferente do anterior (DESG-17). Trabalho só local: sem push, deploy, VPS ou mudança nos arquivos particulares de infraestrutura.
+
+**Situação:** implementada e homologada no ambiente local, no commit `fbc3177`. A publicidade continua **desativada**. Canastra, regras do Truco, classificação, campeonatos e jogos não foram alterados.
+
+**Precisa de você:** as decisões da seção 9.
+
+## 1. Segurança
+
+| Item | Resultado |
+|---|---|
+| Alertas do Composer | 34 → **0**, todos do Symfony (12 altos, 17 médios, 5 baixos) |
+| Versões | 15 pacotes Symfony, de 8.2.1 para 8.2.2. Nenhuma versão principal mudou |
+| npm, portal e servidor de jogos | 0 vulnerabilidades |
+
+**Alcançavam o portal:** envio de arquivos forjado (CVE-2026-149603), no formulário público de contribuição; montagem de e-mails (149604, 149605, 149606, 149607) e envio por SMTP (149610), em contato e contas; leitura de dados no login por chave de acesso, que usa o Serializer (149614, 151725, 149636).
+
+**Não encontrei uso no código:** HttpCache, UriSigner, sessões PdoSessionHandler, S/MIME, DKIM, rotas localizadas do Symfony e cabeçalhos de proxy confiável. Foram atualizados do mesmo jeito.
+
+## 2. JavaScript
+
+Os "520 KB" eram o arquivo comum **minificado, sem compressão**. Não havia motor de jogo nem painel nele: o peso é React, Inertia e itens de todas as páginas.
+
+| Arquivo comum | Antes | Depois |
+|---|---|---|
+| Minificado | 532 KB | **398 KB** (−25%) |
+| Transferido com gzip | 165 KB | **123 KB** (−25%) |
+
+Busca, escolha de município, ampliação de foto e avisos agora são baixados só quando alguém vai usar. Nada foi removido, e há alternativa se o download falhar. O que resta é a base do React e do Inertia.
+
+## 3. Desempenho em ambiente equivalente à produção
+
+Ambiente temporário e isolado, com o `Dockerfile` de produção, PHP-FPM, OPcache, Nginx com gzip, cache longo dos arquivos versionados, SSR e banco próprio. "Antes" é o commit `b1217ea`, com o mesmo acervo. Mediana de três medições. Tudo foi desmontado.
+
+| Página | Nota no celular | LCP simulado | LCP com rede limitada no navegador | Nota no computador |
+|---|---|---|---|---|
+| Início | 90 → 92 | 2,96 → 2,77 s | 3,42 → **2,03 s** | 100 → 100 |
+| Jogos | 93 → 93 | 2,77 → 2,77 s | 3,58 → **1,95 s** | 100 → 100 |
+| Ferramentas | 92 → 92 | 2,77 → 2,92 s | 3,59 → **1,89 s** | 100 → 100 |
+
+Acessibilidade, boas práticas e SEO: 100. CLS: 0.
+
+**Metas:** celular acima de 90, computador acima de 95 e CLS abaixo de 0,1 foram cumpridas. O **LCP de 2,5 s não foi cumprido na medição padrão** do Lighthouse, que estima o tempo por cálculo. Ele foi cumprido na segunda, em que o navegador carrega a página com a rede realmente limitada.
+
+- O maior elemento era o aviso de cookies, que só surgia depois do JavaScript. Agora chega pronto do servidor e não pisca para quem já respondeu.
+- Jogos e ferramentas empurravam o texto ao carregar (CLS de até 0,125 em Juros e 0,112 no Caça-palavras, no celular). Agora o espaço é reservado: no máximo 0,007.
+- As notas de 64 a 66 da DESG-17 vinham do servidor local, sem compressão.
+
+## 4. Refinamento visual
+
+A home foi testada só no banco isolado, com 103 publicações, fotos, coleções, eventos, agenda vazia, apoio ligado e anúncios simulados. Isso mostrou problemas que a home vazia escondia:
+
+| Problema | Solução |
+|---|---|
+| 13.632 px de altura no celular | 10.114 px: fotos em duas colunas e cartões mais baixos |
+| Um cartão sozinho no fim das histórias | Destaque mais seis cartões, em linhas completas |
+| 27 assuntos espalhados | Oito à vista e "Ver todos os assuntos" |
+| Rodapés das fotos desalinhados | Alinhados |
+| Agenda no fim da página | Antes das histórias |
+| Links e botões com menos de 44 px | Ampliados nas páginas públicas medidas. Links no meio de frases seguem o texto |
+
+O Truco, os mosaicos e as ilustrações foram mantidos. Capturas em `docs/imagens/desg-18/`.
+
+## 5. Direitos autorais
+
+Inventário completo: `docs/auditoria-autoral.md`.
+
+| Material | Auditados | Mantidos | Retirados |
+|---|---|---|---|
+| Publicações do acervo | 130 | 128 | 2 galerias de fotos |
+| Guias de produção | 18 | 18 | 0 |
+| Fotografias e gravuras | 55 | 25 | **30** |
+| Imagens de topo das páginas | 5 | 1 | **4** |
+| Áudio, vídeo, PDF | nenhum no projeto | — | — |
+
+- **Mantidos:** 68 textos próprios e 62 obras em domínio público (53 de Simões Lopes Neto, 7 de tradição oral, Lobo da Costa e Cruz e Sousa). Não havia letra de música, poema protegido ou gravação.
+- **Reescritos:** dois textos estavam próximos demais do Iphan (Santo Amaro e Santa Tereza).
+- **Fotos retiradas:** o Wikimedia Commons as marca como domínio público, mas falta provar quem fotografou ou quando foram divulgadas. Duas galerias (Caxias do Sul e Colônia Africana) ficaram sem fotos suficientes.
+- **Imagens de topo retiradas:** `hero-nossa-terra`, `hero-cultura`, `hero-sobre` e `hero-home`, sem registro de origem. As páginas usam a imagem oficial, com outro enquadramento.
+- **Backup:** tudo está em `storage/app/private/auditoria-autoral/`, fora das pastas públicas e do Git. As imagens retiradas continuam no histórico do Git.
+- **Categorias:** nenhum caderno do acervo ficou vazio. Agora, caderno, coleção ou ditados sem conteúdo somem de menu, home, busca, rodapé e sitemap, e respondem 404. **No seu ambiente local o banco está vazio, então o menu "Cultura Gaúcha" não aparece.** Ele volta com a primeira publicação.
+
+**Painel:** publicações e arquivos têm tipo de autoria, autor, fonte, endereço, licença, comprovação, data e situação. Texto próprio não pede mais nada. Obra de terceiro sem prova não é publicada, e o arquivo vai para o acervo privado. A trava vale também para importador, agendamento e versões antigas.
+
+**Retirada testada de ponta a ponta:** a página responde 410, a foto responde 404, e a obra some da home, busca, sugestões, caderno e sitemap.
+
+**Páginas novas:** `docs/politica-editorial.md` e `/direitos-autorais`, com o passo a passo para pedir remoção.
+
+## 6. Publicidade e privacidade
+
+Proposta em `docs/proposta-privacidade-publicidade.md`, com fontes do Google, da ANPD e da lei. **Nada foi publicado.** Anúncio não personalizado ainda usa cookies, portanto também depende de permissão. O aviso do portal não é uma plataforma de consentimento certificada pelo Google, exigida para anúncios personalizados na Europa, no Reino Unido e na Suíça.
+
+## 7. Homologação
+
+| Verificação | Resultado |
+|---|---|
+| PHP | 354 aprovados (eram 345) |
+| JavaScript do portal e do motor | 136 aprovados |
+| Servidor de jogos | 63 aprovados |
+| TypeScript, PHPStan, Pint, builds do cliente e SSR | Sem erros |
+| 13 páginas em 8 larguras, com a prévia de anúncios, e axe em 3 larguras | 0 problemas; maior CLS 0,003 |
+| Simulação com script falso do Google (preenchido, vazio, bloqueado) | Permissão, recusa e retirada respeitadas |
+| 46 links principais | Todos respondem 200 |
+| Partida completa contra o computador e partida online, nos dois lados | Concluídas, sem erro |
+| Busca, município, avisos e foto sob demanda | Funcionam, no celular e no computador |
+
+O banco principal não recebeu conteúdo fictício. Duas contas de teste foram criadas para a partida online e removidas.
+
+## 8. Limitações
+
+- O banco de produção não foi auditado: não tenho acesso.
+- O Wikimedia limitou os downloads. O teste visual usou três fotos reais; as outras eram recortes da imagem oficial.
+- Dez fontes, quase todas PDF, não puderam ser comparadas com os textos.
+- Não houve teste em celular físico nem com leitor de tela.
+- No painel, no celular, o axe aponta um aviso leve no título oculto do menu lateral.
+- A análise de direitos segue a Lei 9.610/1998, mas não substitui um advogado.
+
+## 9. Pendências suas
+
+1. **Texto de privacidade:** aprovar ou ajustar a proposta.
+2. **Contribuições e anúncios:** os termos aceitos "não autorizam exploração comercial". Recomendo não mostrar anúncios nessas páginas.
+3. **Menores de idade:** jogos sem anúncios, ou anúncios com a marcação de idade do Google.
+4. **Europa, Reino Unido e Suíça:** não mostrar anúncios, ou contratar uma plataforma certificada.
+5. **Imagens de topo:** se você tem a prova de origem das quatro, elas podem voltar.
+6. **Produção, depois do deploy:** rodar a migração e `php artisan desgarrados:auditoria-autoral`. Confira a lista antes de repetir com `--aplicar`, que tira do ar o que não tem comprovação, inclusive texto próprio ainda sem registro.
+
+## Histórico preservado
+
 # DESG-17 — Novo visual do portal e publicidade preparada
 
 Data: 16/12/2026. Origem: novo `correio.md` (DESG-17, com o adendo de publicidade), diferente do anterior (DESG-16). Trabalho só local: sem push, deploy, VPS ou mudança na infraestrutura compartilhada.
