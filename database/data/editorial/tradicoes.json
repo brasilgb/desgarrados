@@ -152,21 +152,21 @@
   {
    "slug": "festa-da-uva-de-caxias-do-sul",
    "title": "A Festa da Uva de Caxias do Sul",
-   "excerpt": "Criada em 1931 para celebrar a colheita e a produção dos colonos, a festa chegou à 95ª edição em 2026.",
-   "body": "<p>A primeira Festa da Uva aconteceu em Caxias do Sul em 1931. Era uma exposição da produção dos colonos italianos e de seus descendentes: uvas, vinhos e produtos da indústria nascente. Logo ganhou desfile de carros alegóricos e a eleição de uma rainha.</p>\n<p>A festa marcou a identidade da Serra gaúcha e virou vitrine da imigração italiana. Em 2026, a Festa Nacional da Uva chegou à sua 95ª edição, entre fevereiro e março, época da vindima.</p>\n<p>Estudos da Universidade de Caxias do Sul acompanham a história da festa e o modo como ela representou, em cada época, a figura do imigrante.</p>",
+   "excerpt": "Criada em 1931 para celebrar a colheita e a produção dos colonos, a festa completou 95 anos em 2026, na 35ª edição.",
+   "body": "<p>A primeira Festa da Uva aconteceu em Caxias do Sul em 1931. Era uma exposição da produção dos colonos italianos e de seus descendentes: uvas e vinhos. Logo ganhou desfile de carros alegóricos e a eleição de uma rainha.</p>\n<p>A festa marcou a identidade da Serra gaúcha e virou vitrine da imigração italiana. Em 2026, a Festa Nacional da Uva chegou à 35ª edição, 95 anos depois da primeira, entre fevereiro e março, época da vindima. Houve intervalos: entre 1938 e 1949, a festa não aconteceu.</p>\n<p>Um artigo publicado pela Universidade de Caxias do Sul conta a história da festa e estuda como os turistas a perceberam em 2010.</p>",
    "sources": [
     {
      "name": "Festa Nacional da Uva",
      "url": "https://www.festadauva.com.br",
      "accessed_at": "2026-10-14",
-     "note": "Site oficial: 95 anos em 2026.",
+     "note": "Site oficial: 95 anos e 35ª edição em 2026.",
      "author": "Comissão Comunitária da Festa da Uva"
     },
     {
      "name": "UCS — Festa da Uva de Caxias do Sul (documento)",
      "url": "https://www.ucs.br/site/midia/arquivos/festa_da_uva_caxias.pdf",
      "accessed_at": "2026-10-14",
-     "author": "Universidade de Caxias do Sul"
+     "author": "Samantha Marrachinho Toni e Susana Gastal"
     },
     {
      "name": "Wikipédia — Festa da Uva",
@@ -191,7 +191,7 @@
     "municipality": "Caxias do Sul"
    },
    "status": "published",
-   "seo_description": "Criada em 1931 para celebrar a colheita e a produção dos colonos, a festa chegou à 95ª edição em 2026.",
+   "seo_description": "Criada em 1931 para celebrar a colheita e a produção dos colonos, a festa completou 95 anos em 2026, na 35ª edição.",
    "rights": {
     "rights_type": "own",
     "rights_status": "approved",
@@ -299,7 +299,7 @@
    "slug": "talian-a-lingua-das-colonias-italianas",
    "title": "Talian, a língua das colônias italianas",
    "excerpt": "Mistura de dialetos do norte da Itália com o português, o talian foi reconhecido pelo Iphan como referência cultural brasileira.",
-   "body": "<p>Os imigrantes que chegaram à Serra a partir de 1875 falavam dialetos diferentes, sobretudo do Vêneto, da Lombardia e do Trentino. Nas colônias, essas falas se misturaram entre si e com o português e deram origem ao talian, também chamado vêneto brasileiro.</p>\n<p>No começo do século XX o talian já tinha literatura própria. A partir dos anos 1930, a campanha de nacionalização do governo Vargas proibiu o uso de línguas estrangeiras, e muitas famílias deixaram de ensiná-lo aos filhos.</p>\n<h2>Reconhecimento</h2>\n<p>Em 2014, o Iphan incluiu o talian no Inventário Nacional da Diversidade Linguística como Referência Cultural Brasileira. O Rio Grande do Sul também reconheceu o talian como patrimônio do estado.</p>\n<h2>O filó</h2>\n<p>O talian vive nas conversas de família, nas missas, nas rádios do interior e no filó, os encontros noturnos entre vizinhos para jogar cartas, rezar, cantar e comer pinhão, polenta e salame.</p>",
+   "body": "<p>Os imigrantes que chegaram à Serra a partir de 1875 falavam dialetos diferentes do norte da Itália, sobretudo do Vêneto e também do Trentino e do Friuli, entre outras regiões. Nas colônias, essas falas se misturaram entre si e com o português e deram origem ao talian, também chamado vêneto brasileiro.</p>\n<p>No começo do século XX o talian já tinha literatura própria. A partir dos anos 1930, a campanha de nacionalização do governo Vargas proibiu o uso de línguas estrangeiras, e muitas famílias deixaram de ensiná-lo aos filhos.</p>\n<h2>Reconhecimento</h2>\n<p>Em 2014, o Iphan incluiu o talian no Inventário Nacional da Diversidade Linguística como Referência Cultural Brasileira. O Rio Grande do Sul também reconheceu o talian como patrimônio do estado.</p>\n<h2>O filó</h2>\n<p>O talian vive nas conversas de família, nas missas, nas rádios do interior e no filó, os encontros noturnos entre vizinhos para jogar cartas, rezar, cantar e comer pinhão, polenta e salame.</p>",
    "sources": [
     {
      "name": "Iphan — Certidão do Talian como Referência Cultural Brasileira",

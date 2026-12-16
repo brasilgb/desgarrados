@@ -6,6 +6,7 @@ namespace App\Providers;
 
 use App\Actions\Fortify\ResetUserPassword;
 use App\Http\Responses\LoginResponse;
+use App\Http\Responses\PasswordResetFailedResponse;
 use App\Http\Responses\PasswordResetLinkResponse;
 use App\Http\Responses\VerifyEmailResponse;
 use App\Models\User;
@@ -19,6 +20,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
+use Laravel\Fortify\Contracts\FailedPasswordResetResponse;
 use Laravel\Fortify\Contracts\LoginResponse as LoginResponseContract;
 use Laravel\Fortify\Contracts\SuccessfulPasswordResetLinkRequestResponse;
 use Laravel\Fortify\Contracts\TwoFactorLoginResponse as TwoFactorLoginResponseContract;
@@ -37,6 +39,7 @@ class FortifyServiceProvider extends ServiceProvider
         $this->app->singleton(TwoFactorLoginResponseContract::class, LoginResponse::class);
         $this->app->singleton(VerifyEmailResponseContract::class, VerifyEmailResponse::class);
         $this->app->bind(SuccessfulPasswordResetLinkRequestResponse::class, PasswordResetLinkResponse::class);
+        $this->app->bind(FailedPasswordResetResponse::class, PasswordResetFailedResponse::class);
         $this->app->bind(FailedPasswordResetLinkRequestResponse::class, PasswordResetLinkResponse::class);
     }
 
@@ -129,16 +132,20 @@ class FortifyServiceProvider extends ServiceProvider
             Limit::perHour(3)->by('reset-email|'.Str::lower((string) $request->input('email'))),
         ]);
 
-        // Fortify registers POST /forgot-password without a throttle; add one once all routes exist.
+        RateLimiter::for('password-reset', fn (Request $request) => Limit::perMinutes(15, 10)->by('reset-password|'.$request->ip()));
+
+        // Fortify registers POST /forgot-password and /reset-password without a throttle; add them once all routes exist.
         $this->app->booted(function (): void {
             Route::getRoutes()->refreshNameLookups();
             Route::getRoutes()->getByName('password.email')?->middleware('throttle:password-reset-link');
+            Route::getRoutes()->getByName('password.update')?->middleware('throttle:password-reset');
         });
 
         RateLimiter::for('login', function (Request $request) {
             $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
 
-            return Limit::perMinute(5)->by($throttleKey);
+            // The second limit stops one password tried against many accounts. High enough for a shared address.
+            return [Limit::perMinute(5)->by($throttleKey), Limit::perMinute(30)->by('login-ip|'.$request->ip())];
         });
 
         /* @chisel-passkeys */

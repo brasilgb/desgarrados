@@ -64,7 +64,7 @@ Route::middleware(['auth', 'active', 'players-out-of-admin', 'verified', 'can:ac
         Route::put('campeira', [RegionalToolSettingsController::class, 'update'])->name('campeira.update');
         Route::get('integrations', [RegionalIntegrationController::class, 'index'])->name('integrations.index');
         Route::put('integrations/{integration}', [RegionalIntegrationController::class, 'update'])->name('integrations.update');
-        Route::post('integrations/{integration}/sync', [RegionalIntegrationController::class, 'sync'])->middleware('throttle:2,60')->name('integrations.sync');
+        Route::post('integrations/{integration}/sync', [RegionalIntegrationController::class, 'sync'])->middleware('throttle:2,60,admin-integrations-sync')->name('integrations.sync');
         Route::get('settings/portal', [PortalSettingsController::class, 'edit'])->name('settings.portal.edit');
         Route::put('settings/portal', [PortalSettingsController::class, 'update'])->name('settings.portal.update');
         Route::get('site-pages', [SitePageController::class, 'index'])->name('site-pages.index');
@@ -76,7 +76,7 @@ Route::middleware(['auth', 'active', 'players-out-of-admin', 'verified', 'can:ac
         Route::patch('contact-messages/{contactMessage}/read', [ContactMessageController::class, 'markRead'])->name('contact-messages.read');
         Route::delete('contact-messages/{contactMessage}', [ContactMessageController::class, 'destroy'])->name('contact-messages.destroy');
     });
-    Route::resource('rural-calendar', RuralCalendarEntryController::class)->except('show')->names('rural-calendar');
+    Route::resource('rural-calendar', RuralCalendarEntryController::class)->except('show')->parameters(['rural-calendar' => 'entry'])->names('rural-calendar');
     Route::get('regional-events', [RegionalEventAdminController::class, 'index'])->name('regional-events.index');
     Route::get('regional-events/create', [RegionalEventAdminController::class, 'create'])->name('regional-events.create');
     Route::post('regional-events', [RegionalEventAdminController::class, 'store'])->name('regional-events.store');
@@ -84,7 +84,7 @@ Route::middleware(['auth', 'active', 'players-out-of-admin', 'verified', 'can:ac
     Route::put('regional-events/{event}', [RegionalEventAdminController::class, 'update'])->name('regional-events.update');
     Route::post('regional-events/{event}/duplicate', [RegionalEventAdminController::class, 'duplicate'])->name('regional-events.duplicate');
     Route::delete('regional-events/{event}', [RegionalEventAdminController::class, 'destroy'])->name('regional-events.destroy');
-    Route::resource('production-guides', ProductionGuideAdminController::class)->except('show')->names('production-guides');
+    Route::resource('production-guides', ProductionGuideAdminController::class)->except('show')->parameters(['production-guides' => 'guide'])->names('production-guides');
     Route::get('media', [MediaController::class, 'index'])->name('media.index');
     Route::get('media/{media}/file', [MediaController::class, 'file'])->name('media.file');
     Route::post('media', [MediaController::class, 'store'])->name('media.store');
@@ -94,13 +94,13 @@ Route::middleware(['auth', 'active', 'players-out-of-admin', 'verified', 'can:ac
     Route::middleware('can:manage-users')->group(function () {
         Route::get('jogadores', [PlayerController::class, 'index'])->name('players.index');
         Route::get('jogadores/{player}', [PlayerController::class, 'show'])->name('players.show');
-        Route::post('jogadores/{player}/suspender', [PlayerController::class, 'suspend'])->middleware('throttle:30,1')->name('players.suspend');
-        Route::post('jogadores/{player}/reativar', [PlayerController::class, 'reactivate'])->middleware('throttle:30,1')->name('players.reactivate');
+        Route::post('jogadores/{player}/suspender', [PlayerController::class, 'suspend'])->middleware('throttle:30,1,admin-players-suspend')->name('players.suspend');
+        Route::post('jogadores/{player}/reativar', [PlayerController::class, 'reactivate'])->middleware('throttle:30,1,admin-players-reactivate')->name('players.reactivate');
         Route::get('mesas', [GameRoomController::class, 'index'])->name('games.index');
-        Route::put('mesas/multiplayer', [GameRoomController::class, 'configure'])->middleware('throttle:20,1')->name('games.configure');
-        Route::put('mesas/salao', [GameRoomController::class, 'configureLobby'])->middleware('throttle:20,1')->name('games.lobby.configure');
-        Route::post('mesas/denuncias/{report}', [PlayerReportController::class, 'resolve'])->middleware('throttle:60,1')->name('games.reports.resolve');
-        Route::post('mesas/{room}/encerrar', [GameRoomController::class, 'close'])->whereUuid('room')->middleware('throttle:30,1')->name('games.close');
+        Route::put('mesas/multiplayer', [GameRoomController::class, 'configure'])->middleware('throttle:20,1,admin-games-configure')->name('games.configure');
+        Route::put('mesas/salao', [GameRoomController::class, 'configureLobby'])->middleware('throttle:20,1,admin-games-lobby-configure')->name('games.lobby.configure');
+        Route::post('mesas/denuncias/{report}', [PlayerReportController::class, 'resolve'])->middleware('throttle:60,1,admin-games-reports-resolve')->name('games.reports.resolve');
+        Route::post('mesas/{room}/encerrar', [GameRoomController::class, 'close'])->whereUuid('room')->middleware('throttle:30,1,admin-games-close')->name('games.close');
         Route::prefix('classificacao')->name('ranking.')->middleware('throttle:60,1,admin-ranking')->group(function () {
             Route::get('/', [RankingController::class, 'index'])->name('index');
             Route::put('ativacao', [RankingController::class, 'toggle'])->name('toggle');
@@ -125,11 +125,11 @@ Route::middleware(['auth', 'active', 'players-out-of-admin', 'verified', 'can:ac
             Route::post('{tournament}/{step}', [TournamentController::class, 'step'])->name('step');
         });
         Route::get('apoios', [SupportSettingsController::class, 'edit'])->name('support.edit');
-        Route::put('apoios', [SupportSettingsController::class, 'update'])->middleware('throttle:20,1')->name('support.update');
+        Route::put('apoios', [SupportSettingsController::class, 'update'])->middleware('throttle:20,1,admin-support-update')->name('support.update');
         Route::get('publicidade', [AdSettingsController::class, 'edit'])->name('ads.edit');
-        Route::put('publicidade', [AdSettingsController::class, 'update'])->middleware('throttle:20,1')->name('ads.update');
-        Route::put('publicidade/previa', [AdSettingsController::class, 'preview'])->middleware('throttle:20,1')->name('ads.preview');
+        Route::put('publicidade', [AdSettingsController::class, 'update'])->middleware('throttle:20,1,admin-ads-update')->name('ads.update');
+        Route::put('publicidade/previa', [AdSettingsController::class, 'preview'])->middleware('throttle:20,1,admin-ads-preview')->name('ads.preview');
         Route::resource('users', UserController::class)->except(['show', 'destroy']);
-        Route::post('users/{user}/password-reset', [UserController::class, 'sendPasswordReset'])->middleware('throttle:3,60')->name('users.password-reset');
+        Route::post('users/{user}/password-reset', [UserController::class, 'sendPasswordReset'])->middleware('throttle:3,60,admin-users-password-reset')->name('users.password-reset');
     });
 });

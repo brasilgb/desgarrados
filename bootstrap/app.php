@@ -6,6 +6,7 @@ use App\Console\Commands\SyncRegionalIntegrations;
 use App\Console\Commands\SyncScheduledMediaVisibility;
 use App\Http\Controllers\SitePageController;
 use App\Http\Middleware\AddRobotsHeaders;
+use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\EnsureAccountIsActive;
 use App\Http\Middleware\EnsurePlayer;
 use App\Http\Middleware\HandleAppearance;
@@ -45,12 +46,15 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state', AdSettings::CONSENT_COOKIE]);
 
+        $middleware->append(AddSecurityHeaders::class);
+
         $middleware->web(append: [
             HandleAppearance::class,
             HandleInertiaRequests::class,
             EnsureAccountIsActive::class,
             TrackLastSeen::class,
-            AddLinkHeadersForPreloadedAssets::class,
+            // Nginx refuses a response with more than 4 KB of headers unless told otherwise. The page repeats the whole list.
+            AddLinkHeadersForPreloadedAssets::using(6),
             AddRobotsHeaders::class,
         ]);
 

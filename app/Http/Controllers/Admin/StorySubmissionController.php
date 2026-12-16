@@ -10,6 +10,7 @@ use App\Models\StorySubmission;
 use App\Models\TerritorialUnit;
 use App\Support\HtmlContentSanitizer;
 use App\Support\InstitutionalPages;
+use App\Support\PhotoMetadata;
 use App\Support\Rights\RightsPolicy;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -72,14 +73,16 @@ class StorySubmissionController extends Controller
         };
         $publicPath = 'media/community/'.Str::uuid().'.'.$extension;
         $localFile = Storage::disk('local')->path($sourcePath);
-        $dimensions = @getimagesize($localFile) ?: null;
 
         try {
-            if (! Storage::disk('public')->put($publicPath, Storage::disk('local')->get($sourcePath))) {
+            // The original, with its metadata, stays only in the private disk.
+            $photo = PhotoMetadata::strip((string) Storage::disk('local')->get($sourcePath), $mimeType);
+            $dimensions = getimagesizefromstring($photo) ?: null;
+            if (! Storage::disk('public')->put($publicPath, $photo)) {
                 return back()->with('error', 'Não foi possível copiar a fotografia para a biblioteca.');
             }
 
-            DB::transaction(function () use ($request, $submission, $data, $mimeType, $dimensions, $publicPath, $localFile): void {
+            DB::transaction(function () use ($request, $submission, $data, $mimeType, $dimensions, $photo, $publicPath, $localFile): void {
                 Media::create([
                     'user_id' => $request->user()->id,
                     'source_submission_id' => $submission->id,
@@ -88,7 +91,7 @@ class StorySubmissionController extends Controller
                     'alt_text' => $data['alt_text'],
                     'credit' => $submission->photo_credit,
                     'mime_type' => $mimeType,
-                    'size' => Storage::disk('local')->size($submission->photo_path),
+                    'size' => strlen($photo),
                     'width' => $dimensions[0] ?? null,
                     'height' => $dimensions[1] ?? null,
                     'rights_type' => 'contribution',

@@ -69,11 +69,11 @@ Route::prefix('jogos/campeonatos')->name('tournaments.')->group(function () {
     Route::get('{tournament}/regulamento/{version}', [TournamentController::class, 'rules'])->whereNumber('version')->name('rules');
 });
 Route::get('/jogos/{slug}', [FreeFeatureController::class, 'game'])->name('games.show');
-Route::get('/busca/sugestoes', SearchSuggestionController::class)->middleware('throttle:60,1')->name('search.suggestions');
+Route::get('/busca/sugestoes', SearchSuggestionController::class)->middleware('throttle:60,1,search-suggestions')->name('search.suggestions');
 Route::get('/minha-regiao', MyRegionController::class)->name('my-region');
 Route::get('/calendario-rural', [RuralCalendarController::class, 'index'])->name('rural-calendar.index');
 Route::get('/localidades/municipios', [RuralCalendarController::class, 'municipalities'])->name('localities.municipalities');
-Route::post('/calendario-rural/localizacao', [RuralCalendarController::class, 'reverseGeocode'])->middleware('throttle:5,1')->name('rural-calendar.reverse-geocode');
+Route::post('/calendario-rural/localizacao', [RuralCalendarController::class, 'reverseGeocode'])->middleware('throttle:5,1,rural-calendar-reverse-geocode')->name('rural-calendar.reverse-geocode');
 Route::get('/agenda-regional', [RegionalEventController::class, 'index'])->name('regional-events.index');
 Route::get('/agenda-regional/{event:slug}', [RegionalEventController::class, 'show'])->name('regional-events.show');
 Route::get('/nossa-terra/producao', [ProductionGuideController::class, 'index'])->name('production-guides.index');
@@ -82,7 +82,7 @@ Route::get('/cadernos/{slug}', [PortalController::class, 'notebook'])->name('not
 Route::get('/publicacao/{slug}', [PortalController::class, 'show'])->name('publication.show');
 Route::get('/contribua', [PortalController::class, 'contribute'])->name('contribute.create');
 Route::get('/contribua/obrigado', fn () => Inertia::render('portal/thanks'))->name('contribute.thanks');
-Route::post('/contribua', [StoryContributionController::class, 'store'])->middleware('throttle:3,60')->name('contribute.store');
+Route::post('/contribua', [StoryContributionController::class, 'store'])->middleware('throttle:3,60,contribute-store')->name('contribute.store');
 // Voluntary financial support by static Pix (DESG-08.1), separate from the editorial contributions above.
 Route::get('/apoie', [SupportController::class, 'index'])->name('support.index');
 Route::get('/apoie/qr-code', [SupportController::class, 'qrCode'])->name('support.qr');
@@ -92,7 +92,7 @@ Route::get('/sobre', [SitePageController::class, 'show'])->defaults('slug', 'sob
 Route::get('/proposta-cultural', [SitePageController::class, 'show'])->defaults('slug', 'proposta-cultural')->name('pages.proposal');
 Route::get('/direitos-autorais', [SitePageController::class, 'show'])->defaults('slug', 'direitos-autorais')->name('pages.copyright');
 Route::get('/contato', [SitePageController::class, 'show'])->defaults('slug', 'contato')->name('pages.contact');
-Route::post('/contato', [ContactMessageController::class, 'store'])->middleware('throttle:5,10')->name('pages.contact.store');
+Route::post('/contato', [ContactMessageController::class, 'store'])->middleware('throttle:5,10,pages-contact-store')->name('pages.contact.store');
 // The full policy is the official address; the old short page stays reachable for existing links.
 Route::get('/privacidade', fn () => redirect('/politica-de-privacidade', 301))->name('pages.privacy');
 Route::get('/termos-de-contribuicao', [SitePageController::class, 'show'])->defaults('slug', 'termos-de-contribuicao')->name('pages.terms');

@@ -20,8 +20,10 @@ RUN php artisan package:discover --ansi && npm run build:ssr
 
 # Estágio final (padrão do `docker compose build`): PHP-FPM, worker e scheduler.
 FROM php:8.4-fpm
-RUN apt-get update && apt-get install -y --no-install-recommends git curl libpng-dev libonig-dev libxml2-dev libzip-dev libicu-dev zip unzip && docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip intl opcache && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends git curl libpng-dev libjpeg62-turbo-dev libwebp-dev libonig-dev libxml2-dev libzip-dev libicu-dev zip unzip && docker-php-ext-configure gd --with-jpeg --with-webp && docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip intl opcache && rm -rf /var/lib/apt/lists/*
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+# O portal aceita fotos de até 5 MB e 6000x6000; o padrão do PHP pararia em 2 MB, e girar uma foto desse tamanho ocupa 290 MB.
+RUN printf '%s\n' 'expose_php = Off' 'upload_max_filesize = 6M' 'post_max_size = 8M' 'memory_limit = 384M' > /usr/local/etc/php/conf.d/desgarrados.ini
 WORKDIR /var/www/html
 COPY --from=vendor /app/vendor ./vendor
 COPY . .

@@ -42,7 +42,7 @@ Autores em domínio público:
 
 ### Reescritas
 
-Comparação automática dos textos próprios com as fontes consultadas (sequências de sete palavras). Dois tinham trechos próximos demais do texto do Iphan e foram reescritos, com os mesmos fatos: `vila-de-santo-amaro-do-sul` e `santa-tereza-a-vila-italiana-tombada`. Dez endereços de fonte não puderam ser lidos na comparação, quase todos PDFs.
+Comparação automática dos textos próprios com as fontes consultadas (sequências de sete palavras). Dois tinham trechos próximos demais do texto do Iphan e foram reescritos, com os mesmos fatos: `vila-de-santo-amaro-do-sul` e `santa-tereza-a-vila-italiana-tombada`. Na DESG-19 foram lidas as dez citações que tinham faltado (sete endereços, cinco deles em cópia do Wayback Machine). Nenhuma cópia foi encontrada. A leitura corrigiu fatos e autoria de fontes: a Festa da Uva de 2026 foi a 35ª edição, e não a 95ª; a Lombardia não consta da certidão do talian; a tese sobre o sopapo é de Mario de Souza Maia; o texto sobre o Partenon é de Múcio Teixeira; o dossiê da ponte é de candidatura ao Mercosul. O trecho sobre o sopapo, o mais próximo da fonte, foi reescrito.
 
 ## Imagens mantidas
 

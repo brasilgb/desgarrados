@@ -29,18 +29,18 @@ Route::prefix('clube')->name('club.')->group(function () {
 
     Route::get('jogadores/{nickname}', [PublicPlayerController::class, 'show'])
         ->where('nickname', '[A-Za-z0-9._-]{1,40}')
-        ->middleware('throttle:60,1')
+        ->middleware('throttle:60,1,club-players-show')
         ->name('players.show');
 
     Route::middleware(['auth', 'verified', 'player'])->group(function () {
         Route::get('perfil', [PlayerProfileController::class, 'edit'])->name('profile.edit');
-        Route::patch('perfil', [PlayerProfileController::class, 'update'])->middleware('throttle:20,1')->name('profile.update');
+        Route::patch('perfil', [PlayerProfileController::class, 'update'])->middleware('throttle:20,1,club-profile-update')->name('profile.update');
         Route::get('partidas', [PlayerMatchesController::class, 'index'])->name('matches.index');
         Route::get('campeonatos', [PlayerTournamentsController::class, 'index'])->name('tournaments.index');
-        Route::post('campeonatos/avisos', [PlayerTournamentsController::class, 'read'])->middleware('throttle:30,1')->name('tournaments.read');
+        Route::post('campeonatos/avisos', [PlayerTournamentsController::class, 'read'])->middleware('throttle:30,1,club-tournaments-read')->name('tournaments.read');
         Route::get('conta', [PlayerAccountController::class, 'edit'])->name('account.edit');
-        Route::patch('conta', [PlayerAccountController::class, 'update'])->middleware('throttle:10,1')->name('account.update');
-        Route::put('conta/senha', [PlayerAccountController::class, 'updatePassword'])->middleware('throttle:6,1')->name('account.password');
-        Route::delete('conta', [PlayerAccountController::class, 'destroy'])->middleware('throttle:6,1')->name('account.destroy');
+        Route::patch('conta', [PlayerAccountController::class, 'update'])->middleware('throttle:10,1,club-account-update')->name('account.update');
+        Route::put('conta/senha', [PlayerAccountController::class, 'updatePassword'])->middleware('throttle:6,1,club-account-password')->name('account.password');
+        Route::delete('conta', [PlayerAccountController::class, 'destroy'])->middleware('throttle:6,1,club-account-destroy')->name('account.destroy');
     });
 });

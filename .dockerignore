@@ -22,3 +22,17 @@ resources/js/wayfinder
 .claude/
 .codex/
 .github/
+# Conteúdo enviado, cópias de segurança e papéis do projeto não fazem parte da imagem.
+storage/app/private/*
+!storage/app/private/.gitignore
+storage/app/public/*
+!storage/app/public/.gitignore
+docs/
+tests/
+correio.md
+executed.md
+compose*.yaml
+Dockerfile.dev
+setup-docker.sh
+storage/inertia-devtools
+public/fonts-manifest.dev.json

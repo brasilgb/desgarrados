@@ -69,8 +69,8 @@ class HtmlContentSanitizer
             $attributes = [];
             if ($tag === 'a' && $node->hasAttribute('href')) {
                 $href = preg_replace('/[\x00-\x20]+/', '', trim($node->getAttribute('href'))) ?? '';
-                $scheme = strtolower((string) parse_url($href, PHP_URL_SCHEME));
-                if ($scheme === '' || in_array($scheme, ['http', 'https', 'mailto'], true)) {
+                // parse_url() is not used: it reads "javascript:1/..." as a host with a port, and the browser runs it.
+                if (preg_match('~^(?:https?://|mailto:|[/#?]|[^:/?#]+(?:[/?#]|$))~i', $href) === 1) {
                     $attributes['href'] = $href;
                 }
             }

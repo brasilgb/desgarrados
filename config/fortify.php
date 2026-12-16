@@ -121,6 +121,7 @@ return [
         /* @end-chisel-2fa */
         /* @chisel-passkeys */
         'passkeys' => 'passkeys',
+        'verification' => '6,1,email-verification',
         /* @end-chisel-passkeys */
     ],
 

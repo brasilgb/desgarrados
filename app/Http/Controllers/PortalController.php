@@ -60,7 +60,7 @@ class PortalController extends Controller
             'categories' => $this->optionalAreaEnabled('show_categories') ? Category::query()->whereHas('publications', fn (Builder $publication) => $publication->publiclyVisible())->orWhereHas('categorizedPublications', fn (Builder $publication) => $publication->publiclyVisible())->orderBy('name')->get(['name', 'slug']) : collect(),
             'collections' => $this->optionalAreaEnabled('show_collections') ? Collection::whereHas('publications', fn ($publication) => $publication->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now()))->withCount(['publications' => fn ($publication) => $publication->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now())])->orderByDesc('is_featured')->orderBy('name')->limit(4)->get(['id', 'name', 'slug', 'description']) : collect(),
             'saying' => $this->optionalAreaEnabled('show_sayings') ? Saying::where('status', 'published')->inRandomOrder()->first(['phrase', 'meaning', 'source_note']) : null,
-            'query' => $request->query('q'),
+            'query' => self::text($request, 'q'),
             'controller' => $this->confirmedController(),
         ]);
     }
@@ -71,15 +71,15 @@ class PortalController extends Controller
         $notebook = self::NOTEBOOKS[$slug];
         abort_unless(Publication::query()->publiclyVisible()->where('type', $notebook['type'])->exists(), 404);
         $query = $this->publishedQuery($request)->where('type', $notebook['type']);
-        if ($request->filled('assunto')) {
-            $query->where(fn ($builder) => $builder->whereHas('category', fn ($category) => $category->where('slug', $request->query('assunto')))->orWhereHas('categories', fn ($category) => $category->where('slug', $request->query('assunto'))));
+        if (filled(self::text($request, 'assunto'))) {
+            $query->where(fn ($builder) => $builder->whereHas('category', fn ($category) => $category->where('slug', self::text($request, 'assunto')))->orWhereHas('categories', fn ($category) => $category->where('slug', self::text($request, 'assunto'))));
         }
 
         return Inertia::render('portal/notebook', [
             'notebook' => [...$notebook, 'slug' => $slug],
             'publications' => $query->latest('published_at')->paginate(12)->withQueryString(),
             'categories' => Category::where(fn ($query) => $query->whereHas('publications', fn ($publication) => $publication->where('type', $notebook['type'])->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now()))->orWhereHas('categorizedPublications', fn ($publication) => $publication->where('type', $notebook['type'])->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now())))->orderBy('name')->get(['name', 'slug']),
-            'filters' => $request->only('q', 'assunto'),
+            'filters' => array_filter(['q' => self::text($request, 'q'), 'assunto' => self::text($request, 'assunto')], 'is_string'),
         ]);
     }
 
@@ -150,15 +150,23 @@ class PortalController extends Controller
         return (PortalSetting::where('key', $key)->value('value') ?? '1') === '1';
     }
 
+    /** A filter of the address. Lists ("?q[]=") are no filter at all. */
+    private static function text(Request $request, string $key): ?string
+    {
+        $value = $request->query($key);
+
+        return is_string($value) ? $value : null;
+    }
+
     /** @return Builder<Publication> */
     private function publishedQuery(Request $request): Builder
     {
         $query = Publication::with(['author:id,name', 'category:id,name,slug', 'coverMedia:id,path,alt_text,credit'])->select(self::LISTING_COLUMNS)->publiclyVisible();
-        if ($request->filled('q')) {
-            $query->matching((string) $request->string('q'));
+        if (filled($term = self::text($request, 'q'))) {
+            $query->matching((string) $term);
         }
-        if ($request->filled('categoria')) {
-            $query->where(fn ($builder) => $builder->whereHas('category', fn ($category) => $category->where('slug', $request->query('categoria')))->orWhereHas('categories', fn ($category) => $category->where('slug', $request->query('categoria'))));
+        if (filled(self::text($request, 'categoria'))) {
+            $query->where(fn ($builder) => $builder->whereHas('category', fn ($category) => $category->where('slug', self::text($request, 'categoria')))->orWhereHas('categories', fn ($category) => $category->where('slug', self::text($request, 'categoria'))));
         }
 
         return $query;

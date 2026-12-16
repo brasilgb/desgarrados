@@ -27,7 +27,8 @@ class SearchSuggestionController extends Controller
     public function __invoke(Request $request): JsonResponse
     {
         $request->validate(['q' => ['nullable', 'string', 'max:100']]);
-        $term = trim((string) $request->query('q', ''));
+        $query = $request->query('q');
+        $term = is_string($query) ? trim($query) : '';
         $groups = [];
         $morePublications = false;
 

@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
@@ -48,6 +49,13 @@ class AppServiceProvider extends ServiceProvider
         // In the transaction of the result, never in a queue.
         Event::listen(GameMatchEnded::class, [RecordTournamentGame::class, 'ended']);
         Event::listen(GameResultConflicted::class, [RecordTournamentGame::class, 'conflicted']);
+
+        // Links, also the ones in e-mails, always use the official address, whatever Host the request brings. Commands
+        // already do that, and the build must not: it would write the address of the build machine in the routes of the pages.
+        if (app()->isProduction() && ! app()->runningInConsole()) {
+            URL::forceRootUrl(rtrim((string) config('app.url'), '/'));
+            URL::forceScheme(str_starts_with((string) config('app.url'), 'https://') ? 'https' : 'http');
+        }
 
         $this->configureDefaults();
         $this->configureServerSideRendering();
