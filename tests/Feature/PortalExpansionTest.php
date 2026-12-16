@@ -52,19 +52,17 @@ class PortalExpansionTest extends TestCase
         }
     }
 
-    public function test_public_photo_gallery_only_includes_images_linked_to_live_stories(): void
+    public function test_photos_are_shown_only_with_live_stories(): void
     {
         $author = User::factory()->create();
         $media = Media::create(['user_id' => $author->id, 'path' => 'media/community/authorized.jpg', 'original_name' => 'memoria.jpg', 'alt_text' => 'Antiga estação ferroviária', 'credit' => 'Acervo da comunidade', 'mime_type' => 'image/jpeg', 'size' => 1200]);
         Publication::create(['user_id' => $author->id, 'title' => 'A estação de volta', 'slug' => 'estacao-de-volta', 'body' => '<p>Uma lembrança.</p>', 'excerpt' => 'Memória local.', 'type' => 'historia', 'origin_city' => 'Bagé', 'origin_state' => 'RS', 'cover_path' => $media->path, 'status' => 'published', 'published_at' => now()]);
         Publication::create(['user_id' => $author->id, 'title' => 'Foto ainda em revisão', 'slug' => 'foto-em-revisao', 'body' => '<p>Rascunho editorial.</p>', 'type' => 'causo', 'cover_path' => $media->path, 'status' => 'draft']);
 
-        $this->get('/')->assertOk()->assertInertia(fn ($page) => $page
-            ->component('portal/home')
-            ->has('photographicMemories', 1)
-            ->where('photographicMemories.0.title', 'A estação de volta')
-            ->where('photographicMemories.0.cover_media.credit', 'Acervo da comunidade')
-            ->where('photographicMemories.0.origin_city', 'Bagé'));
+        // The home page no longer has a gallery (DESG-21.1); the photo is shown with its published story only.
+        $this->get('/')->assertOk()->assertInertia(fn ($page) => $page->component('portal/home')->missing('photographicMemories'));
+        $this->get('/publicacao/estacao-de-volta')->assertOk()->assertInertia(fn ($page) => $page->where('publication.cover_media.credit', 'Acervo da comunidade'));
+        $this->get('/publicacao/foto-em-revisao')->assertNotFound();
     }
 
     public function test_admin_login_reaches_dashboard_and_editor_cannot_open_admin_settings(): void
@@ -213,7 +211,7 @@ class PortalExpansionTest extends TestCase
         $publication->refresh();
         $this->assertSame('published', $publication->status);
         $this->assertTrue($publication->is_featured);
-        $this->get('/')->assertOk()->assertInertia(fn ($page) => $page->component('portal/home')->where('featured.title', $publication->title));
+        $this->get('/')->assertOk()->assertInertia(fn ($page) => $page->component('portal/home')->where('publications.data.0.title', $publication->title));
         $this->get('/publicacao/'.$publication->slug)->assertOk()->assertInertia(fn ($page) => $page
             ->component('portal/show')
             ->where('publication.category.name', $category->name)

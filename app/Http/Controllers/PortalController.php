@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
-use App\Models\Collection;
 use App\Models\PortalSetting;
 use App\Models\Publication;
 use App\Models\RegionalEvent;
@@ -39,35 +38,26 @@ class PortalController extends Controller
 
     public function index(Request $request, TrucoAccess $truco): Response
     {
+        // The home page is a door, not the archive: without a search it shows four chosen stories and no
+        // pages. A search (?q=, ?categoria=) keeps its paginated results, as before.
+        $searching = filled(self::text($request, 'q')) || filled(self::text($request, 'categoria'));
         $query = $this->publishedQuery($request);
-        // Recipes have their own area; they come into the stories only when someone searches.
-        if (blank(self::text($request, 'q'))) {
+        if (! $searching) {
             $query->where('type', '!=', Flavors::TYPE);
         }
-        $featured = (clone $query)->where('is_featured', true)->latest('published_at')->first() ?? (clone $query)->latest('published_at')->first();
-        $counts = Publication::query()->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now())->selectRaw('type, count(*) as total')->groupBy('type')->pluck('total', 'type');
+        $counts = Publication::query()->publiclyVisible()->selectRaw('type, count(*) as total')->groupBy('type')->pluck('total', 'type');
         $notebooks = collect(self::NOTEBOOKS)->map(fn (array $notebook, string $slug) => [...$notebook, 'slug' => $slug, 'count' => $counts[$notebook['type']] ?? 0])->filter(fn (array $notebook) => $notebook['count'] > 0)->values();
 
-        $photographicMemories = Publication::query()->with(['author:id,name', 'category:id,name', 'coverMedia:id,path,alt_text,credit,mime_type,width,height,rights_type,rights_author,rights_license,rights_source,rights_source_url'])
-            ->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now())->whereNotNull('cover_path')->where('type', '!=', Flavors::TYPE)
-            ->whereHas('coverMedia', fn ($media) => $media->where('mime_type', 'like', 'image/%'))
-            ->latest('published_at')->limit(8)
-            ->get(['id', 'title', 'slug', 'excerpt', 'type', 'origin_city', 'origin_state', 'municipality_code', 'published_at', 'user_id', 'category_id', 'cover_path']);
-
         return Inertia::render('portal/home', [
-            'featured' => $featured,
             'flavors' => $this->homeFlavors(),
-            // The highlight opens the first page, followed by six cards: full rows in two or three columns.
-            'publications' => $query->when($featured, fn (Builder $publications, Publication $first) => $publications->orderByRaw('publications.id = ? desc', [$first->id]))->latest('published_at')->paginate(7)->withQueryString(),
-            'photographicMemories' => $photographicMemories,
+            'publications' => $searching
+                ? $query->latest('published_at')->paginate(7)->withQueryString()
+                : ['data' => $query->orderByDesc('is_featured')->latest('published_at')->limit(4)->get(), 'links' => []],
             'notebooks' => $notebooks,
             'featuredTools' => RegionalHubController::featuredPublicTools(),
             'truco' => $truco->current(),
             'upcomingEvents' => RegionalEvent::query()->where('status', 'published')->whereRaw('COALESCE(ends_on, starts_on) >= ?', [now()->toDateString()])
                 ->orderBy('starts_on')->orderBy('id')->limit(3)->get(['id', 'name', 'slug', 'category', 'municipality', 'state', 'venue', 'starts_on', 'ends_on']),
-            'categories' => $this->optionalAreaEnabled('show_categories') ? Category::query()->whereHas('publications', fn (Builder $publication) => $publication->publiclyVisible())->orWhereHas('categorizedPublications', fn (Builder $publication) => $publication->publiclyVisible())->orderBy('name')->get(['name', 'slug']) : collect(),
-            'collections' => $this->optionalAreaEnabled('show_collections') ? Collection::whereHas('publications', fn ($publication) => $publication->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now()))->withCount(['publications' => fn ($publication) => $publication->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now())])->orderByDesc('is_featured')->orderBy('name')->limit(4)->get(['id', 'name', 'slug', 'description']) : collect(),
-            'saying' => $this->optionalAreaEnabled('show_sayings') ? Saying::where('status', 'published')->inRandomOrder()->first(['phrase', 'meaning', 'source_note']) : null,
             'query' => self::text($request, 'q'),
             'controller' => $this->confirmedController(),
         ]);
@@ -191,11 +181,6 @@ class PortalController extends Controller
     }
 
     /** Optional home areas are on until an administrator turns them off, matching the panel and the seeder defaults. */
-    private function optionalAreaEnabled(string $key): bool
-    {
-        return (PortalSetting::where('key', $key)->value('value') ?? '1') === '1';
-    }
-
     /** A filter of the address. Lists ("?q[]=") are no filter at all. */
     private static function text(Request $request, string $key): ?string
     {

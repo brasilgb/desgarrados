@@ -45,7 +45,7 @@ class RegionalCalendarAndAgendaTest extends TestCase
 
         $this->assertIsString($home);
         $this->assertIsString($pagination);
-        $this->assertStringContainsString('<AdminPagination links={publications.links} label="Paginação das histórias" />', $home);
+        $this->assertStringContainsString('<AdminPagination links={publications.links} label="Paginação da busca" />', $home);
         $this->assertStringContainsString("return 'Anterior'", $pagination);
         $this->assertStringContainsString("return 'Próxima'", $pagination);
     }

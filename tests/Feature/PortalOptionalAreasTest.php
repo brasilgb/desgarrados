@@ -14,27 +14,16 @@ class PortalOptionalAreasTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_sayings_show_on_the_home_until_an_administrator_turns_them_off(): void
+    public function test_the_home_page_is_a_short_fixed_choice_and_sayings_live_in_their_page(): void
     {
         Saying::create(['phrase' => 'De grão em grão, a galinha enche o papo.', 'meaning' => 'Paciência.', 'status' => 'published']);
         Saying::create(['phrase' => 'Rascunho que não aparece.', 'meaning' => 'Rascunho.', 'status' => 'draft']);
-
-        // No saved settings yet: same default as the admin form and the seeder.
-        $this->get('/')->assertInertia(fn (Assert $page) => $page->where('saying.phrase', 'De grão em grão, a galinha enche o papo.'));
-
-        PortalSetting::create(['key' => 'show_sayings', 'value' => '0']);
-        $this->get('/')->assertInertia(fn (Assert $page) => $page->where('saying', null));
-
-        $this->get('/ditados')->assertOk()->assertInertia(fn (Assert $page) => $page->has('sayings', 1));
-    }
-
-    public function test_collections_and_categories_also_default_to_visible(): void
-    {
-        $this->get('/')->assertInertia(fn (Assert $page) => $page->has('collections')->has('categories'));
-
-        PortalSetting::create(['key' => 'show_categories', 'value' => '0']);
         Category::create(['name' => 'Campo', 'slug' => 'campo']);
-        $this->get('/')->assertInertia(fn (Assert $page) => $page->where('categories', []));
+        PortalSetting::create(['key' => 'show_sayings', 'value' => '1']);
+
+        // DESG-21.1: sayings, collections and subjects are not on the home page, whatever the old settings say.
+        $this->get('/')->assertInertia(fn (Assert $page) => $page->missing('saying')->missing('collections')->missing('categories')->where('publications.links', []));
+        $this->get('/ditados')->assertOk()->assertInertia(fn (Assert $page) => $page->has('sayings', 1));
     }
 
     public function test_sayings_page_is_reachable_from_the_main_menu(): void

@@ -3,7 +3,6 @@
 namespace App\Support;
 
 use App\Models\RegionalEvent;
-use App\Support\Recipes\Flavors;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -19,8 +18,8 @@ final class PublicNavigation
         return [
             'culture' => array_map(fn (array $section) => ['slug' => $section['slug'], 'title' => $section['title'], 'href' => $section['href']], CulturalRegion::sections(onlyWithContent: true)),
             'areas' => [
-                // Sabores da Terra is a main area as soon as one recipe is published.
-                'flavors' => Flavors::hasContent(),
+                // Sabores da Terra is always in the menu (DESG-21.1): an empty area shows its own waiting page.
+                'flavors' => true,
                 'agenda' => self::agendaHasEvents(),
             ],
         ];

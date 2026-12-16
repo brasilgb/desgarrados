@@ -66,7 +66,8 @@ class FlavorsTest extends TestCase
         $this->recipe('rascunho', [], ['status' => 'draft', 'published_at' => null]);
 
         $this->get('/sabores-da-terra')->assertOk()->assertInertia(fn ($page) => $page->component('portal/flavors')->where('hasContent', false)->has('recipes.data', 0));
-        $this->get('/')->assertInertia(fn ($page) => $page->where('navigation.areas.flavors', false)->has('flavors.recipes', 0));
+        // Always in the menu (DESG-21.1), with its own waiting page; the home shows no recipe yet.
+        $this->get('/')->assertInertia(fn ($page) => $page->where('navigation.areas.flavors', true)->has('flavors.recipes', 0));
         $this->get('/sabores-da-terra/rascunho')->assertNotFound();
         $this->assertStringNotContainsString('sabores-da-terra', $this->get('/sitemap.xml')->getContent());
     }

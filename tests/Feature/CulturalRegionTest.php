@@ -54,7 +54,7 @@ class CulturalRegionTest extends TestCase
     {
         $this->get('/cultura-regional')->assertOk()->assertInertia(fn ($page) => $page->component('portal/cultural-region')
             ->where('hasContent', false)->has('sections', 7)->where('sections.0.count', 0)->has('publications.data', 0));
-        $this->get('/')->assertInertia(fn ($page) => $page->where('navigation.culture', [])->where('navigation.areas.flavors', false));
+        $this->get('/')->assertInertia(fn ($page) => $page->where('navigation.culture', [])->where('navigation.areas.flavors', true));
         $this->get('/cultura-regional/lendas-e-folclore')->assertNotFound();
         $this->get('/cultura-regional/nao-existe')->assertNotFound();
         $this->assertStringNotContainsString('/cultura-regional', $this->get('/sitemap.xml')->getContent());

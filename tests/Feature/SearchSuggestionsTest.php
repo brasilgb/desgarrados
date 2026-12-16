@@ -154,7 +154,7 @@ class SearchSuggestionsTest extends TestCase
             ->where('query', 'porteira')
             ->where('publications.data.0.title', 'Causo da porteira'));
         $this->get('/?q=porteira')->assertHeader('X-Robots-Tag', 'noindex, follow');
-        $this->assertStringContainsString('noindex={Boolean(query)}', File::get(resource_path('js/pages/portal/home.tsx')));
+        $this->assertStringContainsString('noindex={searching}', File::get(resource_path('js/pages/portal/home.tsx')));
     }
 
     public function test_header_uses_the_search_dialog_with_a_single_cleaned_up_shortcut_listener(): void

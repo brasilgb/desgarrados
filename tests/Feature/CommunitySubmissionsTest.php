@@ -123,7 +123,8 @@ class CommunitySubmissionsTest extends TestCase
         $this->assertSame($media->path, $publication->refresh()->cover_path);
         $this->actingAs($editor)->get('/admin/media')->assertOk()->assertInertia(fn ($page) => $page->where('media.data.0.source_submission.title', $submission->title));
         $this->get('/publicacao/'.$publication->slug)->assertOk()->assertInertia(fn ($page) => $page->where('publication.cover_media.credit', 'Acervo de Maria'));
-        $this->get('/')->assertOk()->assertInertia(fn ($page) => $page->has('photographicMemories', 1)->where('photographicMemories.0.cover_media.credit', 'Acervo de Maria'));
+        // Since DESG-21.1 the home page has no photo gallery: the photo lives on the page of its story.
+        $this->get('/')->assertOk()->assertInertia(fn ($page) => $page->missing('photographicMemories'));
         $this->post('/admin/submissions/'.$submission->id.'/photo/incorporate', ['alt_text' => 'Outra descrição'])->assertRedirect('/admin/submissions/'.$submission->id);
         $this->assertDatabaseCount('media', 1);
     }
