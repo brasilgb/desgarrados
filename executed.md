@@ -1,3 +1,223 @@
+# DESG-21 — Sabores da Terra, sistema de receitas e refinamento visual
+
+Data: 16/12/2026. Origem: novo `correio.md` (DESG-21), diferente do anterior (DESG-20). Trabalho só local: sem push, deploy, VPS ou infraestrutura compartilhada. DESG-22 a DESG-24 não foram iniciadas. A publicidade continua desligada.
+
+**Situação:** implementada, homologada e no commit local `3160c21`, como o correio pede. Os commits anteriores foram preservados.
+
+**Precisa de você:** seção 12.
+
+## 1. Importação do acervo (banco local)
+
+| Passo | Resultado |
+|---|---|
+| Estado inicial | 1 conta, 0 publicações, 0 assuntos, 5.598 municípios do IBGE |
+| Simulação | 151 textos (130 do acervo e os 21 novos da DESG-20) e 18 guias de produção, sem nenhum ignorado |
+| Importação | Feita **sem baixar imagens** do Wikimedia, que limita os downloads e veria o nome do portal |
+| Auditoria de direitos | Primeiro simulada (149 mantidos, 2 retirados), depois aplicada, com cópia de segurança |
+| Resultado | 103 textos publicados, 21 rascunhos da DESG-20 preservados, as 2 galerias bloqueadas respondem 410, nenhuma imagem restaurada |
+| Cache | Contagens da Cultura Regional e da agenda invalidadas |
+| Receitas | 27 receitas importadas como rascunho. Reimportar não duplicou nada (27 ignoradas) |
+
+O portal local agora mostra conteúdo real. As seções "Assombrações e mistérios" e "Contos fantásticos" aparecem como "Em preparação" porque os textos delas ainda são rascunhos.
+
+## 2. Cabeçalho
+
+| Pedido | Como ficou |
+|---|---|
+| Busca | O campo aberto saiu. Fica só a **lupa**, que abre a mesma busca em diálogo, com foco no campo. Esc fecha e devolve o foco; Ctrl K também abre. A busca continua sendo baixada só quando vai ser usada |
+| Região | O texto "Escolher região" saiu. Fica só o **pin**, com a região escolhida na dica e no nome acessível, e um ponto quando há região salva. O seletor não mudou |
+| Perfil | A **porteira** foi mantida, com o mesmo destino (acesso da redação). No celular continua no menu |
+| Deixe sua história | Saiu do cabeçalho. Ficou no rodapé ("Deixe sua história"), no topo da Cultura Regional e no fim da página Sobre. A rota `/contribua` não mudou |
+| Ícones | Dica visual em CSS, sem JavaScript novo, nome acessível, foco visível e área de 44 × 44 px |
+| Uma linha | Conferido em 320, 360, 375, 390, 768, 1024, 1280, 1440 e 1920 px: 61 a 65 px de altura, sem rolagem lateral |
+| Menu | Ordem: Início, Cultura Regional, **Sabores da Terra**, Agenda Regional, Jogos, Ferramentas, Nossa Terra e Sobre. Sabores da Terra só aparece quando há receita publicada |
+
+## 3. Arquitetura das receitas
+
+Avaliei a estrutura existente e reaproveitei tudo o que ela já tinha. **Uma receita é uma publicação do tipo "receita".** O texto, a imagem, a autoria, as fontes, os direitos autorais, o SEO, o destaque, a publicação, o agendamento e as revisões são os da publicação. Não há um segundo sistema editorial.
+
+Só o que é próprio da receita ficou em tabelas novas, ligadas à publicação:
+
+| Tabela | Conteúdo |
+|---|---|
+| `recipes` | Tempos de preparo, cozimento e total; rendimento e unidade; dificuldade; contém álcool; dicas; variações |
+| `recipe_ingredients` | Posição, grupo (ex.: "Massa"), quantidade, unidade, nome, observação e se ajusta ao rendimento |
+| `recipe_steps` | Posição e texto de cada passo |
+
+- **Categorias:** são **assuntos** colocados dentro de "Sabores da Terra", na tela Assuntos do painel. As 8 iniciais vêm do acervo; criar outra é só criar um assunto lá, sem mexer no código. A área e as seções da Cultura Regional não podem ser excluídas.
+- **Código:**
+  - `App\Actions\Recipes\SaveRecipe` grava tudo numa transação e mantém a ordem.
+  - `App\Support\Recipes\RecipeRules` tem as regras, as mesmas para o painel e para o importador.
+  - `App\Support\Recipes\Flavors` define a área e guarda em cache as contagens por categoria.
+  - Os modelos são `Recipe`, `RecipeIngredient` e `RecipeStep`, com relacionamentos Eloquent.
+- **Tempo total:** é o que o editor informou. Vazio, vale preparo mais cozimento. **Nunca é inventado.**
+- **Revisões:** guardam também ingredientes e passos. Restaurar uma versão restaura a receita inteira.
+- **Endereços:** a receita fica em `/sabores-da-terra/{receita}` e a categoria em `/sabores-da-terra/categoria/{categoria}`. O endereço `/publicacao/{receita}` redireciona com 301.
+- **Consultas:** listas e home carregam categoria, imagem e dados da receita em consultas agrupadas, sem N+1. A página da receita faz 1 consulta para ingredientes e 1 para passos.
+- **Validação:** o correio pede Form Requests. O controlador de publicações já validava dentro dele mesmo, então as regras da receita ficaram numa classe própria, usada pelo painel e pelo importador, em vez de um Form Request que só o painel usaria. Para a troca de e-mail usei os Form Requests que já existiam.
+
+## 4. Experiência pública
+
+- **`/sabores-da-terra`:**
+  - cabeçalho com "receitas, tradições e lembranças que passam de geração em geração";
+  - mosaico das categorias, receitas em destaque e busca;
+  - filtros por categoria, dificuldade e tempo (até 30 min, até 1 h, mais de 1 h);
+  - cartões com tempo, rendimento e dificuldade, paginação e estados vazios.
+- **Página da receita:**
+  - imagem (quando houver), descrição, tempos, rendimento e dificuldade;
+  - checklist de ingredientes, que fica salvo no aparelho e tem "Desmarcar tudo";
+  - modo de preparo numerado, dicas, variações e a história do prato ("À mesa, no Sul");
+  - imprimir, compartilhar (pelo celular ou copiando o endereço) e receitas relacionadas;
+  - para bebidas alcoólicas, aviso de proibição para menores de 18 anos e de consumo moderado.
+- **Ajuste de rendimento:** os botões + e − recalculam as quantidades (ex.: 600 g → 800 g de charque) e escrevem frações como "1 ½ xícara". O que é "a gosto", "quanto baste" ou está marcado como fixo não muda, e uma nota avisa que tempos e formas não acompanham.
+- **Impressão:** sem cabeçalho, menu, rodapé, aviso de cookies, publicidade ou botões. Exemplo em `docs/imagens/desg-21/receita-impressa.pdf`.
+
+## 5. Receitas preparadas
+
+**27 receitas originais**, em `database/data/editorial/sabores-da-terra.json`, todas **como rascunho**:
+
+| Categoria | Receitas |
+|---|---|
+| Churrasco e carnes | Churrasco gaúcho tradicional, costela na brasa, espetinho campeiro, galeto assado, matambre recheado |
+| Cozinha campeira | Arroz carreteiro, arroz de china pobre, feijão campeiro, entrevero, feijão mexido |
+| Comida de panela | Vaca atolada, quirera com costelinha, polenta frita |
+| Pães, cucas e massas | Cuca de farofa, pão caseiro, pão de milho |
+| Conservas e acompanhamentos | Maionese de batata, bolinho de arroz, molho campeiro |
+| Doces e sobremesas | Ambrosia, sagu de vinho com creme, doce de abóbora cremoso |
+| Chimarrão e café | Chimarrão tradicional, café de chaleira |
+| Bebidas tradicionais | Quentão e vinho quente, marcados com álcool e nenhum dos dois destacado, e suco de butiá |
+
+- Foram redigidas por um trabalhador, com apoio de IA, e isso está registrado em cada uma. **Precisam de revisão humana, inclusive das quantidades e dos tempos, antes de publicar.**
+- **Sem cópia:** nenhuma frase, passo ou dica repete 7 palavras seguidas de outro texto do acervo.
+- **Sem invenção:** nenhuma fonte, nota ou estrela, nem origem histórica.
+- "Arroz de china pobre" mantém o nome tradicional, com uma frase respeitosa sobre a palavra.
+- **Para a revisão:**
+  - **Tempos de molho:** o tempo total inclui o molho do charque (carreteiro, 13 h), do feijão (feijão campeiro, 10 h) e a marinada do galeto (5 h 20). Uma dica explica isso em cada um.
+  - **Sagu de vinho** está marcado como "contém álcool", porque o cozimento não tira todo o álcool. Uma variação usa suco de uva.
+  - **Nome "quentão":** o texto diz que, em muitas casas do Sul, o nome também é usado para o vinho quente. Confira se concorda.
+  - **Quantidades que mais variam:** a costela (4 a 5 h de fogo) e a farinha dos pães, marcada como "aproximadamente".
+  - **Suco de butiá:** o método é o menos padronizado das 27 receitas.
+
+## 6. Imagens responsivas
+
+- **Serviço:** `App\Support\ImageVariants` gera cópias WebP de **480, 768 e 1280 px**, sem ampliar imagens menores. Uma foto de 600 px ganha só a de 480.
+- **Uso:** atende Sabores, Cultura Regional e artigos (`srcset`). Não há serviço de mídia duplicado.
+- **Original:** não é alterado.
+- **Cópias só de imagem pública:** quando uma imagem deixa de ser pública (direitos retirados, sem uso publicado ou excluída), as cópias são apagadas na hora. Elas voltam se a imagem voltar a ser pública. Isso fica nos eventos do modelo, então vale para o painel, o importador e a auditoria.
+- **Imagens antigas:** o comando `php artisan media:variantes` gera as cópias e também limpa cópias que tenham sobrado.
+- **No ensaio:** a cópia de 480 px tem 22 KB, contra 289 KB do original.
+- **Carregamento:** dimensões reservadas e carregamento tardio abaixo da dobra.
+- **Receitas sem foto:** as 27 ainda não têm. Mostram a marca da categoria; nenhuma imagem foi tirada da internet.
+
+## 7. Página Sobre
+
+- **Identidade:** em destaque, "A distância muda o endereço, mas não muda as raízes."
+- **Áreas do portal:** Cultura e memória, Sabores da Terra, Agenda regional, Jogos, Ferramentas gratuitas e Feito por quem lê. **O que ainda não tem conteúdo publicado aparece como "Em breve"**, sem link.
+- **Fecho:** o slogan e "Seja bem-vindo. A porteira está sempre aberta!".
+- **Texto do painel preservado:** título, resumo e texto continuam vindo de Páginas institucionais. Mudou só o texto padrão, usado quando não há página salva, como hoje no banco local. Um teste garante que o texto salvo prevalece.
+- **Imagem:** só a oficial do portal, a única com procedência comprovada.
+
+## 8. Home
+
+- **Mosaico principal:** Sabores da Terra entrou com um desenho próprio (cuia, chaleira e cuca). No celular divide a linha com a Agenda.
+- **Seleção de receitas:** três receitas logo depois da Cultura Regional. No celular deslizam para o lado.
+- **Preservados:** o Truco continua em primeiro, e a Cultura Regional, os jogos e as ferramentas continuam. Nenhum espaço de anúncio novo.
+- **Altura:** no celular passou de cerca de 8.640 px para cerca de 9.100 px (+5%); no computador, de 6.038 para 6.688 px.
+- **Histórias:** as receitas não entram em "Histórias para levar contigo", só nas buscas.
+
+## 9. Segurança
+
+- **Troca de e-mail** pede a **senha atual**, na equipe (`/settings/profile`) e no clube (`/clube/conta`). Trocar só o nome continua igual. O campo aparece quando o e-mail é alterado, e o perfil da equipe ganhou limite de 10 pedidos por minuto. Login, verificação de e-mail, 2FA e permissões não mudaram.
+- **Registros do Inertia DevTools:** confirmei que a configuração aponta para `storage/inertia-devtools` e que o DevTools está desligado; a última gravação foi antes da correção da DESG-19. Apaguei os **4.697 registros (61 MB)**. Não havia nada além deles, e nada ali estava no Git.
+
+## 10. Arquivos e migrações
+
+**Migração:** `2026_12_16_300000_create_recipes` (tabelas `recipes`, `recipe_ingredients` e `recipe_steps`, e coluna `media.variants`), aplicada no banco local em 564 ms.
+
+**Novos:**
+- Backend: `FlavorsController`, `Recipe`, `RecipeIngredient`, `RecipeStep`, `SaveRecipe`, `Flavors`, `RecipeRules`, `ImageVariants` e o comando `media:variantes`.
+- Páginas e componentes: `flavors.tsx`, `recipe.tsx`, `about.tsx`, `recipe-card.tsx`, `recipe-fields.tsx` (painel) e `header-icon.tsx`.
+- Bibliotecas: `flavors.ts`, `recipe-quantity.ts` e `responsive-image.ts`.
+- Dados, testes e evidências: `sabores-da-terra.json`, `tests/Feature/FlavorsTest.php` e `docs/imagens/desg-21/`.
+
+**Alterados:**
+- Controladores do portal, sitemap, busca, páginas institucionais e painel (publicações, revisões e assuntos), mais o importador.
+- Modelos `Publication` e `Media`.
+- Busca, região, layout, home, artigo e cartões da Cultura Regional.
+- Formulários de perfil e conta.
+- `taxonomy.json`, `app.css` (impressão), rotas, `docs/producao.md` e `docs/politica-editorial.md`.
+- Quatro testes antigos, que precisaram de ajuste:
+  - três trocavam o e-mail sem a senha e agora enviam a senha atual;
+  - um esperava a página Sobre antiga.
+
+## 11. Testes e desempenho
+
+| Suíte | Resultado |
+|---|---|
+| PHP | **402 aprovados** (eram 393), com 9 novos |
+| JavaScript | 136 aprovados |
+| Servidor de jogos | 63 aprovados |
+| TypeScript, PHPStan, Pint | Sem erros |
+| Build e SSR | Sem erros |
+| `composer audit`, `npm audit` (2) | 0 falhas |
+| Playwright, DESG-21 (ensaio) | **73 verificações** |
+| Playwright, Cultura Regional | 60 aprovadas |
+| Playwright, jogos | 21 aprovados |
+
+**As 73 verificações da DESG-21** cobriram:
+- o cabeçalho nas 9 larguras;
+- a lupa, o pin e a porteira;
+- "Deixe sua história" e a página Sobre;
+- receitas: filtros, checklist, rendimento, impressão, compartilhamento, JSON-LD Recipe sem notas nem nutrição, e o redirecionamento 301;
+- o axe sem violações em 10 páginas a 390 e 1280 px;
+- o painel: campos da receita, reordenar ingredientes e assunto "Sabores da Terra".
+
+**Falhas que eram do roteiro, não do portal:**
+- A impressão foi lida pelo botão, e não pelo bloco que o esconde.
+- O assunto estava na página 2 da lista.
+- A lista do painel mostra o tipo em minúsculas.
+
+**Achado real, corrigido:** na home do celular, os textos para leitor de tela dentro dos cartões de receita escapavam da lista que desliza e criavam 322 px de rolagem lateral. Os cartões agora são `relative`.
+
+**Lighthouse** (ensaio parecido com produção, com gzip, mediana de 3; "antes" é a DESG-20 no mesmo banco):
+
+| Página | Celular | Computador | Acessibilidade | CLS | LCP no celular |
+|---|---|---|---|---|---|
+| Home | 97 → **95** | 100 | 100 | 0 | 2,3 → 2,4 s |
+| Sabores da Terra | **93** | 100 | 100 | 0 | 2,9 s |
+| Receita | **97** | 100 | 100 | 0 | 2,3 s |
+| Sobre | 97 → **96** | 100 | 100 | 0 | 2,6 s |
+| Cultura Regional | 94 → **95** | 100 | 100 | 0 | 2,7 s |
+
+- **Metas cumpridas:** celular acima de 90, computador acima de 95, acessibilidade 100 e CLS 0.
+- **LCP:** fica acima de 2,5 s em três páginas do celular. Nelas, o maior elemento é a foto oficial do topo, a mesma das páginas anteriores.
+- **Home:** perdeu 2 pontos com a seleção de receitas (cerca de 50 ms a mais de processamento e 16 KB).
+
+**Evidências** em `docs/imagens/desg-21/`: cabeçalho em 320, 390, 1280 e 1920 px; home; Sabores; receita no celular e no computador; receita impressa (PDF); Sobre; seletor regional; e o painel da receita.
+
+## 12. Pendências e decisões
+
+**Precisa de você:**
+1. **Revisar e publicar as 27 receitas** pelo painel. Os pontos de revisão estão na seção 5. Sabores da Terra só entra no menu depois da primeira receita publicada.
+2. **Revisar e publicar os 21 textos da DESG-20**, que continuam como rascunho.
+3. **Fotos de pratos:** as receitas estão sem foto. Fotos próprias da equipe ou de colaboradores, com autorização, deixariam a área bem mais convidativa.
+
+**Limites:**
+- Receitas não entram em coleções nem séries.
+- O ajuste de rendimento não muda tempos, tamanho de forma nem fermento marcado como fixo.
+- O texto da Sobre que estiver salvo em produção continua igual; só o enquadramento muda.
+- Não houve teste em aparelho físico nem com leitor de tela real.
+
+## 13. Estado do Git
+
+- Commit local `3160c21` (DESG-21), mais o deste relatório, sem push.
+- Fora dos commits: `correio.md`, `README.md`, `compose.yaml`, `compose.lan.yaml`, `Dockerfile.dev` e `setup-docker.sh`.
+- Banco local: acervo importado e auditado, 27 receitas e 21 textos culturais como rascunho.
+
+Aguardo aprovação antes da DESG-22 (motor de importação automática de eventos).
+
+## Histórico preservado
+
 # DESG-20 — Recuperação cultural, causos, lendas e mistérios
 
 Data: 16/12/2026. Origem: novo `correio.md` (DESG-20), diferente do anterior (DESG-19). Trabalho só local: sem push, deploy ou VPS. DESG-21 a DESG-24 não foram iniciadas.
