@@ -1,3 +1,102 @@
+# DESG-17 — Novo visual do portal e publicidade preparada
+
+Data: 16/12/2026. Origem: novo `correio.md` (DESG-17, com o adendo de publicidade), diferente do anterior (DESG-16). Trabalho só local: sem push, deploy, VPS ou mudança na infraestrutura compartilhada.
+
+**Situação:** implementada e homologada no ambiente local, no commit `68cad6f`. A publicidade está **desativada** e nenhum script do Google é carregado. A Canastra não foi iniciada, e as regras, o multiplayer, a classificação e os campeonatos não mudaram.
+
+**Precisa de você:** seu aval sobre o visual e as decisões da seção 8.
+
+## 1. O que a auditoria encontrou
+
+| Problema | Solução |
+|---|---|
+| Foto e frase institucional ocupavam a primeira tela inteira; o Truco nem aparecia na home | O Truco é o destaque, com o botão de jogar visível sem rolar, até em 320×568 |
+| `/jogos` e `/ferramentas` eram listas de texto | Catálogos com cartões, ilustração em cada jogo e ícone em cada ferramenta |
+| Em telas de até 1535 px, o menu ficava escondido num botão | Menu visível a partir de 1280 px |
+| Busca, assunto e página 2 das histórias mostravam o resultado no meio da home | O resultado vem logo no começo |
+| Cadernos vazios diziam "0 leituras" | O número só aparece quando existe |
+| Rodapé com links amontoados | Três colunas curtas |
+
+## 2. O que mudou
+
+- **Home:** Truco, mosaico (jogos, ferramentas, Nossa Terra, agenda), jogos, ferramentas, cultura e histórias, próximos eventos, apoio e rodapé. Eventos e apoio só aparecem quando existem ou estão ligados. Todo o conteúdo editorial continua lá.
+- **Destaque do Truco:** "Bah, vamos de truco?", com cartas desenhadas para o portal. Salão e classificação seguem as chaves do painel. Campeonatos aparece com as mesas online ligadas, mesmo sem campeonato publicado.
+- **Jogos:** o Truco fica sempre no topo e os outros sete vão na grade. Busca e filtros mantidos.
+- **Ferramentas:** agrupadas por finalidade, com o mesmo cartão e o mesmo filtro. Sem números de popularidade.
+- **Cores:** a paleta pedida virou parte do tema e substituiu os tons fixos do código, então o portal inteiro mudou junto. A terracota #A45D43 dá 4,49 de contraste sobre o creme (o mínimo é 4,5), por isso os textos usam um tom mais escuro.
+- **Movimento:** só CSS, de 200 a 300 ms, e desligado para quem pede menos movimento. Nada depende de JavaScript para aparecer.
+
+**Componentes novos:** `BentoGrid`, `FeatureCard`, `FeaturedGameCard`, `GameCard`, `ToolCard`, `GameIllustration`, `SectionHeading` e `CategoryFilter`. **Reaproveitados:** foto da home, aviso de apoio, quadro do Clube, paginação, busca e os naipes da mesa. Nenhuma biblioteca nova.
+
+## 3. Publicidade
+
+| Pedido | Como ficou |
+|---|---|
+| Componente único | O `AdSlot` que já existia, com os dez espaços pedidos |
+| Painel | `/admin/publicidade`: chave geral, ID do publicador, cada espaço, onde aparece e prévia. Só administradores, com auditoria, e não aceita código |
+| Desativada | Não ocupa espaço, não deixa borda e não carrega nada |
+| Para entrar no ar | Precisa de tudo: chave ligada, ID real, espaço ativo, texto de privacidade aprovado, produção e permissão do visitante |
+| Consentimento | O aviso de cookies passa a oferecer "Permitir anúncios" e "Só os necessários". Dá para mudar depois, no rodapé |
+| `ads.txt` | Pronto; responde só em produção, com o ID informado |
+
+Detalhes e links das políticas do Google: `docs/publicidade.md`.
+
+**Simulação com um script falso no lugar do Google**, em 6 páginas, celular e computador, com anúncio preenchido, vazio e bloqueado: um único script por documento, um pedido por espaço e CLS de no máximo 0,03. A simulação achou um defeito, já corrigido: um anúncio vazio recolhia e empurrava a home (CLS 0,26).
+
+**Distâncias:** pelo menos 552 px até a área de jogo (o Google recomenda 150) e 32 px até o link mais próximo.
+
+## 4. Métricas, nas mesmas condições
+
+Lighthouse, mediana de três medições. Servidor local sem compressão, o que deixa o celular mais lento do que seria em produção.
+
+| Página | Desempenho celular | Desempenho computador | Acessibilidade | LCP celular | CLS |
+|---|---|---|---|---|---|
+| Início | 66 → 64 | 96 → 96 | 99 → 100 | 5,96 → 5,87 s | 0 → 0 |
+| Jogos | 68 → 66 | 97 → 97 | 99 → 100 | 5,34 → 5,60 s | 0 → 0 |
+| Ferramentas | 68 → 65 | 97 → 97 | 99 → 100 | 5,30 → 5,79 s | 0 → 0 |
+
+**O celular ficou um pouco mais lento:** a primeira pintura demora de 0,3 a 0,6 s a mais, por causa das ilustrações e dos cartões, que aumentam o HTML. Com compressão, cada página tem de 11 a 14 KB. O maior peso é antigo: 520 KB de JavaScript comum a todas as páginas.
+
+As outras notas são baixas por causa do ambiente local: boas práticas 79 (sem HTTPS) e SEO 69 (busca bloqueada de propósito).
+
+## 5. Homologação
+
+| Verificação | Resultado |
+|---|---|
+| PHP | 345 aprovados (eram 336) |
+| JavaScript do portal e do motor | 136 aprovados (eram 132) |
+| Servidor de jogos | 63 aprovados |
+| TypeScript, PHPStan, Pint, builds do cliente e SSR | Sem erros |
+| 13 páginas em 8 larguras, de 320 a 1920 px, sem publicidade e com a prévia | Sem rolagem lateral; maior CLS 0,06, no jogo da velha |
+| Axe nas mesmas páginas, em 320, 390 e 1440 px | Nenhum problema |
+| Links da home e dos catálogos | 66 endereços, todos respondem |
+| Teclado | Ordem correta e foco sempre visível |
+| Partida contra o computador | Jogada até o fim, a partir da home |
+| Partida multiplayer no salão | Jogada até o fim, nos dois lados |
+
+Os dados de teste foram apagados. Salão, classificação e mesas continuam ligados no ambiente local.
+
+## 6. Também corrigido
+
+Defeitos antigos achados no caminho: região principal duplicada em seis páginas, marcação do tabuleiro do jogo da velha e do aviso de cookies para leitor de tela, e botões pequenos na agenda, na calculadora e no cabeçalho.
+
+## 7. Limitações
+
+- **Nada foi testado com o Google de verdade**, porque isso exige uma conta aprovada.
+- **Sem celular físico nem leitor de tela real.** Vale abrir a home no seu celular.
+- **O banco local não tem histórias nem eventos.** Conferi essas seções com textos de teste; as fotografias das histórias, as coleções e o bloco de apoio não foram vistos com conteúdo.
+- **Alguns links de texto** têm menos de 44 px, como "Envie a sua", na home, e os nomes dos eventos na agenda (estes têm ao lado o botão "Detalhes", no tamanho certo).
+
+## 8. Decisões e pendências
+
+1. **Texto de privacidade sobre publicidade:** a política publicada ainda não prevê anúncios. Não mudei o texto; a nova redação precisa da sua aprovação antes de qualquer anúncio.
+2. **Adolescentes:** deixei todos os anúncios como não personalizados. Marcar o portal por idade no Google é uma decisão jurídica.
+3. **Alertas do Symfony:** o Composer Audit passou a acusar 34 falhas em pacotes do Symfony, todas publicadas hoje (12 de gravidade alta). Não vêm desta etapa e não atualizei nada. Recomendo atualizar os pacotes antes de publicar o portal. O npm não acusa nenhuma.
+
+Imagens de antes, depois e da prévia de publicidade: `docs/imagens/desg-17/`.
+
+## Histórico preservado
+
 # DESG-16 — Homologação final da plataforma de Truco Gaúcho
 
 Data: 15/12/2026. Origem: novo `correio.md` (DESG-16), diferente do anterior (DESG-15). Trabalho só local: sem push, deploy, VPS ou mudança na infraestrutura compartilhada.
