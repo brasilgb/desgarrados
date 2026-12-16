@@ -5,8 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Collection;
 use App\Models\Saying;
 use App\Models\SitePage;
+use App\Support\CulturalRegion;
 use App\Support\HtmlContentSanitizer;
 use App\Support\InstitutionalPages;
+use App\Support\PublicNavigation;
+use App\Support\Recipes\Flavors;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -24,6 +27,19 @@ class SitePageController extends Controller
 
         abort_unless($page && $page->status === 'published', 404);
         $page->body = $sanitizer->sanitize($page->body);
+
+        // The About page wears its own frame; title, summary and text are still the ones saved in the panel.
+        if ($slug === 'sobre') {
+            return Inertia::render('portal/about', [
+                'page' => $page->only(['title', 'slug', 'summary', 'body']),
+                'indexable' => trim(html_entity_decode(strip_tags($page->body))) !== '',
+                'areas' => [
+                    'culture' => CulturalRegion::hasContent(),
+                    'flavors' => Flavors::hasContent(),
+                    'agenda' => PublicNavigation::agendaHasEvents(),
+                ],
+            ]);
+        }
 
         return Inertia::render('portal/institutional', [
             'page' => $page->only(['title', 'slug', 'summary', 'body']),

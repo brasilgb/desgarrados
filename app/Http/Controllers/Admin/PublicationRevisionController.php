@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Recipes\SaveRecipe;
 use App\Http\Controllers\Controller;
 use App\Models\Media;
 use App\Models\Publication;
 use App\Models\PublicationRevision;
 use App\Support\HtmlContentSanitizer;
 use App\Support\MediaVisibility;
+use App\Support\Recipes\Flavors;
 use App\Support\Rights\RightsPolicy;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Carbon;
@@ -60,7 +62,7 @@ class PublicationRevisionController extends Controller
                 $slug = $baseSlug.'-'.$suffix;
             }
 
-            $attributes = array_diff_key($snapshot, array_flip(['collection_ids', 'category_ids', 'user_id', ...RightsPolicy::FIELDS]));
+            $attributes = array_diff_key($snapshot, array_flip(['collection_ids', 'category_ids', 'recipe', 'user_id', ...RightsPolicy::FIELDS]));
             $attributes['body'] = $sanitizer->sanitize((string) ($attributes['body'] ?? ''));
             $attributes['published_at'] = filled($attributes['published_at'] ?? null) ? Carbon::parse($attributes['published_at']) : null;
             $attributes['slug'] = $slug;
@@ -72,6 +74,9 @@ class PublicationRevisionController extends Controller
             $publication->forceFill($attributes)->save();
             $publication->categories()->sync($snapshot['category_ids'] ?? (filled($snapshot['category_id'] ?? null) ? [$snapshot['category_id']] : []));
             $publication->collections()->sync($snapshot['collection_ids'] ?? []);
+            if (is_array($snapshot['recipe'] ?? null) && $publication->type === Flavors::TYPE) {
+                app(SaveRecipe::class)->handle($publication, $snapshot['recipe']);
+            }
         });
         $mediaVisibility->syncPublication($publication->fresh(), $previousMedia);
 

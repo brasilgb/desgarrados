@@ -13,6 +13,7 @@ use App\Support\CulturalRegion;
 use App\Support\FreeFeatures;
 use App\Support\Games\Multiplayer;
 use App\Support\InstitutionalPages;
+use App\Support\Recipes\Flavors;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Response;
@@ -40,8 +41,11 @@ class SeoController extends Controller
             $urls = $urls->push(['loc' => '/jogos/campeonatos'])->merge($tournaments->map(fn (Tournament $tournament) => ['loc' => "/jogos/campeonatos/{$tournament->slug}", 'lastmod' => $tournament->updated_at]));
         }
 
-        $urls = $urls->merge(Publication::query()->publiclyVisible()->orderByDesc('published_at')->get(['slug', 'updated_at'])
-            ->map(fn (Publication $publication) => ['loc' => "/publicacao/{$publication->slug}", 'lastmod' => $publication->updated_at]));
+        if (Flavors::hasContent()) {
+            $urls = $urls->push(['loc' => Flavors::PATH])->merge(array_map(fn (array $category) => ['loc' => Flavors::PATH.'/categoria/'.$category['slug']], array_values(array_filter(Flavors::categories(), fn (array $category) => $category['count'] > 0))));
+        }
+        $urls = $urls->merge(Publication::query()->publiclyVisible()->orderByDesc('published_at')->get(['slug', 'type', 'updated_at'])
+            ->map(fn (Publication $publication) => ['loc' => $publication->type === Flavors::TYPE ? Flavors::url($publication->slug) : "/publicacao/{$publication->slug}", 'lastmod' => $publication->updated_at]));
         $urls = $urls->merge(Collection::query()->whereHas('publications', fn (Builder $publication) => $publication->publiclyVisible())->orderBy('slug')->get(['slug', 'updated_at'])
             ->map(fn (Collection $collection) => ['loc' => "/colecoes/{$collection->slug}", 'lastmod' => $collection->updated_at]));
         $urls = $urls->merge(RegionalEvent::query()->where('status', 'published')->orderBy('slug')->get(['slug', 'updated_at'])

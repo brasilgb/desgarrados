@@ -1,5 +1,6 @@
 import { MapPin } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { HeaderTooltip, headerIconClass } from '@/components/header-icon';
 import { useOnDemand } from '@/hooks/use-on-demand';
 import { getLocationChoice, getMunicipalityPreference, saveLocationChoice, type MunicipalityPreference } from '@/lib/location-preference';
 
@@ -37,8 +38,10 @@ export default function PortalLocation() {
     }
 
     return <>
-        <button type="button" onPointerEnter={() => loadDialog()} onFocus={() => loadDialog()} onClick={openChooser} aria-haspopup="dialog" className="inline-flex min-h-11 min-w-11 max-w-full justify-center items-center gap-1.5 rounded-full border border-linha-forte px-3 py-1.5 text-xs font-semibold text-mate hover:bg-areia focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracota" aria-label={current ? `Localização: ${current.name}, ${current.state}. Alterar município` : 'Escolher região ou município'}>
-            <MapPin aria-hidden="true" className="size-4 shrink-0 text-terracota-escura"/><span className="truncate max-[359px]:hidden">{current ? `${current.name}, ${current.state}` : 'Escolher região'}</span>
+        <button type="button" onPointerEnter={() => loadDialog()} onFocus={() => loadDialog()} onClick={openChooser} aria-haspopup="dialog" className={headerIconClass} aria-label={current ? `Região: ${current.name}, ${current.state}. Alterar município` : 'Escolher região ou município'}>
+            <MapPin aria-hidden="true" className="size-5 text-terracota-escura"/>
+            {current && <span aria-hidden="true" className="absolute right-2 top-2 size-2 rounded-full bg-terracota ring-2 ring-creme" />}
+            <HeaderTooltip>{current ? `${current.name}, ${current.state}` : 'Escolher região'}</HeaderTooltip>
         </button>
         {LocationDialog && <LocationDialog open={open} onOpenChange={setOpen} onCurrentChange={setCurrent} />}
     </>;

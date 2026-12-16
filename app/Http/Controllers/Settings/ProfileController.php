@@ -35,7 +35,7 @@ class ProfileController extends Controller
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
         $user = $request->user();
-        $data = $request->validated();
+        $data = $request->safe()->except('current_password');
 
         DB::transaction(function () use ($user, $data): void {
             if ($user->role === UserRole::Admin && $user->is_active && $user->email !== $data['email']) {

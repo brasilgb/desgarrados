@@ -120,7 +120,7 @@ class AdministrationFoundationTest extends TestCase
 
         $admin = $this->userWithRole(UserRole::Admin, ['email' => 'only-admin@example.test']);
         $this->actingAs($admin)->patch('/settings/profile', [
-            'name' => $admin->name, 'email' => 'new-email@example.test',
+            'name' => $admin->name, 'email' => 'new-email@example.test', 'current_password' => 'password',
         ])->assertSessionHasErrors('email');
 
         $this->actingAs($admin)->put('/admin/users/'.$admin->id, [

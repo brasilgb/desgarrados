@@ -12,6 +12,7 @@ const heroImages = {
     'nossa-terra': { ...official, position: '50% 88%' },
     cultura: { ...official, position: '20% 30%' },
     sobre: { ...official, position: '100% 55%' },
+    sabores: { ...official, position: '65% 70%' },
 } as const;
 
 const widths = { wide: 'max-w-7xl', medium: 'max-w-5xl', narrow: 'max-w-4xl', text: 'max-w-3xl' } as const;

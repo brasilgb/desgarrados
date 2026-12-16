@@ -1,4 +1,5 @@
 import { Form, Head, usePage } from '@inertiajs/react';
+import { useState } from 'react';
 /* @chisel-email-verification */
 import { Link } from '@inertiajs/react';
 /* @end-chisel-email-verification */
@@ -30,6 +31,7 @@ export default function Profile(
     },
     /* @end-chisel-email-verification */
 ) {
+    const [emailChanged, setEmailChanged] = useState(false);
     const { auth } = usePage<PageProps>().props;
 
     return (
@@ -85,6 +87,7 @@ export default function Profile(
                                     required
                                     autoComplete="username"
                                     placeholder="E-mail"
+                                    onChange={event => setEmailChanged(event.target.value.trim().toLowerCase() !== auth.user.email.toLowerCase())}
                                 />
 
                                 <InputError
@@ -92,6 +95,13 @@ export default function Profile(
                                     message={errors.email}
                                 />
                             </div>
+
+                            {(emailChanged || errors.current_password) && <div className="grid gap-2">
+                                <Label htmlFor="current_password">Senha atual</Label>
+                                <Input id="current_password" type="password" name="current_password" autoComplete="current-password" required aria-describedby="current-password-help" className="mt-1 block w-full" />
+                                <p id="current-password-help" className="text-sm text-muted-foreground">Para trocar o e-mail da conta, confirme a sua senha.</p>
+                                <InputError className="mt-2" message={errors.current_password} />
+                            </div>}
 
                             {/* @chisel-email-verification */}
                             {mustVerifyEmail &&

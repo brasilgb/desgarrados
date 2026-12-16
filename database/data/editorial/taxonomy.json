@@ -185,6 +185,59 @@
    "slug": "festas-populares",
    "description": "Festas religiosas, de colheita e de imigração.",
    "parent": "historias-e-tradicoes"
+  },
+  {
+   "name": "Sabores da Terra",
+   "slug": "sabores-da-terra",
+   "description": "Receitas, tradições e lembranças que passam de geração em geração."
+  },
+  {
+   "name": "Churrasco e carnes",
+   "slug": "churrasco-e-carnes",
+   "description": "Fogo de chão, brasa, sal grosso e paciência.",
+   "parent": "sabores-da-terra"
+  },
+  {
+   "name": "Cozinha campeira",
+   "slug": "cozinha-campeira",
+   "description": "Comida de tropa e de estância: carreteiro, feijão e o que rende na panela de ferro.",
+   "parent": "sabores-da-terra"
+  },
+  {
+   "name": "Comida de panela",
+   "slug": "comida-de-panela",
+   "description": "Cozidos, polentas e pratos de colher para os dias frios.",
+   "parent": "sabores-da-terra"
+  },
+  {
+   "name": "Pães, cucas e massas",
+   "slug": "paes-cucas-e-massas",
+   "description": "Do forno a lenha da colônia para a mesa do café.",
+   "parent": "sabores-da-terra"
+  },
+  {
+   "name": "Doces e sobremesas",
+   "slug": "doces-e-sobremesas",
+   "description": "Doces de tacho, de compota e de festa.",
+   "parent": "sabores-da-terra"
+  },
+  {
+   "name": "Bebidas tradicionais",
+   "slug": "bebidas-tradicionais",
+   "description": "Quentão, vinho quente e outras bebidas de inverno e de festa.",
+   "parent": "sabores-da-terra"
+  },
+  {
+   "name": "Chimarrão e café",
+   "slug": "chimarrao-e-cafe",
+   "description": "A cuia, a chaleira e os costumes em volta delas.",
+   "parent": "sabores-da-terra"
+  },
+  {
+   "name": "Conservas e acompanhamentos",
+   "slug": "conservas-e-acompanhamentos",
+   "description": "Maionese, saladas, molhos e o que vai ao lado do assado.",
+   "parent": "sabores-da-terra"
   }
  ],
  "collections": [

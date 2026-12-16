@@ -11,7 +11,7 @@ Route::middleware(['auth', 'players-to-club'])->group(function () {
     Route::get('settings', fn () => redirect()->route('profile.edit'));
 
     Route::get('settings/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('settings/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::patch('settings/profile', [ProfileController::class, 'update'])->middleware('throttle:10,1,settings-profile-update')->name('profile.update');
 });
 
 Route::middleware(['auth', 'verified', 'players-to-club'])->group(function () {

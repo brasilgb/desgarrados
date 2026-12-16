@@ -12,7 +12,7 @@ export type CultureCardData = {
     category: string | null;
     section: { slug: string; title: string } | null;
     narrative: string | null;
-    cover: { src: string; alt: string; width: number | null; height: number | null; ai: boolean } | null;
+    cover: { src: string; srcset?: string | null; alt: string; width: number | null; height: number | null; ai: boolean } | null;
 };
 
 /** The colour of each section when a text has no picture: the card still says where it belongs. */
@@ -31,9 +31,9 @@ export default function CultureCard({ item, large = false, eager = false }: { it
     const Icon = (item.section && sectionIcons[item.section.slug]) || Compass;
     const tone = (item.section && sectionTones[item.section.slug]) || 'bg-areia text-mate';
 
-    return <Link href={`/publicacao/${item.slug}`} className="portal-card group flex h-full flex-col overflow-hidden rounded-2xl border border-linha bg-papel">
+    return <Link href={`/publicacao/${item.slug}`} className="portal-card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-linha bg-papel">
         {item.cover
-            ? <span className="relative block"><img src={item.cover.src} alt={item.cover.alt} width={item.cover.width ?? 1200} height={item.cover.height ?? 750} loading={eager ? 'eager' : 'lazy'} decoding="async" sizes={large ? '(min-width: 1024px) 50vw, 100vw' : '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw'} className="card-art aspect-[16/10] w-full bg-areia object-cover" />{item.cover.ai && <span className="absolute bottom-2 left-2 rounded-full bg-grafite/80 px-2 py-0.5 text-[11px] font-semibold text-creme">Ilustração gerada por IA</span>}</span>
+            ? <span className="relative block"><img src={item.cover.src} srcSet={item.cover.srcset ?? undefined} alt={item.cover.alt} width={item.cover.width ?? 1200} height={item.cover.height ?? 750} loading={eager ? 'eager' : 'lazy'} decoding="async" sizes={large ? '(min-width: 1024px) 50vw, 100vw' : '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw'} className="card-art aspect-[16/10] w-full bg-areia object-cover" />{item.cover.ai && <span className="absolute bottom-2 left-2 rounded-full bg-grafite/80 px-2 py-0.5 text-[11px] font-semibold text-creme">Ilustração gerada por IA</span>}</span>
             : <span aria-hidden="true" className={cn('w-full items-center justify-center', large ? 'flex aspect-[16/9] lg:aspect-auto lg:min-h-56 lg:flex-1' : 'hidden aspect-[16/10] sm:flex', tone)}><Icon className={cn('card-art', large ? 'size-16' : 'size-12', 'opacity-90')} strokeWidth={1.4} /></span>}
         <span className={cn('flex flex-col p-4 md:p-5', large && !item.cover ? 'lg:flex-none' : 'flex-1')}>
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-bold uppercase tracking-wider text-terracota-escura">

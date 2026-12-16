@@ -11,8 +11,10 @@ use App\Models\Saying;
 use App\Support\Ads\AdSettings;
 use App\Support\CulturalRegion;
 use App\Support\Games\TrucoAccess;
+use App\Support\Recipes\Flavors;
 use App\Support\Rights\RightsPolicy;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -38,18 +40,23 @@ class PortalController extends Controller
     public function index(Request $request, TrucoAccess $truco): Response
     {
         $query = $this->publishedQuery($request);
+        // Recipes have their own area; they come into the stories only when someone searches.
+        if (blank(self::text($request, 'q'))) {
+            $query->where('type', '!=', Flavors::TYPE);
+        }
         $featured = (clone $query)->where('is_featured', true)->latest('published_at')->first() ?? (clone $query)->latest('published_at')->first();
         $counts = Publication::query()->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now())->selectRaw('type, count(*) as total')->groupBy('type')->pluck('total', 'type');
         $notebooks = collect(self::NOTEBOOKS)->map(fn (array $notebook, string $slug) => [...$notebook, 'slug' => $slug, 'count' => $counts[$notebook['type']] ?? 0])->filter(fn (array $notebook) => $notebook['count'] > 0)->values();
 
         $photographicMemories = Publication::query()->with(['author:id,name', 'category:id,name', 'coverMedia:id,path,alt_text,credit,mime_type,width,height,rights_type,rights_author,rights_license,rights_source,rights_source_url'])
-            ->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now())->whereNotNull('cover_path')
+            ->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now())->whereNotNull('cover_path')->where('type', '!=', Flavors::TYPE)
             ->whereHas('coverMedia', fn ($media) => $media->where('mime_type', 'like', 'image/%'))
             ->latest('published_at')->limit(8)
             ->get(['id', 'title', 'slug', 'excerpt', 'type', 'origin_city', 'origin_state', 'municipality_code', 'published_at', 'user_id', 'category_id', 'cover_path']);
 
         return Inertia::render('portal/home', [
             'featured' => $featured,
+            'flavors' => $this->homeFlavors(),
             // The highlight opens the first page, followed by six cards: full rows in two or three columns.
             'publications' => $query->when($featured, fn (Builder $publications, Publication $first) => $publications->orderByRaw('publications.id = ? desc', [$first->id]))->latest('published_at')->paginate(7)->withQueryString(),
             'photographicMemories' => $photographicMemories,
@@ -98,11 +105,15 @@ class PortalController extends Controller
         return Saying::query()->where('status', 'published')->exists() ? [...$areas, '/ditados'] : $areas;
     }
 
-    public function show(Request $request, string $slug): Response
+    public function show(Request $request, string $slug): Response|RedirectResponse
     {
+        // A recipe lives at /sabores-da-terra/{slug}; old links and the search keep working.
+        if (Publication::query()->where('slug', $slug)->where('type', Flavors::TYPE)->exists()) {
+            return redirect(Flavors::url($slug), 301);
+        }
         // Work taken down for copyright reasons is gone on purpose: 410 tells search engines to forget it.
         abort_if(Publication::query()->where('slug', $slug)->where('rights_status', RightsPolicy::WITHDRAWN)->exists(), 410);
-        $publication = Publication::with(['author:id,name', 'category:id,name,slug', 'categories:id,name,slug', 'coverMedia:id,path,alt_text,credit,width,height,ai_generated,rights_type,rights_author,rights_license,rights_source,rights_source_url', 'series', 'collections:id,name,slug', 'municipality:ibge_code,name,state_code'])->where('slug', $slug)->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now())->firstOrFail();
+        $publication = Publication::with(['author:id,name', 'category:id,name,slug', 'categories:id,name,slug', 'coverMedia:id,path,alt_text,credit,width,height,ai_generated,variants,is_public,rights_type,rights_author,rights_license,rights_source,rights_source_url', 'series', 'collections:id,name,slug', 'municipality:ibge_code,name,state_code'])->where('slug', $slug)->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now())->firstOrFail();
         if ($publication->hasContribution()) {
             AdSettings::withoutAds($request);
         }
@@ -132,6 +143,23 @@ class PortalController extends Controller
     public function contribute(Request $request): Response
     {
         return Inertia::render('portal/contribute', ['origin' => $request->only(['origin_city', 'origin_state'])]);
+    }
+
+    /**
+     * A compact choice of recipes for the home page: the chosen ones first, then the newest.
+     *
+     * @return array{recipes: list<array<string, mixed>>, categories: list<array{slug: string, name: string, count: int}>}
+     */
+    private function homeFlavors(): array
+    {
+        $query = Publication::query()->select(['publications.id', 'publications.category_id', 'publications.title', 'publications.slug', 'publications.excerpt', 'publications.cover_path', 'publications.is_featured', 'publications.published_at'])
+            ->with(['category:id,name,slug', 'coverMedia:id,path,alt_text,width,height,ai_generated,variants,is_public', 'recipe:id,publication_id,total_minutes,yield_quantity,yield_unit,difficulty,alcoholic']);
+        Flavors::scope($query);
+
+        return [
+            'recipes' => array_values($query->orderByDesc('publications.is_featured')->latest('publications.published_at')->limit(3)->get()->map(fn (Publication $publication) => FlavorsController::card($publication))->all()),
+            'categories' => array_values(array_map(fn (array $category) => ['slug' => $category['slug'], 'name' => $category['name'], 'count' => $category['count']], array_filter(Flavors::categories(), fn (array $category) => $category['count'] > 0))),
+        ];
     }
 
     /** @return array{name: string, email: string}|null */

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Recipes\SaveRecipe;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Collection;
@@ -13,10 +14,13 @@ use App\Models\User;
 use App\Support\CulturalRegion;
 use App\Support\HtmlContentSanitizer;
 use App\Support\MediaVisibility;
+use App\Support\Recipes\Flavors;
+use App\Support\Recipes\RecipeRules;
 use App\Support\Rights\RightsPolicy;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -27,7 +31,7 @@ use Inertia\Response;
 
 class PublicationController extends Controller
 {
-    public function __construct(private readonly HtmlContentSanitizer $sanitizer, private readonly MediaVisibility $mediaVisibility) {}
+    public function __construct(private readonly HtmlContentSanitizer $sanitizer, private readonly MediaVisibility $mediaVisibility, private readonly SaveRecipe $saveRecipe) {}
 
     public function index(Request $request): Response
     {
@@ -38,7 +42,7 @@ class PublicationController extends Controller
             'author' => ['nullable', 'integer', 'exists:users,id'],
             'from' => ['nullable', 'date'],
             'to' => ['nullable', 'date', 'after_or_equal:from'],
-            'type' => ['nullable', 'in:historia,causo,anedota,poema,literatura,musica,tradição'],
+            'type' => ['nullable', 'in:historia,causo,anedota,poema,literatura,musica,tradição,receita'],
             'place' => ['nullable', 'string', 'max:120'],
             'origin_scope' => ['nullable', 'in:municipality,state,regional'],
             'origin_state' => ['nullable', 'string', 'size:2'],
@@ -91,7 +95,7 @@ class PublicationController extends Controller
 
     public function create(Request $request): Response
     {
-        return Inertia::render('admin/publications/form', ['publication' => null, 'rightsOptions' => RightsPolicy::options(), 'narratives' => CulturalRegion::NARRATIVES, 'categories' => Category::orderBy('name')->get(['id', 'name']), 'categoryIds' => [], 'media' => $this->mediaOptions(), 'collections' => Collection::orderBy('name')->get(['id', 'name']), 'series' => PublicationSeries::orderBy('title')->get(['id', 'title']), ...$this->territorialOptions($request->query('state'))]);
+        return Inertia::render('admin/publications/form', ['publication' => null, 'rightsOptions' => RightsPolicy::options(), 'narratives' => CulturalRegion::NARRATIVES, 'difficulties' => Flavors::DIFFICULTIES, 'categories' => Category::orderBy('name')->get(['id', 'name']), 'categoryIds' => [], 'media' => $this->mediaOptions(), 'collections' => Collection::orderBy('name')->get(['id', 'name']), 'series' => PublicationSeries::orderBy('title')->get(['id', 'title']), ...$this->territorialOptions($request->query('state'))]);
     }
 
     public function municipalities(Request $request): JsonResponse
@@ -119,9 +123,17 @@ class PublicationController extends Controller
         $data['user_id'] = $r->user()->id;
         $data['slug'] = $this->slug($data['title']);
         $data['published_at'] = $data['status'] === 'published' ? now() : ($data['status'] === 'scheduled' ? Carbon::parse($data['published_at']) : null);
-        $publication = Publication::create($data);
-        $publication->categories()->sync($categoryIds);
-        $publication->collections()->sync($collectionIds);
+        $recipe = Arr::pull($data, 'recipe');
+        $publication = DB::transaction(function () use ($data, $categoryIds, $collectionIds, $recipe): Publication {
+            $publication = Publication::create($data);
+            $publication->categories()->sync($categoryIds);
+            $publication->collections()->sync($collectionIds);
+            if ($publication->type === Flavors::TYPE && is_array($recipe)) {
+                $this->saveRecipe->handle($publication, $recipe);
+            }
+
+            return $publication;
+        });
         $this->mediaVisibility->syncPublication($publication);
 
         return to_route('admin.publications.index')->with('success', 'Publicação salva.');
@@ -134,7 +146,7 @@ class PublicationController extends Controller
             $publication->body = str_replace('/storage/'.$item->path, route('admin.media.file', $item), $publication->body);
         }
 
-        return Inertia::render('admin/publications/form', ['publication' => $publication->makeVisible('rights_evidence'), 'rightsOptions' => RightsPolicy::options(), 'narratives' => CulturalRegion::NARRATIVES, 'categories' => Category::orderBy('name')->get(['id', 'name']), 'categoryIds' => $publication->categories()->pluck('categories.id')->when($publication->category_id, fn ($ids) => $ids->push($publication->category_id))->unique()->values(), 'media' => $this->mediaOptions(), 'collections' => Collection::orderBy('name')->get(['id', 'name']), 'collectionIds' => $publication->collections()->pluck('collections.id'), 'series' => PublicationSeries::orderBy('title')->get(['id', 'title']), ...$this->territorialOptions($publication->origin_state)]);
+        return Inertia::render('admin/publications/form', ['recipe' => $publication->recipe?->toEditor(), 'publication' => $publication->makeVisible('rights_evidence'), 'rightsOptions' => RightsPolicy::options(), 'narratives' => CulturalRegion::NARRATIVES, 'difficulties' => Flavors::DIFFICULTIES, 'categories' => Category::orderBy('name')->get(['id', 'name']), 'categoryIds' => $publication->categories()->pluck('categories.id')->when($publication->category_id, fn ($ids) => $ids->push($publication->category_id))->unique()->values(), 'media' => $this->mediaOptions(), 'collections' => Collection::orderBy('name')->get(['id', 'name']), 'collectionIds' => $publication->collections()->pluck('collections.id'), 'series' => PublicationSeries::orderBy('title')->get(['id', 'title']), ...$this->territorialOptions($publication->origin_state)]);
     }
 
     public function update(Request $r, Publication $publication): RedirectResponse
@@ -155,11 +167,17 @@ class PublicationController extends Controller
         $data['slug'] = $this->slug($data['title'], $publication->id);
         $data['published_at'] = $data['status'] === 'published' ? ($publication->published_at ?? now()) : ($data['status'] === 'scheduled' ? Carbon::parse($data['published_at']) : null);
         $previousMedia = $publication->only(['cover_path', 'body']);
-        $publication->recordRevision($r->user());
-        $data['lock_version'] = $publication->lock_version + 1;
-        $publication->forceFill($data)->save();
-        $publication->categories()->sync($categoryIds);
-        $publication->collections()->sync($collectionIds);
+        $recipe = Arr::pull($data, 'recipe');
+        DB::transaction(function () use ($publication, $r, $data, $categoryIds, $collectionIds, $recipe): void {
+            $publication->recordRevision($r->user());
+            $data['lock_version'] = $publication->lock_version + 1;
+            $publication->forceFill($data)->save();
+            $publication->categories()->sync($categoryIds);
+            $publication->collections()->sync($collectionIds);
+            if ($publication->type === Flavors::TYPE && is_array($recipe)) {
+                $this->saveRecipe->handle($publication, $recipe);
+            }
+        });
         $this->mediaVisibility->syncPublication($publication, $previousMedia);
 
         return $this->returnToIndex($r)->with('success', 'Publicação atualizada.');
@@ -181,7 +199,8 @@ class PublicationController extends Controller
         $data['series_id'] = ($data['series_id'] ?? null) ?: null;
         $data['series_position'] = $data['series_id'] ? ($data['series_position'] ?? null) : null;
         $previousMedia = null;
-        $result = DB::transaction(function () use ($publication, $version, $data, $collectionIds, $categoryIds, &$previousMedia): array {
+        $recipe = Arr::pull($data, 'recipe');
+        $result = DB::transaction(function () use ($publication, $version, $data, $collectionIds, $categoryIds, $recipe, &$previousMedia): array {
             $locked = Publication::query()->lockForUpdate()->findOrFail($publication->id);
             abort_unless($locked->status === 'draft', 409, 'O rascunho foi publicado ou agendado em outra sessão. Recarregue antes de continuar.');
             abort_unless($locked->lock_version === (int) $version, 409, 'Este rascunho mudou em outra sessão. Recarregue para evitar sobrescrever alterações.');
@@ -192,6 +211,9 @@ class PublicationController extends Controller
             $locked->forceFill($data)->save();
             $locked->categories()->sync($categoryIds);
             $locked->collections()->sync($collectionIds);
+            if ($locked->type === Flavors::TYPE && is_array($recipe)) {
+                $this->saveRecipe->handle($locked, $recipe);
+            }
 
             return ['lock_version' => $locked->lock_version, 'updated_at' => $locked->fresh()->updated_at?->toISOString()];
         });
@@ -298,7 +320,7 @@ class PublicationController extends Controller
     {
         $rules = [
             'title' => ['required', 'string', 'max:180'], 'excerpt' => ['nullable', 'string', 'max:500'],
-            'body' => ['required', 'string'], 'type' => ['required', 'in:historia,causo,anedota,poema,literatura,musica,tradição'],
+            'body' => ['required', 'string'], 'type' => ['required', 'in:historia,causo,anedota,poema,literatura,musica,tradição,receita'],
             'narrative' => ['nullable', Rule::in(array_keys(CulturalRegion::NARRATIVES))],
             'category_id' => ['nullable', 'exists:categories,id'], 'credit' => ['nullable', 'string', 'max:180'],
             'category_ids' => ['nullable', 'array', 'max:20'], 'category_ids.*' => ['integer', 'distinct', 'exists:categories,id'],
@@ -327,6 +349,10 @@ class PublicationController extends Controller
             $rules['series_position'][] = $uniquePosition;
         }
 
+        // A recipe brings its own fields; other kinds of text never carry them.
+        if ($r->input('type') === Flavors::TYPE) {
+            $rules = [...$rules, ...RecipeRules::rules()];
+        }
         $data = $r->validate([...$rules, ...RightsPolicy::rules()]);
         $this->normalizeRights($data, $r->route('publication'));
         if (in_array($data['status'], ['published', 'scheduled'], true)) {

@@ -72,6 +72,8 @@ docker compose exec -T -u www-data app php artisan desgarrados:editorial-import 
 docker compose exec -T -u www-data app php artisan desgarrados:editorial-import --update
 ```
 
+- **Cópias responsivas das imagens (DESG-21):** depois da migração, rode `docker compose exec -T -u www-data app php artisan media:variantes`. Ele cria as versões WebP de 480, 768 e 1280 px das imagens públicas e apaga as cópias de imagens que deixaram de ser públicas. Imagens novas já ganham as cópias no envio.
+- **Receitas e Cultura Regional (DESG-20 e DESG-21):** a importação com `--update` cria as seções, as categorias de receitas e os textos novos **como rascunho**. Nada disso aparece ao público antes de alguém publicar pelo painel.
 - **O volume de `public/` não se atualiza sozinho.** Com o volume antigo, as imagens retiradas na revisão de direitos continuavam abrindo pelo endereço direto, e a imagem nova da home faltava. Por isso ele é recriado. O volume de `storage/app`, com os envios, **nunca** é apagado.
 - **Rode os comandos como `www-data`** (`-u www-data`), para não deixar em `storage` arquivos que o portal não consegue mudar. Só o `storage:link` usa o root.
 - **Recarregue o Nginx** depois de recriar o `app`. Ele guarda o IP antigo e responde 502.

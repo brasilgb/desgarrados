@@ -36,7 +36,7 @@ export default function CulturalRegionPage({ section, sections, featured, public
 
     return <>
         <PortalSeo title={section ? `${section.title} · Cultura Regional` : 'Cultura Regional: causos, lendas, mistérios e memórias'} description={section?.intro ?? `${TAGLINE} Causos de galpão, lendas, assombrações, costumes e memórias do Sul.`} noindex={!hasContent} />
-        <PortalPageHero image="cultura" eyebrow="Cultura, memória e pertencimento" title={title} intro={section?.intro ?? TAGLINE} />
+        <PortalPageHero image="cultura" eyebrow="Cultura, memória e pertencimento" title={title} intro={section?.intro ?? TAGLINE} aside={<div className="md:justify-self-end"><Link href="/contribua" className="group inline-flex min-h-11 items-center gap-2 rounded-full bg-ouro px-5 text-sm font-semibold text-mate-escuro transition-colors hover:bg-creme focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ouro">Deixe sua história<ArrowRight aria-hidden="true" className="size-4 transition-transform duration-200 group-hover:translate-x-1" /></Link><p className="mt-2 max-w-60 text-sm leading-5 text-[#dbe0d8]">Um causo, uma lembrança, uma receita de família: a equipe lê tudo antes de publicar.</p></div>} />
         <PortalBreadcrumb items={section ? [{ label: 'Portal', href: '/' }, { label: 'Cultura Regional', href: CULTURAL_REGION }, { label: section.title }] : [{ label: 'Portal', href: '/' }, { label: 'Cultura Regional' }]} />
 
         <div className="mx-auto max-w-7xl px-4 pb-6 sm:px-5">

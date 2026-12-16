@@ -13,6 +13,7 @@ const tones = {
     ouro: { card: 'bg-ouro border-ouro', title: 'text-mate-escuro', text: 'text-grafite' },
     campo: { card: 'bg-[#dfe8d6] border-[#cfdcc3]', title: 'text-mate-escuro', text: 'text-grafite' },
     papel: { card: 'bg-papel border-linha', title: 'text-mate', text: 'text-[#5c5a50]' },
+    mate: { card: 'bg-mate border-mate', title: 'text-creme', text: 'text-[#dbe5d6]' },
 } as const;
 
 type Props = { href: string; title: string; description: string; area: AreaId; tone: keyof typeof tones; wide?: boolean; className?: string };

@@ -25,6 +25,7 @@ export default function ClubAccount({ account, passwordRules }: Props) {
     const { auth } = usePage<{ auth: Auth }>().props;
     const nickname = auth.player?.nickname ?? account.name;
     const [confirmingDeletion, setConfirmingDeletion] = useState(false);
+    const [emailChanged, setEmailChanged] = useState(false);
 
     return <ClubShell title="Conta e segurança" nickname={nickname}>
         <ClubSection id="personal-data" title="Dados pessoais" description="Usados para entrar e recuperar a conta. Não aparecem para outros jogadores.">
@@ -37,10 +38,16 @@ export default function ClubAccount({ account, passwordRules }: Props) {
                     </div>
                     <div className="grid gap-2">
                         <label htmlFor="email" className={labelClass}>E-mail</label>
-                        <Input id="email" type="email" name="email" defaultValue={account.email} required maxLength={255} autoComplete="email" aria-describedby="email-help" aria-invalid={errors.email ? true : undefined} className={inputClass} />
+                        <Input id="email" type="email" name="email" defaultValue={account.email} onChange={event => setEmailChanged(event.target.value.trim().toLowerCase() !== account.email.toLowerCase())} required maxLength={255} autoComplete="email" aria-describedby="email-help" aria-invalid={errors.email ? true : undefined} className={inputClass} />
                         <p id="email-help" className="text-xs text-stone-600">Ao trocar o e-mail, enviaremos um link para confirmar o novo endereço.</p>
                         <InputError message={errors.email} />
                     </div>
+                    {(emailChanged || errors.current_password) && <div className="grid gap-2">
+                        <label htmlFor="account-current-password" className={labelClass}>Senha atual</label>
+                        <PasswordInput id="account-current-password" name="current_password" required autoComplete="current-password" aria-describedby="account-current-password-help" aria-invalid={errors.current_password ? true : undefined} className={inputClass} />
+                        <p id="account-current-password-help" className="text-xs text-stone-600">Para trocar o e-mail, confirme a sua senha.</p>
+                        <InputError message={errors.current_password} />
+                    </div>}
                     <div><SubmitButton processing={processing} idle="Salvar dados" busy="Salvando…" /></div>
                 </>}
             </Form>

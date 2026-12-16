@@ -86,6 +86,17 @@ Toda publicação da área diz ao leitor **que tipo de texto é**, no campo “C
 
 As seções da área são assuntos do painel (Memórias e pertencimento, Histórias e tradições, Costumes gaúchos, Causos de galpão, Lendas e folclore, Assombrações e mistérios, Contos fantásticos). Um assunto colocado **dentro** de uma seção, na tela “Assuntos”, faz parte dela.
 
+## Sabores da Terra: receitas (DESG-21)
+
+- Receita é uma publicação do tipo **Receita**: autoria, fontes, direitos, SEO, agendamento e revisões são os mesmos dos outros textos. O texto da publicação é a história e o contexto do prato.
+- As categorias são **assuntos** colocados dentro de “Sabores da Terra” na tela Assuntos. Para criar uma categoria nova, basta criar o assunto lá.
+- **Quantidades, tempos e rendimento** precisam ser conferidos por uma pessoa antes de publicar. Não informe tempo que não foi medido: o campo vazio é melhor que um número inventado.
+- “A gosto”, “quanto baste” e “para untar” ficam sem quantidade, e o portal não recalcula. Desmarque “ajusta” quando a quantidade não deve mudar com o rendimento.
+- **Bebida alcoólica:** marque “Contém álcool”. O portal avisa sobre menores de 18 anos e consumo moderado. Não destaque bebida alcoólica.
+- Não invente origem histórica, “receita original” nem atribuição a pessoa ou lugar. Escreva sobre como o prato é comido e quando aparece à mesa.
+- Fotografia de prato só própria, licenciada ou autorizada. Ilustração por IA, marcada como tal.
+- Receita redigida com apoio de IA entra como rascunho, até ser cozinhada ou lida por alguém da redação.
+
 ## Revisão antes de publicar
 
 1. Escolha o tipo de autoria no formulário da publicação.

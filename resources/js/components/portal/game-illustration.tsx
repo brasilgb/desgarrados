@@ -101,7 +101,7 @@ export default function GameIllustration({ slug, className = '' }: { slug: strin
     return <span className={`block overflow-hidden ${background} ${className}`}><svg viewBox="0 0 160 100" aria-hidden="true" className="card-art mx-auto h-full w-full">{art}</svg></span>;
 }
 
-export type AreaId = 'games' | 'tools' | 'land' | 'agenda';
+export type AreaId = 'games' | 'tools' | 'land' | 'agenda' | 'flavors';
 
 const areas: Record<AreaId, ReactNode> = {
     games: <>
@@ -120,6 +120,14 @@ const areas: Record<AreaId, ReactNode> = {
         <path d="M0 62 Q36 42 78 58 T160 50 V100 H0 Z" fill="#5f7f52" /><path d="M0 78 Q50 60 98 76 T160 70 V100 H0 Z" className="fill-mate-escuro" />
         <path d="M36 66 V32" strokeWidth="4" strokeLinecap="round" className="stroke-terracota-escura" /><path d="M17 27 Q36 39 55 27 M20 18 Q36 30 52 18 M25 10 Q36 20 47 10" fill="none" strokeWidth="5" strokeLinecap="round" className="stroke-mate-escuro" />
         <path d="M78 94 V74 M98 94 V74 M118 92 V72 M138 91 V71 M158 90 V70 M70 80 L160 76 M70 88 L160 84" strokeWidth="2" className="stroke-ouro" />
+    </>,
+    flavors: <>
+        <ellipse cx="80" cy="93" rx="74" ry="6" className="fill-mate-escuro" opacity=".35" />
+        <path d="M18 54 h46 q-2 34 -23 36 q-21 -2 -23 -36 Z" className="fill-terracota" /><ellipse cx="41" cy="54" rx="23" ry="7" className="fill-mate-escuro" /><ellipse cx="41" cy="54" rx="17" ry="4.5" fill="#6f8f3a" />
+        <path d="M48 52 L66 12" strokeWidth="4" strokeLinecap="round" className="stroke-ouro" /><path d="M63 12 h7" strokeWidth="4" strokeLinecap="round" className="stroke-ouro" />
+        <path d="M84 50 q0 -14 24 -14 q24 0 24 14 v26 q0 12 -24 12 q-24 0 -24 -12 Z" className="fill-papel" /><path d="M132 52 q16 -2 16 -18" fill="none" strokeWidth="4.5" strokeLinecap="round" className="stroke-papel" /><rect x="100" y="28" width="16" height="9" rx="3" className="fill-ouro" />
+        <path d="M84 62 h48" strokeWidth="3" className="stroke-terracota" opacity=".6" />
+        <path d="M118 94 l26 -22 l12 16 Z" className="fill-ouro" /><path d="M121 91 l22 -18" strokeWidth="2.5" strokeDasharray="2 4" className="stroke-terracota-escura" />
     </>,
     agenda: <>
         <path d="M0 8 Q40 24 80 12 T160 10" fill="none" strokeWidth="1.5" className="stroke-mate" />

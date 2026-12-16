@@ -33,7 +33,7 @@ class PlayerAccountController extends Controller
     public function update(UpdatePlayerAccountRequest $request): RedirectResponse
     {
         $user = $request->user();
-        $user->fill($request->validated());
+        $user->fill($request->safe()->except('current_password'));
         $emailChanged = $user->isDirty('email');
         if ($emailChanged) {
             $user->email_verified_at = null;

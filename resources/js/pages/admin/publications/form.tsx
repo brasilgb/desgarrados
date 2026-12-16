@@ -1,3 +1,4 @@
+import RecipeFields, { emptyRecipe, type RecipeForm } from '@/components/admin/recipe-fields';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import type { FormEvent, MouseEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
@@ -12,10 +13,10 @@ type Publication = Partial<Record<keyof RightsData, string | null>> & {
 type MediaItem = { id: number; path: string; preview_url: string; original_name: string; alt_text: string | null; credit: string | null; cleared: boolean };
 type PlaceOption = { code: string | number; name: string };
 type SourceReference = { name: string; url: string; note: string };
-type Props = { publication: Publication | null; rightsOptions: RightsOptions; narratives: Record<string, { label: string; note: string }>; categories: { id: number; name: string }[]; categoryIds?: number[]; media: MediaItem[]; collections: { id: number; name: string }[]; collectionIds?: number[]; series: { id: number; title: string }[]; states: PlaceOption[]; municipalities: PlaceOption[] };
+type Props = { recipe?: RecipeForm | null; difficulties?: Record<string, string>; publication: Publication | null; rightsOptions: RightsOptions; narratives: Record<string, { label: string; note: string }>; categories: { id: number; name: string }[]; categoryIds?: number[]; media: MediaItem[]; collections: { id: number; name: string }[]; collectionIds?: number[]; series: { id: number; title: string }[]; states: PlaceOption[]; municipalities: PlaceOption[] };
 const types = [
     ['historia', 'História de vida'], ['causo', 'Causo'], ['anedota', 'Anedota e humor'],
-    ['poema', 'Poema'], ['literatura', 'Literatura'], ['musica', 'Música e patrimônio'], ['tradição', 'Tradição'],
+    ['poema', 'Poema'], ['literatura', 'Literatura'], ['musica', 'Música e patrimônio'], ['tradição', 'Tradição'], ['receita', 'Receita (Sabores da Terra)'],
 ];
 const prompts: Record<string, string> = {
     historia: 'Conte a trajetória, as lembranças e os lugares que fazem parte desta história…',
@@ -25,9 +26,10 @@ const prompts: Record<string, string> = {
     literatura: 'Apresente a obra e seu contexto. Inclua somente trechos autorizados…',
     musica: 'Conte sobre a música, o artista e seu valor cultural. Não inclua letras sem autorização…',
     tradição: 'Registre a tradição, os saberes e as pessoas que a mantêm viva…',
+    receita: 'Conte a história do prato: quando aparece à mesa, quem costuma fazer, lembranças de família…',
 };
 
-export default function FormPage({ publication, rightsOptions, narratives = {}, categories, categoryIds = [], media, collections, collectionIds = [], series, states, municipalities: initialMunicipalities }: Props) {
+export default function FormPage({ recipe = null, difficulties = {}, publication, rightsOptions, narratives = {}, categories, categoryIds = [], media, collections, collectionIds = [], series, states, municipalities: initialMunicipalities }: Props) {
     const editor = useRef<HTMLDivElement>(null);
     const savedRange = useRef<Range | null>(null);
     const [showMedia, setShowMedia] = useState(false);
@@ -43,6 +45,7 @@ export default function FormPage({ publication, rightsOptions, narratives = {}, 
         status: publication?.status ?? 'draft', published_at: publication?.published_at?.slice(0, 16) ?? '',
         seo_title: publication?.seo_title ?? '', seo_description: publication?.seo_description ?? '', is_featured: publication?.is_featured ?? false,
         ...rightsFrom(publication),
+        recipe: recipe ?? emptyRecipe(),
         collection_ids: collectionIds, series_id: publication?.series_id?.toString() ?? '', series_position: publication?.series_position?.toString() ?? '',
     };
     const [savedSnapshot, setSavedSnapshot] = useState(() => JSON.stringify(initialData));
@@ -263,6 +266,7 @@ export default function FormPage({ publication, rightsOptions, narratives = {}, 
                 </section>
                 <p className="-mt-4 text-xs text-muted-foreground">Formate o texto pelos botões. Imagens inseridas precisam estar na biblioteca; confira os créditos antes de publicar.</p>
                 {form.errors.body && <small className="text-destructive">{form.errors.body}</small>}
+                {form.data.type === 'receita' && <RecipeFields value={form.data.recipe} onChange={value => form.setData('recipe', value)} errors={form.errors as Record<string, string>} difficulties={difficulties} field={field} />}
                 <div className="grid gap-4 md:grid-cols-2">
                     <label className="text-sm font-semibold">Caderno
                         <select className={field} value={form.data.type} onChange={e => form.setData('type', e.target.value)}>{types.map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select>

@@ -141,7 +141,7 @@ class PortalExpansionTest extends TestCase
         $this->get('/sobre')
             ->assertOk()
             ->assertInertia(fn ($page) => $page
-                ->component('portal/institutional')
+                ->component('portal/about')
                 ->where('page.slug', 'sobre')
                 ->where('page.title', 'Sobre o Desgarrados'));
     }

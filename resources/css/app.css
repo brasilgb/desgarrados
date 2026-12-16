@@ -481,3 +481,12 @@
 @media (prefers-reduced-motion: reduce) {
     ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+
+/* Printing a recipe or a text: only the content, without menus, footer, notices or advertising. */
+@media print {
+    #mobile-navigation, [data-cookie-notice], [data-ad-placement], [data-sonner-toaster], .print\:hidden { display: none !important; }
+    body { background: #fff; color: #000; }
+    main a { text-decoration: none; color: inherit; }
+    .recipe-page { max-width: none; padding: 0; }
+    @page { margin: 1.5cm; }
+}

@@ -21,8 +21,12 @@ class InstitutionalPages
         return [
             'sobre' => [
                 'title' => 'Sobre o Desgarrados',
-                'summary' => 'Um portal de histórias, memória e pertencimento.',
-                'body' => '<p>O Desgarrados reúne relatos, causos, poesia e tradições de quem leva suas raízes consigo.</p><p>É um espaço para quem partiu, para quem ficou e para quem nunca deixou de pertencer. As histórias são avaliadas pela equipe antes de qualquer publicação.</p>',
+                'summary' => 'A distância muda o endereço, mas não muda as raízes.',
+                'body' => implode('', [
+                    '<p>O Desgarrados nasceu para quem saiu da querência e para quem ficou nela. Desgarrado é o animal que se afastou da tropa e, mesmo longe, segue sendo dela: assim é muita gente do Sul, espalhada por outras cidades, estados e países, carregando o sotaque, o mate e as lembranças de casa.</p>',
+                    '<p>Aqui reunimos cultura e memória regional, causos, lendas e tradições, receitas de família, a agenda das festas e encontros, jogos como o Truco Gaúcho e ferramentas gratuitas para o dia a dia e para a lida no campo.</p>',
+                    '<p>Muito do que se lê aqui vem de quem lê. Relatos, lembranças e receitas enviados pelos visitantes passam pela equipe editorial, que confere autoria e fontes antes de publicar.</p>',
+                ]),
             ],
             'proposta-cultural' => [
                 'title' => 'Nossa proposta cultural',

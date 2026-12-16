@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\CulturalRegion;
+use App\Support\Recipes\Flavors;
 use App\Support\Rights\HasRights;
 use App\Support\Rights\RightsNotCleared;
 use App\Support\Rights\RightsPolicy;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 class Publication extends Model
@@ -51,6 +53,12 @@ class Publication extends Model
         return max(1, (int) ceil($words / 200));
     }
 
+    /** @return HasOne<Recipe, $this> */
+    public function recipe(): HasOne
+    {
+        return $this->hasOne(Recipe::class);
+    }
+
     /** @return HasMany<PublicationRevision, $this> */
     public function revisions(): HasMany
     {
@@ -66,6 +74,9 @@ class Publication extends Model
         $publishedAt = $this->getAttribute('published_at');
         $snapshot['published_at'] = filled($publishedAt) ? Carbon::parse($publishedAt)->toISOString() : null;
         $snapshot['collection_ids'] = $this->collections()->pluck('collections.id')->all();
+        if ($this->type === Flavors::TYPE) {
+            $snapshot['recipe'] = $this->recipe()->with(['ingredients', 'steps'])->first()?->toEditor();
+        }
         $snapshot['category_ids'] = $this->categories()->pluck('categories.id')->when($this->category_id, fn ($ids) => $ids->push($this->category_id))->unique()->values()->all();
 
         return $this->revisions()->create([

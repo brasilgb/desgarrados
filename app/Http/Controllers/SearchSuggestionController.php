@@ -9,6 +9,7 @@ use App\Models\RegionalEvent;
 use App\Models\Saying;
 use App\Models\SitePage;
 use App\Support\InstitutionalPages;
+use App\Support\Recipes\Flavors;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -40,7 +41,7 @@ class SearchSuggestionController extends Controller
                 ->latest('published_at')->limit(self::PER_GROUP + 1)->get(['id', 'title', 'slug', 'excerpt', 'type']);
             $morePublications = $publications->count() > self::PER_GROUP;
             $groups[] = $this->group('publications', 'Publicações', $publications->take(self::PER_GROUP), fn (Publication $item) => [
-                'title' => $item->title, 'section' => $notebooks[$item->type] ?? 'Publicação', 'description' => $item->excerpt, 'url' => "/publicacao/{$item->slug}",
+                'title' => $item->title, 'section' => $item->type === Flavors::TYPE ? 'Sabores da Terra' : ($notebooks[$item->type] ?? 'Publicação'), 'description' => $item->excerpt, 'url' => $item->type === Flavors::TYPE ? Flavors::url($item->slug) : "/publicacao/{$item->slug}",
             ]);
 
             $collections = Collection::query()

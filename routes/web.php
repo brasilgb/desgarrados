@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ContactMessageController;
 use App\Http\Controllers\CulturalRegionController;
+use App\Http\Controllers\FlavorsController;
 use App\Http\Controllers\FreeFeatureController;
 use App\Http\Controllers\Games\GameInviteController;
 use App\Http\Controllers\Games\GameRoomController;
@@ -79,6 +80,9 @@ Route::get('/agenda-regional', [RegionalEventController::class, 'index'])->name(
 Route::get('/agenda-regional/{event:slug}', [RegionalEventController::class, 'show'])->name('regional-events.show');
 Route::get('/nossa-terra/producao', [ProductionGuideController::class, 'index'])->name('production-guides.index');
 Route::get('/nossa-terra/producao/{guide:slug}', [ProductionGuideController::class, 'show'])->name('production-guides.show');
+Route::get('/sabores-da-terra', [FlavorsController::class, 'index'])->name('flavors.index');
+Route::get('/sabores-da-terra/categoria/{category}', [FlavorsController::class, 'index'])->where('category', '[a-z0-9-]+')->name('flavors.category');
+Route::get('/sabores-da-terra/{slug}', [FlavorsController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('flavors.show');
 Route::get('/cultura-regional', [CulturalRegionController::class, 'index'])->name('cultural-region.index');
 Route::get('/cultura-regional/{section}', [CulturalRegionController::class, 'index'])->where('section', '[a-z0-9-]+')->name('cultural-region.section');
 Route::get('/cadernos/{slug}', [PortalController::class, 'notebook'])->name('notebook.show');

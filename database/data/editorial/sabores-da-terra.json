@@ -1,0 +1,3151 @@
+{
+    "type": "receita",
+    "items": [
+        {
+            "slug": "churrasco-gaucho-tradicional",
+            "title": "Churrasco gaúcho tradicional",
+            "excerpt": "Carne boa, sal grosso e paciência com o fogo: o churrasco de domingo do jeito mais simples, sem tempero que esconda o sabor da carne.",
+            "body": "<p>Para muita família do Sul, o domingo só fica completo quando alguém acende o fogo cedo e a conversa vai se armando em volta da churrasqueira. O assador cuida das brasas, os outros chegam aos poucos, e a carne vai saindo em pedaços, passada de mão em mão na tábua.</p><p>O jeito mais tradicional dispensa marinada e molhos elaborados. A graça está no <strong>sal grosso</strong>, na distância certa entre a carne e o braseiro e no respeito ao tempo de cada corte. Linguiça e coração de galinha costumam abrir a roda, enquanto as peças maiores ganham calor devagar.</p><p>Ao lado aparecem quase sempre a maionese de batata, o pão, a salada verde e um molho campeiro. Mais do que uma receita, é um encontro: quem assa também conversa, e quem chega ajuda em alguma coisa, nem que seja só para trazer o gelo.</p>",
+            "categories": [
+                "churrasco-e-carnes"
+            ],
+            "status": "draft",
+            "featured": true,
+            "credit": "Redação Desgarrados",
+            "seo_description": "Como fazer churrasco gaúcho tradicional com sal grosso: escolha dos cortes, ponto do braseiro e ordem de servir.",
+            "location": {
+                "scope": "state",
+                "state": "RS"
+            },
+            "sources": [],
+            "rights": {
+                "rights_type": "own",
+                "rights_status": "approved",
+                "rights_evidence": "Receita e texto originais redigidos com apoio de IA para o Desgarrados (DESG-21). Requer revisão humana, inclusive das quantidades e tempos, antes de publicar.",
+                "rights_checked_at": "2026-12-16"
+            },
+            "recipe": {
+                "prep_minutes": 30,
+                "cook_minutes": 90,
+                "total_minutes": 150,
+                "yield_quantity": 8,
+                "yield_unit": "porções",
+                "difficulty": "media",
+                "alcoholic": false,
+                "ingredients": [
+                    {
+                        "group": null,
+                        "quantity": 1.5,
+                        "unit": "kg",
+                        "name": "picanha",
+                        "note": "em peça ou em bifes grossos de 3 a 4 cm",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": "kg",
+                        "name": "maminha",
+                        "note": "em peça",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 800,
+                        "unit": "g",
+                        "name": "linguiça de porco",
+                        "note": "linguiça fresca para churrasco",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 0.5,
+                        "unit": "xícara",
+                        "name": "sal grosso",
+                        "note": "aproximadamente; ajuste ao tamanho das peças",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 3,
+                        "unit": "kg",
+                        "name": "carvão vegetal",
+                        "note": "ou lenha de boa queima",
+                        "scalable": false
+                    }
+                ],
+                "steps": [
+                    "Acenda o fogo com antecedência e espere até que o carvão esteja todo em brasa, coberto por uma camada fina de cinza branca.",
+                    "Espalhe o braseiro de forma desigual, deixando um lado mais forte e outro mais brando para controlar o calor.",
+                    "Corte a picanha em bifes grossos no sentido contrário às fibras, mantendo a capa de gordura, e dobre cada bife em forma de meia-lua no espeto.",
+                    "Espete a maminha inteira e a linguiça, que pode ir furada em poucos pontos para soltar um pouco da gordura.",
+                    "Cubra as carnes bovinas com sal grosso por todos os lados logo antes de levar ao fogo; não salgue a linguiça.",
+                    "Coloque primeiro a linguiça e a maminha, em altura média sobre as brasas, e gire os espetos de tempos em tempos.",
+                    "Leve a picanha com a gordura voltada para o lado do fogo nos primeiros minutos, depois vire para dourar a carne.",
+                    "Sirva a linguiça somente quando estiver bem cozida por dentro, sem nenhuma parte rosada.",
+                    "Antes de fatiar cada peça bovina, bata o espeto na tábua para tirar o excesso de sal e corte em fatias finas, servindo aos poucos."
+                ],
+                "tips": [
+                    "Conte de 350 a 400 g de carne por pessoa quando o churrasco for o prato principal.",
+                    "Se o fogo estiver forte demais, suba o espeto ou afaste a brasa em vez de jogar água, que levanta cinza na carne.",
+                    "Linguiça e outras carnes de porco devem sair do fogo completamente cozidas, com o caldo claro."
+                ],
+                "variations": [
+                    "Inclua coração de galinha temperado só com sal grosso, servido como entrada.",
+                    "Troque a maminha por fraldinha, que fica pronta em menos tempo."
+                ]
+            }
+        },
+        {
+            "slug": "costela-na-brasa",
+            "title": "Costela assada na brasa",
+            "excerpt": "Costela bovina assada devagar, por horas, até a carne se soltar do osso — receita para dia sem pressa e fogo bem cuidado.",
+            "body": "<p>A costela é a carne das ocasiões em que se tem o dia inteiro pela frente. Ela pede fogo baixo e constante, e quem assa costuma passar horas por perto, mexendo nas brasas, conferindo a gordura e esperando o momento em que a carne começa a ceder entre os ossos.</p><p>É comum vê-la em festas de família, almoços de galpão, encontros de amigos e eventos de comunidade, quando uma peça grande serve muita gente. O preparo é simples no tempero e exigente na atenção: <em>sal grosso, calor brando e tempo</em>.</p><p>Muita gente prefere começar com o lado do osso virado para o fogo, para que ele funcione como uma proteção e a carne cozinhe no próprio vapor. Só no final a parte da carne é virada para dourar. O resultado é uma costela macia, com a gordura derretida e uma casquinha salgada que todo mundo disputa na tábua.</p>",
+            "categories": [
+                "churrasco-e-carnes"
+            ],
+            "status": "draft",
+            "featured": false,
+            "credit": "Redação Desgarrados",
+            "seo_description": "Costela bovina na brasa: tempo, altura do espeto e ponto certo para a carne macia soltar do osso.",
+            "location": {
+                "scope": "state",
+                "state": "RS"
+            },
+            "sources": [],
+            "rights": {
+                "rights_type": "own",
+                "rights_status": "approved",
+                "rights_evidence": "Receita e texto originais redigidos com apoio de IA para o Desgarrados (DESG-21). Requer revisão humana, inclusive das quantidades e tempos, antes de publicar.",
+                "rights_checked_at": "2026-12-16"
+            },
+            "recipe": {
+                "prep_minutes": 20,
+                "cook_minutes": 300,
+                "total_minutes": 330,
+                "yield_quantity": 10,
+                "yield_unit": "porções",
+                "difficulty": "dificil",
+                "alcoholic": false,
+                "ingredients": [
+                    {
+                        "group": null,
+                        "quantity": 4,
+                        "unit": "kg",
+                        "name": "costela bovina em peça",
+                        "note": "costela do dianteiro ou ponta de agulha",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 0.75,
+                        "unit": "xícara",
+                        "name": "sal grosso",
+                        "note": "aproximadamente",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 8,
+                        "unit": "kg",
+                        "name": "carvão vegetal",
+                        "note": "ou lenha, repondo aos poucos",
+                        "scalable": false
+                    }
+                ],
+                "steps": [
+                    "Acenda um fogo generoso e mantenha um canto separado onde você possa formar brasa nova para repor durante o assado.",
+                    "Retire o excesso de gordura solta e pele grossa da costela, sem limpar demais a capa que protege a carne.",
+                    "Salgue bem os dois lados com sal grosso e prenda a peça no espeto ou na grelha de forma firme.",
+                    "Posicione a costela alta, longe das brasas, com o lado dos ossos voltado para o fogo.",
+                    "Asse por cerca de 3 horas e meia a 4 horas nessa posição, repondo brasa aos poucos para manter um calor brando e regular.",
+                    "Vire o lado da carne para o fogo, baixe um pouco a altura e deixe dourar por mais 40 minutos a 1 hora.",
+                    "Confira o ponto: a carne deve estar macia e se soltar do osso com facilidade quando puxada com o garfo.",
+                    "Bata para tirar o sal sobrando, corte entre os ossos e sirva em seguida."
+                ],
+                "tips": [
+                    "O tempo varia muito com a espessura da peça e a força do fogo; use o ponto da carne, e não o relógio, como guia final.",
+                    "Se a parte de cima ressecar, embrulhe a peça em papel pardo próprio para alimentos durante parte do assado.",
+                    "Uma peça grande dessas pede ao menos duas pessoas para movimentar o espeto com segurança."
+                ],
+                "variations": [
+                    "Costela no bafo: embrulhe a peça salgada em papel-alumínio e asse em forno a 160 °C por cerca de 4 horas, abrindo no final para dourar.",
+                    "Asse a costela em ripas mais finas, que ficam prontas em cerca de 2 horas."
+                ]
+            }
+        },
+        {
+            "slug": "espetinho-campeiro",
+            "title": "Espetinho campeiro",
+            "excerpt": "Cubos de carne e linguiça intercalados com cebola e pimentão, assados no braseiro — bom para começar o churrasco ou para quem tem pouco tempo.",
+            "body": "<p>O espetinho é o churrasco em porção pequena, prático para servir quando a roda é grande e o tempo é curto. Aparece em aniversários, festas de escola, quermesses e naquela janta improvisada de sexta-feira, quando sobrou carvão do fim de semana anterior.</p><p>A versão campeira mistura carne bovina e linguiça com pedaços de cebola e pimentão, que soltam umidade e perfumam a carne enquanto assam. O tempero continua sendo econômico: um pouco de sal, alho e, para quem gosta, uma pitada de pimenta.</p><p>Uma vantagem é que cada um pega o seu espeto e come ali mesmo, de pé, perto do fogo, sem precisar de tábua nem de faca. Também é uma forma boa de aproveitar cortes mais em conta, desde que cortados em cubos de tamanho parecido para que tudo fique pronto ao mesmo tempo.</p>",
+            "categories": [
+                "churrasco-e-carnes"
+            ],
+            "status": "draft",
+            "featured": false,
+            "credit": "Redação Desgarrados",
+            "seo_description": "Espetinho campeiro de carne, linguiça, cebola e pimentão na brasa, com tempero simples e tempo de preparo curto.",
+            "location": {
+                "scope": "state",
+                "state": "RS"
+            },
+            "sources": [],
+            "rights": {
+                "rights_type": "own",
+                "rights_status": "approved",
+                "rights_evidence": "Receita e texto originais redigidos com apoio de IA para o Desgarrados (DESG-21). Requer revisão humana, inclusive das quantidades e tempos, antes de publicar.",
+                "rights_checked_at": "2026-12-16"
+            },
+            "recipe": {
+                "prep_minutes": 30,
+                "cook_minutes": 20,
+                "total_minutes": 50,
+                "yield_quantity": 12,
+                "yield_unit": "unidades",
+                "difficulty": "facil",
+                "alcoholic": false,
+                "ingredients": [
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": "kg",
+                        "name": "alcatra ou coxão duro",
+                        "note": "em cubos de cerca de 3 cm",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 500,
+                        "unit": "g",
+                        "name": "linguiça de porco",
+                        "note": "em rodelas grossas",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 2,
+                        "unit": null,
+                        "name": "cebolas",
+                        "note": "em pedaços",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": null,
+                        "name": "pimentão verde",
+                        "note": "em quadrados",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": null,
+                        "name": "pimentão vermelho",
+                        "note": "em quadrados",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 3,
+                        "unit": "dente",
+                        "name": "alho",
+                        "note": "amassado",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1.5,
+                        "unit": "colher de sopa",
+                        "name": "sal grosso",
+                        "note": "levemente moído",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": null,
+                        "unit": null,
+                        "name": "pimenta-do-reino",
+                        "note": "a gosto",
+                        "scalable": false
+                    },
+                    {
+                        "group": null,
+                        "quantity": 12,
+                        "unit": null,
+                        "name": "espetos de bambu ou metal",
+                        "note": "os de bambu molhados por 30 minutos",
+                        "scalable": false
+                    }
+                ],
+                "steps": [
+                    "Se usar espetos de bambu, deixe-os de molho em água por meia hora para não queimarem.",
+                    "Misture os cubos de carne com o alho, o sal e a pimenta e reserve enquanto prepara os outros ingredientes.",
+                    "Monte os espetos alternando carne, cebola, pimentão e linguiça, sem apertar demais os pedaços.",
+                    "Leve os espetinhos à grelha em braseiro médio, a uns 20 cm do fogo.",
+                    "Vire a cada 4 ou 5 minutos para dourar todos os lados por igual.",
+                    "Retire quando a linguiça estiver totalmente cozida por dentro e a carne no ponto desejado, em geral de 15 a 20 minutos.",
+                    "Sirva na hora, com farofa ou pão."
+                ],
+                "tips": [
+                    "Cubos do mesmo tamanho garantem cozimento por igual.",
+                    "Confirme o ponto da linguiça abrindo um pedaço: ela não pode estar rosada no centro."
+                ],
+                "variations": [
+                    "Troque a linguiça por coxa de frango sem osso em cubos, sempre assada até ficar bem cozida.",
+                    "Inclua tomatinhos-cereja na montagem, perto da ponta do espeto."
+                ]
+            }
+        },
+        {
+            "slug": "galeto-assado",
+            "title": "Galeto assado na brasa",
+            "excerpt": "Galeto aberto, temperado de véspera ou de manhã cedo e assado na brasa até a pele ficar dourada e a carne bem cozida.",
+            "body": "<p>O galeto é presença conhecida em almoços de domingo, restaurantes de beira de estrada e festas de comunidade em várias regiões do Sul, muitas vezes acompanhado de massa, salada e polenta. A ave jovem e pequena cozinha mais rápido do que um frango inteiro e fica bem macia.</p><p>O segredo está na marinada, que costuma levar <em>vinho branco, alho, ervas e um toque de limão</em>. Ela precisa de algumas horas para agir, por isso muita gente deixa o galeto temperando desde a manhã, ou até da noite anterior, guardado na geladeira.</p><p>Na hora de assar, a ave vai aberta ao meio, o que facilita o cozimento uniforme. É uma carne que não perdoa pressa: frango precisa sair do fogo completamente cozido, com o caldo transparente, e só depois disso a pele crocante vira assunto à mesa.</p>",
+            "categories": [
+                "churrasco-e-carnes"
+            ],
+            "status": "draft",
+            "featured": false,
+            "credit": "Redação Desgarrados",
+            "seo_description": "Galeto assado na brasa com marinada de vinho branco, alho e ervas. Tempo de marinada, ponto e dicas de segurança.",
+            "location": {
+                "scope": "state",
+                "state": "RS"
+            },
+            "sources": [],
+            "rights": {
+                "rights_type": "own",
+                "rights_status": "approved",
+                "rights_evidence": "Receita e texto originais redigidos com apoio de IA para o Desgarrados (DESG-21). Requer revisão humana, inclusive das quantidades e tempos, antes de publicar.",
+                "rights_checked_at": "2026-12-16"
+            },
+            "recipe": {
+                "prep_minutes": 20,
+                "cook_minutes": 60,
+                "total_minutes": 320,
+                "yield_quantity": 4,
+                "yield_unit": "porções",
+                "difficulty": "media",
+                "alcoholic": false,
+                "ingredients": [
+                    {
+                        "group": null,
+                        "quantity": 2,
+                        "unit": null,
+                        "name": "galetos",
+                        "note": "cerca de 600 g cada, abertos ao meio pelas costas",
+                        "scalable": true
+                    },
+                    {
+                        "group": "Marinada",
+                        "quantity": 1,
+                        "unit": "xícara",
+                        "name": "vinho branco seco",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": "Marinada",
+                        "quantity": 6,
+                        "unit": "dente",
+                        "name": "alho",
+                        "note": "amassado",
+                        "scalable": true
+                    },
+                    {
+                        "group": "Marinada",
+                        "quantity": 1,
+                        "unit": null,
+                        "name": "limão",
+                        "note": "suco",
+                        "scalable": true
+                    },
+                    {
+                        "group": "Marinada",
+                        "quantity": 4,
+                        "unit": "folha",
+                        "name": "sálvia",
+                        "note": "picada",
+                        "scalable": true
+                    },
+                    {
+                        "group": "Marinada",
+                        "quantity": 1,
+                        "unit": null,
+                        "name": "ramo de alecrim",
+                        "note": "folhas picadas",
+                        "scalable": true
+                    },
+                    {
+                        "group": "Marinada",
+                        "quantity": 3,
+                        "unit": "colher de sopa",
+                        "name": "óleo",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": "Marinada",
+                        "quantity": 2,
+                        "unit": "colher de chá",
+                        "name": "sal",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": "Marinada",
+                        "quantity": null,
+                        "unit": null,
+                        "name": "pimenta-do-reino",
+                        "note": "a gosto",
+                        "scalable": false
+                    }
+                ],
+                "steps": [
+                    "Misture todos os ingredientes da marinada em uma tigela.",
+                    "Faça alguns cortes rasos nas partes mais grossas dos galetos e cubra-os com a marinada, esfregando bem.",
+                    "Tampe e leve à geladeira por pelo menos 4 horas, virando as peças na metade do tempo.",
+                    "Prepare um braseiro médio e coloque os galetos abertos na grelha, com o lado dos ossos para baixo.",
+                    "Asse por cerca de 30 minutos a uma altura de 25 a 30 cm, pincelando com a marinada que sobrou apenas nessa primeira etapa.",
+                    "Vire os galetos e deixe a pele dourar por mais 20 a 30 minutos, cuidando para não queimar.",
+                    "Teste o ponto furando a junta da coxa: o caldo deve sair claro, sem sinal de sangue; com termômetro, o centro deve passar de 74 °C.",
+                    "Corte em pedaços e sirva quente."
+                ],
+                "tips": [
+                    "Descarte a marinada que sobrar depois de usada no início do assado, porque ela teve contato com carne crua.",
+                    "Mantenha o galeto sempre refrigerado durante a marinada."
+                ],
+                "variations": [
+                    "Faça no forno a 200 °C por cerca de 50 minutos, virando na metade.",
+                    "Troque o vinho por suco de laranja com um pouco de vinagre para uma marinada sem álcool."
+                ]
+            }
+        },
+        {
+            "slug": "matambre-recheado",
+            "title": "Matambre recheado",
+            "excerpt": "Manta de matambre enrolada com cenoura, ovo cozido, bacon e cheiro-verde, assada lentamente até ficar macia e fácil de fatiar.",
+            "body": "<p>O matambre é uma manta fina de carne que fica entre o couro e a costela do boi. Por ter fibras firmes, pede cozimento longo, e enrolado com recheio vira um prato de festa: bonito no corte, rendoso e saboroso quente ou frio.</p><p>É comum aparecer em almoços de domingo, aniversários e mesas de fim de ano, muitas vezes já fatiado em rodelas que mostram o desenho colorido do recheio. Cada casa tem sua combinação, mas cenoura, ovo cozido, bacon e cheiro-verde estão entre as mais lembradas.</p><p>O trabalho maior está em abrir bem a manta, temperar e enrolar firme, amarrando com barbante. Depois disso, o forno faz o resto com calma. Por ser servido também frio, o matambre costuma render sobras que viram sanduíche no dia seguinte.</p>",
+            "categories": [
+                "churrasco-e-carnes"
+            ],
+            "status": "draft",
+            "featured": false,
+            "credit": "Redação Desgarrados",
+            "seo_description": "Matambre recheado com cenoura, ovos e bacon, enrolado e assado no forno. Passo a passo, tempo e dicas para fatiar.",
+            "location": {
+                "scope": "state",
+                "state": "RS"
+            },
+            "sources": [],
+            "rights": {
+                "rights_type": "own",
+                "rights_status": "approved",
+                "rights_evidence": "Receita e texto originais redigidos com apoio de IA para o Desgarrados (DESG-21). Requer revisão humana, inclusive das quantidades e tempos, antes de publicar.",
+                "rights_checked_at": "2026-12-16"
+            },
+            "recipe": {
+                "prep_minutes": 40,
+                "cook_minutes": 120,
+                "total_minutes": 160,
+                "yield_quantity": 8,
+                "yield_unit": "porções",
+                "difficulty": "dificil",
+                "alcoholic": false,
+                "ingredients": [
+                    {
+                        "group": null,
+                        "quantity": 1.5,
+                        "unit": "kg",
+                        "name": "matambre bovino",
+                        "note": "uma manta inteira, limpa da gordura em excesso",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 4,
+                        "unit": "dente",
+                        "name": "alho",
+                        "note": "amassado",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1.5,
+                        "unit": "colher de chá",
+                        "name": "sal",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": null,
+                        "unit": null,
+                        "name": "pimenta-do-reino",
+                        "note": "a gosto",
+                        "scalable": false
+                    },
+                    {
+                        "group": "Recheio",
+                        "quantity": 2,
+                        "unit": null,
+                        "name": "cenouras",
+                        "note": "cortadas em tiras compridas",
+                        "scalable": true
+                    },
+                    {
+                        "group": "Recheio",
+                        "quantity": 3,
+                        "unit": null,
+                        "name": "ovos cozidos",
+                        "note": "cortados ao meio no comprimento",
+                        "scalable": true
+                    },
+                    {
+                        "group": "Recheio",
+                        "quantity": 150,
+                        "unit": "g",
+                        "name": "bacon",
+                        "note": "em fatias finas",
+                        "scalable": true
+                    },
+                    {
+                        "group": "Recheio",
+                        "quantity": 1,
+                        "unit": "maço",
+                        "name": "cheiro-verde",
+                        "note": "picado",
+                        "scalable": true
+                    },
+                    {
+                        "group": "Recheio",
+                        "quantity": 1,
+                        "unit": null,
+                        "name": "cebola",
+                        "note": "em rodelas finas",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": "xícara",
+                        "name": "água",
+                        "note": "para o fundo da assadeira",
+                        "scalable": true
+                    }
+                ],
+                "steps": [
+                    "Abra o matambre sobre a bancada e, se houver partes muito grossas, bata levemente para deixar a espessura parecida.",
+                    "Tempere o lado interno com alho, sal e pimenta.",
+                    "Cubra a carne com as fatias de bacon e distribua as tiras de cenoura, as metades de ovo, a cebola e o cheiro-verde no sentido do comprimento.",
+                    "Enrole a manta de forma bem apertada, no sentido em que as fibras ficarão atravessadas no corte.",
+                    "Amarre o rolo com barbante culinário a cada 3 cm para que não abra no forno.",
+                    "Coloque em uma assadeira com a água no fundo, cubra com papel-alumínio e asse a 180 °C por cerca de 1 hora e meia.",
+                    "Retire o papel, vire o rolo e asse mais 30 minutos para dourar, regando com o caldo da assadeira.",
+                    "Deixe descansar 15 minutos antes de tirar o barbante e cortar em fatias de 1,5 cm."
+                ],
+                "tips": [
+                    "O matambre fica mais firme e fácil de cortar se for servido morno ou frio.",
+                    "Se o caldo secar durante o forno, acrescente mais um pouco de água quente."
+                ],
+                "variations": [
+                    "Cozinhe o rolo na panela de pressão com água e temperos por cerca de 50 minutos antes de levar ao forno só para dourar.",
+                    "Inclua tiras de pimentão vermelho e azeitonas no recheio."
+                ]
+            }
+        },
+        {
+            "slug": "arroz-carreteiro",
+            "title": "Arroz carreteiro",
+            "excerpt": "Arroz refogado com charque bem dessalgado, cebola e alho, cozido em panela única até ficar soltinho e cheio de sabor.",
+            "body": "<p>Poucos pratos são tão ligados à vida campeira quanto o carreteiro. Feito em uma só panela, com ingredientes que aguentam viagem e não estragam fácil, ele continua aparecendo em acampamentos, rodeios, galpões e também na cozinha de casa, em dia de semana.</p><p>A base é o <strong>charque</strong>, carne salgada e seca, que precisa ser dessalgada com antecedência. Depois de picada, ela é frita na própria gordura com cebola e alho, e o arroz entra para refogar antes de receber a água fervente. O resultado é um arroz úmido, mas soltinho, perfumado pela carne.</p><p>Há quem faça o carreteiro com sobras de churrasco no lugar do charque, aproveitando a carne assada do dia anterior. As duas versões têm seus defensores, e a discussão sobre qual é a mais certa costuma durar mais do que a própria refeição.</p>",
+            "categories": [
+                "cozinha-campeira"
+            ],
+            "status": "draft",
+            "featured": true,
+            "credit": "Redação Desgarrados",
+            "seo_description": "Receita de arroz carreteiro com charque: como dessalgar, refogar e cozinhar o arroz em uma panela só.",
+            "location": {
+                "scope": "state",
+                "state": "RS"
+            },
+            "sources": [],
+            "rights": {
+                "rights_type": "own",
+                "rights_status": "approved",
+                "rights_evidence": "Receita e texto originais redigidos com apoio de IA para o Desgarrados (DESG-21). Requer revisão humana, inclusive das quantidades e tempos, antes de publicar.",
+                "rights_checked_at": "2026-12-16"
+            },
+            "recipe": {
+                "prep_minutes": 20,
+                "cook_minutes": 40,
+                "total_minutes": 780,
+                "yield_quantity": 6,
+                "yield_unit": "porções",
+                "difficulty": "media",
+                "alcoholic": false,
+                "ingredients": [
+                    {
+                        "group": null,
+                        "quantity": 600,
+                        "unit": "g",
+                        "name": "charque",
+                        "note": "em pedaços",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 3,
+                        "unit": "xícara",
+                        "name": "arroz branco",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": null,
+                        "name": "cebola grande",
+                        "note": "picada",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 3,
+                        "unit": "dente",
+                        "name": "alho",
+                        "note": "picado",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 2,
+                        "unit": "colher de sopa",
+                        "name": "óleo",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 6,
+                        "unit": "xícara",
+                        "name": "água fervente",
+                        "note": "aproximadamente",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 0.5,
+                        "unit": "maço",
+                        "name": "cheiro-verde",
+                        "note": "picado",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": null,
+                        "unit": null,
+                        "name": "sal",
+                        "note": "só se precisar, depois de provar",
+                        "scalable": false
+                    }
+                ],
+                "steps": [
+                    "Na véspera, corte o charque em pedaços, cubra com água fria e deixe na geladeira por cerca de 12 horas, trocando a água pelo menos três vezes.",
+                    "Escorra, cubra com água limpa, ferva por 10 minutos e descarte a água para tirar mais um pouco do sal.",
+                    "Retire a gordura grossa e pique a carne em cubos pequenos ou desfie.",
+                    "Em uma panela grande, aqueça o óleo e frite o charque até dourar bem.",
+                    "Junte a cebola e o alho e refogue até a cebola ficar macia.",
+                    "Acrescente o arroz e mexa por 2 a 3 minutos para envolver os grãos na gordura.",
+                    "Cubra com a água fervente, prove o caldo e só então ajuste o sal, se necessário.",
+                    "Cozinhe em fogo baixo, com a panela semitampada, até a água secar e o arroz ficar macio, cerca de 20 minutos.",
+                    "Desligue, misture o cheiro-verde e deixe descansar tampado por 5 minutos antes de servir."
+                ],
+                "tips": [
+                    "O tempo total inclui as cerca de 12 horas de dessalga do charque.",
+                    "Prove um pedacinho do charque depois de dessalgar: ele deve ter sal agradável, nunca forte."
+                ],
+                "variations": [
+                    "Use sobras de churrasco picadas no lugar do charque, dispensando a dessalga.",
+                    "Junte um tomate picado no refogado para um arroz mais úmido."
+                ]
+            }
+        },
+        {
+            "slug": "arroz-de-china-pobre",
+            "title": "Arroz de china pobre",
+            "excerpt": "Arroz refogado com linguiça, cebola e tomate, feito em uma panela só: comida simples, rápida e de mesa farta.",
+            "body": "<p>O arroz de china pobre é aquele prato que nasce do que tem na despensa: arroz, uma linguiça, cebola, um tomate e pronto. Rende bem, sai rápido e alimenta a família em dia de semana, sem precisar de carne cara nem de muita panela para lavar.</p><p>Este é um nome tradicional de um prato simples do dia a dia; a palavra “china” tem um uso regional antigo que hoje pode ser lido como pejorativo.</p><p>Na prática, ele lembra um primo do carreteiro, mas com linguiça no lugar do charque. Cada casa tem sua versão: umas acrescentam pimentão, outras um pouco de couve no final, outras preferem a linguiça mais tostada. O ponto comum é o arroz bem temperado, úmido e cheio de pedacinhos, servido direto da panela, com salada verde ao lado e um ovo frito por cima para quem quiser.</p>",
+            "categories": [
+                "cozinha-campeira"
+            ],
+            "status": "draft",
+            "featured": false,
+            "credit": "Redação Desgarrados",
+            "seo_description": "Arroz de china pobre com linguiça, cebola e tomate, feito em uma panela só. Receita simples de cozinha campeira.",
+            "location": {
+                "scope": "state",
+                "state": "RS"
+            },
+            "sources": [],
+            "rights": {
+                "rights_type": "own",
+                "rights_status": "approved",
+                "rights_evidence": "Receita e texto originais redigidos com apoio de IA para o Desgarrados (DESG-21). Requer revisão humana, inclusive das quantidades e tempos, antes de publicar.",
+                "rights_checked_at": "2026-12-16"
+            },
+            "recipe": {
+                "prep_minutes": 15,
+                "cook_minutes": 35,
+                "total_minutes": 50,
+                "yield_quantity": 5,
+                "yield_unit": "porções",
+                "difficulty": "facil",
+                "alcoholic": false,
+                "ingredients": [
+                    {
+                        "group": null,
+                        "quantity": 400,
+                        "unit": "g",
+                        "name": "linguiça de porco",
+                        "note": "fresca ou defumada, em rodelas",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 2,
+                        "unit": "xícara",
+                        "name": "arroz branco",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": null,
+                        "name": "cebola",
+                        "note": "picada",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 2,
+                        "unit": "dente",
+                        "name": "alho",
+                        "note": "picado",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 2,
+                        "unit": null,
+                        "name": "tomates",
+                        "note": "sem sementes, picados",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": "colher de sopa",
+                        "name": "óleo",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 4,
+                        "unit": "xícara",
+                        "name": "água fervente",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": "colher de chá",
+                        "name": "sal",
+                        "note": "ajuste conforme a linguiça",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": null,
+                        "unit": null,
+                        "name": "cheiro-verde",
+                        "note": "picado, a gosto",
+                        "scalable": false
+                    }
+                ],
+                "steps": [
+                    "Aqueça o óleo em uma panela média e frite a linguiça até dourar e soltar a gordura, mexendo de vez em quando.",
+                    "Junte a cebola e o alho e refogue até ficarem macios.",
+                    "Acrescente o tomate e cozinhe por 3 minutos, até começar a desmanchar.",
+                    "Adicione o arroz e mexa por 2 minutos para pegar o tempero.",
+                    "Despeje a água fervente, acerte o sal e deixe ferver.",
+                    "Abaixe o fogo, tampe parcialmente e cozinhe por cerca de 18 minutos, até o arroz secar e ficar macio.",
+                    "Desligue, espalhe o cheiro-verde e mantenha tampado por 5 minutos antes de servir."
+                ],
+                "tips": [
+                    "Linguiças defumadas costumam ser mais salgadas; prove antes de salgar o arroz.",
+                    "A linguiça fresca precisa ficar bem cozida antes de o arroz entrar."
+                ],
+                "variations": [
+                    "Acrescente pimentão picado no refogado.",
+                    "Misture couve em tiras finas nos últimos minutos de cozimento."
+                ]
+            }
+        },
+        {
+            "slug": "feijao-campeiro",
+            "title": "Feijão campeiro",
+            "excerpt": "Feijão preto encorpado, cozido com charque, linguiça e bacon, do tipo que sustenta um dia inteiro de trabalho.",
+            "body": "<p>O feijão campeiro é um feijão de panela cheia, reforçado com carnes salgadas e defumadas. Em casa de campo, costuma ser preparado em quantidade, para durar alguns dias, e muita gente diz que no segundo dia ele fica ainda melhor, com o caldo mais grosso e o sabor mais assentado.</p><p>Vai bem com arroz branco, farinha de mandioca e uma salada de folhas, e também aparece ao lado do churrasco e do carreteiro em encontros maiores. O tempero é direto: cebola, alho, louro e a gordura das próprias carnes.</p><p>A preparação pede um pouco de planejamento, porque o feijão rende melhor quando fica de molho por algumas horas e o charque precisa ser dessalgado. Com a panela de pressão, o cozimento propriamente dito é rápido, e o restante do tempo serve para o caldo engrossar devagar.</p>",
+            "categories": [
+                "cozinha-campeira"
+            ],
+            "status": "draft",
+            "featured": false,
+            "credit": "Redação Desgarrados",
+            "seo_description": "Feijão campeiro com charque, linguiça e bacon. Como deixar de molho, cozinhar na pressão e engrossar o caldo.",
+            "location": {
+                "scope": "state",
+                "state": "RS"
+            },
+            "sources": [],
+            "rights": {
+                "rights_type": "own",
+                "rights_status": "approved",
+                "rights_evidence": "Receita e texto originais redigidos com apoio de IA para o Desgarrados (DESG-21). Requer revisão humana, inclusive das quantidades e tempos, antes de publicar.",
+                "rights_checked_at": "2026-12-16"
+            },
+            "recipe": {
+                "prep_minutes": 30,
+                "cook_minutes": 90,
+                "total_minutes": 600,
+                "yield_quantity": 8,
+                "yield_unit": "porções",
+                "difficulty": "media",
+                "alcoholic": false,
+                "ingredients": [
+                    {
+                        "group": null,
+                        "quantity": 500,
+                        "unit": "g",
+                        "name": "feijão preto",
+                        "note": "escolhido e lavado",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 300,
+                        "unit": "g",
+                        "name": "charque",
+                        "note": "dessalgado e em cubos",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 300,
+                        "unit": "g",
+                        "name": "linguiça de porco",
+                        "note": "em rodelas",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 150,
+                        "unit": "g",
+                        "name": "bacon",
+                        "note": "em cubos",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": null,
+                        "name": "cebola",
+                        "note": "picada",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 4,
+                        "unit": "dente",
+                        "name": "alho",
+                        "note": "picado",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 2,
+                        "unit": "folha",
+                        "name": "louro",
+                        "note": null,
+                        "scalable": false
+                    },
+                    {
+                        "group": null,
+                        "quantity": 2,
+                        "unit": "l",
+                        "name": "água",
+                        "note": "aproximadamente",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": null,
+                        "unit": null,
+                        "name": "sal",
+                        "note": "a gosto",
+                        "scalable": false
+                    },
+                    {
+                        "group": null,
+                        "quantity": null,
+                        "unit": null,
+                        "name": "cheiro-verde",
+                        "note": "picado, para finalizar",
+                        "scalable": false
+                    }
+                ],
+                "steps": [
+                    "Deixe o feijão de molho em água fria por cerca de 8 horas; dessalgue o charque no mesmo período, trocando a água algumas vezes.",
+                    "Escorra o feijão, coloque na panela de pressão com o louro, o charque e a água, e cozinhe por 30 minutos depois que a panela pegar pressão.",
+                    "Enquanto isso, em uma frigideira, frite o bacon até dourar, junte a linguiça e cozinhe até ela ficar bem passada.",
+                    "Acrescente a cebola e o alho à frigideira e refogue até ficarem macios.",
+                    "Espere a pressão sair, abra a panela e confira se o feijão está macio.",
+                    "Junte o refogado de carnes ao feijão e cozinhe sem tampa, em fogo baixo, por 30 a 40 minutos, mexendo às vezes.",
+                    "Amasse uma concha de grãos contra a parede da panela para engrossar o caldo.",
+                    "Prove, acerte o sal, retire o louro e finalize com cheiro-verde."
+                ],
+                "tips": [
+                    "O tempo total inclui as 8 horas de molho do feijão e do charque.",
+                    "Só salgue no final, porque o charque, a linguiça e o bacon já liberam bastante sal."
+                ],
+                "variations": [
+                    "Acrescente pedaços de costelinha de porco defumada junto com o feijão na pressão."
+                ]
+            }
+        },
+        {
+            "slug": "entrevero",
+            "title": "Entrevero",
+            "excerpt": "Mistura de carnes e legumes salteados na mesma panela larga, com pinhão quando é tempo — prato de partilha, feito para muita gente.",
+            "body": "<p>Entrevero quer dizer mistura, confusão, e o nome descreve bem o prato: várias carnes e legumes cozidos juntos em uma panela larga ou disco de arado, cada um entrando na sua hora. É comida de reunião, preparada no meio da roda, com todo mundo dando palpite.</p><p>Nas regiões serranas, o entrevero costuma ganhar <em>pinhão cozido</em> nos meses frios, quando a semente está na safra. Fora dessa época, ele é feito sem o pinhão ou com outros acréscimos, conforme o gosto de quem cozinha.</p><p>A regra de ouro é a ordem: primeiro o que demora mais, depois o que cozinha rápido. Assim as carnes de porco e de frango ficam bem cozidas, a carne de boi não endurece e os legumes chegam à mesa ainda com alguma firmeza. Serve-se direto da panela, com pão ou arroz branco ao lado.</p>",
+            "categories": [
+                "cozinha-campeira"
+            ],
+            "status": "draft",
+            "featured": false,
+            "credit": "Redação Desgarrados",
+            "seo_description": "Entrevero com carnes variadas, legumes e pinhão: a ordem certa para cada ingrediente ir à panela e ficar no ponto.",
+            "location": {
+                "scope": "state",
+                "state": "RS"
+            },
+            "sources": [],
+            "rights": {
+                "rights_type": "own",
+                "rights_status": "approved",
+                "rights_evidence": "Receita e texto originais redigidos com apoio de IA para o Desgarrados (DESG-21). Requer revisão humana, inclusive das quantidades e tempos, antes de publicar.",
+                "rights_checked_at": "2026-12-16"
+            },
+            "recipe": {
+                "prep_minutes": 40,
+                "cook_minutes": 50,
+                "total_minutes": 90,
+                "yield_quantity": 8,
+                "yield_unit": "porções",
+                "difficulty": "media",
+                "alcoholic": false,
+                "ingredients": [
+                    {
+                        "group": null,
+                        "quantity": 400,
+                        "unit": "g",
+                        "name": "carne bovina macia",
+                        "note": "alcatra ou contrafilé, em tiras",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 400,
+                        "unit": "g",
+                        "name": "lombo de porco",
+                        "note": "em cubos",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 400,
+                        "unit": "g",
+                        "name": "peito ou sobrecoxa de frango",
+                        "note": "em cubos",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 300,
+                        "unit": "g",
+                        "name": "linguiça de porco",
+                        "note": "em rodelas",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 100,
+                        "unit": "g",
+                        "name": "bacon",
+                        "note": "em cubos",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 2,
+                        "unit": null,
+                        "name": "cebolas",
+                        "note": "em pétalas",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": null,
+                        "name": "pimentão verde",
+                        "note": "em tiras",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": null,
+                        "name": "pimentão vermelho",
+                        "note": "em tiras",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 3,
+                        "unit": null,
+                        "name": "tomates",
+                        "note": "em gomos",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 300,
+                        "unit": "g",
+                        "name": "pinhão cozido e descascado",
+                        "note": "opcional",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 2,
+                        "unit": "colher de chá",
+                        "name": "sal",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": null,
+                        "unit": null,
+                        "name": "pimenta-do-reino",
+                        "note": "a gosto",
+                        "scalable": false
+                    },
+                    {
+                        "group": null,
+                        "quantity": null,
+                        "unit": null,
+                        "name": "cheiro-verde",
+                        "note": "picado, para finalizar",
+                        "scalable": false
+                    }
+                ],
+                "steps": [
+                    "Tempere separadamente as carnes bovina, suína e de frango com sal e pimenta.",
+                    "Em uma panela larga ou disco, frite o bacon até soltar a gordura e dourar.",
+                    "Junte a linguiça e frite até ficar bem cozida; retire e reserve.",
+                    "Na mesma gordura, doure o lombo de porco e deixe cozinhar até não restar parte rosada; reserve com a linguiça.",
+                    "Doure o frango até ficar bem cozido por dentro e reserve.",
+                    "Em fogo alto, sele a carne bovina rapidamente, por 3 a 4 minutos.",
+                    "Acrescente a cebola e os pimentões e salteie por 5 minutos.",
+                    "Volte todas as carnes à panela, junte o pinhão e o tomate e misture por mais 5 minutos, só até o tomate amolecer.",
+                    "Acerte o sal, espalhe o cheiro-verde e sirva na própria panela."
+                ],
+                "tips": [
+                    "Para cozinhar o pinhão, ferva na panela de pressão com água e sal por cerca de 40 minutos; deixe esfriar e descasque.",
+                    "Não encha demais a panela de uma vez: carnes amontoadas soltam água e cozinham em vez de dourar."
+                ],
+                "variations": [
+                    "Sem pinhão, acrescente batata cozida em cubos no final.",
+                    "Inclua coração de galinha, que fica pronto junto com a carne bovina."
+                ]
+            }
+        },
+        {
+            "slug": "feijao-mexido",
+            "title": "Feijão mexido",
+            "excerpt": "Feijão cozido mexido na frigideira com bacon, ovos e farinha de mandioca — jeito antigo e gostoso de aproveitar a sobra do dia anterior.",
+            "body": "<p>O feijão mexido é filho direto da panela de ontem. Quando sobra feijão cozido, ele vai para a frigideira com bacon, ovos e farinha de mandioca, e vira um prato novo, sequinho e saboroso, pronto em poucos minutos.</p><p>Em muitas casas do interior, é refeição de janta ou de almoço rápido, servida com arroz branco, couve refogada ou um ovo frito por cima. Também acompanha bem um churrasco, no papel que outras regiões dão à farofa.</p><p>A textura é questão de gosto: há quem prefira mais úmido, quase cremoso, e quem goste dele bem soltinho, com a farinha tostada. O controle está na quantidade de caldo que vai junto com os grãos e na farinha, que deve entrar aos poucos até chegar ao ponto de cada família.</p>",
+            "categories": [
+                "cozinha-campeira"
+            ],
+            "status": "draft",
+            "featured": false,
+            "credit": "Redação Desgarrados",
+            "seo_description": "Feijão mexido com farinha de mandioca, bacon e ovos: aproveite o feijão do dia anterior em 20 minutos.",
+            "location": {
+                "scope": "state",
+                "state": "RS"
+            },
+            "sources": [],
+            "rights": {
+                "rights_type": "own",
+                "rights_status": "approved",
+                "rights_evidence": "Receita e texto originais redigidos com apoio de IA para o Desgarrados (DESG-21). Requer revisão humana, inclusive das quantidades e tempos, antes de publicar.",
+                "rights_checked_at": "2026-12-16"
+            },
+            "recipe": {
+                "prep_minutes": 15,
+                "cook_minutes": 20,
+                "total_minutes": 35,
+                "yield_quantity": 4,
+                "yield_unit": "porções",
+                "difficulty": "facil",
+                "alcoholic": false,
+                "ingredients": [
+                    {
+                        "group": null,
+                        "quantity": 3,
+                        "unit": "xícara",
+                        "name": "feijão cozido",
+                        "note": "com um pouco do caldo",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 150,
+                        "unit": "g",
+                        "name": "bacon",
+                        "note": "em cubos",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 3,
+                        "unit": null,
+                        "name": "ovos",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": "xícara",
+                        "name": "farinha de mandioca",
+                        "note": "aproximadamente",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": null,
+                        "name": "cebola",
+                        "note": "picada",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 2,
+                        "unit": "dente",
+                        "name": "alho",
+                        "note": "picado",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": null,
+                        "unit": null,
+                        "name": "sal",
+                        "note": "a gosto",
+                        "scalable": false
+                    },
+                    {
+                        "group": null,
+                        "quantity": null,
+                        "unit": null,
+                        "name": "cheiro-verde",
+                        "note": "picado, a gosto",
+                        "scalable": false
+                    }
+                ],
+                "steps": [
+                    "Em uma frigideira grande, frite o bacon em fogo médio até dourar.",
+                    "Junte a cebola e o alho e refogue até ficarem macios.",
+                    "Quebre os ovos na frigideira e mexa até ficarem bem cozidos, em pedaços.",
+                    "Acrescente o feijão com um pouco do caldo e aqueça, mexendo, por 3 a 4 minutos.",
+                    "Adicione a farinha de mandioca aos poucos, mexendo sempre, até obter a textura desejada.",
+                    "Acerte o sal, misture o cheiro-verde e sirva quente."
+                ],
+                "tips": [
+                    "Feijão com mais caldo pede um pouco mais de farinha.",
+                    "Use feijão guardado na geladeira por no máximo três dias."
+                ],
+                "variations": [
+                    "Troque o bacon por linguiça picada.",
+                    "Junte couve em tiras finas no final para dar cor."
+                ]
+            }
+        },
+        {
+            "slug": "vaca-atolada",
+            "title": "Vaca atolada",
+            "excerpt": "Costela bovina cozida até desmanchar, com mandioca macia e um caldo grosso e temperado — comida de inverno, para comer de colher.",
+            "body": "<p>A vaca atolada é conhecida em muitos cantos do interior do Brasil, e no Sul também tem lugar garantido nos dias frios. O nome divertido vem da imagem da carne “atolada” no creme de mandioca, e o prato faz jus a ele: é encorpado, quente e pede prato fundo.</p><p>Costuma aparecer em almoços de fim de semana, em festas juninas e em reuniões de inverno, quando uma panela grande no fogão resolve a refeição de todos. A costela, cozida devagar, solta colágeno e gordura que ajudam a engrossar o caldo, e a mandioca desmancha nas bordas.</p><p>Com a panela de pressão, o preparo fica bem mais rápido do que antigamente, mas ainda vale cuidar do refogado inicial, que é onde o sabor se forma. Uma pimenta curtida servida à parte e um arroz branco completam a mesa.</p>",
+            "categories": [
+                "comida-de-panela"
+            ],
+            "status": "draft",
+            "featured": false,
+            "credit": "Redação Desgarrados",
+            "seo_description": "Vaca atolada com costela bovina e mandioca, feita na panela de pressão. Receita de inverno com caldo encorpado.",
+            "location": {
+                "scope": "state",
+                "state": "RS"
+            },
+            "sources": [],
+            "rights": {
+                "rights_type": "own",
+                "rights_status": "approved",
+                "rights_evidence": "Receita e texto originais redigidos com apoio de IA para o Desgarrados (DESG-21). Requer revisão humana, inclusive das quantidades e tempos, antes de publicar.",
+                "rights_checked_at": "2026-12-16"
+            },
+            "recipe": {
+                "prep_minutes": 30,
+                "cook_minutes": 80,
+                "total_minutes": 110,
+                "yield_quantity": 6,
+                "yield_unit": "porções",
+                "difficulty": "media",
+                "alcoholic": false,
+                "ingredients": [
+                    {
+                        "group": null,
+                        "quantity": 1.5,
+                        "unit": "kg",
+                        "name": "costela bovina",
+                        "note": "cortada em pedaços pelo açougue",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": "kg",
+                        "name": "mandioca",
+                        "note": "descascada, em pedaços, sem o fio central",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": null,
+                        "name": "cebola grande",
+                        "note": "picada",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 4,
+                        "unit": "dente",
+                        "name": "alho",
+                        "note": "picado",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 3,
+                        "unit": null,
+                        "name": "tomates",
+                        "note": "picados",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": null,
+                        "name": "pimentão",
+                        "note": "picado",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 2,
+                        "unit": "folha",
+                        "name": "louro",
+                        "note": null,
+                        "scalable": false
+                    },
+                    {
+                        "group": null,
+                        "quantity": 2,
+                        "unit": "colher de sopa",
+                        "name": "óleo",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 2,
+                        "unit": "colher de chá",
+                        "name": "sal",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": null,
+                        "unit": null,
+                        "name": "pimenta-do-reino",
+                        "note": "a gosto",
+                        "scalable": false
+                    },
+                    {
+                        "group": null,
+                        "quantity": null,
+                        "unit": null,
+                        "name": "cheiro-verde",
+                        "note": "picado, para finalizar",
+                        "scalable": false
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1.5,
+                        "unit": "l",
+                        "name": "água quente",
+                        "note": "aproximadamente",
+                        "scalable": true
+                    }
+                ],
+                "steps": [
+                    "Tempere a costela com sal e pimenta.",
+                    "Aqueça o óleo na panela de pressão aberta e doure a costela aos poucos, sem amontoar os pedaços.",
+                    "Junte a cebola, o alho e o pimentão e refogue até murcharem.",
+                    "Acrescente o tomate e o louro e cozinhe até o tomate desmanchar.",
+                    "Cubra com água quente, feche a panela e cozinhe por 45 minutos depois que pegar pressão.",
+                    "Desligue, espere a pressão sair por completo e abra a panela.",
+                    "Junte a mandioca e, se preciso, mais água para cobrir; feche e cozinhe por mais 12 a 15 minutos sob pressão.",
+                    "Abra, mexa para que parte da mandioca desmanche e engrosse o caldo, prove o sal e finalize com cheiro-verde."
+                ],
+                "tips": [
+                    "Mandioca muito fibrosa ou que demora a amolecer pode ser velha; prefira raízes frescas e de casca fácil de soltar.",
+                    "Se o caldo ficar grosso demais, acrescente um pouco de água quente."
+                ],
+                "variations": [
+                    "Faça em panela comum: a costela leva cerca de 2 horas e meia em fogo baixo antes de a mandioca entrar."
+                ]
+            }
+        },
+        {
+            "slug": "quirera-com-costelinha",
+            "title": "Quirera com costelinha",
+            "excerpt": "Milho quebrado cozido devagar com costelinha de porco e temperos, até virar um creme grosso e reconfortante.",
+            "body": "<p>A quirera é o milho quebrado em pedacinhos, mais grosso do que o fubá. Cozida com costelinha de porco, vira um prato de panela muito comum no interior do Sul, especialmente nos dias frios, quando o fogão a lenha fica aceso desde cedo.</p><p>É comida de família grande e de festa de comunidade, servida em prato fundo, às vezes com uma salada de radicci ao lado ou com um pouco de pimenta. A costelinha empresta sabor e gordura, e a quirera vai absorvendo tudo enquanto engrossa.</p><p>O preparo não tem segredo difícil, mas pede presença: a quirera tende a grudar no fundo e precisa ser mexida de tempos em tempos. Com a carne dourada antes e o milho cozido com calma, o resultado é um creme encorpado, salgado na medida, que esquenta a casa inteira.</p>",
+            "categories": [
+                "comida-de-panela"
+            ],
+            "status": "draft",
+            "featured": true,
+            "credit": "Redação Desgarrados",
+            "seo_description": "Quirera com costelinha de porco: como cozinhar o milho quebrado até ficar cremoso, com a carne bem cozida.",
+            "location": {
+                "scope": "state",
+                "state": "RS"
+            },
+            "sources": [],
+            "rights": {
+                "rights_type": "own",
+                "rights_status": "approved",
+                "rights_evidence": "Receita e texto originais redigidos com apoio de IA para o Desgarrados (DESG-21). Requer revisão humana, inclusive das quantidades e tempos, antes de publicar.",
+                "rights_checked_at": "2026-12-16"
+            },
+            "recipe": {
+                "prep_minutes": 30,
+                "cook_minutes": 90,
+                "total_minutes": 150,
+                "yield_quantity": 8,
+                "yield_unit": "porções",
+                "difficulty": "media",
+                "alcoholic": false,
+                "ingredients": [
+                    {
+                        "group": null,
+                        "quantity": 500,
+                        "unit": "g",
+                        "name": "quirera de milho",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": "kg",
+                        "name": "costelinha de porco",
+                        "note": "cortada entre os ossos",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": null,
+                        "name": "limão",
+                        "note": "suco, para temperar a carne",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": null,
+                        "name": "cebola grande",
+                        "note": "picada",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 4,
+                        "unit": "dente",
+                        "name": "alho",
+                        "note": "picado",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 2,
+                        "unit": null,
+                        "name": "tomates",
+                        "note": "picados",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 2,
+                        "unit": "folha",
+                        "name": "louro",
+                        "note": null,
+                        "scalable": false
+                    },
+                    {
+                        "group": null,
+                        "quantity": 2,
+                        "unit": "colher de sopa",
+                        "name": "óleo",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 2,
+                        "unit": "colher de chá",
+                        "name": "sal",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": null,
+                        "unit": null,
+                        "name": "pimenta-do-reino",
+                        "note": "a gosto",
+                        "scalable": false
+                    },
+                    {
+                        "group": null,
+                        "quantity": 2.5,
+                        "unit": "l",
+                        "name": "água quente",
+                        "note": "aproximadamente, acrescentada aos poucos",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": null,
+                        "unit": null,
+                        "name": "cheiro-verde",
+                        "note": "picado, para finalizar",
+                        "scalable": false
+                    }
+                ],
+                "steps": [
+                    "Lave a quirera, cubra com água e deixe de molho por 30 minutos; escorra.",
+                    "Tempere a costelinha com limão, sal e pimenta.",
+                    "Em uma panela grande e de fundo grosso, aqueça o óleo e doure bem a costelinha por todos os lados.",
+                    "Junte a cebola, o alho e o tomate e refogue até formar um molho.",
+                    "Acrescente 1 litro de água quente e o louro, tampe e cozinhe por 30 minutos em fogo baixo.",
+                    "Adicione a quirera escorrida e mais 1 litro de água quente e mexa bem.",
+                    "Cozinhe em fogo baixo, com a panela semitampada, por cerca de 50 minutos, mexendo com frequência e pondo mais água quente sempre que engrossar demais.",
+                    "Confira se a quirera está macia e a carne da costelinha bem cozida, soltando do osso.",
+                    "Prove o sal, retire o louro e finalize com cheiro-verde."
+                ],
+                "tips": [
+                    "A quirera continua engrossando depois de pronta; deixe um pouco mais mole do que o ponto desejado.",
+                    "Ao reaquecer as sobras, junte um pouco de água quente e mexa bem."
+                ],
+                "variations": [
+                    "Substitua parte da costelinha por linguiça de porco em rodelas.",
+                    "Cozinhe a costelinha antes na panela de pressão por 20 minutos para adiantar o preparo."
+                ]
+            }
+        },
+        {
+            "slug": "polenta-frita",
+            "title": "Polenta frita",
+            "excerpt": "Polenta firme, cortada em palitos e frita até ficar crocante por fora e macia por dentro — petisco e acompanhamento de mesa gaúcha.",
+            "body": "<p>A polenta está entre os pratos mais presentes nas cozinhas de descendentes de imigrantes italianos no Sul, e o jeito de comer muda conforme a hora. Mole, ela acompanha molhos e carnes de panela; firme, é cortada em fatias, grelhada na chapa ou frita.</p><p>A polenta frita aparece em galeterias, festas de igreja, almoços de domingo e também como petisco, servida em uma cesta, com sal por cima. Muitas famílias fazem polenta mole em um dia e fritam a sobra no outro, aproveitando que ela fica firme na geladeira.</p><p>O ponto de atenção é o cozimento do fubá, que deve ser longo para não ficar com gosto cru, e o descanso, que precisa de tempo suficiente para a massa firmar. Com isso feito, a fritura é rápida e o resultado agrada a quase todo mundo à mesa.</p>",
+            "categories": [
+                "comida-de-panela"
+            ],
+            "status": "draft",
+            "featured": false,
+            "credit": "Redação Desgarrados",
+            "seo_description": "Polenta frita crocante: como cozinhar o fubá, deixar firmar, cortar e fritar. Inclui dica para a versão mole.",
+            "location": {
+                "scope": "state",
+                "state": "RS"
+            },
+            "sources": [],
+            "rights": {
+                "rights_type": "own",
+                "rights_status": "approved",
+                "rights_evidence": "Receita e texto originais redigidos com apoio de IA para o Desgarrados (DESG-21). Requer revisão humana, inclusive das quantidades e tempos, antes de publicar.",
+                "rights_checked_at": "2026-12-16"
+            },
+            "recipe": {
+                "prep_minutes": 20,
+                "cook_minutes": 60,
+                "total_minutes": 200,
+                "yield_quantity": 6,
+                "yield_unit": "porções",
+                "difficulty": "media",
+                "alcoholic": false,
+                "ingredients": [
+                    {
+                        "group": null,
+                        "quantity": 1.5,
+                        "unit": "l",
+                        "name": "água",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 2,
+                        "unit": "xícara",
+                        "name": "fubá",
+                        "note": "de preferência mais grosso, próprio para polenta",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": "colher de chá",
+                        "name": "sal",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": "colher de sopa",
+                        "name": "manteiga",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": null,
+                        "unit": null,
+                        "name": "óleo",
+                        "note": "para fritar",
+                        "scalable": false
+                    },
+                    {
+                        "group": null,
+                        "quantity": null,
+                        "unit": null,
+                        "name": "sal fino",
+                        "note": "para polvilhar",
+                        "scalable": false
+                    }
+                ],
+                "steps": [
+                    "Ferva a água com o sal em uma panela de fundo grosso.",
+                    "Abaixe o fogo e adicione o fubá em chuva, mexendo sem parar com um batedor para não empelotar.",
+                    "Cozinhe em fogo baixo por 35 a 40 minutos, mexendo com colher de pau com frequência, até a massa desgrudar do fundo da panela.",
+                    "Misture a manteiga e espalhe a polenta em uma assadeira untada, formando uma camada de 2 cm.",
+                    "Deixe esfriar e leve à geladeira por pelo menos 2 horas, até ficar bem firme.",
+                    "Desenforme e corte em palitos de cerca de 1,5 cm de espessura.",
+                    "Frite em óleo quente, em pequenas porções, até dourar, cerca de 5 minutos.",
+                    "Escorra em papel absorvente, polvilhe sal e sirva logo."
+                ],
+                "tips": [
+                    "Cuidado com os respingos: a polenta quente borbulha e pode queimar; use colher de cabo longo e mexa com o braço protegido.",
+                    "Seque bem os palitos antes de fritar para reduzir os estouros no óleo."
+                ],
+                "variations": [
+                    "Polenta mole: use 2 litros de água para a mesma quantidade de fubá e sirva logo após o cozimento, com molho de carne.",
+                    "Asse os palitos pincelados com azeite em forno a 220 °C por cerca de 30 minutos, virando na metade."
+                ]
+            }
+        },
+        {
+            "slug": "cuca-de-farofa",
+            "title": "Cuca de farofa",
+            "excerpt": "Massa fofa de fermento biológico coberta com uma farofa doce de manteiga e canela, para o café da tarde de domingo.",
+            "body": "<p>A cuca é um dos símbolos do café colonial no Sul, presença fixa nas mesas de famílias de origem alemã e já adotada por todo mundo. Com massa macia de fermento e cobertura generosa de farofa, ela aparece no café da tarde, nas visitas de domingo e nas festas de comunidade.</p><p>Existem cucas de banana, de uva, de doce de leite e de muitos outros recheios, mas a de farofa simples é a base de todas. Sua graça está no contraste entre a massa leve, quase um pão doce, e a crosta açucarada que quebra na boca.</p><p>Fazer cuca em casa pede um pouco de tempo para a massa crescer, mas o trabalho é tranquilo. E poucas coisas perfumam tanto uma cozinha quanto uma cuca saindo do forno, ainda morna, esperando o café ficar pronto.</p>",
+            "categories": [
+                "paes-cucas-e-massas"
+            ],
+            "status": "draft",
+            "featured": true,
+            "credit": "Redação Desgarrados",
+            "seo_description": "Cuca de farofa caseira com massa fofinha e cobertura de manteiga, açúcar e canela. Passo a passo e tempo de crescimento.",
+            "location": {
+                "scope": "state",
+                "state": "RS"
+            },
+            "sources": [],
+            "rights": {
+                "rights_type": "own",
+                "rights_status": "approved",
+                "rights_evidence": "Receita e texto originais redigidos com apoio de IA para o Desgarrados (DESG-21). Requer revisão humana, inclusive das quantidades e tempos, antes de publicar.",
+                "rights_checked_at": "2026-12-16"
+            },
+            "recipe": {
+                "prep_minutes": 30,
+                "cook_minutes": 40,
+                "total_minutes": 160,
+                "yield_quantity": 12,
+                "yield_unit": "fatias",
+                "difficulty": "media",
+                "alcoholic": false,
+                "ingredients": [
+                    {
+                        "group": "Massa",
+                        "quantity": 500,
+                        "unit": "g",
+                        "name": "farinha de trigo",
+                        "note": "aproximadamente",
+                        "scalable": true
+                    },
+                    {
+                        "group": "Massa",
+                        "quantity": 10,
+                        "unit": "g",
+                        "name": "fermento biológico seco",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": "Massa",
+                        "quantity": 0.5,
+                        "unit": "xícara",
+                        "name": "açúcar",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": "Massa",
+                        "quantity": 1,
+                        "unit": "xícara",
+                        "name": "leite morno",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": "Massa",
+                        "quantity": 2,
+                        "unit": null,
+                        "name": "ovos",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": "Massa",
+                        "quantity": 50,
+                        "unit": "g",
+                        "name": "manteiga",
+                        "note": "em temperatura ambiente",
+                        "scalable": true
+                    },
+                    {
+                        "group": "Massa",
+                        "quantity": 1,
+                        "unit": "pitada",
+                        "name": "sal",
+                        "note": null,
+                        "scalable": false
+                    },
+                    {
+                        "group": "Massa",
+                        "quantity": 1,
+                        "unit": null,
+                        "name": "limão",
+                        "note": "raspas da casca",
+                        "scalable": true
+                    },
+                    {
+                        "group": "Farofa",
+                        "quantity": 1,
+                        "unit": "xícara",
+                        "name": "farinha de trigo",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": "Farofa",
+                        "quantity": 1,
+                        "unit": "xícara",
+                        "name": "açúcar",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": "Farofa",
+                        "quantity": 100,
+                        "unit": "g",
+                        "name": "manteiga gelada",
+                        "note": "em cubos",
+                        "scalable": true
+                    },
+                    {
+                        "group": "Farofa",
+                        "quantity": 1,
+                        "unit": "colher de chá",
+                        "name": "canela em pó",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": null,
+                        "unit": null,
+                        "name": "manteiga e farinha",
+                        "note": "para untar",
+                        "scalable": false
+                    }
+                ],
+                "steps": [
+                    "Em uma tigela, misture o leite morno, o fermento e 1 colher de sopa do açúcar da massa e deixe descansar por 10 minutos, até espumar.",
+                    "Junte os ovos, o restante do açúcar, a manteiga, o sal e as raspas de limão e misture bem.",
+                    "Acrescente a farinha aos poucos, sovando até obter uma massa macia, levemente pegajosa, que se solte das mãos.",
+                    "Cubra e deixe crescer em lugar sem vento por cerca de 1 hora, até dobrar de volume.",
+                    "Para a farofa, esfregue com as pontas dos dedos a farinha, o açúcar, a canela e a manteiga gelada até formar grumos.",
+                    "Espalhe a massa em uma forma untada e enfarinhada de 20 x 30 cm, com as mãos levemente enfarinhadas.",
+                    "Cubra com a farofa de modo uniforme e deixe crescer por mais 30 minutos.",
+                    "Asse em forno preaquecido a 180 °C por 35 a 40 minutos, até a farofa dourar e um palito sair limpo da massa.",
+                    "Deixe amornar antes de cortar em fatias."
+                ],
+                "tips": [
+                    "O tempo total inclui cerca de 1 hora e meia de crescimento da massa; em dias frios ele pode ser maior.",
+                    "Se sobrar farofa, guarde no congelador para a próxima cuca."
+                ],
+                "variations": [
+                    "Cuca de banana: cubra a massa com rodelas de banana antes da farofa.",
+                    "Cuca de uva: distribua uvas sem semente sobre a massa e cubra com a farofa."
+                ]
+            }
+        },
+        {
+            "slug": "pao-caseiro",
+            "title": "Pão caseiro",
+            "excerpt": "Pão de forma caseiro, de miolo macio e casca dourada, feito com fermento biológico e sovado à mão.",
+            "body": "<p>Em muitas casas do interior, o dia de fazer pão é fixo na semana, e a massa sai em quantidade para durar vários dias. O cheiro do forno, a fatia ainda morna com manteiga e o pão cortado para o café da manhã são lembranças que atravessam gerações.</p><p>A receita básica é simples e permite variações infinitas: com leite, com batata, com ovos, com um pouco mais de açúcar. Esta versão usa água e óleo, ingredientes que quase sempre estão em casa, e rende dois pães de forma.</p><p>O trabalho de sovar faz diferença no resultado e costuma ser dividido entre quem estiver na cozinha. Depois, é só esperar a massa crescer duas vezes. Fatiado, o pão acompanha geleias, schmier, queijo colonial, salame e o que mais estiver sobre a mesa.</p>",
+            "categories": [
+                "paes-cucas-e-massas"
+            ],
+            "status": "draft",
+            "featured": false,
+            "credit": "Redação Desgarrados",
+            "seo_description": "Pão caseiro macio feito à mão com fermento biológico: quantidades, tempo de crescimento e temperatura do forno.",
+            "location": {
+                "scope": "state",
+                "state": "RS"
+            },
+            "sources": [],
+            "rights": {
+                "rights_type": "own",
+                "rights_status": "approved",
+                "rights_evidence": "Receita e texto originais redigidos com apoio de IA para o Desgarrados (DESG-21). Requer revisão humana, inclusive das quantidades e tempos, antes de publicar.",
+                "rights_checked_at": "2026-12-16"
+            },
+            "recipe": {
+                "prep_minutes": 30,
+                "cook_minutes": 40,
+                "total_minutes": 190,
+                "yield_quantity": 2,
+                "yield_unit": "pães",
+                "difficulty": "media",
+                "alcoholic": false,
+                "ingredients": [
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": "kg",
+                        "name": "farinha de trigo",
+                        "note": "aproximadamente",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 10,
+                        "unit": "g",
+                        "name": "fermento biológico seco",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 600,
+                        "unit": "ml",
+                        "name": "água morna",
+                        "note": "aproximadamente",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 2,
+                        "unit": "colher de sopa",
+                        "name": "açúcar",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": "colher de sopa",
+                        "name": "sal",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 4,
+                        "unit": "colher de sopa",
+                        "name": "óleo",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": null,
+                        "unit": null,
+                        "name": "óleo",
+                        "note": "para untar",
+                        "scalable": false
+                    }
+                ],
+                "steps": [
+                    "Em uma tigela grande, misture a água morna, o açúcar e o fermento e espere 10 minutos.",
+                    "Junte o óleo e metade da farinha e mexa até formar uma massa mole.",
+                    "Acrescente o sal e o restante da farinha aos poucos, até a massa desgrudar da tigela.",
+                    "Sove sobre a bancada por 10 a 15 minutos, até a massa ficar lisa e elástica.",
+                    "Coloque em uma tigela untada, cubra e deixe crescer por cerca de 1 hora, até dobrar de volume.",
+                    "Divida em duas partes, abra cada uma em retângulo, enrole como um rocambole e coloque em formas de pão untadas.",
+                    "Cubra e deixe crescer por mais 40 minutos, até a massa chegar perto da borda das formas.",
+                    "Asse em forno preaquecido a 200 °C por 35 a 40 minutos, até dourar e soar oco ao bater no fundo.",
+                    "Desenforme e deixe esfriar sobre uma grade antes de fatiar."
+                ],
+                "tips": [
+                    "A quantidade de farinha varia conforme a marca; acrescente aos poucos e pare quando a massa desgrudar das mãos.",
+                    "Água muito quente mata o fermento: ela deve estar apenas morna ao toque."
+                ],
+                "variations": [
+                    "Troque metade da água por leite para um miolo mais macio.",
+                    "Faça pãezinhos individuais e asse por cerca de 20 minutos."
+                ]
+            }
+        },
+        {
+            "slug": "pao-de-milho",
+            "title": "Pão de milho",
+            "excerpt": "Pão macio e amarelinho, com fubá escaldado e farinha de trigo, levemente adocicado, para o café com manteiga.",
+            "body": "<p>O pão de milho tem lugar especial nas mesas do interior, onde o milho sempre foi parte da roça e da cozinha. Ele combina o sabor do fubá com a maciez da farinha de trigo e costuma ser servido no café da manhã ou da tarde, com manteiga, nata ou doce de fruta.</p><p>Um truque usado em muitas casas é escaldar o fubá com água fervente antes de juntar os outros ingredientes. Isso hidrata a farinha de milho e deixa o miolo mais úmido e menos esfarelento, além de realçar a cor amarelada.</p><p>A massa é um pouco mais pegajosa do que a de um pão comum, e vale resistir à vontade de colocar farinha demais. Com dois tempos de crescimento e um forno médio, o resultado é um pão perfumado, de casca fina, que vai bem tanto fresco quanto tostado na chapa no dia seguinte.</p>",
+            "categories": [
+                "paes-cucas-e-massas"
+            ],
+            "status": "draft",
+            "featured": false,
+            "credit": "Redação Desgarrados",
+            "seo_description": "Pão de milho caseiro com fubá escaldado: miolo macio, cor dourada e passo a passo com tempo de crescimento.",
+            "location": {
+                "scope": "state",
+                "state": "RS"
+            },
+            "sources": [],
+            "rights": {
+                "rights_type": "own",
+                "rights_status": "approved",
+                "rights_evidence": "Receita e texto originais redigidos com apoio de IA para o Desgarrados (DESG-21). Requer revisão humana, inclusive das quantidades e tempos, antes de publicar.",
+                "rights_checked_at": "2026-12-16"
+            },
+            "recipe": {
+                "prep_minutes": 30,
+                "cook_minutes": 40,
+                "total_minutes": 200,
+                "yield_quantity": 2,
+                "yield_unit": "pães",
+                "difficulty": "media",
+                "alcoholic": false,
+                "ingredients": [
+                    {
+                        "group": null,
+                        "quantity": 2,
+                        "unit": "xícara",
+                        "name": "fubá",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1.5,
+                        "unit": "xícara",
+                        "name": "água fervente",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 0.5,
+                        "unit": "xícara",
+                        "name": "leite morno",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 10,
+                        "unit": "g",
+                        "name": "fermento biológico seco",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": null,
+                        "name": "ovo",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 3,
+                        "unit": "colher de sopa",
+                        "name": "açúcar",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 2,
+                        "unit": "colher de chá",
+                        "name": "sal",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 4,
+                        "unit": "colher de sopa",
+                        "name": "óleo",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 4,
+                        "unit": "xícara",
+                        "name": "farinha de trigo",
+                        "note": "aproximadamente",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": null,
+                        "unit": null,
+                        "name": "óleo",
+                        "note": "para untar",
+                        "scalable": false
+                    }
+                ],
+                "steps": [
+                    "Coloque o fubá em uma tigela grande, despeje a água fervente e mexa bem; deixe amornar por cerca de 20 minutos.",
+                    "À parte, misture o leite morno, o fermento e 1 colher de sopa do açúcar e espere 10 minutos.",
+                    "Junte ao fubá escaldado o fermento dissolvido, o ovo, o restante do açúcar, o sal e o óleo.",
+                    "Acrescente a farinha de trigo aos poucos, sovando até obter uma massa macia, que ainda grude levemente nos dedos.",
+                    "Cubra e deixe crescer por cerca de 1 hora, até dobrar de volume.",
+                    "Divida em duas partes, modele e coloque em formas de pão untadas.",
+                    "Deixe crescer por mais 40 minutos, cobertas com um pano.",
+                    "Asse em forno preaquecido a 180 °C por cerca de 40 minutos, até dourar.",
+                    "Desenforme e espere amornar antes de cortar."
+                ],
+                "tips": [
+                    "O fubá precisa estar apenas morno quando receber o fermento.",
+                    "Pincele gema batida antes de assar para uma casca mais brilhante."
+                ],
+                "variations": [
+                    "Acrescente 2 colheres de sopa de erva-doce à massa.",
+                    "Modele em bolinhas e asse em assadeira para fazer pãezinhos de milho."
+                ]
+            }
+        },
+        {
+            "slug": "maionese-de-batata",
+            "title": "Maionese de batata",
+            "excerpt": "Salada cremosa de batata, cenoura e ovos cozidos, presença garantida ao lado do churrasco de domingo.",
+            "body": "<p>No Sul, quando se fala em maionese no almoço de domingo, quase sempre se está falando dessa salada de batata. Ela é companheira tão fiel do churrasco que muita gente nem imagina uma mesa de festa sem a travessa coberta esperando na geladeira.</p><p>Cada família tem a sua receita: com ou sem cenoura, com ervilha, maçã, milho, cebola ou azeitona. O ponto da batata é quase sempre o mesmo, cozida até ficar macia mas ainda inteira, para que parte dela se desmanche e deixe a salada cremosa.</p><p>É uma preparação feita para ser servida fria e que fica melhor depois de algumas horas na geladeira, quando os sabores se misturam. Justamente por isso, merece cuidado em dias quentes: deve sair da geladeira só na hora de servir e voltar para lá assim que a refeição terminar.</p>",
+            "categories": [
+                "conservas-e-acompanhamentos"
+            ],
+            "status": "draft",
+            "featured": false,
+            "credit": "Redação Desgarrados",
+            "seo_description": "Maionese de batata para churrasco, com cenoura e ovos cozidos. Ponto da batata e cuidados para servir com segurança.",
+            "location": {
+                "scope": "state",
+                "state": "RS"
+            },
+            "sources": [],
+            "rights": {
+                "rights_type": "own",
+                "rights_status": "approved",
+                "rights_evidence": "Receita e texto originais redigidos com apoio de IA para o Desgarrados (DESG-21). Requer revisão humana, inclusive das quantidades e tempos, antes de publicar.",
+                "rights_checked_at": "2026-12-16"
+            },
+            "recipe": {
+                "prep_minutes": 25,
+                "cook_minutes": 25,
+                "total_minutes": 110,
+                "yield_quantity": 8,
+                "yield_unit": "porções",
+                "difficulty": "facil",
+                "alcoholic": false,
+                "ingredients": [
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": "kg",
+                        "name": "batatas",
+                        "note": "descascadas, em cubos médios",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 2,
+                        "unit": null,
+                        "name": "cenouras",
+                        "note": "em cubos pequenos",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 4,
+                        "unit": null,
+                        "name": "ovos",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": "xícara",
+                        "name": "maionese industrializada",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": "colher de sopa",
+                        "name": "suco de limão",
+                        "note": "ou vinagre",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": "colher de chá",
+                        "name": "sal",
+                        "note": "mais para a água do cozimento",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": null,
+                        "unit": null,
+                        "name": "cheiro-verde",
+                        "note": "picado, a gosto",
+                        "scalable": false
+                    }
+                ],
+                "steps": [
+                    "Cozinhe as batatas e as cenouras em água com sal até ficarem macias, mas sem desmanchar, cerca de 15 minutos.",
+                    "Ao mesmo tempo, cozinhe os ovos por 10 minutos em água fervente, passe para água fria e descasque.",
+                    "Escorra os legumes e deixe esfriar completamente.",
+                    "Pique os ovos e misture aos legumes em uma tigela grande.",
+                    "Junte a maionese, o limão, o sal e o cheiro-verde e misture com cuidado, deixando parte das batatas se desmanchar.",
+                    "Cubra e leve à geladeira por pelo menos 1 hora antes de servir."
+                ],
+                "tips": [
+                    "Use maionese industrializada ou caseira feita com ovos pasteurizados; maionese com ovo cru não é recomendada.",
+                    "Não deixe a salada fora da geladeira por mais de 2 horas, e menos ainda em dias quentes."
+                ],
+                "variations": [
+                    "Acrescente maçã verde em cubos para um toque ácido.",
+                    "Junte ervilha e milho cozidos."
+                ]
+            }
+        },
+        {
+            "slug": "bolinho-de-arroz",
+            "title": "Bolinho de arroz",
+            "excerpt": "Bolinhos fritos feitos com o arroz que sobrou do almoço, queijo e cheiro-verde — crocantes por fora e macios por dentro.",
+            "body": "<p>O bolinho de arroz é das receitas de aproveitamento mais queridas das cozinhas de casa. O arroz que sobrou do almoço vira, no fim da tarde ou na janta seguinte, uma travessa de bolinhos quentes que somem antes mesmo de chegar à mesa.</p><p>Além de evitar desperdício, ele serve como acompanhamento para sopa, salada ou carne, e também como lanche. Muitas avós faziam a massa no olho, sem medir nada, ajustando a farinha até a colherada segurar o formato.</p><p>A massa leva ovo, um pouco de farinha, queijo ralado e cheiro-verde, e pode ganhar o que mais tiver na geladeira: uma sobra de carne moída, um pedaço de linguiça, cenoura ralada. O cuidado principal está no óleo, que deve estar quente o suficiente para o bolinho dourar sem encharcar.</p>",
+            "categories": [
+                "conservas-e-acompanhamentos"
+            ],
+            "status": "draft",
+            "featured": false,
+            "credit": "Redação Desgarrados",
+            "seo_description": "Bolinho de arroz frito com sobra de arroz, ovo, queijo e cheiro-verde. Receita simples para aproveitar alimentos.",
+            "location": {
+                "scope": "state",
+                "state": "RS"
+            },
+            "sources": [],
+            "rights": {
+                "rights_type": "own",
+                "rights_status": "approved",
+                "rights_evidence": "Receita e texto originais redigidos com apoio de IA para o Desgarrados (DESG-21). Requer revisão humana, inclusive das quantidades e tempos, antes de publicar.",
+                "rights_checked_at": "2026-12-16"
+            },
+            "recipe": {
+                "prep_minutes": 15,
+                "cook_minutes": 20,
+                "total_minutes": 35,
+                "yield_quantity": 20,
+                "yield_unit": "unidades",
+                "difficulty": "facil",
+                "alcoholic": false,
+                "ingredients": [
+                    {
+                        "group": null,
+                        "quantity": 2,
+                        "unit": "xícara",
+                        "name": "arroz cozido",
+                        "note": "frio, de preferência do dia anterior",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": null,
+                        "name": "ovo",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 0.5,
+                        "unit": "xícara",
+                        "name": "farinha de trigo",
+                        "note": "aproximadamente",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 3,
+                        "unit": "colher de sopa",
+                        "name": "queijo ralado",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 0.5,
+                        "unit": null,
+                        "name": "cebola",
+                        "note": "bem picada",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 2,
+                        "unit": "colher de sopa",
+                        "name": "cheiro-verde",
+                        "note": "picado",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": "colher de chá",
+                        "name": "fermento químico em pó",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": null,
+                        "unit": null,
+                        "name": "sal",
+                        "note": "a gosto",
+                        "scalable": false
+                    },
+                    {
+                        "group": null,
+                        "quantity": null,
+                        "unit": null,
+                        "name": "óleo",
+                        "note": "para fritar",
+                        "scalable": false
+                    }
+                ],
+                "steps": [
+                    "Em uma tigela, amasse levemente o arroz com um garfo.",
+                    "Junte o ovo, a cebola, o queijo, o cheiro-verde e o sal e misture bem.",
+                    "Acrescente a farinha aos poucos até a massa ficar firme o bastante para segurar o formato em uma colher; por último, misture o fermento.",
+                    "Aqueça o óleo em uma panela funda até cerca de 170 °C.",
+                    "Com duas colheres, modele bolinhos e coloque no óleo em pequenas porções.",
+                    "Frite até dourarem por igual, virando se necessário, por 3 a 4 minutos.",
+                    "Escorra em papel absorvente e sirva quente."
+                ],
+                "tips": [
+                    "Teste a temperatura do óleo com uma colherada pequena: se dourar rápido demais, abaixe o fogo para o miolo cozinhar.",
+                    "Use arroz guardado na geladeira por no máximo um dia."
+                ],
+                "variations": [
+                    "Asse em forminhas untadas a 200 °C por cerca de 25 minutos.",
+                    "Acrescente queijo em cubinhos no centro de cada bolinho."
+                ]
+            }
+        },
+        {
+            "slug": "molho-campeiro",
+            "title": "Molho campeiro",
+            "excerpt": "Vinagrete de tomate, cebola, pimentão e cheiro-verde, temperado com vinagre e óleo, para acompanhar carne assada.",
+            "body": "<p>O molho campeiro é aquele vinagrete fresco que fica no centro da mesa do churrasco, com uma colher dentro, pronto para refrescar cada pedaço de carne gorda e salgada. Também acompanha bem o pão, o arroz carreteiro e o feijão.</p><p>Não há uma receita única. Há quem use só tomate e cebola, quem coloque pimentão de duas cores, quem prefira bem ácido ou com mais óleo, e quem acrescente uma pimenta para dar calor. O que todas as versões têm em comum é o corte miúdo e o tempero simples.</p><p>Pode ser preparado enquanto o fogo pega, e fica mais saboroso depois de descansar um pouco, quando os legumes soltam caldo e se misturam ao vinagre. Só vale cuidar para não fazer cedo demais, porque o tomate perde a firmeza com o passar das horas.</p>",
+            "categories": [
+                "conservas-e-acompanhamentos"
+            ],
+            "status": "draft",
+            "featured": false,
+            "credit": "Redação Desgarrados",
+            "seo_description": "Molho campeiro para churrasco: vinagrete fresco de tomate, cebola e pimentão, pronto em 15 minutos.",
+            "location": {
+                "scope": "state",
+                "state": "RS"
+            },
+            "sources": [],
+            "rights": {
+                "rights_type": "own",
+                "rights_status": "approved",
+                "rights_evidence": "Receita e texto originais redigidos com apoio de IA para o Desgarrados (DESG-21). Requer revisão humana, inclusive das quantidades e tempos, antes de publicar.",
+                "rights_checked_at": "2026-12-16"
+            },
+            "recipe": {
+                "prep_minutes": 15,
+                "cook_minutes": 0,
+                "total_minutes": 45,
+                "yield_quantity": 6,
+                "yield_unit": "porções",
+                "difficulty": "facil",
+                "alcoholic": false,
+                "ingredients": [
+                    {
+                        "group": null,
+                        "quantity": 4,
+                        "unit": null,
+                        "name": "tomates maduros e firmes",
+                        "note": "sem sementes, em cubos pequenos",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": null,
+                        "name": "cebola",
+                        "note": "em cubos pequenos",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": null,
+                        "name": "pimentão verde",
+                        "note": "em cubos pequenos",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 0.5,
+                        "unit": "maço",
+                        "name": "cheiro-verde",
+                        "note": "picado",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 4,
+                        "unit": "colher de sopa",
+                        "name": "vinagre",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 4,
+                        "unit": "colher de sopa",
+                        "name": "óleo ou azeite",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 3,
+                        "unit": "colher de sopa",
+                        "name": "água",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": "colher de chá",
+                        "name": "sal",
+                        "note": null,
+                        "scalable": true
+                    }
+                ],
+                "steps": [
+                    "Pique o tomate, a cebola e o pimentão em cubos pequenos e do mesmo tamanho.",
+                    "Coloque tudo em uma tigela e junte o cheiro-verde.",
+                    "À parte, misture o vinagre, o óleo, a água e o sal.",
+                    "Despeje o tempero sobre os legumes e misture.",
+                    "Deixe descansar por cerca de 30 minutos antes de servir, mexendo uma vez."
+                ],
+                "tips": [
+                    "Se a cebola estiver muito ardida, deixe-a 5 minutos de molho em água gelada e escorra antes de misturar.",
+                    "Guarde na geladeira e consuma no mesmo dia."
+                ],
+                "variations": [
+                    "Junte uma pimenta dedo-de-moça sem sementes, bem picada.",
+                    "Troque parte do vinagre por suco de limão."
+                ]
+            }
+        },
+        {
+            "slug": "ambrosia",
+            "title": "Ambrosia",
+            "excerpt": "Doce de leite e ovos cozido devagar com cravo e canela até formar grumos dourados em calda — sobremesa de avó.",
+            "body": "<p>A ambrosia é daquelas sobremesas que trazem logo a lembrança de uma cozinha antiga, uma panela no canto do fogão e alguém mexendo de vez em quando, sem pressa. O resultado são grumos macios e dourados, envoltos em uma calda perfumada de cravo e canela.</p><p>Costuma aparecer em almoços de domingo, festas de família e mesas de fim de ano, servida em compoteira de vidro, bem gelada. Muita gente aprendeu a receita observando mãe ou avó, e cada uma tinha o seu ponto preferido: mais seca, mais em calda, mais clara ou bem caramelada.</p><p>É uma sobremesa de poucos ingredientes, mas que exige paciência. O leite e o açúcar precisam ferver juntos antes de os ovos entrarem, e depois disso é importante não mexer demais, para que os grumos se formem inteiros. O fogo baixo faz o restante do trabalho.</p>",
+            "categories": [
+                "doces-e-sobremesas"
+            ],
+            "status": "draft",
+            "featured": true,
+            "credit": "Redação Desgarrados",
+            "seo_description": "Ambrosia caseira com leite, ovos, açúcar, cravo e canela. Cozimento lento até formar grumos dourados em calda.",
+            "location": {
+                "scope": "state",
+                "state": "RS"
+            },
+            "sources": [],
+            "rights": {
+                "rights_type": "own",
+                "rights_status": "approved",
+                "rights_evidence": "Receita e texto originais redigidos com apoio de IA para o Desgarrados (DESG-21). Requer revisão humana, inclusive das quantidades e tempos, antes de publicar.",
+                "rights_checked_at": "2026-12-16"
+            },
+            "recipe": {
+                "prep_minutes": 15,
+                "cook_minutes": 75,
+                "total_minutes": 210,
+                "yield_quantity": 8,
+                "yield_unit": "porções",
+                "difficulty": "media",
+                "alcoholic": false,
+                "ingredients": [
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": "l",
+                        "name": "leite",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1.5,
+                        "unit": "xícara",
+                        "name": "açúcar",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 6,
+                        "unit": null,
+                        "name": "ovos",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": null,
+                        "name": "limão",
+                        "note": "suco",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 4,
+                        "unit": null,
+                        "name": "cravos-da-índia",
+                        "note": null,
+                        "scalable": false
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": null,
+                        "name": "pau de canela",
+                        "note": null,
+                        "scalable": false
+                    }
+                ],
+                "steps": [
+                    "Em uma panela larga, leve o leite, o açúcar, o cravo e a canela ao fogo médio até ferver.",
+                    "Bata os ovos ligeiramente com um garfo, só para misturar claras e gemas.",
+                    "Junte o suco de limão ao leite fervente e, em seguida, despeje os ovos em fio, sem mexer.",
+                    "Abaixe o fogo e deixe cozinhar por cerca de 10 minutos sem mexer, até os ovos firmarem e formarem grumos.",
+                    "Com uma colher, solte delicadamente os grumos do fundo, sem quebrá-los demais.",
+                    "Continue cozinhando em fogo baixo por 50 a 60 minutos, mexendo de leve de vez em quando, até a calda engrossar e ganhar cor dourada.",
+                    "Desligue, deixe esfriar e leve à geladeira por pelo menos 2 horas antes de servir."
+                ],
+                "tips": [
+                    "Os ovos ficam completamente cozidos no processo; não desligue antes de a calda engrossar.",
+                    "Uma panela de fundo grosso evita que a calda queime no fundo."
+                ],
+                "variations": [
+                    "Acrescente casca de limão em tiras junto com a canela para um perfume mais cítrico."
+                ]
+            }
+        },
+        {
+            "slug": "sagu-de-vinho-com-creme",
+            "title": "Sagu de vinho com creme",
+            "excerpt": "Bolinhas de sagu cozidas em vinho tinto com cravo e canela, servidas geladas com um creme de baunilha por cima.",
+            "body": "<p>O sagu de vinho é uma das sobremesas mais lembradas das mesas gaúchas. As bolinhas transparentes, tingidas de roxo pelo vinho e perfumadas com cravo e canela, aparecem em almoços de domingo, aniversários e festas de comunidade, quase sempre acompanhadas de um creme amarelinho.</p><p>O creme, feito com leite, gemas e amido, equilibra a acidez do vinho e transforma o doce em sobremesa de festa. Em algumas casas, ele vai por cima em camadas; em outras, fica em uma tigela separada para que cada um sirva quanto quiser.</p><p>A receita é simples, mas tem um cuidado essencial: mexer o sagu com frequência para que não grude e esperar as bolinhas ficarem completamente transparentes. Se ficar um pontinho branco no centro, ainda falta cozimento. Depois é só esfriar, gelar e servir em taças ou em uma travessa grande.</p>",
+            "categories": [
+                "doces-e-sobremesas"
+            ],
+            "status": "draft",
+            "featured": false,
+            "credit": "Redação Desgarrados",
+            "seo_description": "Sagu de vinho com creme de baunilha: como cozinhar as bolinhas até ficarem transparentes e preparar o creme.",
+            "location": {
+                "scope": "state",
+                "state": "RS"
+            },
+            "sources": [],
+            "rights": {
+                "rights_type": "own",
+                "rights_status": "approved",
+                "rights_evidence": "Receita e texto originais redigidos com apoio de IA para o Desgarrados (DESG-21). Requer revisão humana, inclusive das quantidades e tempos, antes de publicar.",
+                "rights_checked_at": "2026-12-16"
+            },
+            "recipe": {
+                "prep_minutes": 20,
+                "cook_minutes": 45,
+                "total_minutes": 185,
+                "yield_quantity": 8,
+                "yield_unit": "porções",
+                "difficulty": "media",
+                "alcoholic": true,
+                "ingredients": [
+                    {
+                        "group": "Sagu",
+                        "quantity": 1,
+                        "unit": "xícara",
+                        "name": "sagu",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": "Sagu",
+                        "quantity": 1,
+                        "unit": "l",
+                        "name": "água",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": "Sagu",
+                        "quantity": 500,
+                        "unit": "ml",
+                        "name": "vinho tinto suave",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": "Sagu",
+                        "quantity": 1,
+                        "unit": "xícara",
+                        "name": "açúcar",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": "Sagu",
+                        "quantity": 6,
+                        "unit": null,
+                        "name": "cravos-da-índia",
+                        "note": null,
+                        "scalable": false
+                    },
+                    {
+                        "group": "Sagu",
+                        "quantity": 1,
+                        "unit": null,
+                        "name": "pau de canela",
+                        "note": null,
+                        "scalable": false
+                    },
+                    {
+                        "group": "Creme",
+                        "quantity": 500,
+                        "unit": "ml",
+                        "name": "leite",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": "Creme",
+                        "quantity": 3,
+                        "unit": null,
+                        "name": "gemas",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": "Creme",
+                        "quantity": 0.5,
+                        "unit": "xícara",
+                        "name": "açúcar",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": "Creme",
+                        "quantity": 2,
+                        "unit": "colher de sopa",
+                        "name": "amido de milho",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": "Creme",
+                        "quantity": 1,
+                        "unit": "colher de chá",
+                        "name": "essência de baunilha",
+                        "note": null,
+                        "scalable": true
+                    }
+                ],
+                "steps": [
+                    "Ferva a água com o cravo e a canela, junte o sagu e cozinhe em fogo médio, mexendo com frequência, por cerca de 20 minutos.",
+                    "Acrescente o vinho e o açúcar e continue cozinhando, mexendo, por mais 15 minutos, até as bolinhas ficarem totalmente transparentes.",
+                    "Retire o cravo e a canela, transfira para uma travessa e deixe esfriar.",
+                    "Para o creme, misture em uma panela o leite, as gemas, o açúcar e o amido até dissolver bem.",
+                    "Leve ao fogo médio, mexendo sem parar, até ferver e engrossar, cerca de 8 minutos.",
+                    "Desligue, junte a baunilha e cubra a superfície do creme com filme plástico para não formar película.",
+                    "Quando ambos estiverem frios, cubra o sagu com o creme e leve à geladeira por pelo menos 2 horas."
+                ],
+                "tips": [
+                    "O cozimento reduz, mas não elimina todo o álcool do vinho; para crianças e para quem não consome álcool, prefira a versão com suco de uva.",
+                    "O creme é cozido até ferver, o que garante que as gemas fiquem seguras para consumo."
+                ],
+                "variations": [
+                    "Sagu de suco de uva: troque o vinho por suco de uva integral e reduza o açúcar a gosto.",
+                    "Sirva o creme à parte, em uma tigela, para cada um usar quanto quiser."
+                ]
+            }
+        },
+        {
+            "slug": "doce-de-abobora-cremoso",
+            "title": "Doce de abóbora cremoso",
+            "excerpt": "Abóbora cozida com açúcar, cravo e canela até virar um doce cremoso e brilhante, bom puro ou com queijo.",
+            "body": "<p>O doce de abóbora é dos mais caseiros que existem. Feito na época em que a horta ou a roça entrega abóboras grandes, ele aproveita a fruta em quantidade e enche os potes que vão para a geladeira ou para a mesa do café colonial.</p><p>Na versão cremosa, a abóbora cozida desmancha no açúcar e vira uma pasta lisa e brilhante, com cheiro de cravo e canela. Há casas que acrescentam coco ralado, outras preferem o sabor puro. Servido com queijo branco ou colonial, vira sobremesa completa.</p><p>O preparo é simples, mas pede panela de fundo grosso e atenção no final, quando o doce engrossa e começa a espirrar. Uma colher de cabo longo e um pouco de paciência resolvem. O ponto certo aparece quando, ao passar a colher, é possível ver o fundo da panela por alguns segundos.</p>",
+            "categories": [
+                "doces-e-sobremesas"
+            ],
+            "status": "draft",
+            "featured": false,
+            "credit": "Redação Desgarrados",
+            "seo_description": "Doce de abóbora cremoso caseiro com cravo e canela: ponto, tempo de cozimento e como conservar na geladeira.",
+            "location": {
+                "scope": "state",
+                "state": "RS"
+            },
+            "sources": [],
+            "rights": {
+                "rights_type": "own",
+                "rights_status": "approved",
+                "rights_evidence": "Receita e texto originais redigidos com apoio de IA para o Desgarrados (DESG-21). Requer revisão humana, inclusive das quantidades e tempos, antes de publicar.",
+                "rights_checked_at": "2026-12-16"
+            },
+            "recipe": {
+                "prep_minutes": 20,
+                "cook_minutes": 60,
+                "total_minutes": 140,
+                "yield_quantity": 10,
+                "yield_unit": "porções",
+                "difficulty": "facil",
+                "alcoholic": false,
+                "ingredients": [
+                    {
+                        "group": null,
+                        "quantity": 1.5,
+                        "unit": "kg",
+                        "name": "abóbora cabotiá ou moranga",
+                        "note": "descascada, sem sementes, em cubos",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 2.5,
+                        "unit": "xícara",
+                        "name": "açúcar",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 6,
+                        "unit": null,
+                        "name": "cravos-da-índia",
+                        "note": null,
+                        "scalable": false
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": null,
+                        "name": "pau de canela",
+                        "note": null,
+                        "scalable": false
+                    },
+                    {
+                        "group": null,
+                        "quantity": 0.5,
+                        "unit": "xícara",
+                        "name": "água",
+                        "note": null,
+                        "scalable": true
+                    }
+                ],
+                "steps": [
+                    "Coloque a abóbora e a água em uma panela de fundo grosso, tampe e cozinhe em fogo médio por cerca de 20 minutos, até ficar bem macia.",
+                    "Amasse a abóbora com um garfo ou espremedor até obter um purê.",
+                    "Junte o açúcar, o cravo e a canela e misture.",
+                    "Cozinhe em fogo baixo, mexendo com frequência, por 35 a 40 minutos, até o doce engrossar e brilhar.",
+                    "Confira o ponto passando a colher no fundo: o doce deve demorar a voltar e cobrir o fundo.",
+                    "Retire o cravo e a canela, deixe esfriar e guarde em pote de vidro limpo."
+                ],
+                "tips": [
+                    "Mexa com colher de cabo longo e mantenha o rosto afastado: o doce quente espirra e pode queimar.",
+                    "Na geladeira, em pote bem fechado, dura cerca de uma semana."
+                ],
+                "variations": [
+                    "Junte 1 xícara de coco ralado nos últimos 10 minutos.",
+                    "Para um doce mais rústico, amasse apenas parte da abóbora e deixe alguns pedaços inteiros."
+                ]
+            }
+        },
+        {
+            "slug": "chimarrao-tradicional",
+            "title": "Chimarrão tradicional",
+            "excerpt": "O passo a passo para cevar a cuia: erva bem acomodada, água morna para umedecer e água quente, mas nunca fervendo.",
+            "body": "<p>Mais do que uma bebida, o chimarrão é um hábito que organiza o dia de muita gente no Sul. Ele está no começo da manhã, na conversa de fim de tarde, na roda de amigos, na beira do fogo e até no carro, com a garrafa térmica entre os bancos.</p><p>Preparar a cuia, o que se chama <em>cevar</em>, tem seus passos, e cada pessoa acaba desenvolvendo pequenas manias. O principal é acomodar bem a erva, umedecer antes com água morna e usar água quente, mas sem ferver, para que o mate não fique amargo demais nem a erva “queime”.</p><p>Na roda, quem ceva toma o primeiro e depois passa a cuia adiante, sempre na mesma ordem, reabastecendo a água a cada volta. Agradecer costuma ser o jeito de dizer que já basta. É uma pequena cerimônia sem horário marcado, que se repete todos os dias em muitas casas.</p>",
+            "categories": [
+                "chimarrao-e-cafe"
+            ],
+            "status": "draft",
+            "featured": true,
+            "credit": "Redação Desgarrados",
+            "seo_description": "Como preparar chimarrão: encher a cuia, formar a montanha de erva, colocar a bomba e a temperatura certa da água.",
+            "location": {
+                "scope": "state",
+                "state": "RS"
+            },
+            "sources": [],
+            "rights": {
+                "rights_type": "own",
+                "rights_status": "approved",
+                "rights_evidence": "Receita e texto originais redigidos com apoio de IA para o Desgarrados (DESG-21). Requer revisão humana, inclusive das quantidades e tempos, antes de publicar.",
+                "rights_checked_at": "2026-12-16"
+            },
+            "recipe": {
+                "prep_minutes": 10,
+                "cook_minutes": 5,
+                "total_minutes": 15,
+                "yield_quantity": 1,
+                "yield_unit": "cuia",
+                "difficulty": "facil",
+                "alcoholic": false,
+                "ingredients": [
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": "xícara",
+                        "name": "erva-mate para chimarrão",
+                        "note": "o suficiente para encher cerca de dois terços da cuia; varia com o tamanho da cuia",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 0.5,
+                        "unit": "xícara",
+                        "name": "água em temperatura ambiente ou morna",
+                        "note": "para umedecer a erva",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": "l",
+                        "name": "água quente",
+                        "note": "entre 70 e 80 °C, em garrafa térmica",
+                        "scalable": true
+                    }
+                ],
+                "steps": [
+                    "Aqueça a água até começar a formar pequenas bolhas no fundo, sem deixar ferver, e transfira para a garrafa térmica; o ideal é entre 70 e 80 °C.",
+                    "Encha cerca de dois terços da cuia com erva-mate.",
+                    "Tampe a boca da cuia com a palma da mão, vire de cabeça para baixo e sacuda algumas vezes para que o pó mais fino suba para a palma.",
+                    "Volte a cuia inclinada, de forma que a erva fique acumulada de um lado, formando uma encosta, e deixe um vazio do outro lado.",
+                    "Despeje a água morna nesse vazio, devagar, e espere um ou dois minutos até a erva absorver.",
+                    "Tape o bocal da bomba com o polegar e introduza-a no vazio, apoiando a ponta no fundo da cuia, junto à parede.",
+                    "Sirva a água quente devagar, rente à bomba, sem molhar toda a erva de uma vez, e tome o primeiro mate.",
+                    "A cada nova cuia, coloque a água sempre no mesmo ponto, ao lado da bomba, e evite mexer a bomba durante a roda."
+                ],
+                "tips": [
+                    "Água fervendo deixa o mate mais amargo e faz a erva perder o sabor mais rápido.",
+                    "Quando a erva perder o gosto (o mate “lavado”), descarte e prepare uma nova cuia.",
+                    "Depois do uso, lave a cuia e a bomba com água e deixe secar bem, com a boca para baixo, para evitar mofo."
+                ],
+                "variations": [
+                    "Tereré: com erva-mate própria e água gelada, é a versão fria muito apreciada nos dias de calor."
+                ]
+            }
+        },
+        {
+            "slug": "cafe-de-chaleira",
+            "title": "Café de chaleira",
+            "excerpt": "Café feito à moda antiga, com o pó fervido brevemente na chaleira e assentado antes de servir — forte e perfumado.",
+            "body": "<p>Antes da cafeteira elétrica e do filtro de papel, em muitas casas de campo o café era feito direto na chaleira, em cima do fogão a lenha. O pó ia na água quente, descansava alguns minutos e era servido com cuidado para que a borra ficasse no fundo.</p><p>Esse jeito de preparar ainda é lembrado com carinho por quem cresceu no interior e continua vivo em acampamentos, galpões e casas onde o fogão a lenha segue aceso. O café sai encorpado, com cheiro forte que se espalha pela casa logo cedo.</p><p>O ponto mais importante é não deixar o café ferver por muito tempo depois que o pó entra, porque ele fica amargo. Depois de desligar, um breve descanso ajuda a borra a assentar. Quem preferir pode passar no coador de pano, o que deixa a bebida mais limpa sem perder o caráter caseiro.</p>",
+            "categories": [
+                "chimarrao-e-cafe"
+            ],
+            "status": "draft",
+            "featured": false,
+            "credit": "Redação Desgarrados",
+            "seo_description": "Café de chaleira à moda antiga: proporção de pó e água, como assentar a borra e servir sem coador ou com coador de pano.",
+            "location": {
+                "scope": "state",
+                "state": "RS"
+            },
+            "sources": [],
+            "rights": {
+                "rights_type": "own",
+                "rights_status": "approved",
+                "rights_evidence": "Receita e texto originais redigidos com apoio de IA para o Desgarrados (DESG-21). Requer revisão humana, inclusive das quantidades e tempos, antes de publicar.",
+                "rights_checked_at": "2026-12-16"
+            },
+            "recipe": {
+                "prep_minutes": 5,
+                "cook_minutes": 10,
+                "total_minutes": 15,
+                "yield_quantity": 1,
+                "yield_unit": "litro",
+                "difficulty": "facil",
+                "alcoholic": false,
+                "ingredients": [
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": "l",
+                        "name": "água",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 6,
+                        "unit": "colher de sopa",
+                        "name": "café em pó",
+                        "note": "cheias; ajuste à intensidade desejada",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": null,
+                        "unit": null,
+                        "name": "açúcar",
+                        "note": "a gosto, opcional",
+                        "scalable": false
+                    },
+                    {
+                        "group": null,
+                        "quantity": 2,
+                        "unit": "colher de sopa",
+                        "name": "água fria",
+                        "note": "para ajudar a assentar o pó",
+                        "scalable": true
+                    }
+                ],
+                "steps": [
+                    "Leve a água ao fogo na chaleira até ferver.",
+                    "Desligue o fogo e espere cerca de 30 segundos para a fervura baixar.",
+                    "Junte o café em pó, mexa bem e, se quiser, adoce nesse momento.",
+                    "Volte ao fogo baixo só até subir a primeira espuma, sem deixar ferver de novo, e desligue.",
+                    "Pingue a água fria por cima e deixe descansar tampado por 3 a 4 minutos, para que o pó assente no fundo.",
+                    "Sirva devagar, inclinando a chaleira com cuidado, ou passe por um coador de pano."
+                ],
+                "tips": [
+                    "Uma fervura longa depois que o pó entra deixa o café amargo.",
+                    "Não sacuda a chaleira depois que a borra assentar."
+                ],
+                "variations": [
+                    "Faça só a infusão e coe em coador de pano para um café mais limpo."
+                ]
+            }
+        },
+        {
+            "slug": "quentao",
+            "title": "Quentão",
+            "excerpt": "Bebida quente de cachaça com gengibre, cravo, canela e casca de laranja, adoçada com açúcar caramelizado.",
+            "body": "<p>O quentão é uma bebida de inverno, ligada às festas juninas e às noites frias em que se acende um fogo e as pessoas se reúnem em volta dele. A panela fica no fogão ou na brasa e as canecas vão sendo servidas aos poucos.</p><p>Esta versão usa <em>cachaça, gengibre e especiarias</em>, com açúcar levemente caramelizado para dar cor e sabor. Em muitas casas do Sul, o nome quentão também é usado para a bebida quente feita com vinho, que aparece nesta coleção como vinho quente.</p><p>Por ser uma bebida alcoólica, é para adultos. Uma alternativa sem álcool, feita com chá de gengibre e suco de frutas, permite que todos participem da roda, inclusive as crianças e quem vai dirigir. Basta deixar a panela sem álcool bem identificada e servida à parte.</p>",
+            "categories": [
+                "bebidas-tradicionais"
+            ],
+            "status": "draft",
+            "featured": false,
+            "credit": "Redação Desgarrados",
+            "seo_description": "Quentão de cachaça com gengibre e especiarias. Bebida alcoólica para adultos, com sugestão de versão sem álcool.",
+            "location": {
+                "scope": "state",
+                "state": "RS"
+            },
+            "sources": [],
+            "rights": {
+                "rights_type": "own",
+                "rights_status": "approved",
+                "rights_evidence": "Receita e texto originais redigidos com apoio de IA para o Desgarrados (DESG-21). Requer revisão humana, inclusive das quantidades e tempos, antes de publicar.",
+                "rights_checked_at": "2026-12-16"
+            },
+            "recipe": {
+                "prep_minutes": 15,
+                "cook_minutes": 25,
+                "total_minutes": 40,
+                "yield_quantity": 10,
+                "yield_unit": "copos",
+                "difficulty": "facil",
+                "alcoholic": true,
+                "ingredients": [
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": "xícara",
+                        "name": "açúcar",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": "l",
+                        "name": "água",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 500,
+                        "unit": "ml",
+                        "name": "cachaça",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 50,
+                        "unit": "g",
+                        "name": "gengibre",
+                        "note": "descascado, em rodelas",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 2,
+                        "unit": null,
+                        "name": "paus de canela",
+                        "note": null,
+                        "scalable": false
+                    },
+                    {
+                        "group": null,
+                        "quantity": 8,
+                        "unit": null,
+                        "name": "cravos-da-índia",
+                        "note": null,
+                        "scalable": false
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": null,
+                        "name": "laranja",
+                        "note": "casca em tiras, sem a parte branca",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": null,
+                        "name": "limão",
+                        "note": "casca em tiras",
+                        "scalable": true
+                    }
+                ],
+                "steps": [
+                    "Em uma panela grande, derreta o açúcar em fogo médio, sem mexer, até virar um caramelo dourado claro.",
+                    "Afaste o rosto e junte a água com cuidado, porque vai borbulhar; mexa até o caramelo dissolver.",
+                    "Acrescente o gengibre, a canela, o cravo e as cascas de laranja e de limão e ferva por 15 minutos.",
+                    "Abaixe o fogo, junte a cachaça e aqueça por mais 5 a 8 minutos, sem deixar ferver.",
+                    "Coe e sirva quente em canecas."
+                ],
+                "tips": [
+                    "Bebida alcoólica: não sirva a menores de 18 anos e consuma com moderação.",
+                    "Quem bebeu não deve dirigir; ofereça sempre a versão sem álcool.",
+                    "Cuidado com o caramelo quente, que causa queimaduras sérias."
+                ],
+                "variations": [
+                    "Sem álcool: substitua a cachaça por 500 ml de suco de maçã ou de laranja, aquecido junto com o chá de especiarias."
+                ]
+            }
+        },
+        {
+            "slug": "vinho-quente",
+            "title": "Vinho quente",
+            "excerpt": "Vinho tinto aquecido com frutas, canela e cravo, servido em caneca nas noites frias de inverno.",
+            "body": "<p>Nas noites frias, é comum encontrar uma panela de vinho quente em festas de inverno, quermesses e encontros de família. A bebida aquece as mãos pela caneca e perfuma o ambiente com canela, cravo e laranja.</p><p>A receita costuma usar vinho tinto de mesa, frutas picadas e açúcar, aquecidos devagar. O cuidado principal é não deixar ferver, porque a fervura amarga as especiarias e muda o sabor do vinho.</p><p>É uma bebida alcoólica e, por isso, destinada a adultos. Para que ninguém fique de fora da roda, a mesma combinação de frutas e especiarias funciona muito bem com suco de uva integral, que tem cor e aroma parecidos e agrada também às crianças. Vale preparar as duas panelas lado a lado, bem identificadas, para evitar confusão na hora de servir.</p>",
+            "categories": [
+                "bebidas-tradicionais"
+            ],
+            "status": "draft",
+            "featured": false,
+            "credit": "Redação Desgarrados",
+            "seo_description": "Vinho quente com laranja, maçã, canela e cravo. Bebida alcoólica para adultos, com versão sem álcool de suco de uva.",
+            "location": {
+                "scope": "state",
+                "state": "RS"
+            },
+            "sources": [],
+            "rights": {
+                "rights_type": "own",
+                "rights_status": "approved",
+                "rights_evidence": "Receita e texto originais redigidos com apoio de IA para o Desgarrados (DESG-21). Requer revisão humana, inclusive das quantidades e tempos, antes de publicar.",
+                "rights_checked_at": "2026-12-16"
+            },
+            "recipe": {
+                "prep_minutes": 15,
+                "cook_minutes": 20,
+                "total_minutes": 35,
+                "yield_quantity": 12,
+                "yield_unit": "copos",
+                "difficulty": "facil",
+                "alcoholic": true,
+                "ingredients": [
+                    {
+                        "group": null,
+                        "quantity": 1.5,
+                        "unit": "l",
+                        "name": "vinho tinto de mesa",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 500,
+                        "unit": "ml",
+                        "name": "água",
+                        "note": null,
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": "xícara",
+                        "name": "açúcar",
+                        "note": "ajuste conforme o vinho",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": null,
+                        "name": "laranja",
+                        "note": "em rodelas finas",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": null,
+                        "name": "maçã",
+                        "note": "em cubos pequenos",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 3,
+                        "unit": null,
+                        "name": "paus de canela",
+                        "note": null,
+                        "scalable": false
+                    },
+                    {
+                        "group": null,
+                        "quantity": 10,
+                        "unit": null,
+                        "name": "cravos-da-índia",
+                        "note": null,
+                        "scalable": false
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1,
+                        "unit": null,
+                        "name": "pedaço pequeno de gengibre",
+                        "note": "opcional, em rodelas",
+                        "scalable": false
+                    }
+                ],
+                "steps": [
+                    "Em uma panela grande, ferva a água com o açúcar, a canela, o cravo e o gengibre por 10 minutos.",
+                    "Junte a laranja e a maçã e cozinhe por mais 3 minutos.",
+                    "Abaixe o fogo, despeje o vinho e aqueça por cerca de 7 minutos, sem deixar ferver.",
+                    "Prove, acerte o açúcar e sirva quente em canecas, com alguns pedaços de fruta."
+                ],
+                "tips": [
+                    "Bebida alcoólica: não sirva a menores de 18 anos e consuma com moderação.",
+                    "Quem bebeu não deve dirigir; deixe sempre uma opção sem álcool à disposição."
+                ],
+                "variations": [
+                    "Sem álcool: use 1,5 litro de suco de uva integral no lugar do vinho e diminua o açúcar."
+                ]
+            }
+        },
+        {
+            "slug": "suco-de-butia",
+            "title": "Suco de butiá",
+            "excerpt": "Refresco feito com os frutinhos amarelos do butiá, de sabor ácido e perfumado, para tomar bem gelado no verão.",
+            "body": "<p>O butiá é um coquinho amarelo-alaranjado, de perfume forte e sabor entre o doce e o ácido, que amadurece no verão em palmeiras comuns em várias partes do Sul. Quem cresceu perto dessas árvores lembra de chupar o fruto direto do cacho e de guardar o caroço duro na mão.</p><p>Além de comido ao natural, o butiá é usado em doces, geleias e sucos. O refresco é uma das formas mais simples de aproveitar a safra, porque a polpa fibrosa fica presa ao caroço e precisa ser soltada com água e um pouco de paciência.</p><p>Como não pode ir inteiro ao liquidificador por causa do caroço, o fruto é aquecido e amassado para liberar o sumo, que depois é coado e adoçado. Servido bem gelado, é bebida para toda a família nas tardes quentes, ao lado de uma cuca ou de um pão com nata.</p>",
+            "categories": [
+                "bebidas-tradicionais"
+            ],
+            "status": "draft",
+            "featured": false,
+            "credit": "Redação Desgarrados",
+            "seo_description": "Suco de butiá caseiro: como extrair a polpa do fruto, adoçar e servir gelado. Bebida sem álcool para toda a família.",
+            "location": {
+                "scope": "state",
+                "state": "RS"
+            },
+            "sources": [],
+            "rights": {
+                "rights_type": "own",
+                "rights_status": "approved",
+                "rights_evidence": "Receita e texto originais redigidos com apoio de IA para o Desgarrados (DESG-21). Requer revisão humana, inclusive das quantidades e tempos, antes de publicar.",
+                "rights_checked_at": "2026-12-16"
+            },
+            "recipe": {
+                "prep_minutes": 20,
+                "cook_minutes": 10,
+                "total_minutes": 90,
+                "yield_quantity": 6,
+                "yield_unit": "copos",
+                "difficulty": "facil",
+                "alcoholic": false,
+                "ingredients": [
+                    {
+                        "group": null,
+                        "quantity": 500,
+                        "unit": "g",
+                        "name": "butiás maduros",
+                        "note": "lavados e sem os cabinhos",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 1.5,
+                        "unit": "l",
+                        "name": "água",
+                        "note": "dividida",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": 0.5,
+                        "unit": "xícara",
+                        "name": "açúcar",
+                        "note": "ajuste a gosto",
+                        "scalable": true
+                    },
+                    {
+                        "group": null,
+                        "quantity": null,
+                        "unit": null,
+                        "name": "gelo",
+                        "note": "a gosto",
+                        "scalable": false
+                    }
+                ],
+                "steps": [
+                    "Coloque os butiás em uma panela com 500 ml da água e aqueça até ferver; cozinhe por 5 minutos.",
+                    "Desligue e, com um socador ou o fundo de um copo resistente, amasse bem os frutos para soltar a polpa do caroço.",
+                    "Deixe esfriar por cerca de 30 minutos para os sabores se concentrarem.",
+                    "Coe em peneira, pressionando a polpa com uma colher para extrair o máximo de sumo; descarte os caroços e as fibras.",
+                    "Junte o restante da água e o açúcar e mexa até dissolver.",
+                    "Leve à geladeira por pelo menos 30 minutos e sirva com gelo."
+                ],
+                "tips": [
+                    "Nunca bata os butiás inteiros no liquidificador: o caroço é muito duro e pode danificar o aparelho.",
+                    "Use frutos bem maduros, de cor laranja intensa e perfume forte."
+                ],
+                "variations": [
+                    "Misture partes iguais de suco de butiá e suco de laranja.",
+                    "Congele o suco adoçado em forminhas para fazer picolés caseiros."
+                ]
+            }
+        }
+    ]
+}

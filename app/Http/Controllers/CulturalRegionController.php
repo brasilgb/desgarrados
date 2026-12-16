@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Publication;
 use App\Support\CulturalRegion;
+use App\Support\ImageVariants;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -60,7 +61,7 @@ class CulturalRegionController extends Controller
     private function listing(): Builder
     {
         $query = Publication::query()->select(self::COLUMNS)
-            ->with(['category:id,name,slug,parent_id', 'categories:id,name,slug,parent_id', 'coverMedia:id,path,alt_text,width,height,ai_generated']);
+            ->with(['category:id,name,slug,parent_id', 'categories:id,name,slug,parent_id', 'coverMedia:id,path,alt_text,width,height,ai_generated,variants,is_public']);
         CulturalRegion::scope($query);
 
         return $query;
@@ -77,7 +78,7 @@ class CulturalRegionController extends Controller
             'section' => $section !== null ? ['slug' => $section, 'title' => CulturalRegion::SECTIONS[$section]['title']] : null,
             'narrative' => $publication->narrative !== null ? (CulturalRegion::NARRATIVES[$publication->narrative]['label'] ?? null) : null,
             'cover' => $publication->cover_path && $publication->coverMedia ? [
-                'src' => '/storage/'.$publication->cover_path, 'alt' => $publication->coverMedia->alt_text ?: $publication->title,
+                'src' => '/storage/'.$publication->cover_path, ...ImageVariants::srcset($publication->coverMedia), 'alt' => $publication->coverMedia->alt_text ?: $publication->title,
                 'width' => $publication->coverMedia->width, 'height' => $publication->coverMedia->height, 'ai' => (bool) $publication->coverMedia->ai_generated,
             ] : null,
         ];

@@ -133,7 +133,7 @@ class GamesClubPlayersTest extends TestCase
         $player = $this->player([], ['email' => 'antigo@example.test']);
 
         $this->actingAs($player)->get('/clube/conta')->assertOk()->assertInertia(fn ($page) => $page->component('portal/club/account')->where('account.email', 'antigo@example.test'));
-        $this->patch('/clube/conta', ['name' => 'Nome Novo', 'email' => 'novo@example.test'])->assertRedirect('/clube/conta')->assertSessionHasNoErrors();
+        $this->patch('/clube/conta', ['name' => 'Nome Novo', 'email' => 'novo@example.test', 'current_password' => 'password'])->assertRedirect('/clube/conta')->assertSessionHasNoErrors();
 
         $player->refresh();
         $this->assertSame('Nome Novo', $player->name);

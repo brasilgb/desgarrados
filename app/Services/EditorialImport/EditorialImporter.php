@@ -2,6 +2,7 @@
 
 namespace App\Services\EditorialImport;
 
+use App\Actions\Recipes\SaveRecipe;
 use App\Http\Controllers\Admin\ProductionGuideAdminController;
 use App\Models\Category;
 use App\Models\Collection;
@@ -14,6 +15,8 @@ use App\Models\User;
 use App\Support\CulturalRegion;
 use App\Support\HtmlContentSanitizer;
 use App\Support\MediaVisibility;
+use App\Support\Recipes\Flavors;
+use App\Support\Recipes\RecipeRules;
 use App\Support\Rights\RightsPolicy;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -32,7 +35,7 @@ class EditorialImporter
 {
     public const EDITOR_EMAIL = 'acervo-editorial@desgarrados.invalid';
 
-    public const TYPES = ['historia', 'causo', 'anedota', 'poema', 'literatura', 'musica', 'tradição'];
+    public const TYPES = ['historia', 'causo', 'anedota', 'poema', 'literatura', 'musica', 'tradição', Flavors::TYPE];
 
     /** @var array<string, mixed> */
     private array $report = [];
@@ -43,6 +46,7 @@ class EditorialImporter
         private readonly HtmlContentSanitizer $sanitizer,
         private readonly MediaVisibility $mediaVisibility,
         private readonly CommonsImageFetcher $images,
+        private readonly SaveRecipe $saveRecipe,
     ) {}
 
     /** @return array<string, mixed> */
@@ -170,6 +174,9 @@ class EditorialImporter
 
         $publication->categories()->sync($categories);
         $publication->collections()->sync($this->ids(Collection::class, $item['collections'] ?? []));
+        if ($type === Flavors::TYPE) {
+            $this->saveRecipe->handle($publication, $item['recipe']);
+        }
         $publication->recordRevision($editor);
         $this->mediaVisibility->syncPublication($publication, $previousMedia);
 
@@ -237,6 +244,7 @@ class EditorialImporter
             'categories' => ['array'], 'collections' => ['array'],
             'rights' => ['array'],
             ...collect(RightsPolicy::rules())->mapWithKeys(fn (array $rules, string $field) => ["rights.{$field}" => $rules])->all(),
+            ...(($item['type'] ?? null) === Flavors::TYPE ? RecipeRules::rules() : []),
         ]);
 
         return array_values($validator->errors()->all());

@@ -9,6 +9,7 @@ import { BentoGrid, FeatureCard } from '@/components/portal/bento-grid';
 import type { PhotographicMemory } from '@/components/portal/photo-memory-dialog';
 import { GameCard, ToolCard } from '@/components/portal/catalog-cards';
 import FeaturedGameCard, { type TrucoAccess } from '@/components/portal/featured-game-card';
+import RecipeCard, { type RecipeCardData } from '@/components/portal/recipe-card';
 import SectionHeading from '@/components/portal/section-heading';
 import PortalHeroImage from '@/components/portal-hero-image';
 import PortalSeo from '@/components/portal-seo';
@@ -17,6 +18,7 @@ import { useCultureLinks } from '@/hooks/use-culture-links';
 import { useNavigation } from '@/hooks/use-navigation';
 import { useOnDemand } from '@/hooks/use-on-demand';
 import { featurePath, findFeature } from '@/lib/features/catalog';
+import { FLAVORS } from '@/lib/flavors';
 import { toolIcon } from '@/lib/features/tool-icons';
 import { CULTURAL_REGION, landLinks, sectionIcons } from '@/lib/public-navigation';
 import { regionalTools } from '@/lib/regional-tools';
@@ -26,7 +28,7 @@ import { toolPath, type ToolId } from '@/lib/regional-tools-catalog';
 type Publication = { id: number; title: string; slug: string; excerpt: string | null; type: string; is_featured: boolean; published_at: string; author: { name: string }; category: { name: string } | null };
 type Notebook = { slug: string; title: string; intro: string; type: string; count: number };
 type UpcomingEvent = { id: number; name: string; slug: string; category: string; municipality: string; state: string; venue: string | null; starts_on: string; ends_on: string | null };
-type Props = { truco: TrucoAccess; upcomingEvents: UpcomingEvent[]; featured: Publication | null; publications: { data: Publication[]; links: { url: string | null; label: string; active: boolean }[] }; photographicMemories: PhotographicMemory[]; notebooks: Notebook[]; featuredTools: { id: ToolId; title: string | null }[]; categories: { name: string; slug: string }[]; collections: { id: number; name: string; slug: string; description: string | null; publications_count: number }[]; saying: { phrase: string; meaning: string; source_note: string | null } | null; query?: string ; controller?: { name: string; email: string } | null };
+type Props = { flavors?: { recipes: RecipeCardData[]; categories: { slug: string; name: string; count: number }[] }; truco: TrucoAccess; upcomingEvents: UpcomingEvent[]; featured: Publication | null; publications: { data: Publication[]; links: { url: string | null; label: string; active: boolean }[] }; photographicMemories: PhotographicMemory[]; notebooks: Notebook[]; featuredTools: { id: ToolId; title: string | null }[]; categories: { name: string; slug: string }[]; collections: { id: number; name: string; slug: string; description: string | null; publications_count: number }[]; saying: { phrase: string; meaning: string; source_note: string | null } | null; query?: string ; controller?: { name: string; email: string } | null };
 
 const loadPhotoDialog = () => import('@/components/portal/photo-memory-dialog');
 
@@ -45,7 +47,7 @@ const subject = (category: { name: string; slug: string }) => <Link key={categor
 /** The other photos are one tap away, in "Explorar por localidade": the page is already long on a phone. */
 const PHOTOS_ON_PHONES = 4;
 
-export default function Home({ truco, upcomingEvents = [], featured, publications, photographicMemories, notebooks, featuredTools = [], categories, collections, saying, query, controller = null }: Props) {
+export default function Home({ flavors = { recipes: [], categories: [] }, truco, upcomingEvents = [], featured, publications, photographicMemories, notebooks, featuredTools = [], categories, collections, saying, query, controller = null }: Props) {
     const { props, url } = usePage<{ appUrl?: string; portalSettings?: Record<string, string | null> }>();
     const { appUrl, portalSettings } = props;
     const siteName = portalSettings?.portal_name || 'Desgarrados';
@@ -92,8 +94,9 @@ export default function Home({ truco, upcomingEvents = [], featured, publication
                 <FeaturedGameCard access={truco} className="col-span-2 lg:col-span-8 lg:row-span-2" />
                 <FeatureCard href="/jogos" area="games" tone="terracota" title="Jogos e passatempos" description="Memória, forca, quiz e mais, sem cadastro" className="lg:col-span-4" />
                 <FeatureCard href="/ferramentas" area="tools" tone="ouro" title="Ferramentas gratuitas" description="Contas, datas e conversões na hora" className="lg:col-span-4" />
-                <FeatureCard href="/nossa-terra" area="land" tone="campo" wide title="Nossa Terra" description="Central Campeira, saberes do campo e cultura da região" className="col-span-2 sm:col-span-1 lg:col-span-7" />
-                <FeatureCard href="/agenda-regional" area="agenda" tone="papel" wide title="Agenda regional" description="Festas, feiras e feriados do Sul" className="col-span-2 sm:col-span-1 lg:col-span-5" />
+                <FeatureCard href="/sabores-da-terra" area="flavors" tone="mate" title="Sabores da Terra" description="Receitas e costumes à mesa" className="lg:col-span-3" />
+                <FeatureCard href="/agenda-regional" area="agenda" tone="papel" title="Agenda regional" description="Festas, feiras e feriados do Sul" className="lg:col-span-3" />
+                <FeatureCard href="/nossa-terra" area="land" tone="campo" wide title="Nossa Terra" description="Central Campeira, saberes do campo e cultura da região" className="col-span-2 lg:col-span-6" />
             </BentoGrid>
         </div>
 
@@ -132,6 +135,12 @@ export default function Home({ truco, upcomingEvents = [], featured, publication
             </nav>}
             <nav aria-label="Mais da Nossa Terra" className="mt-3 grid gap-3 sm:grid-cols-3 md:mt-4 md:gap-4">{landLinks.filter(item => !['/nossa-terra', '/agenda-regional'].includes(item.href)).map(item => <Link href={item.href} key={item.href} className={`${chip} bg-[#dfe8d6]! border-[#cfdcc3]!`}><item.icon aria-hidden="true" className={chipIcon} /><span className="min-w-0"><span className={chipTitle}>{item.label}</span>{item.description && <span className="block text-xs text-[#4c5a4c]">{item.description}</span>}</span></Link>)}</nav>
         </section>
+
+        {flavors.recipes.length > 0 && <section aria-labelledby="home-flavors-title" className={`${section} pt-12 md:pt-16`}>
+            <SectionHeading id="home-flavors-title" eyebrow="Sabores da Terra" title="Receitas que passam de mão em mão" action={{ href: FLAVORS, label: 'Todas as receitas' }} />
+            {/* On phones the three recipes slide sideways: the page does not grow. */}
+            <ul className="-mx-4 mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0">{flavors.recipes.map(item => <li key={item.id} className="w-[78%] shrink-0 snap-start sm:w-auto"><RecipeCard item={item} /></li>)}</ul>
+        </section>}
 
         {upcomingEvents.length > 0 && <section aria-labelledby="home-agenda-title" className={`${section} pt-12 md:pt-16`}>
             <SectionHeading id="home-agenda-title" title="Próximos encontros" intro="Eventos com município, data e fonte conferidos." action={{ href: '/agenda-regional', label: 'Agenda completa' }} />
