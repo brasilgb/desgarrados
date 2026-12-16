@@ -2,7 +2,9 @@
 
 namespace App\Actions\Agenda;
 
+use App\Jobs\SendSubmissionDecision;
 use App\Models\EventSubmission;
+use App\Models\EventSubmissionNotice;
 use App\Models\RegionalEvent;
 use App\Models\RegionalEventChange;
 use App\Models\User;
@@ -11,8 +13,10 @@ use App\Support\Agenda\EventImage;
 use Closure;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 /**
  * The decision of an editor about a request of the public. One at a time (two editors could approve two
@@ -165,6 +169,30 @@ class DecideSubmission
         $submission->forceFill(['state' => $state, 'regional_event_id' => $eventId, 'decision_note' => $note, 'decided_by' => $editor->id, 'decided_at' => now(), 'image_path' => null])->save();
         $submission->record($state, $editor->id, $details);
         DB::afterCommit(fn () => EventImage::delete($image));
+        $this->tell($submission);
+    }
+
+    /**
+     * Schedules the message about the decision: kept in the same transaction, queued only after it. The unique
+     * key (request and decision) allows one. A queue that is down does not undo the decision: the notice stays
+     * pending, and agenda:avisos queues it again.
+     */
+    private function tell(EventSubmission $submission): void
+    {
+        if ($submission->confirmed_at === null || $submission->contact_email === null) {
+            return;
+        }
+        $notice = EventSubmissionNotice::query()->firstOrCreate(['event_submission_id' => $submission->id, 'decision' => $submission->state]);
+        if (! $notice->wasRecentlyCreated) {
+            return;
+        }
+        DB::afterCommit(function () use ($notice): void {
+            try {
+                SendSubmissionDecision::dispatch($notice->id);
+            } catch (Throwable $exception) {
+                Log::warning('Event submission decision not queued.', ['event_submission_notice_id' => $notice->id, 'exception' => $exception::class]);
+            }
+        });
     }
 
     private function slug(string $name, string $date): string

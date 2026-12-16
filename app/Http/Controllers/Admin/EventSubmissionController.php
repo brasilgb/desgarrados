@@ -6,6 +6,7 @@ use App\Actions\Agenda\DecideSubmission;
 use App\Actions\Agenda\SubmitEvent;
 use App\Http\Controllers\Controller;
 use App\Models\EventSubmission;
+use App\Models\EventSubmissionNotice;
 use App\Models\RegionalEvent;
 use App\Services\Agenda\DuplicateFinder;
 use App\Services\Agenda\EventNormalizer;
@@ -45,6 +46,7 @@ class EventSubmissionController extends Controller
                 'origin' => RegionalEvent::ORIGINS[$match['event']->origin] ?? $match['event']->origin, 'reasons' => array_map(fn (string $reason) => DuplicateFinder::REASONS[$reason], $match['reasons']), 'differences' => $match['differences'],
             ]) : [],
             'similarRequests' => $isNew && $submission->state === 'review' ? $this->similarRequests($submission) : [],
+            'notice' => ($notice = $submission->notice) !== null ? ['text' => EventSubmissionNotice::STATES[$notice->state] ?? $notice->state, 'sent_at' => $notice->sent_at?->toIso8601String()] : null,
             'logs' => $submission->logs()->with('user:id,name')->get(['id', 'event_submission_id', 'action', 'user_id', 'created_at']),
             'labels' => ['types' => EventSubmission::TYPES, 'states' => EventSubmission::STATES, 'eventStatuses' => RegionalEvent::EVENT_STATUSES],
             'categories' => EventNormalizer::categories(),

@@ -6,6 +6,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * A private request from the public about an event (DESG-23): a new event, a correction or a cancellation.
@@ -18,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable|null $confirmed_at
  * @property CarbonImmutable|null $image_rights_at
  * @property string|null $image_path
+ * @property RegionalEvent|null $event
  */
 class EventSubmission extends Model
 {
@@ -59,6 +61,12 @@ class EventSubmission extends Model
     public function decider(): BelongsTo
     {
         return $this->belongsTo(User::class, 'decided_by');
+    }
+
+    /** @return HasOne<EventSubmissionNotice, $this> the message about the decision */
+    public function notice(): HasOne
+    {
+        return $this->hasOne(EventSubmissionNotice::class)->latestOfMany();
     }
 
     /** @return HasMany<EventSubmissionLog, $this> */

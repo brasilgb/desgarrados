@@ -19,7 +19,7 @@ const when = (value: string | null) => (value ? new Date(value).toLocaleString('
 const card = 'rounded-xl border bg-card p-5';
 
 export default function AgendaSubmission(props: Props) {
-    const { submission, duplicates, similarRequests, logs, labels } = props;
+    const { submission, duplicates, similarRequests, logs, labels, notice } = props;
     const { errors, flash } = usePage<{ errors: Record<string, string>; flash?: { success?: string | null; error?: string | null } }>().props;
     const url = `/admin/agenda/envios/${submission.id}`;
     const open = submission.state === 'review';
@@ -41,6 +41,7 @@ export default function AgendaSubmission(props: Props) {
 
             {open && <Reject url={url} />}
             {submission.event && !open && <p className="text-sm">Evento: <Link href={`/admin/regional-events/${submission.event.id}/edit`} className="font-semibold underline">{submission.event.name}</Link></p>}
+            {notice && <p className="text-sm">Aviso da decisão por e-mail: {notice.text}{notice.sent_at && `, ${when(notice.sent_at)}`}.</p>}
             <section className={card}><h2 className="font-serif text-xl font-bold">Histórico</h2><ol className="mt-2 space-y-1 text-sm">{logs.map(log => <li key={log.id}>{when(log.created_at)} · {actions[log.action] ?? log.action}{log.user && ` · ${log.user.name}`}</li>)}</ol></section>
         </div>
     </>;
@@ -84,5 +85,5 @@ function Reject({ url }: { url: string }) {
     const form = useForm({ note: '' });
     const submit = (event: FormEvent) => { event.preventDefault(); form.post(`${url}/rejeitar`, { preserveScroll: true }); };
 
-    return <form onSubmit={submit} className={card}><label className="block text-sm font-semibold">Rejeitar: motivo interno<textarea required minLength={3} maxLength={2000} rows={2} aria-invalid={Boolean(form.errors.note)} className={fields.inputClass} value={form.data.note} onChange={event => form.setData('note', event.target.value)} />{form.errors.note && <small className={fields.errorClass}>{form.errors.note}</small>}</label><button disabled={form.processing} className="admin-button-secondary mt-3">Rejeitar envio</button></form>;
+    return <form onSubmit={submit} className={card}><label className="block text-sm font-semibold">Rejeitar: motivo interno<textarea required minLength={3} maxLength={2000} rows={2} aria-describedby="note-hint" aria-invalid={Boolean(form.errors.note)} className={fields.inputClass} value={form.data.note} onChange={event => form.setData('note', event.target.value)} />{form.errors.note && <small className={fields.errorClass}>{form.errors.note}</small>}</label><p id="note-hint" className="mt-1 text-xs text-muted-foreground">Fica só no painel. A pessoa recebe por e-mail apenas a decisão, sem o motivo.</p><button disabled={form.processing} className="admin-button-secondary mt-3">Rejeitar envio</button></form>;
 }
