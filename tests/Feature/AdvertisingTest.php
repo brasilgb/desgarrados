@@ -51,6 +51,27 @@ class AdvertisingTest extends TestCase
         $this->get('/ferramentas')->assertInertia(fn (Assert $page) => $page->where('ads', null));
     }
 
+    public function test_europe_and_unknown_countries_never_receive_ads(): void
+    {
+        $this->configure(enabled: true);
+        $this->app->instance('env', 'production');
+        $this->withUnencryptedCookie(AdSettings::CONSENT_COOKIE, 'granted');
+        $page = fn (string $country) => $this->withHeader('X-Visitor-Country', $country)->get('/ferramentas')->assertOk();
+
+        foreach (['BR', 'br', 'UY', 'AR', 'US'] as $country) {
+            $page($country)->assertInertia(fn (Assert $page) => $page->where('ads.placements', ['tools-directory' => '1234567890']));
+        }
+        // Not even the question about ads is asked.
+        foreach (['PT', 'pt', 'DE', 'IS', 'NO', 'LI', 'GB', 'CH', 'RS', 'EU', 'XX', 'T1', '', 'Brasil', 'BR, PT'] as $country) {
+            $page($country)->assertInertia(fn (Assert $page) => $page->where('ads', null));
+        }
+
+        $this->flushHeaders();
+        $this->get('/ferramentas')->assertInertia(fn (Assert $page) => $page->where('ads', null));
+        config(['ads.country_header' => '']);
+        $this->withHeader('X-Visitor-Country', 'BR')->get('/ferramentas')->assertInertia(fn (Assert $page) => $page->where('ads', null));
+    }
+
     public function test_games_have_no_place_for_ads(): void
     {
         foreach (AdPlacements::ALL as $id => $placement) {
@@ -148,6 +169,8 @@ class AdvertisingTest extends TestCase
 
     private function configure(bool $enabled): void
     {
+        config(['ads.country_header' => 'X-Visitor-Country']);
+        $this->withHeader('X-Visitor-Country', 'BR');
         $settings = app(AdSettings::class)->settings();
         $settings['placements']['tools-directory'] = ['enabled' => true, 'slot' => '1234567890'];
         $settings['placements']['home-inline'] = ['enabled' => false, 'slot' => '1234567891'];

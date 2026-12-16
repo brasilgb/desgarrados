@@ -7,7 +7,7 @@
 | Decisão | Situação |
 | --- | --- |
 | Público menor de idade | **Decidido em 16/12/2026:** páginas de jogos sem anúncios |
-| Visitantes da Europa, Reino Unido e Suíça | **Em aberto.** Recomendação: não mostrar anúncios a eles, ou contratar uma plataforma de consentimento (CMP) certificada |
+| Visitantes da Europa, Reino Unido e Suíça | **Decidido em 16/12/2026:** sem anúncios para eles, nem para o resto da Europa |
 | Contribuições da comunidade | **Decidido em 16/12/2026:** sem anúncios nessas páginas. Os termos aceitos “não autorizam exploração comercial” |
 | Redes de terceiros no AdSense | **Em aberto.** Recomendação: desativar na conta. Se ficarem ligadas, a política precisa listar cada uma |
 | Data de vigência e canal do controlador | **Em aberto.** Definir antes da produção |
@@ -63,7 +63,7 @@ Páginas consultadas em 16/12/2026.
 | Só anúncios não personalizados | Pronto |
 | Seis meses de validade | Pronto |
 | Jogos sem anúncios | Pronto: não há espaço nas páginas de jogos |
-| Sem anúncios para Europa, Reino Unido e Suíça | **Falta**, depende de decisão. O texto não promete isso |
+| Sem anúncios para Europa, Reino Unido e Suíça | Pronto no portal, pelo país que o servidor informa. Falta configurar `ADS_COUNTRY_HEADER` na produção; sem isso, ninguém vê anúncios |
 | Sem anúncios nas contribuições | Pronto, decidido no servidor e testado |
 
 ## Antes de ligar a publicidade

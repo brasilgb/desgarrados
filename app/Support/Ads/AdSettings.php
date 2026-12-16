@@ -10,8 +10,8 @@ use Illuminate\Http\Request;
 
 /**
  * Google AdSense: the settings of /admin/publicidade and what each visitor gets. Real ads need the
- * switch, real identifiers, the production environment, the approved privacy text and the consent of
- * the visitor. When any of them is missing the pages receive nothing, so no Google script is loaded.
+ * switch, real identifiers, the production environment, the approved privacy text, a country where ads
+ * are allowed (AdCountries) and the consent of the visitor. When any of them is missing the pages receive nothing, so no Google script is loaded.
  */
 final class AdSettings
 {
@@ -86,6 +86,7 @@ final class AdSettings
             ['label' => 'ID do publicador informado', 'done' => $settings['publisher_id'] !== ''],
             ['label' => 'Ao menos um espaço ativo, com o seu identificador', 'done' => $this->slots($settings) !== []],
             ['label' => 'Texto de privacidade sobre publicidade aprovado (LEGAL_ADS_APPROVED)', 'done' => (bool) config('legal.ads_approved')],
+            ['label' => 'País do visitante informado pelo servidor, para não mostrar anúncios na Europa (ADS_COUNTRY_HEADER)', 'done' => AdCountries::configured()],
             ['label' => 'Portal em produção', 'done' => app()->isProduction()],
         ];
     }
@@ -104,7 +105,7 @@ final class AdSettings
         }
 
         $settings = $this->settings();
-        if (in_array(false, array_column($this->requirements($settings), 'done'), true)) {
+        if (! AdCountries::allows($request) || in_array(false, array_column($this->requirements($settings), 'done'), true)) {
             return null;
         }
 

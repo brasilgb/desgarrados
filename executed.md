@@ -126,12 +126,13 @@ Depois do relatório, você **aprovou o texto de privacidade** e decidiu **não 
 | Jogos | Os dois espaços de anúncio dos jogos foram removidos, do código e do painel. Restam sete, contando a home |
 | Contribuições | O servidor retira todos os espaços da página, tanto no texto enviado quanto em página que usa foto enviada |
 | Home | O espaço lateral, ao lado das histórias, foi removido: ali podem aparecer trechos de contribuições. Fica só a faixa entre as ferramentas e a cultura regional. A captura com anúncios simulados é de antes dessa mudança |
+| Europa, Reino Unido e Suíça | Nenhum anúncio, nem a pergunta sobre eles. País desconhecido também fica sem anúncios |
 
-A publicidade continua **desativada**. Verificação: 357 testes PHP e 136 JavaScript aprovados; TypeScript, PHPStan, Pint e builds sem erros; política, jogos e ferramentas conferidos no navegador, sem nenhum pedido ao Google.
+A publicidade continua **desativada**. Verificação: 358 testes PHP e 136 JavaScript aprovados; TypeScript, PHPStan, Pint e builds sem erros; política, jogos e ferramentas conferidos no navegador, sem nenhum pedido ao Google.
 
 **Ainda em aberto:**
 
-1. **Europa, Reino Unido e Suíça:** não mostrar anúncios, ou contratar uma plataforma certificada.
+1. **País do visitante:** antes de ligar os anúncios, o servidor de produção precisa informar o país em `ADS_COUNTRY_HEADER` (Cloudflare ou Nginx, em `docs/publicidade.md`). Sem isso, ninguém vê anúncios.
 2. **Imagens de topo:** se você tem a prova de origem das quatro, elas podem voltar.
 3. **Conta do AdSense, quando existir:** manter desligados os anúncios automáticos e as redes de terceiros.
 4. **Produção, depois do deploy:** rodar a migração e `php artisan desgarrados:auditoria-autoral`. Confira a lista antes de repetir com `--aplicar`, que tira do ar o que não tem comprovação, inclusive texto próprio ainda sem registro.
