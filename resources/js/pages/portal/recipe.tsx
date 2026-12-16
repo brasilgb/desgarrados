@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ChefHat, Link2, Minus, Plus, Printer, RotateCcw, Share2, Timer, TriangleAlert, Users } from 'lucide-react';
+import { ChefHat, CookingPot, Link2, MessageCircle, Minus, Plus, Printer, RotateCcw, Share2, Timer, TriangleAlert, Users } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import AdSlot from '@/components/features/ad-slot';
 import JsonLd from '@/components/json-ld';
 import PhotoCredit, { type CreditedPhoto } from '@/components/portal/photo-credit';
 import RecipeCard, { type RecipeCardData } from '@/components/portal/recipe-card';
@@ -36,6 +37,24 @@ export default function RecipePage({ recipe: r, related }: { recipe: Recipe; rel
     // Known only in the browser: the server renders the "copy link" form and the phone swaps it after loading.
     const [canShare, setCanShare] = useState(false);
     useEffect(() => setCanShare(typeof navigator.share === 'function'), []);
+    // Kitchen mode: larger text and, where the phone allows, a screen that does not go dark with flour on the hands.
+    const [kitchen, setKitchen] = useState(false);
+    const [awake, setAwake] = useState<'off' | 'on' | 'unsupported'>('off');
+    useEffect(() => {
+        if (!kitchen) return;
+        let lock: WakeLockSentinel | null = null;
+        let cancelled = false;
+        async function hold() {
+            if (!('wakeLock' in navigator)) { setAwake('unsupported'); return; }
+            try { lock = await navigator.wakeLock.request('screen'); if (cancelled) await lock.release(); else setAwake('on'); } catch { setAwake('unsupported'); }
+        }
+        const again = () => { if (document.visibilityState === 'visible') void hold(); };
+        void hold();
+        document.addEventListener('visibilitychange', again);
+
+        return () => { cancelled = true; document.removeEventListener('visibilitychange', again); void lock?.release().catch(() => undefined); setAwake('off'); };
+    }, [kitchen]);
+    const whatsapp = `https://wa.me/?text=${encodeURIComponent(`${r.title} — receita no Desgarrados: ${absoluteUrl(props.appUrl, `${FLAVORS}/${r.slug}`)}`)}`;
     const scalable = r.ingredients.some(item => item.scalable && item.quantity !== null);
     const step = base && base < 4 ? 0.5 : 1;
 
@@ -99,7 +118,7 @@ export default function RecipePage({ recipe: r, related }: { recipe: Recipe; rel
             recipeInstructions: r.steps.map((text, index) => ({ '@type': 'HowToStep', position: index + 1, text })),
             inLanguage: 'pt-BR',
         }} />
-        <article className="recipe-page mx-auto max-w-5xl px-4 pb-14 pt-6 sm:px-5">
+        <article className={`recipe-page mx-auto max-w-5xl px-4 pb-14 pt-6 sm:px-5 ${kitchen ? 'recipe-kitchen' : ''}`}>
             <div className="print:hidden"><PortalBreadcrumb items={[{ label: 'Portal', href: '/' }, { label: 'Sabores da Terra', href: FLAVORS }, ...(r.category ? [{ label: r.category.name, href: `${FLAVORS}/categoria/${r.category.slug}` }] : []), { label: r.title }]} /></div>
             <header className="mt-4 grid gap-6 md:grid-cols-[1.1fr_.9fr] md:items-center">
                 <div>
@@ -109,7 +128,9 @@ export default function RecipePage({ recipe: r, related }: { recipe: Recipe; rel
                     <div className="mt-5 flex flex-wrap gap-2 print:hidden">
                         <button type="button" onClick={() => window.print()} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-linha-forte px-4 text-sm font-semibold text-mate hover:bg-areia focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracota"><Printer aria-hidden="true" className="size-4" />Imprimir</button>
                         <button type="button" onClick={share} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-linha-forte px-4 text-sm font-semibold text-mate hover:bg-areia focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracota">{canShare ? <Share2 aria-hidden="true" className="size-4" /> : <Link2 aria-hidden="true" className="size-4" />}Compartilhar</button>
-                        <span role="status" className="self-center text-sm text-mate">{shareStatus}</span>
+                        <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-linha-forte px-4 text-sm font-semibold text-mate hover:bg-areia focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracota"><MessageCircle aria-hidden="true" className="size-4" />WhatsApp<span className="sr-only"> (abre em nova janela)</span></a>
+                        <button type="button" aria-pressed={kitchen} onClick={() => setKitchen(value => !value)} className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracota ${kitchen ? 'border-mate bg-mate text-creme' : 'border-linha-forte text-mate hover:bg-areia'}`}><CookingPot aria-hidden="true" className="size-4" />Modo cozinha</button>
+                        <span role="status" className="self-center text-sm text-mate">{shareStatus}{kitchen && (awake === 'on' ? 'Letra maior e tela acesa enquanto a receita estiver aberta.' : awake === 'unsupported' ? 'Letra maior. Este aparelho não deixa o site manter a tela acesa.' : '')}</span>
                     </div>
                 </div>
                 {r.cover && <figure className="print:hidden"><img src={r.cover.src} srcSet={r.cover.srcset ?? undefined} sizes="(min-width: 768px) 440px, 100vw" alt={r.cover.alt} width={r.cover.width ?? 1200} height={r.cover.height ?? 800} decoding="async" fetchPriority="high" className="aspect-[4/3] w-full rounded-2xl bg-areia object-cover" /><PhotoCredit media={r.cover_media} className="mt-2 text-right text-xs text-stone-600" /></figure>}
@@ -146,6 +167,7 @@ export default function RecipePage({ recipe: r, related }: { recipe: Recipe; rel
                     <ol className="mt-4 space-y-5">{r.steps.map((text, index) => <li key={index} className="flex gap-4"><span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-mate font-serif font-bold text-creme print:border print:border-grafite print:bg-transparent print:text-grafite">{index + 1}</span><p className="pt-1.5 leading-7"><span className="sr-only">Passo {index + 1}: </span>{text}</p></li>)}</ol>
                     {r.tips && r.tips.length > 0 && <section aria-labelledby="tips-title" className="mt-8 rounded-2xl bg-areia p-5 print:bg-transparent print:p-0"><h2 id="tips-title" className="font-serif text-xl font-bold text-mate">Dicas</h2><ul className="mt-2 list-disc space-y-2 pl-5 leading-7">{r.tips.map(tip => <li key={tip}>{tip}</li>)}</ul></section>}
                     {r.variations && r.variations.length > 0 && <section aria-labelledby="variations-title" className="mt-6"><h2 id="variations-title" className="font-serif text-xl font-bold text-mate">Variações</h2><ul className="mt-2 list-disc space-y-2 pl-5 leading-7">{r.variations.map(item => <li key={item}>{item}</li>)}</ul></section>}
+                    <AdSlot placement="recipe-after-content" />
                 </section>
             </div>
 

@@ -155,6 +155,34 @@ class FlavorsTest extends TestCase
         $this->get('/sabores-da-terra')->assertInertia(fn ($page) => $page->where('categories', fn ($categories) => collect($categories)->firstWhere('slug', 'peixes-de-rio')['count'] === 1));
     }
 
+    public function test_articles_of_the_area_are_listed_with_the_recipes_and_keep_their_page(): void
+    {
+        $this->recipe('carreteiro');
+        $customs = $this->category('costumes-a-mesa');
+        Publication::query()->forceCreate(['user_id' => User::query()->firstOrFail()->id, 'category_id' => $customs->id, 'title' => 'O almoço de domingo', 'slug' => 'o-almoco-de-domingo', 'body' => '<p>'.str_repeat('mesa ', 300).'</p>', 'type' => 'tradição', 'status' => 'published', 'published_at' => now()->subHour(), 'rights_type' => 'own', 'rights_status' => 'approved']);
+
+        $this->get('/sabores-da-terra')->assertInertia(fn ($page) => $page->has('recipes.data', 2)->where('recipes.data.0.kind', 'artigo')->where('recipes.data.0.url', '/publicacao/o-almoco-de-domingo')->where('recipes.data.0.reading_minutes', 2)
+            ->where('recipes.data.1.url', '/sabores-da-terra/carreteiro'));
+        $this->get('/sabores-da-terra/categoria/costumes-a-mesa')->assertOk()->assertInertia(fn ($page) => $page->has('recipes.data', 1));
+        $this->get('/sabores-da-terra?tempo=ate-60')->assertInertia(fn ($page) => $page->has('recipes.data', 1)->where('recipes.data.0.kind', 'receita'));
+        $this->get('/publicacao/o-almoco-de-domingo')->assertOk()->assertInertia(fn ($page) => $page->where('flavors.slug', 'costumes-a-mesa'));
+        $this->get('/')->assertInertia(fn ($page) => $page->has('flavors.recipes', 1));
+    }
+
+    public function test_recipes_have_their_own_ad_spaces_but_never_beside_alcohol(): void
+    {
+        $admin = User::factory()->create();
+        $admin->forceFill(['role' => UserRole::Admin, 'email_verified_at' => now()])->save();
+        $this->recipe('carreteiro');
+        $this->recipe('quentao', ['alcoholic' => true]);
+        $this->actingAs($admin)->put('/admin/publicidade/previa', ['active' => true])->assertSessionHasNoErrors();
+
+        $this->get('/sabores-da-terra/carreteiro')->assertInertia(fn ($page) => $page->has('ads.placements.recipe-after-content'));
+        $this->get('/sabores-da-terra')->assertInertia(fn ($page) => $page->has('ads.placements.flavors-inline'));
+        // In the preview, a page without ads keeps the preview bar and offers no space at all.
+        $this->get('/sabores-da-terra/quentao')->assertInertia(fn ($page) => $page->where('ads.preview', true)->where('ads.placements', []));
+    }
+
     public function test_the_recipes_arrive_as_drafts_once(): void
     {
         $importer = app(EditorialImporter::class);
@@ -166,7 +194,7 @@ class FlavorsTest extends TestCase
         $recipes = Publication::query()->where('type', Flavors::TYPE)->with('recipe.ingredients')->get();
         $this->assertCount(count($items), $recipes);
         $this->assertTrue($recipes->every(fn (Publication $publication) => $publication->status === 'draft' && $publication->recipe !== null && $publication->recipe->ingredients->isNotEmpty()));
-        $this->assertSame(8, Category::query()->where('parent_id', Category::query()->where('slug', Flavors::ROOT)->value('id'))->count());
+        $this->assertSame(9, Category::query()->where('parent_id', Category::query()->where('slug', Flavors::ROOT)->value('id'))->count());
     }
 
     public function test_public_pictures_get_smaller_copies_that_disappear_when_the_picture_goes_private(): void

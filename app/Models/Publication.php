@@ -41,8 +41,14 @@ class Publication extends Model
             }
         });
 
-        static::saved(fn () => CulturalRegion::forget());
-        static::deleted(fn () => CulturalRegion::forget());
+        static::saved(function (): void {
+            CulturalRegion::forget();
+            Flavors::forget();
+        });
+        static::deleted(function (): void {
+            CulturalRegion::forget();
+            Flavors::forget();
+        });
     }
 
     /** Minutes an adult takes to read the text, at about 200 words a minute; never less than one. */

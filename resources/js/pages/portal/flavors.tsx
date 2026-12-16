@@ -2,6 +2,7 @@ import { Link, router } from '@inertiajs/react';
 import { ArrowRight, Search } from 'lucide-react';
 import type { FormEvent } from 'react';
 import AdminPagination from '@/components/admin-pagination';
+import AdSlot, { useAdActive } from '@/components/features/ad-slot';
 import RecipeCard, { type RecipeCardData } from '@/components/portal/recipe-card';
 import SectionHeading from '@/components/portal/section-heading';
 import PortalBreadcrumb from '@/components/portal-breadcrumb';
@@ -28,6 +29,9 @@ const TAGLINE = 'Receitas, tradições e lembranças que passam de geração em 
 export default function FlavorsPage({ category, categories, featured, recipes, difficulties, times, filters, hasContent }: Props) {
     const filtered = Boolean(filters.q || filters.dificuldade || filters.tempo);
     const withRecipes = categories.filter(item => item.count > 0);
+    // The space for an ad exists only when ads are on, and only between full rows of a long list.
+    const adActive = useAdActive('flavors-inline');
+    const split = adActive && recipes.data.length > 6 ? 6 : undefined;
 
     function search(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -80,7 +84,10 @@ export default function FlavorsPage({ category, categories, featured, recipes, d
                 </form>
                 {filtered && <p className="mt-3 text-sm text-[#5c5a50]" aria-live="polite">{recipes.total} {recipes.total === 1 ? 'receita' : 'receitas'}. <Link href={category ? `${FLAVORS}/categoria/${category.slug}` : FLAVORS} className="font-semibold text-mate underline">Limpar a busca</Link></p>}
                 {recipes.data.length > 0
-                    ? <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 md:gap-5">{recipes.data.map(item => <li key={item.id}><RecipeCard item={item} /></li>)}</ul>
+                    ? <>
+                        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 md:gap-5">{recipes.data.slice(0, split).map(item => <li key={item.id}><RecipeCard item={item} /></li>)}</ul>
+                        {split !== undefined && <><AdSlot placement="flavors-inline" /><ul aria-label="Mais receitas" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 md:gap-5">{recipes.data.slice(split).map(item => <li key={item.id}><RecipeCard item={item} /></li>)}</ul></>}
+                    </>
                     : <div className="mt-6 rounded-2xl bg-areia p-8"><h3 className="font-serif text-xl font-bold text-mate">Nenhuma receita com esses filtros.</h3><p className="mt-2 text-stone-600">Tente outra palavra, outra categoria ou um tempo maior. A receita da sua família não está aqui? Conte para a gente.</p><Link href="/contribua" className="mt-2 inline-flex min-h-11 items-center gap-2 font-semibold text-mate underline">Deixe sua história<ArrowRight aria-hidden="true" className="size-4" /></Link></div>}
                 <AdminPagination links={recipes.links} label="Paginação das receitas" />
             </section>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Media;
 use App\Models\Publication;
+use App\Support\Ads\AdSettings;
 use App\Support\ImageVariants;
 use App\Support\Recipes\Flavors;
 use App\Support\Rights\RightsPolicy;
@@ -15,7 +16,7 @@ use Inertia\Response;
 /** /sabores-da-terra: recipes are publications of type "receita" with their recipe details. */
 class FlavorsController extends Controller
 {
-    private const COLUMNS = ['publications.id', 'publications.user_id', 'publications.category_id', 'publications.title', 'publications.slug', 'publications.excerpt', 'publications.cover_path', 'publications.published_at', 'publications.is_featured'];
+    private const COLUMNS = ['publications.id', 'publications.user_id', 'publications.category_id', 'publications.type', 'publications.title', 'publications.slug', 'publications.excerpt', 'publications.reading_minutes', 'publications.cover_path', 'publications.published_at', 'publications.is_featured'];
 
     private const PER_PAGE = 12;
 
@@ -33,7 +34,7 @@ class FlavorsController extends Controller
         $time = isset(Flavors::TIMES[$time ?? '']) ? $time : null;
         $filtered = filled($term) || $difficulty !== null || $time !== null;
 
-        $query = $this->listing();
+        $query = $this->listing(area: true);
         if ($current !== null) {
             $query->where(fn (Builder $builder) => $builder->where('publications.category_id', $current['id'])->orWhereHas('categories', fn (Builder $subject) => $subject->whereKey($current['id'])));
         }
@@ -51,7 +52,7 @@ class FlavorsController extends Controller
         }
 
         $featured = $current === null && ! $filtered && $request->integer('page', 1) === 1
-            ? $this->listing()->where('publications.is_featured', true)->latest('publications.published_at')->limit(3)->get()
+            ? $this->listing(area: true)->where('publications.is_featured', true)->latest('publications.published_at')->limit(3)->get()
             : collect();
 
         $recipes = $query->whereNotIn('publications.id', $featured->pluck('id')->all())
@@ -69,7 +70,7 @@ class FlavorsController extends Controller
         ]);
     }
 
-    public function show(string $slug): Response
+    public function show(Request $request, string $slug): Response
     {
         abort_if(Publication::query()->where('slug', $slug)->where('type', Flavors::TYPE)->where('rights_status', RightsPolicy::WITHDRAWN)->exists(), 410);
         $query = Publication::query()->with([
@@ -80,6 +81,10 @@ class FlavorsController extends Controller
         Flavors::scope($query);
         $publication = $query->firstOrFail();
         abort_if($publication->recipe === null, 404);
+        // No ad beside a drink with alcohol, nor on what came from the community.
+        if ($publication->recipe->alcoholic || $publication->hasContribution()) {
+            AdSettings::withoutAds($request);
+        }
 
         $related = $this->listing()->where('publications.id', '!=', $publication->id)
             ->when($publication->category_id, fn (Builder $builder) => $builder->orderByRaw('publications.category_id = ? desc', [$publication->category_id]))
@@ -102,15 +107,19 @@ class FlavorsController extends Controller
         ]);
     }
 
-    /** @return Builder<Publication> */
-    private function listing(): Builder
+    /**
+     * Recipes, or with $area everything the area shows (recipes and the articles of its categories).
+     *
+     * @return Builder<Publication>
+     */
+    private function listing(bool $area = false): Builder
     {
         $query = Publication::query()->select(self::COLUMNS)->with([
             'category:id,name,slug',
             'coverMedia:id,path,alt_text,width,height,ai_generated,variants,is_public',
             'recipe:id,publication_id,total_minutes,yield_quantity,yield_unit,difficulty,alcoholic',
         ]);
-        Flavors::scope($query);
+        $area ? Flavors::areaScope($query) : Flavors::scope($query);
 
         return $query;
     }
@@ -121,7 +130,9 @@ class FlavorsController extends Controller
         $recipe = $publication->recipe;
 
         return [
-            ...$publication->only(['id', 'title', 'slug', 'excerpt', 'is_featured']),
+            ...$publication->only(['id', 'title', 'slug', 'excerpt', 'is_featured', 'reading_minutes']),
+            'url' => Flavors::linkTo($publication),
+            'kind' => $publication->type === Flavors::TYPE ? 'receita' : 'artigo',
             'category' => $publication->category?->only(['name', 'slug']),
             'total_minutes' => $recipe?->total_minutes,
             'yield' => $recipe?->yield_quantity !== null ? trim(rtrim(rtrim(number_format((float) $recipe->yield_quantity, 2, ',', ''), '0'), ',').' '.$recipe->yield_unit) : null,

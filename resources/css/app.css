@@ -490,3 +490,7 @@
     .recipe-page { max-width: none; padding: 0; }
     @page { margin: 1.5cm; }
 }
+
+/* Kitchen mode of a recipe: bigger ingredients and steps, read from arm's length on a phone. */
+.recipe-kitchen :is(#ingredients-title ~ *, section[aria-labelledby=ingredients-title] li, section[aria-labelledby=steps-title] li p) { font-size: 1.25rem; line-height: 1.7; }
+.recipe-kitchen section[aria-labelledby=ingredients-title] input[type=checkbox] { width: 1.75rem; height: 1.75rem; }

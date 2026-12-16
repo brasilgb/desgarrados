@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\CulturalRegion;
+use App\Support\Recipes\Flavors;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -14,8 +15,14 @@ class Category extends Model
 
     protected static function booted(): void
     {
-        static::saved(fn () => CulturalRegion::forget());
-        static::deleted(fn () => CulturalRegion::forget());
+        static::saved(function (): void {
+            CulturalRegion::forget();
+            Flavors::forget();
+        });
+        static::deleted(function (): void {
+            CulturalRegion::forget();
+            Flavors::forget();
+        });
     }
 
     /** @return BelongsTo<Category, $this> */

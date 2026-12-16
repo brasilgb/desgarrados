@@ -134,7 +134,10 @@ class PortalController extends Controller
 
         $chapters = $publication->series?->publications()->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now())->get(['id', 'title', 'slug', 'series_position']) ?? collect();
 
-        return Inertia::render('portal/show', ['publication' => $publication, 'related' => $related->values(), 'chapters' => $chapters, 'culture' => [
+        // An article filed under Sabores da Terra (Costumes à mesa) is found through that area.
+        $flavorsCategory = $publication->category && in_array((int) $publication->category->id, Flavors::categoryIds(), true) ? $publication->category->only(['name', 'slug']) : null;
+
+        return Inertia::render('portal/show', ['publication' => $publication, 'related' => $related->values(), 'chapters' => $chapters, 'flavors' => $flavorsCategory, 'culture' => [
             'section' => $section !== null ? ['slug' => $section, 'title' => CulturalRegion::SECTIONS[$section]['title'], 'href' => CulturalRegion::PATH.'/'.$section] : null,
             'narrative' => $publication->narrative !== null ? (CulturalRegion::NARRATIVES[$publication->narrative] ?? null) : null,
         ]]);
@@ -152,7 +155,7 @@ class PortalController extends Controller
      */
     private function homeFlavors(): array
     {
-        $query = Publication::query()->select(['publications.id', 'publications.category_id', 'publications.title', 'publications.slug', 'publications.excerpt', 'publications.cover_path', 'publications.is_featured', 'publications.published_at'])
+        $query = Publication::query()->select(['publications.id', 'publications.category_id', 'publications.type', 'publications.reading_minutes', 'publications.title', 'publications.slug', 'publications.excerpt', 'publications.cover_path', 'publications.is_featured', 'publications.published_at'])
             ->with(['category:id,name,slug', 'coverMedia:id,path,alt_text,width,height,ai_generated,variants,is_public', 'recipe:id,publication_id,total_minutes,yield_quantity,yield_unit,difficulty,alcoholic']);
         Flavors::scope($query);
 

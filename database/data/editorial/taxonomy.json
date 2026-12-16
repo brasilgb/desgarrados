@@ -238,6 +238,12 @@
    "slug": "conservas-e-acompanhamentos",
    "description": "Maionese, saladas, molhos e o que vai ao lado do assado.",
    "parent": "sabores-da-terra"
+  },
+  {
+   "name": "Costumes à mesa",
+   "slug": "costumes-a-mesa",
+   "description": "Histórias, tradições de família e encontros em volta da comida.",
+   "parent": "sabores-da-terra"
   }
  ],
  "collections": [
