@@ -31,7 +31,7 @@ final class EventCalendarFile
         $place = collect([$event->venue, $event->address, $event->municipality.' - '.$event->state])->filter()->implode(', ');
         $lines[] = 'SUMMARY:'.self::escape(($event->event_status === 'cancelled' ? 'CANCELADO: ' : '').$event->name);
         $lines[] = 'LOCATION:'.self::escape($place);
-        $lines[] = 'DESCRIPTION:'.self::escape(trim(($event->description ? $event->description."\n\n" : '').'Fonte: '.$event->source_name.' — '.$event->source_url));
+        $lines[] = 'DESCRIPTION:'.self::escape(trim(($event->description ? $event->description."\n\n" : '').'Fonte: '.$event->source_name.($event->source_url ? ' — '.$event->source_url : '')));
         $lines[] = 'URL:'.$baseUrl.'/agenda-regional/'.$event->slug;
         $lines[] = 'STATUS:'.($event->event_status === 'cancelled' ? 'CANCELLED' : 'CONFIRMED');
         array_push($lines, 'END:VEVENT', 'END:VCALENDAR');

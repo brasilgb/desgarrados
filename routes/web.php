@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ContactMessageController;
 use App\Http\Controllers\CulturalRegionController;
+use App\Http\Controllers\EventSubmissionController;
 use App\Http\Controllers\FlavorsController;
 use App\Http\Controllers\FreeFeatureController;
 use App\Http\Controllers\Games\GameInviteController;
@@ -79,6 +80,18 @@ Route::post('/calendario-rural/localizacao', [RuralCalendarController::class, 'r
 Route::get('/agenda-regional', [RegionalEventController::class, 'index'])->name('regional-events.index');
 Route::get('/agenda-regional/{event:slug}/calendario.ics', [RegionalEventController::class, 'calendar'])->middleware('throttle:60,1,agenda-ics')->name('regional-events.calendar');
 Route::get('/agenda-regional/{event:slug}', [RegionalEventController::class, 'show'])->name('regional-events.show');
+Route::get('/agenda-regional/{event:slug}/corrigir', [EventSubmissionController::class, 'correct'])->name('regional-events.correct');
+Route::post('/agenda-regional/{event:slug}/corrigir', [EventSubmissionController::class, 'storeCorrection'])->middleware('throttle:20,1,agenda-envios')->name('regional-events.correct.store');
+// "Divulgue seu evento" (DESG-23). The finer limits, per IP and per e-mail, are in SubmitEvent.
+Route::prefix('divulgue-seu-evento')->name('event-submissions.')->group(function () {
+    Route::get('/', [EventSubmissionController::class, 'create'])->name('create');
+    Route::post('/', [EventSubmissionController::class, 'store'])->middleware('throttle:20,1,agenda-envios')->name('store');
+    Route::get('verifique-seu-email', [EventSubmissionController::class, 'pending'])->name('pending');
+    Route::post('reenviar', [EventSubmissionController::class, 'resend'])->middleware('throttle:20,1,agenda-envios')->name('resend');
+    Route::get('confirmar', [EventSubmissionController::class, 'confirm'])->name('confirm');
+    Route::post('confirmar', [EventSubmissionController::class, 'storeConfirmation'])->middleware('throttle:20,1,agenda-confirmacao')->name('confirm.store');
+    Route::get('recebido', [EventSubmissionController::class, 'received'])->name('received');
+});
 Route::get('/nossa-terra/producao', [ProductionGuideController::class, 'index'])->name('production-guides.index');
 Route::get('/nossa-terra/producao/{guide:slug}', [ProductionGuideController::class, 'show'])->name('production-guides.show');
 Route::get('/sabores-da-terra', [FlavorsController::class, 'index'])->name('flavors.index');

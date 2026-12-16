@@ -2,15 +2,22 @@
 
 namespace App\Models;
 
+use App\Support\Agenda\EventImage;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @property list<string>|null $locked_fields
  * @property array<string, mixed>|null $imported_data
  * @property int $absent_reads
+ * @property string|null $image_path
+ * @property string $origin
+ * @property CarbonImmutable $starts_on
+ * @property CarbonImmutable|null $ends_on
  */
 class RegionalEvent extends Model
 {
@@ -28,12 +35,26 @@ class RegionalEvent extends Model
     /** Fields an import may fill or change; the ones a person corrected are kept (locked_fields). */
     public const IMPORTED_FIELDS = ['name', 'description', 'category', 'municipality', 'municipality_code', 'state', 'venue', 'address', 'starts_on', 'starts_at_time', 'ends_on', 'ends_at_time', 'organizer', 'additional_url', 'event_status', 'admission'];
 
-    protected $hidden = ['imported_data', 'fingerprint', 'external_id', 'source_season'];
+    protected $hidden = ['imported_data', 'fingerprint', 'source_season', 'image_path'];
+
+    /** Who brought the event to the agenda. */
+    public const ORIGINS = ['manual' => 'Redação', 'imported' => 'Importado', 'community' => 'Enviado pela comunidade'];
 
     protected static function booted(): void
     {
-        static::saved(fn () => Cache::forget('agenda:facets'));
-        static::deleted(fn () => Cache::forget('agenda:facets'));
+        // After the commit: another request could fill the cache again with the old list before it.
+        static::saved(function (RegionalEvent $event): void {
+            DB::afterCommit(fn () => Cache::forget('agenda:facets'));
+            if ($event->image_path !== null && ($event->wasRecentlyCreated || $event->wasChanged(['status', 'image_path']))) {
+                DB::afterCommit(fn () => EventImage::syncVisibility($event));
+            }
+        });
+        static::deleted(function (RegionalEvent $event): void {
+            DB::afterCommit(function () use ($event): void {
+                Cache::forget('agenda:facets');
+                EventImage::delete($event->image_path);
+            });
+        });
     }
 
     protected function casts(): array

@@ -11,6 +11,7 @@ use App\Services\Agenda\Adapters\IcsAdapter;
 use App\Services\Agenda\Adapters\JsonLdAdapter;
 use App\Services\Agenda\Adapters\RssAdapter;
 use App\Services\Agenda\Adapters\SourceAdapter;
+use App\Services\Agenda\DuplicateFinder;
 use App\Services\Agenda\EventNormalizer;
 use App\Services\Agenda\ExternalEvent;
 use App\Services\Agenda\FetchFailed;
@@ -40,12 +41,10 @@ use Throwable;
  */
 class ImportEventSource
 {
-    private const DUPLICATE_SIMILARITY = 80.0;
-
     /** A future event absent from this many complete reads in a row is shown to the editor. */
     public const ABSENT_READS_ALERT = 2;
 
-    public function __construct(private readonly SafeFetcher $fetcher, private readonly EventNormalizer $normalizer) {}
+    public function __construct(private readonly SafeFetcher $fetcher, private readonly EventNormalizer $normalizer, private readonly DuplicateFinder $duplicates) {}
 
     /** @param array<string, mixed> $settings */
     public static function adapter(string $name, array $settings = []): SourceAdapter
@@ -218,7 +217,7 @@ class ImportEventSource
                 ->where(fn ($query) => $event->externalId !== null ? $query->where('external_id', $event->externalId) : $query->where('fingerprint', $fingerprint))
                 ->first(['id', 'imported_data']);
             if ($existing === null) {
-                $plan[] = [...$base, 'action' => 'create', 'data' => $data, 'problems' => $normalized['problems'], 'duplicate_of' => $this->possibleDuplicate($source, $data)?->id];
+                $plan[] = [...$base, 'action' => 'create', 'data' => $data, 'problems' => $normalized['problems'], 'duplicate_of' => $this->duplicates->candidates($data, exceptSourceId: $source->id)->first()?->id];
 
                 continue;
             }
@@ -258,6 +257,7 @@ class ImportEventSource
                 'source_url' => $data['additional_url'] ?? $source->homepage_url ?? $source->url,
                 'verified_at' => now()->toDateString(),
                 'status' => $complete && $source->publishesAutomatically() ? 'published' : 'review',
+                'origin' => 'imported',
                 'is_featured' => false,
                 'event_source_id' => $source->id,
                 'external_id' => str_starts_with($decision['key'], 'fp:') ? null : $decision['key'],
@@ -375,34 +375,6 @@ class ImportEventSource
     {
         return EventImport::query()->where('event_source_id', $source->id)->where('id', '<', $import->id)->where('dry_run', false)->where('status', 'success')
             ->whereNotNull('season')->where('found', '>', 0)->latest('id')->first(['id', 'found', 'complete', 'season']);
-    }
-
-    /**
-     * Same municipality, overlapping dates and a similar name, from another source, typed by a person or
-     * sent by the public.
-     *
-     * @param  array<string, mixed>  $data
-     */
-    public function possibleDuplicate(?EventSource $source, array $data, ?int $ignoreId = null): ?RegionalEvent
-    {
-        $start = $data['starts_on'];
-        $end = $data['ends_on'] ?? $start;
-        $candidates = RegionalEvent::query()
-            ->when($source !== null, fn ($query) => $query->where(fn ($query) => $query->whereNull('event_source_id')->orWhere('event_source_id', '!=', $source?->id)))
-            ->when($ignoreId !== null, fn ($query) => $query->whereKeyNot($ignoreId))
-            ->whereNotIn('status', ['rejected'])
-            ->where(fn ($query) => $data['municipality_code'] !== null ? $query->where('municipality_code', $data['municipality_code'])->orWhere('municipality', $data['municipality']) : $query->where('municipality', $data['municipality']))
-            ->whereDate('starts_on', '<=', $end)->whereRaw('COALESCE(ends_on, starts_on) >= ?', [$start])
-            ->orderBy('id')->limit(20)->get(['id', 'name', 'organizer']);
-        $name = EventNormalizer::comparable((string) $data['name']);
-        foreach ($candidates as $candidate) {
-            similar_text($name, EventNormalizer::comparable((string) $candidate->name), $percent);
-            if ($percent >= self::DUPLICATE_SIMILARITY) {
-                return $candidate;
-            }
-        }
-
-        return null;
     }
 
     /** The bytes of each read stay in private storage with their SHA-256, to replay a read (kept 30 days). */

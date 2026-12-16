@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\CollectionController;
 use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EventSourceController;
+use App\Http\Controllers\Admin\EventSubmissionController;
 use App\Http\Controllers\Admin\GameRoomController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\PlayerController;
@@ -90,6 +91,15 @@ Route::middleware(['auth', 'active', 'players-out-of-admin', 'verified', 'can:ac
     Route::post('regional-events/{event}/rejeitar', [RegionalEventAdminController::class, 'reject'])->middleware('throttle:120,1,admin-events-review')->name('regional-events.reject');
     Route::post('regional-events/{event}/duplicidade', [RegionalEventAdminController::class, 'resolveDuplicate'])->middleware('throttle:120,1,admin-events-review')->name('regional-events.duplicate-resolve');
     Route::post('regional-events/alteracoes/{change}/conferida', [RegionalEventAdminController::class, 'reviewChange'])->middleware('throttle:120,1,admin-events-review')->name('regional-events.change-reviewed');
+    // Requests of the public (DESG-23): private, with the contact of who sent them.
+    Route::prefix('agenda/envios')->name('event-submissions.')->middleware('throttle:120,1,admin-events-review')->group(function () {
+        Route::get('{submission}', [EventSubmissionController::class, 'show'])->whereNumber('submission')->name('show');
+        Route::get('{submission}/imagem', [EventSubmissionController::class, 'image'])->whereNumber('submission')->name('image');
+        Route::post('{submission}/aprovar', [EventSubmissionController::class, 'approve'])->whereNumber('submission')->name('approve');
+        Route::post('{submission}/aplicar', [EventSubmissionController::class, 'apply'])->whereNumber('submission')->name('apply');
+        Route::post('{submission}/vincular', [EventSubmissionController::class, 'link'])->whereNumber('submission')->name('link');
+        Route::post('{submission}/rejeitar', [EventSubmissionController::class, 'reject'])->whereNumber('submission')->name('reject');
+    });
     // Sources make the server read an address: administrators only.
     Route::middleware('can:manage-users')->prefix('agenda')->name('agenda.')->group(function () {
         Route::get('fontes', [EventSourceController::class, 'index'])->name('sources.index');

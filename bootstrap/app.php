@@ -45,6 +45,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Agenda Regional (DESG-22): each source has its own frequency; this only queues the ones that are due.
         $schedule->command('agenda:importar --devidas')->everyFiveMinutes()->withoutOverlapping(10);
         $schedule->command('agenda:limpar-leituras')->dailyAt('03:40')->withoutOverlapping();
+        $schedule->command('agenda:limpar-envios')->dailyAt('03:50')->withoutOverlapping();
     })
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state', AdSettings::CONSENT_COOKIE]);
@@ -69,6 +70,9 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // The private contact of a public form does not go back to the session when something else is wrong.
+        $exceptions->dontFlash(['contact_email', 'token']);
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->is('internal/*') || $request->expectsJson(),
         );

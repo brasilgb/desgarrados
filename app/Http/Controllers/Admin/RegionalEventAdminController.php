@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\EventSource;
+use App\Models\EventSubmission;
 use App\Models\RegionalEvent;
 use App\Models\RegionalEventChange;
 use App\Models\TerritorialUnit;
 use App\Services\Agenda\EventNormalizer;
+use App\Support\Agenda\EventImage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -28,7 +30,7 @@ class RegionalEventAdminController extends Controller
     /** Categories used before DESG-22. Events that already have one keep it; new ones use the subjects. */
     private const LEGACY_CATEGORIES = ['Festa municipal', 'Festa da uva e vitivinicultura', 'Feira agropecuária', 'Exposição rural', 'Rodeio e tradicionalismo', 'Evento cultural', 'Festa comunitária', 'Feriado'];
 
-    private const QUEUES = ['revisao' => 'Aguardando revisão', 'duplicidades' => 'Possíveis duplicidades', 'alteracoes' => 'Alterações detectadas', 'cancelados' => 'Cancelados', 'publicados' => 'Publicados', 'todos' => 'Todos'];
+    private const QUEUES = ['revisao' => 'Aguardando revisão', 'comunidade' => 'Enviados pelo público', 'duplicidades' => 'Possíveis duplicidades', 'alteracoes' => 'Alterações detectadas', 'cancelados' => 'Cancelados', 'publicados' => 'Publicados', 'todos' => 'Todos'];
 
     public function index(Request $request): Response
     {
@@ -37,7 +39,11 @@ class RegionalEventAdminController extends Controller
 
         $changes = null;
         $events = null;
-        if ($queue === 'alteracoes') {
+        $submissions = null;
+        if ($queue === 'comunidade') {
+            // Oldest first: the order in which people are waiting. The private contact is only on its own page.
+            $submissions = EventSubmission::query()->with('event:id,name')->where('state', 'review')->orderBy('confirmed_at')->orderBy('id')->paginate(20, ['id', 'type', 'proposed', 'regional_event_id', 'confirmed_at'])->withQueryString();
+        } elseif ($queue === 'alteracoes') {
             $changes = $this->pendingChanges()->with(['event:id,name,slug,starts_on,status,event_status,municipality,state', 'import.source:id,name'])
                 ->latest('created_at')->paginate(20)->withQueryString();
         } else {
@@ -54,9 +60,12 @@ class RegionalEventAdminController extends Controller
 
         return Inertia::render('admin/regional-events/index', [
             'queue' => $queue,
-            'queues' => collect(self::QUEUES)->map(fn (string $label, string $key) => ['key' => $key, 'label' => $label, 'count' => $key === 'alteracoes' ? $this->pendingChanges()->count() : $this->queue($key)->count()])->values(),
+            'queues' => collect(self::QUEUES)->map(fn (string $label, string $key) => ['key' => $key, 'label' => $label, 'count' => match ($key) {
+                'alteracoes' => $this->pendingChanges()->count(), 'comunidade' => EventSubmission::query()->where('state', 'review')->count(), default => $this->queue($key)->count(),
+            }])->values(),
             'events' => $events,
             'changes' => $changes,
+            'submissions' => $submissions,
             'sourceAlerts' => EventSource::alerts(),
             'filters' => $filters,
             'states' => self::STATES,
@@ -86,6 +95,7 @@ class RegionalEventAdminController extends Controller
 
         return Inertia::render('admin/regional-events/form', [
             'event' => $event,
+            'image' => $event->image_path !== null ? ['url' => $event->status === 'published' ? '/storage/'.$event->image_path : null] : null,
             'changes' => $event->changes()->limit(20)->get(['id', 'kind', 'changes', 'applied', 'reviewed_at', 'resolved_at', 'created_at']),
             ...$this->formOptions(),
         ]);
@@ -100,7 +110,14 @@ class RegionalEventAdminController extends Controller
             $corrected = array_keys(array_filter(array_intersect_key($data, array_flip(RegionalEvent::IMPORTED_FIELDS)), fn ($value, string $field) => (string) $value !== (string) ($event->imported_data[$field] ?? ''), ARRAY_FILTER_USE_BOTH));
             $data['locked_fields'] = array_values(array_unique([...($event->locked_fields ?? []), ...$corrected]));
         }
+        $image = $event->image_path;
+        if ($image !== null && $request->boolean('remove_image')) {
+            $data = [...$data, 'image_path' => null, 'image_width' => null, 'image_height' => null];
+        }
         $event->forceFill([...$data, 'updated_by' => $request->user()->id])->save();
+        if ($event->image_path === null) {
+            EventImage::delete($image);
+        }
 
         return back()->with('success', 'Evento atualizado.');
     }
@@ -170,7 +187,7 @@ class RegionalEventAdminController extends Controller
 
     public function duplicate(RegionalEvent $event): RedirectResponse
     {
-        $copy = $event->replicate(['event_source_id', 'external_id', 'fingerprint', 'imported_data', 'locked_fields', 'duplicate_of_id', 'duplicate_status', 'last_checked_at', 'last_seen_at', 'source_season', 'absent_reads', 'absent_since']);
+        $copy = $event->replicate(['event_source_id', 'external_id', 'fingerprint', 'imported_data', 'locked_fields', 'duplicate_of_id', 'duplicate_status', 'last_checked_at', 'last_seen_at', 'source_season', 'absent_reads', 'absent_since', 'origin', 'image_path', 'image_width', 'image_height']);
         $copy->forceFill(['name' => Str::limit($event->name.' (nova edição)', 180, ''), 'slug' => $this->slug($event->name.' nova edicao'), 'status' => 'draft', 'event_status' => 'scheduled', 'is_featured' => false])->save();
 
         return to_route('admin.regional-events.edit', $copy)->with('success', 'Cópia criada como rascunho. Revise datas, fonte e local antes de publicar.');
@@ -243,7 +260,8 @@ class RegionalEventAdminController extends Controller
             'ends_at_time' => ['nullable', 'date_format:H:i'],
             'organizer' => ['nullable', 'string', 'max:180'],
             'source_name' => ['required', 'string', 'max:180'],
-            'source_url' => ['required', 'url', 'max:2048', 'regex:/^https?:\/\//i'],
+            // An event of the community may have no page of its own.
+            'source_url' => [$event?->origin === 'community' ? 'nullable' : 'required', 'url', 'max:2048', 'regex:/^https?:\/\//i'],
             'verified_at' => ['required', 'date', 'before_or_equal:today'],
             'additional_url' => ['nullable', 'url', 'max:2048', 'regex:/^https?:\/\//i'],
             'status' => ['required', Rule::in(array_keys(RegionalEvent::STATUSES))],

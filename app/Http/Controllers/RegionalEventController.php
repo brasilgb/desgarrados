@@ -85,6 +85,7 @@ class RegionalEventController extends Controller
 
         return Inertia::render('portal/regional-event', [
             'event' => $event->only(['name', 'slug', 'description', 'category', 'municipality', 'state', 'venue', 'address', 'starts_on', 'starts_at_time', 'ends_on', 'ends_at_time', 'organizer', 'source_name', 'source_url', 'verified_at', 'additional_url', 'event_status', 'admission', 'updated_at']),
+            'image' => $event->image_path !== null ? ['url' => '/storage/'.$event->image_path, 'width' => $event->getAttribute('image_width'), 'height' => $event->getAttribute('image_height')] : null,
             'related' => $related,
         ]);
     }

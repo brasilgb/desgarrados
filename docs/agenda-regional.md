@@ -81,3 +81,47 @@ Em produção, o worker da fila precisa estar no ar para "Ler agora" no painel e
 - **Agenda regional:** filas Aguardando revisão, Possíveis duplicidades, Alterações detectadas, Cancelados e Publicados, com Publicar, Rejeitar e Editar.
   - Publicar exige município do catálogo do IBGE e categoria definida.
 - **Fontes da agenda** (só administradores): cadastro, simulação, leitura imediata, ativação e histórico de importações.
+
+## Divulgue seu evento (DESG-23)
+
+Página pública `/divulgue-seu-evento`, sem cadastro. Em cada evento publicado há também "Informar correção ou cancelamento" (`/agenda-regional/{slug}/corrigir`).
+
+**Caminho de um envio:** formulário → prévia (público e privado separados) → link por e-mail → "Confirmar" → fila **Enviados pelo público** → decisão de uma pessoa da redação. Só a aprovação explícita cria ou muda um evento.
+
+| Peça | Arquivo | Papel |
+|---|---|---|
+| Pedidos privados | `event_submissions`, `event_submission_logs` | Tipo, estado, dados propostos, contato cifrado, decisão e histórico. Nunca aparecem no portal |
+| Registro público | `regional_events` (`origin = community`) | Só ganha uma linha na aprovação |
+| Envio e reenvio | `App\Actions\Agenda\SubmitEvent` | Limites por IP e por caixa de e-mail, imagem, transação |
+| Link | `App\Jobs\SendSubmissionConfirmation` | Cria o token na hora do envio: a fila leva só o número do pedido, e o banco só o hash |
+| Confirmação | `App\Actions\Agenda\ConfirmSubmission` | POST, uma vez, com trava. Abrir o link não confirma nada |
+| Decisão | `App\Actions\Agenda\DecideSubmission` | Aprovar, aplicar correção, vincular ou rejeitar; uma decisão por vez |
+| Duplicidades | `App\Services\Agenda\DuplicateFinder` | A mesma regra da importação, contra eventos manuais, importados e da comunidade |
+| Imagem | `App\Support\Agenda\EventImage` | Confere cabeçalho e pixels antes de decodificar, regrava em WebP sem metadados, pública só enquanto o evento estiver publicado |
+
+- **Token:** vem depois de `#` no link, então não chega a logs do servidor nem ao Referer. Vale 24 horas e uma vez. Um reenvio invalida o anterior na hora.
+- **Correções:** o pedido guarda os valores da época. A decisão confere se o evento mudou desde que a página foi aberta; se mudou, nada é aplicado. Em evento importado, os campos aplicados ficam protegidos (`locked_fields`), e as proteções antigas continuam.
+- **Confirmar o e-mail não prova autoridade sobre o evento.**
+
+### E-mail, fila e agendador
+
+- **E-mail:** use `MAIL_MAILER=smtp` e as demais `MAIL_*`. Com `MAIL_MAILER=log`, o link aparece no log: só serve para desenvolvimento.
+- **Fila:** `php artisan queue:work` precisa estar no ar, senão o link não sai. São 3 tentativas (1 e 5 minutos). O log de falha guarda só o número do pedido e o tipo do erro.
+- **Agendador:** `agenda:limpar-envios`, todo dia às 03:50. Apaga envios não confirmados há 7 dias, imagens sem dono há mais de um dia e contatos 90 dias depois da decisão.
+
+| Variável | Padrão | Para quê |
+|---|---|---|
+| `AGENDA_ENVIOS_POR_IP` | 5 por hora | Envios e correções por IP |
+| `AGENDA_ENVIOS_POR_EMAIL` | 3 por dia | Por caixa de e-mail (`nome+algo@` conta como `nome@`) |
+| `AGENDA_REENVIOS_POR_IP` / `AGENDA_REENVIOS_POR_EMAIL` | 10 / 3 por hora | Pedidos de novo link |
+| `AGENDA_MENSAGENS_POR_EMAIL` | 6 por dia | Teto de mensagens a uma mesma caixa |
+| `AGENDA_LINK_HORAS` | 24 | Validade do link |
+| `AGENDA_ABANDONADOS_DIAS` / `AGENDA_CONTATO_DIAS` | 7 / 90 | Limpeza |
+
+### Validar
+
+```bash
+php artisan test --filter="AgendaReliability|EventSubmission|AgendaImport"
+php artisan agenda:limpar-envios
+php artisan schedule:list | grep agenda
+```
