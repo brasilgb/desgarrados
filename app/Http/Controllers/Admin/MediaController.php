@@ -78,7 +78,7 @@ class MediaController extends Controller
 
     public function store(Request $r): RedirectResponse
     {
-        $d = $r->validate(['file' => ['required', 'file', 'max:5120', 'mimes:jpg,jpeg,png,webp,gif,pdf'], 'alt_text' => 'nullable|string|max:180', 'credit' => 'nullable|string|max:180', ...RightsPolicy::rules(), 'rights_type' => ['required', Rule::in(array_keys(RightsPolicy::TYPES))]]);
+        $d = $r->validate(['file' => ['required', 'file', 'max:5120', 'mimes:jpg,jpeg,png,webp,gif,pdf'], 'alt_text' => 'nullable|string|max:180', 'credit' => 'nullable|string|max:180', 'ai_generated' => ['nullable', 'boolean'], ...RightsPolicy::rules(), 'rights_type' => ['required', Rule::in(array_keys(RightsPolicy::TYPES))]]);
         $rights = $this->rights($d);
         $file = $d['file'];
         $path = $file->store('media', 'public');
@@ -94,6 +94,7 @@ class MediaController extends Controller
                 'original_name' => $file->getClientOriginalName(),
                 'alt_text' => $d['alt_text'] ?? null,
                 'credit' => $d['credit'] ?? null,
+                'ai_generated' => (bool) ($d['ai_generated'] ?? false),
                 'mime_type' => $file->getMimeType(),
                 'size' => $file->getSize(),
                 'width' => $dimensions[0] ?? null,
@@ -114,8 +115,8 @@ class MediaController extends Controller
 
     public function update(Request $request, Media $media): RedirectResponse
     {
-        $data = $request->validate(['alt_text' => ['nullable', 'string', 'max:180'], 'credit' => ['nullable', 'string', 'max:180'], ...RightsPolicy::rules(), 'rights_type' => ['required', Rule::in(array_keys(RightsPolicy::TYPES))]]);
-        $media->fill([...$request->only(['alt_text', 'credit']), ...$this->rights($data)])->save();
+        $data = $request->validate(['alt_text' => ['nullable', 'string', 'max:180'], 'credit' => ['nullable', 'string', 'max:180'], 'ai_generated' => ['sometimes', 'boolean'], ...RightsPolicy::rules(), 'rights_type' => ['required', Rule::in(array_keys(RightsPolicy::TYPES))]]);
+        $media->fill([...$request->only(['alt_text', 'credit']), ...(array_key_exists('ai_generated', $data) ? ['ai_generated' => (bool) $data['ai_generated']] : []), ...$this->rights($data)])->save();
         // Losing the clearance takes the file off the public disk; getting it back restores the ones in use.
         $this->mediaVisibility->syncPaths([$media->path]);
 

@@ -5,6 +5,7 @@ import type { LucideIcon } from 'lucide-react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useCultureLinks } from '@/hooks/use-culture-links';
+import { useNavigation, type CulturalSectionLink } from '@/hooks/use-navigation';
 import { features, featurePath } from '@/lib/features/catalog';
 import { toolCatalog, toolPath, type ToolId } from '@/lib/regional-tools-catalog';
 import { landLinks, type PublicNavigationLink } from '@/lib/public-navigation';
@@ -20,16 +21,18 @@ const DEBOUNCE_MS = 250;
 
 const icons: Record<string, LucideIcon> = { sections: Compass, publications: BookOpen, collections: Library, sayings: Quote, events: CalendarDays, guides: Sprout, pages: FileText, tools: Calculator, features: Calculator, all: Search };
 
-const buildSections = (cultureLinks: PublicNavigationLink[]): Item[] => [
+const buildSections = (cultureLinks: PublicNavigationLink[], culturalSections: CulturalSectionLink[]): Item[] => [
     { title: 'Início', section: 'Portal', description: 'Destaques e publicações recentes', url: '/' },
-    ...cultureLinks.map(link => ({ title: link.label, section: 'Cultura Gaúcha', description: null, url: link.href })),
+    { title: 'Cultura Regional', section: 'Cultura Regional', description: 'Causos, lendas, mistérios, costumes e memórias', url: '/cultura-regional' },
+    ...culturalSections.map(link => ({ title: link.title, section: 'Cultura Regional', description: null, url: link.href })),
+    ...cultureLinks.map(link => ({ title: link.label, section: 'Cultura Regional', description: null, url: link.href })),
     ...landLinks.map(link => ({ title: link.label, section: 'Nossa Terra', description: null, url: link.href })),
     { title: 'Ferramentas', section: 'Utilidades', description: 'Calculadoras, conversores e utilitários gratuitos', url: '/ferramentas' },
     { title: 'Jogos e Passatempos', section: 'Entretenimento', description: 'Truco gaúcho, memória, forca, quiz, jogo da velha e mais', url: '/jogos' },
     { title: 'Compartilhe uma história', section: 'Participe', description: 'Envie um relato para a equipe editorial', url: '/contribua' },
     { title: 'Sobre o Desgarrados', section: 'Desgarrados', description: null, url: '/sobre' },
 ];
-const quickAccess = ['/', '/jogos', '/ferramentas', '/cadernos/historias', '/cadernos/causos', '/cadernos/poesia', '/nossa-terra', '/calendario-rural', '/agenda-regional', '/contribua'];
+const quickAccess = ['/', '/cultura-regional', '/jogos', '/ferramentas', '/cadernos/historias', '/cadernos/causos', '/cadernos/poesia', '/nossa-terra', '/calendario-rural', '/agenda-regional', '/contribua'];
 
 const normalize = (value: string) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('pt-BR');
 
@@ -51,7 +54,8 @@ export default function PortalSearchDialog({ open, onOpenChange, onCloseFocus }:
 function SearchPanel({ onNavigate }: { onNavigate: () => void }) {
     const listboxId = useId();
     const cultureLinks = useCultureLinks();
-    const sections = useMemo(() => buildSections(cultureLinks), [cultureLinks]);
+    const { culturalSections } = useNavigation();
+    const sections = useMemo(() => buildSections(cultureLinks, culturalSections), [cultureLinks, culturalSections]);
     const [query, setQuery] = useState('');
     const [debounced, setDebounced] = useState('');
     const [status, setStatus] = useState<Status>('idle');

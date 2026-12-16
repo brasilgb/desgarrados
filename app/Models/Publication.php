@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\CulturalRegion;
 use App\Support\Rights\HasRights;
 use App\Support\Rights\RightsNotCleared;
 use App\Support\Rights\RightsPolicy;
@@ -18,22 +19,36 @@ class Publication extends Model
 
     protected $hidden = ['media_visibility_synced_at'];
 
-    protected $fillable = ['user_id', 'category_id', 'title', 'slug', 'excerpt', 'body', 'type', 'credit', 'origin_state', 'origin_city', 'origin_scope', 'municipality_code', 'source_references', 'cover_path', 'status', 'published_at', 'seo_title', 'seo_description', 'is_featured', 'series_id', 'series_position'];
+    protected $fillable = ['user_id', 'category_id', 'title', 'slug', 'excerpt', 'body', 'type', 'narrative', 'credit', 'origin_state', 'origin_city', 'origin_scope', 'municipality_code', 'source_references', 'cover_path', 'status', 'published_at', 'seo_title', 'seo_description', 'is_featured', 'series_id', 'series_position'];
 
     protected function casts(): array
     {
-        return ['published_at' => 'datetime', 'media_visibility_synced_at' => 'datetime', 'is_featured' => 'boolean', 'lock_version' => 'integer', 'source_references' => 'array'];
+        return ['published_at' => 'datetime', 'media_visibility_synced_at' => 'datetime', 'is_featured' => 'boolean', 'lock_version' => 'integer', 'reading_minutes' => 'integer', 'source_references' => 'array'];
     }
 
     /** Last line of defence for every path: panel, importer, seeders, bulk actions and restored versions. */
     protected static function booted(): void
     {
         static::saving(function (Publication $publication): void {
+            if ($publication->isDirty('body') || $publication->getAttribute('reading_minutes') === null) {
+                $publication->setAttribute('reading_minutes', self::readingMinutes((string) $publication->getAttribute('body')));
+            }
             $publishing = in_array($publication->status, ['published', 'scheduled'], true);
             if ($publishing && (! $publication->exists || $publication->isDirty(['status', ...RightsPolicy::FIELDS])) && ($problems = $publication->rightsProblems())) {
                 throw new RightsNotCleared($problems);
             }
         });
+
+        static::saved(fn () => CulturalRegion::forget());
+        static::deleted(fn () => CulturalRegion::forget());
+    }
+
+    /** Minutes an adult takes to read the text, at about 200 words a minute; never less than one. */
+    public static function readingMinutes(string $html): int
+    {
+        $words = str_word_count(html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8'), 0, 'ÀÁÂÃÇÉÊÍÓÔÕÚÜàáâãçéêíóôõúü-');
+
+        return max(1, (int) ceil($words / 200));
     }
 
     /** @return HasMany<PublicationRevision, $this> */
@@ -45,7 +60,7 @@ class Publication extends Model
     public function recordRevision(User $editor, ?PublicationRevision $restoredFrom = null): PublicationRevision
     {
         $snapshot = $this->only([
-            'title', 'slug', 'excerpt', 'body', 'type', 'category_id', 'credit', 'origin_state', 'origin_city', 'origin_scope', 'municipality_code', 'source_references',
+            'title', 'slug', 'excerpt', 'body', 'type', 'narrative', 'category_id', 'credit', 'origin_state', 'origin_city', 'origin_scope', 'municipality_code', 'source_references',
             'cover_path', 'status', 'published_at', 'seo_title', 'seo_description', 'is_featured', 'series_id', 'series_position', ...RightsPolicy::FIELDS,
         ]);
         $publishedAt = $this->getAttribute('published_at');

@@ -48,6 +48,7 @@ Route::middleware(['auth', 'active', 'players-out-of-admin', 'verified', 'can:ac
     Route::resource('publications', PublicationController::class)->except('show');
     Route::get('categories', [CategoryController::class, 'index'])->name('categories.index');
     Route::post('categories', [CategoryController::class, 'store'])->name('categories.store');
+    Route::patch('categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
     Route::delete('categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
     Route::get('collections', [CollectionController::class, 'index'])->name('collections.index');
     Route::post('collections', [CollectionController::class, 'store'])->name('collections.store');

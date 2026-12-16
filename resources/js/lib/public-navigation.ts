@@ -1,4 +1,4 @@
-import { BookOpen, BookText, CalendarDays, CalendarRange, Feather, Landmark, Laugh, MapPinned, MessageCircle, Music2, Quote, Sprout, Wheat, type LucideIcon } from 'lucide-react';
+import { BookOpen, BookText, CalendarDays, CalendarRange, Coffee, Feather, Flame, Landmark, Laugh, Luggage, MapPinned, MessageCircle, Moon, Music2, Quote, ScrollText, Sparkles, Sprout, Wheat, Wind, type LucideIcon } from 'lucide-react';
 
 export type PublicNavigationLink = { href: string; label: string; description?: string; icon: LucideIcon };
 
@@ -22,8 +22,26 @@ export const landLinks: PublicNavigationLink[] = [
     { href: '/nossa-terra/producao', label: 'Produção rural', description: 'Guias e referências', icon: Sprout },
 ];
 
-/** Top-level areas of free tools and games. */
-export const freeAreaLinks: { href: string; label: string }[] = [
+/** The Cultura Regional area and the icon of each of its sections (app/Support/CulturalRegion.php). */
+export const CULTURAL_REGION = '/cultura-regional';
+export const sectionIcons: Record<string, LucideIcon> = {
+    'memorias-e-pertencimento': Luggage,
+    'historias-e-tradicoes': ScrollText,
+    'costumes-gauchos': Coffee,
+    'causos-de-galpao': Flame,
+    'lendas-e-folclore': Sparkles,
+    'assombracoes-e-misterios': Moon,
+    'contos-fantasticos': Wind,
+};
+
+/**
+ * Main areas, in the order of the menu: Início, Cultura Regional, Sabores da Terra, Agenda Regional,
+ * Jogos, Ferramentas. `when` names an area that the server reports as ready (PublicNavigation::forMenus);
+ * until then it is not a link at all.
+ */
+export const mainAreas: { href: string; label: string; when?: 'flavors' | 'agenda' }[] = [
+    { href: '/sabores-da-terra', label: 'Sabores da Terra', when: 'flavors' },
+    { href: '/agenda-regional', label: 'Agenda Regional', when: 'agenda' },
     { href: '/jogos', label: 'Jogos' },
     { href: '/ferramentas', label: 'Ferramentas' },
 ];

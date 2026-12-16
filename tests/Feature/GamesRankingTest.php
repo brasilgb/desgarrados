@@ -417,6 +417,8 @@ class GamesRankingTest extends TestCase
             return count(DB::getQueryLog());
         };
         $this->play($this->people('a.um', 'a.dois'));
+        // The menus keep a minute of cache (Cultura Regional, agenda): measure with it warm, as most visits are.
+        $count();
         $few = $count();
         for ($index = 0; $index < 10; $index++) {
             $this->play($this->people("b{$index}.um", "b{$index}.dois"));

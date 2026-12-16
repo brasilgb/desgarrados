@@ -5,14 +5,14 @@ import RightsFields, { rightsFrom, type RightsData, type RightsOptions } from '@
 
 type Publication = Partial<Record<keyof RightsData, string | null>> & {
     id: number; title: string; excerpt: string | null; body: string; type: string;
-    category_id: number | null; credit: string | null; origin_state: string | null;
+    narrative?: string | null; category_id: number | null; credit: string | null; origin_state: string | null;
     origin_city: string | null; origin_scope: string; municipality_code: number | null; source_references: { name: string; url: string; note: string | null }[] | null; cover_path: string | null; status: string;
     published_at: string | null; seo_title: string | null; seo_description: string | null; is_featured: boolean; series_id: number | null; series_position: number | null; lock_version: number; updated_at: string;
 };
 type MediaItem = { id: number; path: string; preview_url: string; original_name: string; alt_text: string | null; credit: string | null; cleared: boolean };
 type PlaceOption = { code: string | number; name: string };
 type SourceReference = { name: string; url: string; note: string };
-type Props = { publication: Publication | null; rightsOptions: RightsOptions; categories: { id: number; name: string }[]; categoryIds?: number[]; media: MediaItem[]; collections: { id: number; name: string }[]; collectionIds?: number[]; series: { id: number; title: string }[]; states: PlaceOption[]; municipalities: PlaceOption[] };
+type Props = { publication: Publication | null; rightsOptions: RightsOptions; narratives: Record<string, { label: string; note: string }>; categories: { id: number; name: string }[]; categoryIds?: number[]; media: MediaItem[]; collections: { id: number; name: string }[]; collectionIds?: number[]; series: { id: number; title: string }[]; states: PlaceOption[]; municipalities: PlaceOption[] };
 const types = [
     ['historia', 'História de vida'], ['causo', 'Causo'], ['anedota', 'Anedota e humor'],
     ['poema', 'Poema'], ['literatura', 'Literatura'], ['musica', 'Música e patrimônio'], ['tradição', 'Tradição'],
@@ -27,7 +27,7 @@ const prompts: Record<string, string> = {
     tradição: 'Registre a tradição, os saberes e as pessoas que a mantêm viva…',
 };
 
-export default function FormPage({ publication, rightsOptions, categories, categoryIds = [], media, collections, collectionIds = [], series, states, municipalities: initialMunicipalities }: Props) {
+export default function FormPage({ publication, rightsOptions, narratives = {}, categories, categoryIds = [], media, collections, collectionIds = [], series, states, municipalities: initialMunicipalities }: Props) {
     const editor = useRef<HTMLDivElement>(null);
     const savedRange = useRef<Range | null>(null);
     const [showMedia, setShowMedia] = useState(false);
@@ -36,7 +36,7 @@ export default function FormPage({ publication, rightsOptions, categories, categ
     const { url } = usePage();
     const initialData = {
         title: publication?.title ?? '', excerpt: publication?.excerpt ?? '', body: publication?.body ?? '',
-        type: publication?.type ?? 'historia', category_id: publication?.category_id?.toString() ?? '', category_ids: categoryIds.length ? categoryIds : publication?.category_id ? [publication.category_id] : [],
+        type: publication?.type ?? 'historia', narrative: publication?.narrative ?? '', category_id: publication?.category_id?.toString() ?? '', category_ids: categoryIds.length ? categoryIds : publication?.category_id ? [publication.category_id] : [],
         credit: publication?.credit ?? '', origin_state: publication?.origin_state ?? '',
         origin_city: publication?.origin_city ?? '', origin_scope: publication?.origin_scope ?? (publication?.origin_city ? 'municipality' : publication?.origin_state ? 'state' : 'regional'),
         municipality_code: publication?.municipality_code?.toString() ?? '', source_references: publication?.source_references ?? [], cover_path: publication?.cover_path ?? '',
@@ -267,6 +267,11 @@ export default function FormPage({ publication, rightsOptions, categories, categ
                     <label className="text-sm font-semibold">Caderno
                         <select className={field} value={form.data.type} onChange={e => form.setData('type', e.target.value)}>{types.map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select>
                         <span className="mt-1 block font-normal text-muted-foreground">{prompts[form.data.type]}</span>
+                    </label>
+                    <label className="text-sm font-semibold">Classificação editorial
+                        <select className={field} value={form.data.narrative} onChange={e => form.setData('narrative', e.target.value)}><option value="">Sem classificação</option>{Object.entries(narratives).map(([value, item]) => <option value={value} key={value}>{item.label}</option>)}</select>
+                        <span className="mt-1 block font-normal text-muted-foreground">{form.data.narrative ? narratives[form.data.narrative]?.note : 'Diga ao leitor se é fato, tradição ou invenção. Histórias sobrenaturais nunca são registro histórico.'}</span>
+                        {form.errors.narrative && <small className="text-destructive">{form.errors.narrative}</small>}
                     </label>
                     <fieldset className="rounded-xl border border-border p-4"><legend className="px-1 text-sm font-semibold">Assuntos</legend><p className="text-xs font-normal text-muted-foreground">Marque todos os temas relacionados.</p><div className="mt-3 grid gap-2 sm:grid-cols-2">{categories.map(category => <label key={category.id} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.data.category_ids.includes(category.id)} onChange={event => { const ids = event.target.checked ? [...form.data.category_ids, category.id] : form.data.category_ids.filter(id => id !== category.id); form.setData(data => ({ ...data, category_ids: ids, category_id: ids[0]?.toString() ?? '' })); }} />{category.name}</label>)}{categories.length === 0 && <Link href="/admin/categories" className="text-sm underline">Cadastre um assunto</Link>}</div></fieldset>
                     <label className="text-sm font-semibold">Crédito e autoria

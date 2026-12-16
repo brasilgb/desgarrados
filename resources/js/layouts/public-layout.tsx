@@ -1,5 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ChevronDown, Fence, HandHeart, Menu, X } from 'lucide-react';
+import { ChevronDown, Compass, Fence, HandHeart, Menu, X } from 'lucide-react';
 import type { PropsWithChildren } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import AppLogoIcon from '@/components/app-logo-icon';
@@ -8,9 +8,10 @@ import PortalLocation from '@/components/portal-location';
 import { useSupportAvailable } from '@/components/support-nudge';
 import PublicToaster from '@/components/public-toaster';
 import { useCultureLinks } from '@/hooks/use-culture-links';
+import { useNavigation } from '@/hooks/use-navigation';
 import { chooseAds } from '@/lib/ads/consent';
 import type { AdsProps } from '@/lib/ads/placements';
-import { freeAreaLinks, landLinks } from '@/lib/public-navigation';
+import { CULTURAL_REGION, landLinks, sectionIcons } from '@/lib/public-navigation';
 
 type Props = { portalSettings?: Record<string, string | null>; ads?: AdsProps };
 
@@ -21,6 +22,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
     const settings = props.portalSettings ?? {};
     const currentUrl = url.split('?')[0];
     const cultureLinks = useCultureLinks();
+    const { culturalSections, areas } = useNavigation();
     const supportAvailable = useSupportAvailable();
     // Real ads exist (production, configured and approved): the visitor chooses before anything from Google loads.
     const askAds = Boolean(props.ads && !props.ads.preview);
@@ -34,7 +36,15 @@ export default function PublicLayout({ children }: PropsWithChildren) {
     const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
     const cultureMenuButtonRef = useRef<HTMLButtonElement>(null);
     const landMenuButtonRef = useRef<HTMLButtonElement>(null);
-    const cultureIsActive = currentUrl.startsWith('/cadernos/') || currentUrl === '/ditados';
+    const cultureIsActive = currentUrl === CULTURAL_REGION || currentUrl.startsWith(`${CULTURAL_REGION}/`) || currentUrl.startsWith('/cadernos/') || currentUrl === '/ditados';
+    const areaIsActive = (href: string) => currentUrl === href || currentUrl.startsWith(`${href}/`);
+    // Overview, then the sections with texts, then the notebooks: the same list on every screen.
+    const cultureMenu = (linkClass: string, onClick?: () => void) => <>
+        <Link href={CULTURAL_REGION} onClick={onClick} aria-current={currentUrl === CULTURAL_REGION ? 'page' : undefined} className={`${linkClass} font-semibold`}><Compass aria-hidden="true" className="size-4 shrink-0 text-terracota-escura"/><span className="min-w-0">Toda a Cultura Regional</span></Link>
+        {culturalSections.map(item => { const Icon = sectionIcons[item.slug] ?? Compass; return <Link key={item.href} href={item.href} onClick={onClick} aria-current={currentUrl === item.href ? 'page' : undefined} className={linkClass}><Icon aria-hidden="true" className="size-4 shrink-0 text-terracota-escura"/><span className="min-w-0">{item.title}</span></Link>; })}
+        {cultureLinks.length > 0 && <p className="col-span-full mt-1 px-3 pt-2 text-xs font-bold uppercase tracking-widest text-stone-600">Cadernos</p>}
+        {cultureLinks.map(item => <Link href={item.href} key={item.href} onClick={onClick} aria-current={currentUrl === item.href ? 'page' : undefined} className={linkClass}><item.icon aria-hidden="true" className="size-4 shrink-0 text-terracota-escura"/><span className="min-w-0">{item.label}</span></Link>)}
+    </>;
     const landIsActive = currentUrl.startsWith('/minha-regiao') || currentUrl.startsWith('/nossa-terra') || currentUrl.startsWith('/calendario-rural') || currentUrl.startsWith('/agenda-regional');
 
     useEffect(() => {
@@ -106,17 +116,18 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                 <Link href="/" aria-label={`${settings.portal_name ?? 'Desgarrados'}, página inicial`} className="mr-auto flex shrink-0 items-center gap-2 font-serif text-xl font-black tracking-tight text-mate sm:text-2xl">
                     {settings.logo_path ? <><img src={`/storage/${settings.logo_path}`} alt={settings.portal_name ?? 'Desgarrados'} onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = '/images/brand/logo-lockup.png'; }} className="h-9 max-w-32 object-contain" />{settings.portal_name ?? 'Desgarrados'}</> : settings.portal_name && settings.portal_name !== 'Desgarrados' ? <><span className="flex h-9 w-9 items-center justify-center rounded-full border border-terracota"><AppLogoIcon className="size-7 object-contain" /></span>{settings.portal_name}<span className="-ml-2 text-terracota-escura">.</span></> : <img src="/images/brand/logo-lockup-180.webp" width={180} height={141} alt="Desgarrados" className="h-11 w-[3.5rem] object-contain md:h-12 md:w-[3.85rem]" />}
                 </Link>
-                <nav id="desktop-navigation" aria-label="Navegação principal" className="hidden items-center gap-1 text-sm font-semibold xl:flex">
+                <nav id="desktop-navigation" aria-label="Navegação principal" className="hidden items-center gap-1 text-sm font-semibold xl:flex 2xl:gap-0">
                     <Link href="/" aria-current={currentUrl === '/' ? 'page' : undefined} className={`hidden items-center 2xl:inline-flex rounded-full min-h-11 px-3 py-2 hover:bg-areia focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracota ${currentUrl === '/' ? 'bg-areia text-terracota-escura' : ''}`}>Início</Link>
-                    {freeAreaLinks.map(item => <Link key={item.href} href={item.href} aria-current={currentUrl === item.href ? 'page' : undefined} className={`inline-flex items-center rounded-full min-h-11 px-3 py-2 hover:bg-areia focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracota ${currentUrl === item.href || currentUrl.startsWith(`${item.href}/`) ? 'bg-areia text-terracota-escura' : ''}`}>{item.label}</Link>)}
-                    {cultureLinks.length > 0 && <div className="relative">
+                    <div className="relative">
                         <button ref={cultureMenuButtonRef} type="button" aria-expanded={openDesktopMenu === 'culture'} aria-controls="desktop-culture-menu" onClick={() => setOpenDesktopMenu(openDesktopMenu === 'culture' ? null : 'culture')} className={`inline-flex items-center gap-1 rounded-full min-h-11 px-3 py-2 hover:bg-areia focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracota ${cultureIsActive ? 'bg-areia text-terracota-escura' : ''}`}>
-                            Cultura Gaúcha <ChevronDown aria-hidden="true" className={`h-4 w-4 transition-transform ${openDesktopMenu === 'culture' ? 'rotate-180' : ''}`} />
+                            Cultura Regional <ChevronDown aria-hidden="true" className={`h-4 w-4 transition-transform ${openDesktopMenu === 'culture' ? 'rotate-180' : ''}`} />
                         </button>
                         <div id="desktop-culture-menu" hidden={openDesktopMenu !== 'culture'} className="absolute left-0 top-full z-40 mt-2 grid w-[32rem] grid-cols-2 gap-1 rounded-2xl border border-linha bg-papel p-3 shadow-xl">
-                            {cultureLinks.map(item => <Link href={item.href} key={item.href} aria-current={currentUrl === item.href ? 'page' : undefined} className="flex min-w-0 items-center gap-3 rounded-xl px-4 py-3 text-mate transition-colors duration-200 hover:bg-areia focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracota"><item.icon aria-hidden="true" className="size-4 shrink-0 text-terracota-escura"/><span className="min-w-0">{item.label}</span></Link>)}
+                            {cultureMenu('flex min-w-0 items-center gap-3 rounded-xl px-4 py-3 text-mate transition-colors duration-200 hover:bg-areia focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracota')}
                         </div>
-                    </div>}
+                    </div>
+                    {/* Areas that come and go (agenda, flavours) join the bar on wide screens; below that they stay in "Nossa Terra" and in the phone menu. */}
+                    {areas.map(item => <Link key={item.href} href={item.href} aria-current={currentUrl === item.href ? 'page' : undefined} className={`${item.when ? 'hidden 2xl:inline-flex' : 'inline-flex'} items-center rounded-full min-h-11 px-3 py-2 hover:bg-areia focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracota ${areaIsActive(item.href) ? 'bg-areia text-terracota-escura' : ''}`}>{item.label}</Link>)}
                     <div className="relative">
                         <button ref={landMenuButtonRef} type="button" aria-expanded={openDesktopMenu === 'land'} aria-controls="desktop-land-menu" onClick={() => setOpenDesktopMenu(openDesktopMenu === 'land' ? null : 'land')} className={`inline-flex items-center gap-1 rounded-full min-h-11 px-3 py-2 hover:bg-areia focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracota ${landIsActive ? 'bg-areia text-terracota-escura' : ''}`}>
                             Nossa Terra <ChevronDown aria-hidden="true" className={`h-4 w-4 transition-transform ${openDesktopMenu === 'land' ? 'rotate-180' : ''}`} />
@@ -125,7 +136,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                             {landLinks.map(item => <Link href={item.href} key={item.href} aria-current={currentUrl === item.href ? 'page' : undefined} className="flex min-w-0 items-start gap-3 rounded-xl px-4 py-3 text-mate transition-colors duration-200 hover:bg-areia focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracota"><item.icon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-terracota-escura"/><span className="min-w-0"><span className="block font-semibold">{item.label}</span>{item.description && <span className="mt-0.5 block text-xs font-normal text-stone-600">{item.description}</span>}</span></Link>)}
                         </div>
                     </div>
-                    <Link href="/sobre" aria-current={currentUrl === '/sobre' ? 'page' : undefined} className={`hidden items-center 2xl:inline-flex rounded-full min-h-11 px-3 py-2 hover:bg-areia focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracota ${currentUrl === '/sobre' ? 'bg-areia text-terracota-escura' : ''}`}>Sobre o Desgarrados</Link>
+                    <Link href="/sobre" aria-label="Sobre o Desgarrados" aria-current={currentUrl === '/sobre' ? 'page' : undefined} className={`hidden items-center 2xl:inline-flex rounded-full min-h-11 px-3 py-2 hover:bg-areia focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracota ${currentUrl === '/sobre' ? 'bg-areia text-terracota-escura' : ''}`}>Sobre</Link>
                 </nav>
                 <PortalSearch />
                 <PortalLocation />
@@ -136,11 +147,11 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                 </button>
                 <nav id="mobile-navigation" aria-label="Navegação para celular" hidden={!mobileMenuOpen} className="order-4 grid max-h-[calc(100dvh-4rem)] w-full gap-1 overflow-y-auto border-t border-linha py-2 xl:hidden">
                     <Link href="/" onClick={() => setMobileMenuOpen(false)} aria-current={currentUrl === '/' ? 'page' : undefined} className={`rounded-lg px-3 py-3 text-sm font-semibold ${currentUrl === '/' ? 'bg-areia text-terracota-escura' : 'hover:bg-areia'}`}>Início</Link>
-                    {freeAreaLinks.map(item => <Link key={item.href} href={item.href} onClick={() => setMobileMenuOpen(false)} aria-current={currentUrl === item.href ? 'page' : undefined} className={`rounded-lg px-3 py-3 text-sm font-semibold ${currentUrl === item.href || currentUrl.startsWith(`${item.href}/`) ? 'bg-areia text-terracota-escura' : 'hover:bg-areia'}`}>{item.label}</Link>)}
-                    {cultureLinks.length > 0 && <section className="rounded-xl border border-linha bg-papel">
-                        <button type="button" aria-expanded={openMobileGroup === 'culture'} aria-controls="mobile-culture-links" onClick={() => setOpenMobileGroup(openMobileGroup === 'culture' ? null : 'culture')} className={`flex w-full items-center justify-between rounded-xl px-3 py-3 text-left text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracota ${cultureIsActive ? 'text-terracota-escura' : ''}`}>Cultura Gaúcha<ChevronDown aria-hidden="true" className={`h-4 w-4 transition-transform ${openMobileGroup === 'culture' ? 'rotate-180' : ''}`} /></button>
-                        <div id="mobile-culture-links" hidden={openMobileGroup !== 'culture'} className="grid grid-cols-1 gap-1 border-t border-[#e6ddce] p-2 sm:grid-cols-2">{cultureLinks.map(item => <Link key={item.href} href={item.href} onClick={() => setMobileMenuOpen(false)} aria-current={currentUrl === item.href ? 'page' : undefined} className="flex min-w-0 items-center gap-3 rounded-lg px-3 py-3 text-sm transition-colors duration-200 hover:bg-areia focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracota"><item.icon aria-hidden="true" className="size-4 shrink-0 text-terracota-escura"/><span className="min-w-0">{item.label}</span></Link>)}</div>
-                    </section>}
+                    <section className="rounded-xl border border-linha bg-papel">
+                        <button type="button" aria-expanded={openMobileGroup === 'culture'} aria-controls="mobile-culture-links" onClick={() => setOpenMobileGroup(openMobileGroup === 'culture' ? null : 'culture')} className={`flex w-full items-center justify-between rounded-xl px-3 py-3 text-left text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracota ${cultureIsActive ? 'text-terracota-escura' : ''}`}>Cultura Regional<ChevronDown aria-hidden="true" className={`h-4 w-4 transition-transform ${openMobileGroup === 'culture' ? 'rotate-180' : ''}`} /></button>
+                        <div id="mobile-culture-links" hidden={openMobileGroup !== 'culture'} className="grid grid-cols-1 gap-1 border-t border-[#e6ddce] p-2 sm:grid-cols-2">{cultureMenu('flex min-w-0 items-center gap-3 rounded-lg px-3 py-3 text-sm transition-colors duration-200 hover:bg-areia focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracota', () => setMobileMenuOpen(false))}</div>
+                    </section>
+                    {areas.map(item => <Link key={item.href} href={item.href} onClick={() => setMobileMenuOpen(false)} aria-current={currentUrl === item.href ? 'page' : undefined} className={`rounded-lg px-3 py-3 text-sm font-semibold ${areaIsActive(item.href) ? 'bg-areia text-terracota-escura' : 'hover:bg-areia'}`}>{item.label}</Link>)}
                     <section className="rounded-xl border border-linha bg-papel">
                         <button type="button" aria-expanded={openMobileGroup === 'land'} aria-controls="mobile-land-links" onClick={() => setOpenMobileGroup(openMobileGroup === 'land' ? null : 'land')} className={`flex w-full items-center justify-between rounded-xl px-3 py-3 text-left text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracota ${landIsActive ? 'text-terracota-escura' : ''}`}>Nossa Terra<ChevronDown aria-hidden="true" className={`h-4 w-4 transition-transform ${openMobileGroup === 'land' ? 'rotate-180' : ''}`} /></button>
                         <div id="mobile-land-links" hidden={openMobileGroup !== 'land'} className="grid grid-cols-1 gap-1 border-t border-[#e6ddce] p-2">{landLinks.map(item => <Link key={item.href} href={item.href} onClick={() => setMobileMenuOpen(false)} aria-current={currentUrl === item.href ? 'page' : undefined} className="flex min-w-0 items-start gap-3 rounded-lg px-3 py-3 text-sm transition-colors duration-200 hover:bg-areia focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracota"><item.icon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-terracota-escura"/><span className="min-w-0"><span className="block font-semibold">{item.label}</span>{item.description && <span className="mt-0.5 block text-xs text-stone-600">{item.description}</span>}</span></Link>)}</div>
@@ -158,7 +169,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
             <div className="mx-auto grid max-w-7xl gap-x-10 gap-y-6 px-4 sm:px-5 lg:grid-cols-[1.2fr_2fr]">
                 <div><p className="font-serif text-xl font-bold">{settings.portal_name ?? 'Desgarrados'}</p><p className="mt-1.5 max-w-md leading-6 text-[#dbe5d6]">{settings.portal_description ?? 'Para quem partiu, para quem ficou e para quem nunca deixou de pertencer.'}</p>{settings.institutional_intro && <p className="mt-2 max-w-md text-xs leading-5 text-[#c5d2c4]">{settings.institutional_intro}</p>}</div>
                 <div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3">
-                    <nav aria-label="Explorar" className={footerColumn}><Link href="/jogos">Jogos</Link><Link href="/ferramentas">Ferramentas</Link><Link href="/nossa-terra">Nossa Terra</Link>{cultureLinks.slice(0, 1).map(item => <Link key={item.href} href={item.href}>{item.label}</Link>)}</nav>
+                    <nav aria-label="Explorar" className={footerColumn}><Link href={CULTURAL_REGION}>Cultura Regional</Link><Link href="/jogos">Jogos</Link><Link href="/ferramentas">Ferramentas</Link><Link href="/nossa-terra">Nossa Terra</Link></nav>
                     <nav aria-label="Sobre o portal" className={footerColumn}><Link href="/sobre">Sobre</Link><Link href="/proposta-cultural">Proposta cultural</Link><Link href="/contato">Contato</Link>{supportAvailable && <Link href="/apoie">Apoie o Desgarrados</Link>}{settings.instagram_url && <a href={settings.instagram_url} rel="noreferrer" target="_blank">Instagram ↗</a>}{settings.facebook_url && <a href={settings.facebook_url} rel="noreferrer" target="_blank">Facebook ↗</a>}{settings.youtube_url && <a href={settings.youtube_url} rel="noreferrer" target="_blank">YouTube ↗</a>}</nav>
                     <nav aria-label="Termos e privacidade" className={`${footerColumn} col-span-2 grid! grid-cols-2 gap-x-4 sm:col-span-1 sm:flex!`}><Link href="/termos-de-uso">Termos de Uso</Link><Link href="/politica-de-privacidade">Privacidade</Link><Link href="/politica-de-privacidade#cookies">Cookies e preferências</Link><Link href="/termos-de-contribuicao">Termos de envio</Link><Link href="/direitos-autorais">Direitos autorais</Link>{askAds && <button type="button" onClick={() => setShowCookieNotice(true)} className="cursor-pointer text-left">Preferências de publicidade</button>}</nav>
                 </div>

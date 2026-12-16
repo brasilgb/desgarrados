@@ -14,10 +14,11 @@ import PortalHeroImage from '@/components/portal-hero-image';
 import PortalSeo from '@/components/portal-seo';
 import { useSupportAvailable } from '@/components/support-nudge';
 import { useCultureLinks } from '@/hooks/use-culture-links';
+import { useNavigation } from '@/hooks/use-navigation';
 import { useOnDemand } from '@/hooks/use-on-demand';
 import { featurePath, findFeature } from '@/lib/features/catalog';
 import { toolIcon } from '@/lib/features/tool-icons';
-import { landLinks } from '@/lib/public-navigation';
+import { CULTURAL_REGION, landLinks, sectionIcons } from '@/lib/public-navigation';
 import { regionalTools } from '@/lib/regional-tools';
 import { publicationLabels as labels } from '@/lib/publication-labels';
 import { toolPath, type ToolId } from '@/lib/regional-tools-catalog';
@@ -50,6 +51,7 @@ export default function Home({ truco, upcomingEvents = [], featured, publication
     const siteName = portalSettings?.portal_name || 'Desgarrados';
     const supportAvailable = useSupportAvailable();
     const cultureLinks = useCultureLinks();
+    const { culturalSections } = useNavigation();
     const [PhotoDialog, loadDialog] = useOnDemand(loadPhotoDialog);
     const [selectedMemory, setSelectedMemory] = useState<PhotographicMemory | null>(null);
     // A search, a subject or another page of the stories: the answer comes before the mosaic.
@@ -118,10 +120,13 @@ export default function Home({ truco, upcomingEvents = [], featured, publication
                     <p className="text-xs font-bold uppercase tracking-[.18em] text-ouro">Cultura, memória e pertencimento</p>
                     <h2 id="home-culture-title" className="mt-1 font-serif text-2xl font-bold leading-tight md:text-4xl">Cultura regional</h2>
                     <p className="mt-2 leading-7 text-[#e7ece4]">Histórias de quem partiu, lembranças que ficaram e tradições que viajam junto com a gente.</p>
-                    <Link href="/contribua" className="group mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-ouro px-5 text-sm font-semibold text-creme transition-colors duration-200 hover:bg-ouro hover:text-mate-escuro focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ouro">Sua história também cabe aqui<ArrowRight aria-hidden="true" className="size-4 transition-transform duration-200 group-hover:translate-x-1" /></Link>
+                    <div className="mt-4 flex flex-wrap gap-2"><Link href={CULTURAL_REGION} className="group inline-flex min-h-11 items-center gap-2 rounded-full bg-ouro px-5 text-sm font-semibold text-mate-escuro transition-colors duration-200 hover:bg-creme focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ouro">Explorar a Cultura Regional<ArrowRight aria-hidden="true" className="size-4 transition-transform duration-200 group-hover:translate-x-1" /></Link>
+                    <Link href="/contribua" className="inline-flex min-h-11 items-center rounded-full border border-ouro px-5 text-sm font-semibold text-creme transition-colors duration-200 hover:bg-ouro hover:text-mate-escuro focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ouro">Sua história também cabe aqui</Link></div>
                 </div>
             </div>
-            {cultureLinks.length > 0 && <nav aria-label="Cadernos culturais" className="mt-3 grid grid-cols-2 gap-3 md:mt-4 md:gap-4 lg:grid-cols-4">
+            {culturalSections.length > 0 ? <nav aria-label="Seções da Cultura Regional" className="mt-3 grid grid-cols-2 gap-3 md:mt-4 md:gap-4 lg:grid-cols-4">
+                {culturalSections.map(item => { const Icon = sectionIcons[item.slug] ?? BookOpen; return <Link href={item.href} key={item.slug} className={chip}><Icon aria-hidden="true" className={chipIcon} /><span className={chipTitle}>{item.title}</span></Link>; })}
+            </nav> : cultureLinks.length > 0 && <nav aria-label="Cadernos culturais" className="mt-3 grid grid-cols-2 gap-3 md:mt-4 md:gap-4 lg:grid-cols-4">
                 {notebooks.map(notebook => { const Icon = cultureLinks.find(item => item.href === `/cadernos/${notebook.slug}`)?.icon ?? BookOpen; return <Link href={`/cadernos/${notebook.slug}`} key={notebook.slug} className={chip}><Icon aria-hidden="true" className={chipIcon} /><span className="min-w-0"><span className={chipTitle}>{notebook.title}</span>{notebook.count > 0 && <span className="block text-xs text-stone-600">{notebook.count} {notebook.count === 1 ? 'leitura' : 'leituras'}</span>}</span></Link>; })}
                 {cultureLinks.filter(item => item.href === '/ditados').map(item => <Link href={item.href} key={item.href} className={chip}><item.icon aria-hidden="true" className={chipIcon} /><span className={chipTitle}>{item.label}</span></Link>)}
             </nav>}

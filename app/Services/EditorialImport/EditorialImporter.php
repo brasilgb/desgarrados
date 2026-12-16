@@ -11,6 +11,7 @@ use App\Models\Publication;
 use App\Models\PublicationSeries;
 use App\Models\TerritorialUnit;
 use App\Models\User;
+use App\Support\CulturalRegion;
 use App\Support\HtmlContentSanitizer;
 use App\Support\MediaVisibility;
 use App\Support\Rights\RightsPolicy;
@@ -92,7 +93,12 @@ class EditorialImporter
     private function importTaxonomy(array $data): void
     {
         foreach ($data['categories'] ?? [] as $category) {
-            Category::query()->firstOrCreate(['slug' => $category['slug']], ['name' => $category['name'], 'description' => $category['description'] ?? null]);
+            $model = Category::query()->firstOrCreate(['slug' => $category['slug']], ['name' => $category['name'], 'description' => $category['description'] ?? null]);
+            // A place in the tree is only given, never changed: the panel has the last word.
+            $parent = isset($category['parent']) ? Category::query()->where('slug', $category['parent'])->value('id') : null;
+            if ($parent && $model->parent_id === null && $model->id !== $parent) {
+                $model->forceFill(['parent_id' => $parent])->save();
+            }
         }
         foreach ($data['collections'] ?? [] as $collection) {
             Collection::query()->firstOrCreate(['slug' => $collection['slug']], ['name' => $collection['name'], 'description' => $collection['description'] ?? null, 'is_featured' => (bool) ($collection['is_featured'] ?? false)]);
@@ -147,6 +153,7 @@ class EditorialImporter
             'excerpt' => $item['excerpt'] ?? null,
             'body' => $this->sanitizer->sanitize($body),
             'type' => $type,
+            'narrative' => $item['narrative'] ?? null,
             'credit' => $item['credit'] ?? null,
             'source_references' => $item['sources'] ?? [],
             'cover_path' => $coverPath,
@@ -213,6 +220,7 @@ class EditorialImporter
     {
         $validator = Validator::make($item, [
             'type' => ['required', 'in:'.implode(',', self::TYPES)],
+            'narrative' => ['nullable', 'in:'.implode(',', array_keys(CulturalRegion::NARRATIVES))],
             'slug' => ['required', 'string', 'max:180', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
             'title' => ['required', 'string', 'max:180'], 'excerpt' => ['nullable', 'string', 'max:500'],
             'body' => ['required', 'string'], 'credit' => ['nullable', 'string', 'max:180'],

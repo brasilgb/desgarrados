@@ -1,69 +1,117 @@
 {
  "categories": [
   {
+   "name": "Memórias e pertencimento",
+   "slug": "memorias-e-pertencimento",
+   "description": "Crônicas de quem partiu e de quem ficou, e o que a gente leva da querência para onde for."
+  },
+  {
+   "name": "Histórias e tradições",
+   "slug": "historias-e-tradicoes",
+   "description": "A formação do Sul, seus povos, festas e saberes, com fontes indicadas."
+  },
+  {
+   "name": "Costumes gaúchos",
+   "slug": "costumes-gauchos",
+   "description": "O mate, a lida, as palavras do galpão e os combinados que passam de pai para filho."
+  },
+  {
+   "name": "Causos de galpão",
+   "slug": "causos-de-galpao",
+   "description": "Prosa de roda de mate: histórias campeiras que crescem um pouco a cada vez que são contadas."
+  },
+  {
+   "name": "Lendas e folclore",
+   "slug": "lendas-e-folclore",
+   "description": "Negrinho do Pastoreio, Boitatá, Salamanca do Jarau e outras narrativas da tradição oral."
+  },
+  {
+   "name": "Assombrações e mistérios",
+   "slug": "assombracoes-e-misterios",
+   "description": "Luzes na estrada, porteiras que batem sozinhas e casas antigas."
+  },
+  {
+   "name": "Contos fantásticos",
+   "slug": "contos-fantasticos",
+   "description": "Ficção autoral em que o pampa, o vento e o tempo fazem coisas que não deviam."
+  },
+  {
    "name": "Lendas e assombrações",
    "slug": "lendas-e-assombracoes",
-   "description": "Lendas, crenças e narrativas da tradição oral do Sul."
+   "description": "Lendas, crenças e narrativas da tradição oral do Sul.",
+   "parent": "lendas-e-folclore"
   },
   {
    "name": "Vida campeira",
    "slug": "vida-campeira",
-   "description": "A lida, os costumes e a paisagem das estâncias e do campo."
+   "description": "A lida, os costumes e a paisagem das estâncias e do campo.",
+   "parent": "costumes-gauchos"
   },
   {
    "name": "Humor campeiro",
    "slug": "humor-campeiro",
-   "description": "Causos engraçados, lorotas e humor de situação."
+   "description": "Causos engraçados, lorotas e humor de situação.",
+   "parent": "causos-de-galpao"
   },
   {
    "name": "Imigração",
    "slug": "imigracao",
-   "description": "Alemães, italianos, açorianos e outras chegadas que formaram o estado."
+   "description": "Alemães, italianos, açorianos e outras chegadas que formaram o estado.",
+   "parent": "memorias-e-pertencimento"
   },
   {
    "name": "Cultura afro-gaúcha",
    "slug": "cultura-afro-gaucha",
-   "description": "Memória, territórios e expressões culturais negras no Sul."
+   "description": "Memória, territórios e expressões culturais negras no Sul.",
+   "parent": "historias-e-tradicoes"
   },
   {
    "name": "Povos indígenas",
    "slug": "povos-indigenas",
-   "description": "Guarani, Kaingang, Charrua e a presença indígena na história e no presente."
+   "description": "Guarani, Kaingang, Charrua e a presença indígena na história e no presente.",
+   "parent": "historias-e-tradicoes"
   },
   {
    "name": "Herança açoriana",
    "slug": "heranca-acoriana",
-   "description": "Vilas, festas e danças trazidas pelos casais açorianos."
+   "description": "Vilas, festas e danças trazidas pelos casais açorianos.",
+   "parent": "memorias-e-pertencimento"
   },
   {
    "name": "Conflitos e revoluções",
    "slug": "conflitos-e-revolucoes",
-   "description": "Guerras, revoltas e disputas políticas do Rio Grande do Sul."
+   "description": "Guerras, revoltas e disputas políticas do Rio Grande do Sul.",
+   "parent": "historias-e-tradicoes"
   },
   {
    "name": "Cidades e memória urbana",
    "slug": "cidades-e-memoria-urbana",
-   "description": "A formação e a vida das cidades gaúchas."
+   "description": "A formação e a vida das cidades gaúchas.",
+   "parent": "memorias-e-pertencimento"
   },
   {
    "name": "Fronteira",
    "slug": "fronteira",
-   "description": "A vida dos dois lados da linha com o Uruguai e a Argentina."
+   "description": "A vida dos dois lados da linha com o Uruguai e a Argentina.",
+   "parent": "historias-e-tradicoes"
   },
   {
    "name": "Patrimônio e memória",
    "slug": "patrimonio-e-memoria",
-   "description": "Bens tombados, registros e lugares de memória."
+   "description": "Bens tombados, registros e lugares de memória.",
+   "parent": "historias-e-tradicoes"
   },
   {
    "name": "Ferrovias e transportes",
    "slug": "ferrovias",
-   "description": "Trens, estações, caminhos e portos."
+   "description": "Trens, estações, caminhos e portos.",
+   "parent": "historias-e-tradicoes"
   },
   {
    "name": "Fotografia histórica",
    "slug": "fotografia",
-   "description": "Fotografias antigas em domínio público, com autoria e data."
+   "description": "Fotografias antigas em domínio público, com autoria e data.",
+   "parent": "memorias-e-pertencimento"
   },
   {
    "name": "Produção rural",
@@ -123,17 +171,20 @@
   {
    "name": "Tradicionalismo",
    "slug": "tradicionalismo",
-   "description": "CTGs, pilcha, rodeios e o movimento tradicionalista."
+   "description": "CTGs, pilcha, rodeios e o movimento tradicionalista.",
+   "parent": "costumes-gauchos"
   },
   {
    "name": "Culinária",
    "slug": "culinaria",
-   "description": "Comida e bebida do dia a dia e das festas."
+   "description": "Comida e bebida do dia a dia e das festas.",
+   "parent": "costumes-gauchos"
   },
   {
    "name": "Festas populares",
    "slug": "festas-populares",
-   "description": "Festas religiosas, de colheita e de imigração."
+   "description": "Festas religiosas, de colheita e de imigração.",
+   "parent": "historias-e-tradicoes"
   }
  ],
  "collections": [

@@ -9,6 +9,7 @@ use App\Models\Publication;
 use App\Models\RegionalEvent;
 use App\Models\Saying;
 use App\Support\Ads\AdSettings;
+use App\Support\CulturalRegion;
 use App\Support\Games\TrucoAccess;
 use App\Support\Rights\RightsPolicy;
 use Illuminate\Database\Eloquent\Builder;
@@ -101,17 +102,31 @@ class PortalController extends Controller
     {
         // Work taken down for copyright reasons is gone on purpose: 410 tells search engines to forget it.
         abort_if(Publication::query()->where('slug', $slug)->where('rights_status', RightsPolicy::WITHDRAWN)->exists(), 410);
-        $publication = Publication::with(['author:id,name', 'category:id,name,slug', 'categories:id,name,slug', 'coverMedia:id,path,alt_text,credit,width,height,rights_type,rights_author,rights_license,rights_source,rights_source_url', 'series', 'collections:id,name,slug', 'municipality:ibge_code,name,state_code'])->where('slug', $slug)->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now())->firstOrFail();
+        $publication = Publication::with(['author:id,name', 'category:id,name,slug', 'categories:id,name,slug', 'coverMedia:id,path,alt_text,credit,width,height,ai_generated,rights_type,rights_author,rights_license,rights_source,rights_source_url', 'series', 'collections:id,name,slug', 'municipality:ibge_code,name,state_code'])->where('slug', $slug)->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now())->firstOrFail();
         if ($publication->hasContribution()) {
             AdSettings::withoutAds($request);
         }
-        $related = Publication::with(['author:id,name', 'category:id,name,slug'])->where('id', '!=', $publication->id)->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now())
-            ->where(fn ($query) => $query->where('type', $publication->type)->when($publication->category_id, fn ($query) => $query->orWhere('category_id', $publication->category_id)))
-            ->latest('published_at')->limit(3)->get(self::LISTING_COLUMNS);
+        // Texts of the same Cultura Regional section come first; the notebook and the subject complete the three.
+        $section = CulturalRegion::sectionOf($publication);
+        $related = collect();
+        if ($section !== null) {
+            $sameSection = Publication::with(['author:id,name', 'category:id,name,slug'])->where('id', '!=', $publication->id);
+            CulturalRegion::scope($sameSection);
+            CulturalRegion::inSection($sameSection, $section);
+            $related = $sameSection->latest('published_at')->limit(3)->get(self::LISTING_COLUMNS);
+        }
+        if ($related->count() < 3) {
+            $related = $related->concat(Publication::with(['author:id,name', 'category:id,name,slug'])->whereNotIn('id', [$publication->id, ...$related->pluck('id')])->publiclyVisible()
+                ->where(fn ($query) => $query->where('type', $publication->type)->when($publication->category_id, fn ($query) => $query->orWhere('category_id', $publication->category_id)))
+                ->latest('published_at')->limit(3 - $related->count())->get(self::LISTING_COLUMNS));
+        }
 
         $chapters = $publication->series?->publications()->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now())->get(['id', 'title', 'slug', 'series_position']) ?? collect();
 
-        return Inertia::render('portal/show', ['publication' => $publication, 'related' => $related, 'chapters' => $chapters]);
+        return Inertia::render('portal/show', ['publication' => $publication, 'related' => $related->values(), 'chapters' => $chapters, 'culture' => [
+            'section' => $section !== null ? ['slug' => $section, 'title' => CulturalRegion::SECTIONS[$section]['title'], 'href' => CulturalRegion::PATH.'/'.$section] : null,
+            'narrative' => $publication->narrative !== null ? (CulturalRegion::NARRATIVES[$publication->narrative] ?? null) : null,
+        ]]);
     }
 
     public function contribute(Request $request): Response

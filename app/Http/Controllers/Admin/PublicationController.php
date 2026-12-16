@@ -10,6 +10,7 @@ use App\Models\Publication;
 use App\Models\PublicationSeries;
 use App\Models\TerritorialUnit;
 use App\Models\User;
+use App\Support\CulturalRegion;
 use App\Support\HtmlContentSanitizer;
 use App\Support\MediaVisibility;
 use App\Support\Rights\RightsPolicy;
@@ -90,7 +91,7 @@ class PublicationController extends Controller
 
     public function create(Request $request): Response
     {
-        return Inertia::render('admin/publications/form', ['publication' => null, 'rightsOptions' => RightsPolicy::options(), 'categories' => Category::orderBy('name')->get(['id', 'name']), 'categoryIds' => [], 'media' => $this->mediaOptions(), 'collections' => Collection::orderBy('name')->get(['id', 'name']), 'series' => PublicationSeries::orderBy('title')->get(['id', 'title']), ...$this->territorialOptions($request->query('state'))]);
+        return Inertia::render('admin/publications/form', ['publication' => null, 'rightsOptions' => RightsPolicy::options(), 'narratives' => CulturalRegion::NARRATIVES, 'categories' => Category::orderBy('name')->get(['id', 'name']), 'categoryIds' => [], 'media' => $this->mediaOptions(), 'collections' => Collection::orderBy('name')->get(['id', 'name']), 'series' => PublicationSeries::orderBy('title')->get(['id', 'title']), ...$this->territorialOptions($request->query('state'))]);
     }
 
     public function municipalities(Request $request): JsonResponse
@@ -133,7 +134,7 @@ class PublicationController extends Controller
             $publication->body = str_replace('/storage/'.$item->path, route('admin.media.file', $item), $publication->body);
         }
 
-        return Inertia::render('admin/publications/form', ['publication' => $publication->makeVisible('rights_evidence'), 'rightsOptions' => RightsPolicy::options(), 'categories' => Category::orderBy('name')->get(['id', 'name']), 'categoryIds' => $publication->categories()->pluck('categories.id')->when($publication->category_id, fn ($ids) => $ids->push($publication->category_id))->unique()->values(), 'media' => $this->mediaOptions(), 'collections' => Collection::orderBy('name')->get(['id', 'name']), 'collectionIds' => $publication->collections()->pluck('collections.id'), 'series' => PublicationSeries::orderBy('title')->get(['id', 'title']), ...$this->territorialOptions($publication->origin_state)]);
+        return Inertia::render('admin/publications/form', ['publication' => $publication->makeVisible('rights_evidence'), 'rightsOptions' => RightsPolicy::options(), 'narratives' => CulturalRegion::NARRATIVES, 'categories' => Category::orderBy('name')->get(['id', 'name']), 'categoryIds' => $publication->categories()->pluck('categories.id')->when($publication->category_id, fn ($ids) => $ids->push($publication->category_id))->unique()->values(), 'media' => $this->mediaOptions(), 'collections' => Collection::orderBy('name')->get(['id', 'name']), 'collectionIds' => $publication->collections()->pluck('collections.id'), 'series' => PublicationSeries::orderBy('title')->get(['id', 'title']), ...$this->territorialOptions($publication->origin_state)]);
     }
 
     public function update(Request $r, Publication $publication): RedirectResponse
@@ -298,6 +299,7 @@ class PublicationController extends Controller
         $rules = [
             'title' => ['required', 'string', 'max:180'], 'excerpt' => ['nullable', 'string', 'max:500'],
             'body' => ['required', 'string'], 'type' => ['required', 'in:historia,causo,anedota,poema,literatura,musica,tradição'],
+            'narrative' => ['nullable', Rule::in(array_keys(CulturalRegion::NARRATIVES))],
             'category_id' => ['nullable', 'exists:categories,id'], 'credit' => ['nullable', 'string', 'max:180'],
             'category_ids' => ['nullable', 'array', 'max:20'], 'category_ids.*' => ['integer', 'distinct', 'exists:categories,id'],
             'origin_state' => ['nullable', 'string', 'size:2', Rule::requiredIf($r->input('origin_scope') === 'state')], 'origin_city' => ['nullable', 'string', 'max:120'],

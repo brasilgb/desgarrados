@@ -9,6 +9,7 @@ use App\Models\RegionalEvent;
 use App\Models\SitePage;
 use App\Models\Tournament;
 use App\Support\Ads\AdSettings;
+use App\Support\CulturalRegion;
 use App\Support\FreeFeatures;
 use App\Support\Games\Multiplayer;
 use App\Support\InstitutionalPages;
@@ -26,6 +27,9 @@ class SeoController extends Controller
     {
         $urls = collect(self::SECTIONS)->map(fn (string $path) => ['loc' => $path]);
         $urls = $urls->merge(array_map(fn (string $path) => ['loc' => $path], PortalController::cultureAreas()));
+        if (CulturalRegion::hasContent()) {
+            $urls = $urls->push(['loc' => CulturalRegion::PATH])->merge(array_map(fn (array $section) => ['loc' => $section['href']], CulturalRegion::sections(onlyWithContent: true)));
+        }
         $urls = $urls->merge($this->institutionalPages());
         $urls = $urls->merge(array_map(fn (string $id) => ['loc' => RegionalHubController::toolPath($id)], RegionalHubController::publicTools()['enabled']));
         $urls = $urls->merge(array_map(fn (string $path) => ['loc' => $path], FreeFeatures::paths()));

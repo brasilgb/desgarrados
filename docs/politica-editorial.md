@@ -64,6 +64,28 @@ Trecho curto, entre aspas, com autor e fonte, e só o necessário para comentar 
 - Trecho igual ao da fonte com mais de dez palavras seguidas: reescreva ou cite.
 - Sobre obra protegida, escreva **a respeito** dela: contexto, autor, recepção. Não a reproduza.
 
+## Cultura Regional: lendas, causos e mistérios (DESG-20)
+
+Toda publicação da área diz ao leitor **que tipo de texto é**, no campo “Classificação editorial”:
+
+| Classificação | Quando usar | O que o leitor vê |
+|---|---|---|
+| Registro histórico | Fatos documentados, com fontes em “Fontes e referências” | Texto informativo, com fatos documentados nas fontes indicadas |
+| Tradição oral | Costumes e saberes passados de geração em geração | As formas variam de um lugar para outro |
+| Lenda e folclore | Negrinho do Pastoreio, Boitatá, Salamanca, mula sem cabeça, lobisomem… | Não é relato de fato nem registro histórico |
+| Relato popular | “O que se conta por aí” | Não há comprovação do que é narrado |
+| Ficção | Causos, contos e crônicas inventados | Personagens e situações não são reais |
+
+- História sobrenatural **nunca** é registro histórico nem é contada como fato comprovado.
+- **Recontagem** de lenda tradicional: escreva com as próprias palavras. A trama é folclore; a redação de um autor não é. Não copie a versão de um escritor, mesmo em domínio público: aponte para ela no acervo.
+- **Lendas indígenas:** diga que é uma versão popular e que ela não substitui a narrativa dos próprios povos.
+- Não invente fontes, datas, nomes reais nem bibliografia. Na dúvida, deixe o fato de fora.
+- **Ilustração gerada por IA:** marque “Ilustração gerada por inteligência artificial” na biblioteca de mídia. O portal avisa o leitor (“meramente ilustrativa”). Nunca use IA para retratar pessoa, lugar ou fato real.
+- **Texto redigido com apoio de IA** entra como rascunho e só é publicado depois de lido e conferido por uma pessoa da redação.
+- Texto com situação autoral incerta fica em rascunho até a revisão.
+
+As seções da área são assuntos do painel (Memórias e pertencimento, Histórias e tradições, Costumes gaúchos, Causos de galpão, Lendas e folclore, Assombrações e mistérios, Contos fantásticos). Um assunto colocado **dentro** de uma seção, na tela “Assuntos”, faz parte dela.
+
 ## Revisão antes de publicar
 
 1. Escolha o tipo de autoria no formulário da publicação.

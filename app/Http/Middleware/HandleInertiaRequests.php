@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Http\Controllers\PortalController;
 use App\Models\PortalSetting;
 use App\Support\Ads\AdSettings;
+use App\Support\PublicNavigation;
 use App\Support\SupportPix;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -61,6 +62,8 @@ class HandleInertiaRequests extends Middleware
             'ads' => fn () => app(AdSettings::class)->forVisitor($request),
             // Culture pages with something to read; the menus hide the others.
             'cultureAreas' => fn () => $request->is('admin', 'admin/*') && ! $request->is('admin/publications/preview') ? [] : PortalController::cultureAreas(),
+            // Main menu: the Cultura Regional sections with texts, and the areas that are only shown once they exist.
+            'navigation' => fn () => $request->is('admin', 'admin/*') && ! $request->is('admin/publications/preview') ? null : PublicNavigation::forMenus(),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

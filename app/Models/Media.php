@@ -12,11 +12,11 @@ class Media extends Model
 
     protected $table = 'media';
 
-    protected $fillable = ['user_id', 'path', 'original_name', 'alt_text', 'credit', 'mime_type', 'size', 'width', 'height', 'source_submission_id', 'is_public', 'private_path', 'provenance'];
+    protected $fillable = ['user_id', 'path', 'original_name', 'alt_text', 'credit', 'mime_type', 'size', 'width', 'height', 'source_submission_id', 'is_public', 'ai_generated', 'private_path', 'provenance'];
 
     protected function casts(): array
     {
-        return ['is_public' => 'boolean', 'provenance' => 'array'];
+        return ['is_public' => 'boolean', 'ai_generated' => 'boolean', 'provenance' => 'array'];
     }
 
     /** @return BelongsTo<User, $this> */

@@ -8,9 +8,10 @@ import { countParagraphs, MIN_PARAGRAPHS, splitArticle } from '@/lib/ads/split-a
 import { absoluteUrl } from '@/lib/seo';
 
 type Item = { id: number; title: string; slug: string; excerpt: string | null; category: { name: string } | null };
-type Props = { publication: { title: string; seo_title: string | null; seo_description: string | null; excerpt: string | null; body: string; type: string; credit: string | null; rights_type: string | null; rights_author: string | null; origin_scope: string; origin_city: string | null; origin_state: string | null; municipality_code: number | null; municipality: { ibge_code: number; name: string; state_code: string } | null; source_references: { name: string; url: string; note: string | null; author?: string | null; license?: string | null }[] | null; cover_path: string | null; cover_media: (CreditedPhoto & { alt_text: string | null; width: number | null; height: number | null }) | null; published_at: string; updated_at: string; author: { name: string }; category: { name: string } | null; categories: { id: number; name: string; slug: string }[]; series: { id: number; title: string; slug: string; description: string | null } | null; collections: { id: number; name: string; slug: string }[] }; related: Item[]; chapters: { id: number; title: string; slug: string; series_position: number | null }[] };
+type Props = { publication: { title: string; seo_title: string | null; seo_description: string | null; excerpt: string | null; body: string; type: string; credit: string | null; rights_type: string | null; rights_author: string | null; origin_scope: string; origin_city: string | null; origin_state: string | null; municipality_code: number | null; municipality: { ibge_code: number; name: string; state_code: string } | null; source_references: { name: string; url: string; note: string | null; author?: string | null; license?: string | null }[] | null; reading_minutes: number | null; cover_path: string | null; cover_media: (CreditedPhoto & { alt_text: string | null; width: number | null; height: number | null }) | null; published_at: string; updated_at: string; author: { name: string }; category: { name: string } | null; categories: { id: number; name: string; slug: string }[]; series: { id: number; title: string; slug: string; description: string | null } | null; collections: { id: number; name: string; slug: string }[] }; related: Item[]; chapters: { id: number; title: string; slug: string; series_position: number | null }[]; culture?: Culture };
+type Culture = { section: { slug: string; title: string; href: string } | null; narrative: { label: string; note: string } | null };
 
-export default function Show({ publication: p, related, chapters }: Props) {
+export default function Show({ publication: p, related, chapters, culture = { section: null, narrative: null } }: Props) {
     const { props, url } = usePage<{ appUrl?: string }>();
     const appUrl = props.appUrl;
     const currentSlug = url.split('/').pop()?.split('?')[0];
@@ -19,12 +20,13 @@ export default function Show({ publication: p, related, chapters }: Props) {
     const sidebarAd = useAdActive('article-sidebar');
     const halves = inlineAd ? splitArticle(p.body) : null;
     const article = <article className="mx-auto max-w-3xl px-5 py-14">
-            <PortalBreadcrumb items={[{ label: 'Portal', href: '/' }, ...(p.category ? [{ label: p.category.name }] : []), { label: p.title }]} />
+            <PortalBreadcrumb items={culture.section ? [{ label: 'Portal', href: '/' }, { label: 'Cultura Regional', href: '/cultura-regional' }, { label: culture.section.title, href: culture.section.href }, { label: p.title }] : [{ label: 'Portal', href: '/' }, ...(p.category ? [{ label: p.category.name }] : []), { label: p.title }]} />
             {p.cover_path && <figure className="mt-8"><img src={`/storage/${p.cover_path}`} alt={p.cover_media?.alt_text || p.title} width={p.cover_media?.width ?? undefined} height={p.cover_media?.height ?? undefined} decoding="async" className="max-h-[32rem] w-full rounded-2xl object-cover" /><PhotoCredit media={p.cover_media} className="mt-2 text-right text-xs text-stone-600" /></figure>}
-            <p className="mt-10 text-xs font-bold uppercase tracking-[.2em] text-terracota-escura">{p.category?.name ?? p.type} · {new Date(p.published_at).toLocaleDateString('pt-BR')}</p>
+            <p className="mt-10 text-xs font-bold uppercase tracking-[.2em] text-terracota-escura">{culture.section?.title ?? p.category?.name ?? p.type} · {new Date(p.published_at).toLocaleDateString('pt-BR')}{p.reading_minutes ? <> · <span>{p.reading_minutes} min de leitura</span></> : null}</p>
             <h1 className="mt-4 font-serif text-4xl font-bold leading-tight wrap-break-word hyphens-auto md:text-6xl">{p.title}</h1>
             {p.excerpt && <p className="mt-6 text-xl leading-8 text-[#625f55]">{p.excerpt}</p>}
             <div className="mt-8 border-y border-linha py-4 text-sm text-[#625f55]">Por <strong>{p.author.name}</strong>{p.credit && <> · Crédito: {p.credit}</>}{p.origin_scope === 'municipality' && (p.municipality || p.origin_city) && <> · <Link className="underline" href={`/minha-regiao?state=${p.municipality?.state_code ?? p.origin_state}&municipality_code=${p.municipality?.ibge_code ?? p.municipality_code}`}>{p.municipality?.name ?? p.origin_city}{p.municipality?.state_code ?? p.origin_state ? `, ${p.municipality?.state_code ?? p.origin_state}` : ''}</Link></>}{p.origin_scope === 'state' && p.origin_state && <> · Conteúdo estadual de {p.origin_state}</>}{p.origin_scope === 'regional' && <> · Memória regional / várias localidades</>}</div>
+            {culture.narrative && <aside aria-label="Que tipo de texto é este" className="mt-5 rounded-2xl border border-linha bg-papel px-4 py-3 text-sm leading-6 text-[#4d4a42]"><strong className="text-mate">{culture.narrative.label}.</strong> {culture.narrative.note}</aside>}
             {p.collections.length > 0 && <div className="mt-5 flex flex-wrap gap-2">{p.collections.map(collection => <Link key={collection.id} href={`/colecoes/${collection.slug}`} className="inline-flex min-h-11 items-center rounded-full bg-areia px-4 text-xs font-semibold text-mate">{collection.name}</Link>)}</div>}
             {p.categories.length > 0 && <div className="mt-3 flex flex-wrap gap-2" aria-label="Assuntos">{p.categories.map(category => <Link key={category.id} href={`/cadernos/${p.type === 'tradição' ? 'tradicoes' : p.type === 'poema' ? 'poesia' : p.type === 'historia' ? 'historias' : p.type === 'causo' ? 'causos' : p.type === 'anedota' ? 'anedotas' : p.type === 'musica' ? 'musica' : 'literatura'}?assunto=${category.slug}`} className="inline-flex min-h-11 items-center rounded-full border border-linha px-4 text-xs font-semibold text-mate">{category.name}</Link>)}</div>}
             {halves ? <div className="mt-9">
@@ -45,7 +47,7 @@ export default function Show({ publication: p, related, chapters }: Props) {
             type="article"
             image={p.cover_path ? `/storage/${p.cover_path}` : null}
             imageAlt={p.cover_path ? p.cover_media?.alt_text || p.title : null}
-            article={{ publishedTime: p.published_at, modifiedTime: p.updated_at, section: p.category?.name }}
+            article={{ publishedTime: p.published_at, modifiedTime: p.updated_at, section: culture.section?.title ?? p.category?.name }}
         />
         <JsonLd id="article" schema={{
             '@type': 'Article',
@@ -55,7 +57,9 @@ export default function Show({ publication: p, related, chapters }: Props) {
             dateModified: p.updated_at,
             author: { '@type': 'Person', name: p.author.name },
             image: p.cover_path ? [absoluteUrl(appUrl, `/storage/${p.cover_path}`)] : null,
-            articleSection: p.category?.name,
+            articleSection: culture.section?.title ?? p.category?.name,
+            genre: culture.narrative?.label,
+            timeRequired: p.reading_minutes ? `PT${p.reading_minutes}M` : undefined,
             mainEntityOfPage: absoluteUrl(appUrl, `/publicacao/${currentSlug}`),
             inLanguage: 'pt-BR',
         }} />
