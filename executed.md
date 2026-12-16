@@ -1,3 +1,179 @@
+# DESG-23.1 — Fechamento da agenda comunitária
+
+Data: 16/12/2026. Os seis itens foram implementados, testados e gravados em commits locais por assunto. Nenhum item ficou bloqueado. Sem push, deploy, VPS ou e-mail externo. A DESG-24 não foi iniciada.
+
+**Correio executado:** SHA-256 `ec5eaa34bfa263fe1838034df43d8ac9d2d1826ae14598237b5e4a8608926657`. As entregas `86e8180` e `2ea681c` estavam presentes.
+
+| Commit | Assunto |
+|---|---|
+| `55ea32a` | Imagens de até 5 MB no ambiente local e 413 de verdade |
+| `8152bd6` | Seminários de interesse regional |
+| `b559025` | Mesmo local também aponta possível duplicidade |
+| `76cfdbb` | Aviso por e-mail da decisão |
+| `33cee3b` | Ensaio reproduzível, minuta de privacidade e operação |
+
+**Precisa de você:**
+1. **Os cinco rodeios começam em 18/12, daqui a dois dias**, e continuam em revisão.
+2. **Aprovar a minuta de privacidade** (`docs/proposta-privacidade-agenda.md`) e decidir as lacunas que ela lista.
+3. **Antes de abrir ao público:** configurar o SMTP e seguir o roteiro de `docs/agenda-regional.md`.
+
+## 1. Fluxo completo no navegador
+
+Versão final do código, em MySQL descartável:
+
+| Rodada | Banco | Aprovadas | Falhas | Erros do portal |
+|---|---|---|---|---|
+| 1 | Limpo | **92** | **0** | 0 |
+| 2 | Com os dados da primeira | **92** | **0** | 0 |
+
+- **Coberto até a decisão:** envio, confirmação, aprovação, página pública, vínculo, rejeição, correção e cancelamento; link vencido, trocado e reutilizado.
+- **Percursos separados:** o primeiro não tem duplicidade. O segundo usa o mesmo local com outro nome, e a publicação só sai depois de marcar a comparação.
+- **Telas:** axe, contraste e rolagem lateral em 320, 390, 768 e 1440 px nas páginas públicas. O painel foi conferido em 1280 px. Teclado e foco foram testados em 390 px.
+- **Erros do portal nunca são filtrados.** O roteiro provoca dois de propósito (413 e falta de rede), diz quais espera e falha se não aparecerem.
+- **Causa do erro antigo:** o roteiro mexia no armazenamento de uma página em branco.
+- **Antes das rodadas finais houve três execuções com uma ou duas falhas, todas do roteiro:** foto de teste pequena demais, medição errada do foco no botão do calendário, imagem lida antes de carregar e um horário fixo que aparecia nos eventos relacionados da segunda rodada.
+- **Para repetir:** `tests/e2e/agenda/run.sh`.
+
+## 2. Imagens de até 5 MB
+
+**Quem limitava a 2 MB era o PHP web do container local** (`upload_max_filesize = 2M`, sem arquivo de configuração). Nesse ambiente não há proxy no caminho. O Laravel e a página já aceitavam 5 MB.
+
+Medido em `http://172.16.1.147:8000`, com um campo obrigatório vazio para nada ser gravado:
+
+| Arquivo | Antes | Agora |
+|---|---|---|
+| 2 MB exatos | Aceita | Aceita |
+| 2 MB + 1 byte, 3 MB | Recusada | **Aceita** |
+| 5.242.880 bytes (limite) | Recusada | **Aceita** |
+| 5.242.881 bytes | Recusada, sem dizer por quê | "A imagem pode ter até 5 MB." |
+| 8,5 MB e 13 MB | **200, com aviso do PHP** | **413** |
+
+| Camada | Limite efetivo |
+|---|---|
+| Navegador | 5 MB por arquivo |
+| Nginx (ensaio e documentação de produção) | 12 MB de corpo |
+| PHP web | 6 MB por arquivo, 8 MB de corpo |
+| Laravel | 5 MB, 6.000 px de lado, 24 megapixels |
+
+- **Defeito a mais, também na imagem de produção:** acima de 8 MB, o PHP respondia 200 no lugar de 413. Corrigi no `Dockerfile` de produção, mas **não reconstruí essa imagem**; o efeito foi comprovado no PHP do ambiente local e do ensaio.
+- **No navegador:** os campos continuam preenchidos e as mensagens estão em português, inclusive no 413.
+- **Seus arquivos Docker não mudaram.** O ajuste está em `docker/php/uploads.ini` e `compose.uploads.yaml`, e acrescentei esse último ao `COMPOSE_FILE` do `.env`. Recriei os containers `app` e `ssr` do projeto.
+
+## 3. Aviso da decisão
+
+| Pedido | Decisão | Mensagem | Link |
+|---|---|---|---|
+| Evento | Aprovado | Aprovado e na agenda | Página do evento |
+| Evento | Vinculado a evento público | Já estava na agenda | Página do evento existente |
+| Evento | Vinculado a evento não público | A redação já tinha o registro | Nenhum, nem o nome do outro evento |
+| Correção | Aprovada | Evento atualizado | Página do evento |
+| Cancelamento | Aprovado | Marcado como cancelado | Página do evento |
+| Qualquer um | Rejeitado | Decidiu não publicar, ou não mudar | Nenhum |
+| Não confirmado, ou contato já apagado | — | Nenhuma | — |
+
+Se o evento deixar de ser público antes do envio, a mensagem sai sem link.
+
+**Comprovado no MySQL:**
+- **E-mail fora do ar:** a decisão ficou, o aviso voltou para a fila e saiu na segunda tentativa. Uma mensagem.
+- **6 decisões simultâneas:** uma decisão, um aviso, uma mensagem.
+- **O mesmo envio em 6 processos:** uma mensagem.
+- **Fila e registros:** sem e-mail nem motivo interno.
+
+**Comprovado nos testes automáticos:** transação desfeita não avisa; contato apagado não recebe; aviso perdido volta para a fila.
+
+**Limites:** "entregue" significa aceito pelo servidor de e-mail, e não recebido pela pessoa. Um envio interrompido no meio fica "sem confirmação" e só é repetido por comando, para não duplicar. São 4 tentativas, com 1, 5 e 30 minutos entre elas. Os limites antispam não mudaram.
+
+## 4. Duplicidades
+
+A regra do nome (80% igual) não mudou. Um local específico igual, no mesmo município e em datas que se cruzam, agora também conta.
+
+| Caso (evento publicado em um parque) | Antes | Agora |
+|---|---|---|
+| Nome parecido | Aponta | Aponta |
+| Outro nome, mesmo parque | — | **Aponta** |
+| Mesmo parque com outros acentos, caixa, espaços ou com o município no fim | — | **Aponta** |
+| "Parque Municipal", "a definir", vazio | — | — |
+| Outro município, ou homônimo em outro estado | — | — |
+| Edição do ano seguinte | — | — |
+
+- **Nos dados reais, nada muda por enquanto:** a planilha de rodeios não informa o local.
+- **Painel:** mostra motivos e diferenças, na análise do envio e na fila de importados.
+- **Consulta:** uma só, com 1 ou 31 candidatos. Com 20 mil eventos fictícios, lê só as linhas do município, em vez da tabela inteira. Foi preciso um índice novo.
+- **Limitação:** abreviações, como "Pq." e "Parque", não são reconhecidas.
+
+## 5. Seminários
+
+Cópias locais das planilhas, com os mesmos bytes e o relógio em 16/12/2026 17:25:
+
+| Calendário geral | Antes | Depois |
+|---|---|---|
+| Itens lidos | 39 | 42 |
+| Excluídos por palavra | 28 | 25 |
+| Já encerrados | 37 | 40 |
+| Sem data | 2 | 2 |
+| Novos | 0 | 0 |
+
+Nenhuma das 39 decisões anteriores mudou, nem as 333 do calendário de rodeios. Os três seminários passam a ser lidos e **continuam fora, por já terem ocorrido**:
+
+| Linha | Seminário | Data | Com a regra nova |
+|---|---|---|---|
+| 10 | 38º Seminário Estadual de **Pendas** | 07/03 | Encerrado. Se fosse futuro, iria para análise: o erro de digitação na fonte não é adivinhado |
+| 21 | 25º Seminário de Cultura Campeira | 21/03 | Encerrado. Tema reconhecido |
+| 66 | 5º Seminário Estadual de Prendas Mirins e Piás | 24/10 | Encerrado. Tema reconhecido |
+
+**Exemplo futuro fictício:** o seminário tradicionalista entrou em revisão, o ambíguo ficou "Para análise" e a inscrição continuou excluída. Simulação e importação deram decisões iguais, e a segunda importação não criou nada.
+
+## 6. Privacidade e operação
+
+- **Minuta:** `docs/proposta-privacidade-agenda.md`. A política publicada não mudou.
+- **Prazos conferidos no código:** 7 dias para não confirmados e 90 dias para o contato depois da decisão.
+- **Pedidos confirmados sem decisão não têm prazo.** Contato e imagem ficam até alguém decidir.
+- **Outras lacunas:** o resto do pedido fica guardado sem prazo, e faltam canal do controlador, base legal, provedor de e-mail e prazo das cópias de segurança.
+- **Textos do formulário:** agora dizem que o e-mail também serve para avisar da decisão.
+- **Operação:** `docs/agenda-regional.md`, em "Antes de abrir ao público", cobre SMTP, worker, agendador, expurgo e falhas.
+
+## 7. Testes
+
+| Verificação | DESG-23 | Agora |
+|---|---|---|
+| Comando rápido | 39 aprovados | **63** |
+| PHP completo | 446 | **470** (24 novos, nenhum removido) |
+| JavaScript / servidor de jogos | 136 / 63 | 136 / 63 |
+| TypeScript, PHPStan, Pint, build e SSR, `git diff --check` | Sem erros | Sem erros |
+| Playwright da agenda comunitária | 72 e 1 aviso; a repetição parou | **92 e 92, sem falhas** |
+| Migrações em MySQL, com dados | 2 idas e voltas | 3 idas e voltas, dados iguais |
+
+Não repeti os roteiros de navegador da home, da cultura e dos jogos, nem o Lighthouse: esta rodada não mexeu nessas páginas.
+
+## 8. Comprovado e simulado
+
+- **Real:** limites de upload no ambiente local e os bytes das planilhas do MTG, já guardados. Nenhuma nova consulta ao MTG.
+- **Simulado:** todos os envios, decisões, e-mails, falhas e o seminário futuro. Os e-mails foram para um capturador local.
+- **Não testado:** SMTP real, entrega a caixas reais e a imagem de produção reconstruída.
+
+## 9. Banco de trabalho, antes e depois
+
+- **Iguais:** 5 rodeios em revisão, 0 eventos publicados, 0 envios, 183 publicações com a mesma soma de verificação, fontes inativas. Jogos, publicidade e o limite de 3 eventos na home não foram alterados.
+- **Rascunhos:** são 80, os 53 textos citados no correio mais 27 receitas. Todos intactos.
+- **Mudou:** três migrações aplicadas. Uma delas troca a regra de seminários na fonte "Calendário Geral", que continua inativa.
+- **Ensaio removido:** containers, banco e arquivos.
+
+## 10. Pendências
+
+1. Revisar os rodeios de 18/12.
+2. Aprovar a minuta e decidir os prazos em aberto.
+3. Autorização do MTG para reusar os calendários; as fontes ficam inativas até lá.
+4. A cobertura das fontes termina em **31/12/2026**. Faltam os calendários de 2027.
+5. SMTP, worker e agendador em produção, antes de abrir o formulário.
+
+**Evidências:** `docs/imagens/desg-23.1/`, só com dados fictícios.
+
+**Fora dos commits:** `correio.md`, `README.md`, `compose.yaml`, `compose.lan.yaml`, `Dockerfile.dev` e `setup-docker.sh`. O `.env` não é versionado.
+
+Aguardo aprovação antes de iniciar a DESG-24.
+
+## Histórico preservado
+
 # DESG-22.1 e DESG-23 — Confiabilidade das importações e "Divulgue seu evento"
 
 Data: 16/12/2026. As duas etapas foram implementadas, testadas e gravadas em commits locais separados. Sem push, deploy, VPS, e-mail real ou mudança na infraestrutura compartilhada. A DESG-24 não foi iniciada.
