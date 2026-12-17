@@ -6,16 +6,16 @@ Data: 16/12/2026. A DESG-25 está concluída e gravada em commits locais. Da DES
 
 | Commit | Assunto |
 |---|---|
-| `79389a7` | Jogos e ferramentas se recuperam de arquivo que não chegou |
-| `46b3c7b` | Revisão dos 80 rascunhos e fila reclassificada |
-| `e145bee` | Ensaio da fila editorial no navegador |
-| `2aaea13` | Inventário de imagens e minuta ao MTG |
-| `ed35b92` | Guzzle 8.8.1, por segurança |
+| `4f6b448` | Jogos e ferramentas se recuperam de arquivo que não chegou |
+| `b87a74f` | Revisão dos 80 rascunhos e fila reclassificada |
+| `8c653b5` | Ensaio da fila editorial no navegador |
+| `f41e8db` | Inventário de imagens e minuta ao MTG |
+| `60ca65a` | Guzzle 8.8.1, por segurança |
 
 ## Precisa de você
 
 1. **Push:** entrar no GitHub neste servidor, ou enviar de outra máquina (seção 8).
-2. **E-mail nos commits:** o repositório é **público**, e os commits desde a DESG-06 levam o seu e-mail do trabalho. Os anteriores usam o Gmail. Depois do push, ele fica visível para todos.
+2. **E-mail nos commits: resolvido.** A seu pedido, os 67 commits locais passaram a usar o Gmail dos commits antigos. Conteúdo, datas e mensagens são iguais; os códigos mudaram e foram atualizados neste arquivo.
 3. **Rodeios:** os cinco começam em 18/12, daqui a dois dias. Publicar ou deixar passar?
 4. **Fila editorial:** ler e aprovar os lotes. Agora são 45 textos prontos.
 5. **"Arroz campeiro com linguiça":** troquei o título **no rascunho**, porque corresponde à receita. O nome antigo fica explicado no texto, e o endereço ainda é `arroz-de-china-pobre`. Trocar também?
@@ -125,16 +125,17 @@ O mesmo defeito atingiria um visitante com sinal ruim. **No Safari era pior:** o
 - **Nenhum segredo** nos commits: procurei chaves, tokens e os valores do seu `.env`. As duas chaves encontradas são fictícias, de ambientes de teste.
 - **Nenhum** dump, backup, log ou certificado.
 - **Fora dos commits:** `correio.md`, `README.md`, `compose.yaml`, `compose.lan.yaml`, `Dockerfile.dev` e `setup-docker.sh`. Os dois primeiros já existem no GitHub em versão antiga; as suas mudanças ficaram só aqui.
-- **Fica visível:** o e-mail dos commits e, neste relatório, o IP interno `172.16.1.147`.
+- **Fica visível:** o Gmail dos commits e, neste relatório, o IP interno `172.16.1.147`.
 
 ## 8. Git e push
 
 | Item | Situação |
 |---|---|
-| Commit inicial | `1ad4158a8086b6dfcc830cee8cda827e2f8fc9a2` |
+| Commit inicial | `297f17862b0f4bb155b230bdd9027f89dbb3d7ac` |
 | `origin/main` | `53a448adece13f7c944852e41b898a54e50e3b03` (DESG-05) |
 | Divergência | 61 commits locais no início; **nenhum** remoto a incorporar |
 | Conflitos | Nenhum |
+| Histórico | Só os commits nunca enviados foram reescritos, para trocar o e-mail. Cópia de antes: `/home/teste/desg25-trabalho/antes-troca-email.bundle` |
 | Push | **Não feito.** O Git pede usuário e senha, e não há nenhum configurado |
 | SHA publicado | Nenhum ainda. HEAD e `origin/main` **não** são iguais |
 
@@ -165,11 +166,11 @@ Data: 16/12/2026. Feito só no ambiente de desenvolvimento, em commits locais. N
 
 | Commit | Assunto |
 |---|---|
-| `3e20b86` | Retenção dos envios da agenda (desligada) e chave do formulário |
-| `1b9b654` | Fila editorial e aprovação em lote |
-| `d7f9964` | Jornadas públicas no navegador e acessibilidade da Forca |
-| `38a4492` | SEO e links "Veja também" |
-| `1ee3486` | Minuta de privacidade, calendários de 2027 e lista de lançamento |
+| `116bc25` | Retenção dos envios da agenda (desligada) e chave do formulário |
+| `023eff9` | Fila editorial e aprovação em lote |
+| `64e119a` | Jornadas públicas no navegador e acessibilidade da Forca |
+| `b630c21` | SEO e links "Veja também" |
+| `26eb7b1` | Minuta de privacidade, calendários de 2027 e lista de lançamento |
 
 ## Decisões que dependem de você
 
@@ -291,15 +292,15 @@ Aguardo a sua aprovação. A próxima etapa não foi iniciada.
 
 Data: 16/12/2026. Os seis itens foram implementados, testados e gravados em commits locais por assunto. Nenhum item ficou bloqueado. Sem push, deploy, VPS ou e-mail externo. A DESG-24 não foi iniciada.
 
-**Correio executado:** SHA-256 `ec5eaa34bfa263fe1838034df43d8ac9d2d1826ae14598237b5e4a8608926657`. As entregas `86e8180` e `2ea681c` estavam presentes.
+**Correio executado:** SHA-256 `ec5eaa34bfa263fe1838034df43d8ac9d2d1826ae14598237b5e4a8608926657`. As entregas `43b4d76` e `6412797` estavam presentes.
 
 | Commit | Assunto |
 |---|---|
-| `55ea32a` | Imagens de até 5 MB no ambiente local e 413 de verdade |
-| `8152bd6` | Seminários de interesse regional |
-| `b559025` | Mesmo local também aponta possível duplicidade |
-| `76cfdbb` | Aviso por e-mail da decisão |
-| `33cee3b` | Ensaio reproduzível, minuta de privacidade e operação |
+| `b8947e1` | Imagens de até 5 MB no ambiente local e 413 de verdade |
+| `bbd8950` | Seminários de interesse regional |
+| `4e20448` | Mesmo local também aponta possível duplicidade |
+| `a9bd45e` | Aviso por e-mail da decisão |
+| `0f2ea44` | Ensaio reproduzível, minuta de privacidade e operação |
 
 **Precisa de você:**
 1. **Os cinco rodeios começam em 18/12, daqui a dois dias**, e continuam em revisão.
@@ -469,8 +470,8 @@ Data: 16/12/2026. As duas etapas foram implementadas, testadas e gravadas em com
 
 | Etapa | Commit | Resumo |
 |---|---|---|
-| DESG-22.1 | `86e8180` | Simulação e importação usam a mesma decisão; avisos de ausência e de fim da cobertura |
-| DESG-23 | `2ea681c` | Envio público de eventos, correções e cancelamentos, com confirmação de e-mail e decisão da redação |
+| DESG-22.1 | `43b4d76` | Simulação e importação usam a mesma decisão; avisos de ausência e de fim da cobertura |
+| DESG-23 | `6412797` | Envio público de eventos, correções e cancelamentos, com confirmação de e-mail e decisão da redação |
 
 **Preservado no banco local:** `AGENDA_AUTO_PUBLISH=false`, 2 fontes do MTG inativas, 5 eventos em revisão, 53 rascunhos e nenhum envio público. Truco, limite de 3 eventos na home e publicidade desligada não mudaram.
 
@@ -615,13 +616,13 @@ Aguardo aprovação antes de iniciar a DESG-24.
 
 Data: 16/12/2026. Origem: novo `correio.md`, que aprova a DESG-21.1 e autoriza a DESG-22. Trabalho só local: sem push, deploy, VPS ou infraestrutura compartilhada. Canastra e DESG-23 não foram iniciadas. A publicidade continua desligada.
 
-**Situação:** implementada, homologada e no commit local `0f63867`. **Nenhum evento importado foi publicado**: a publicação automática está pronta, mas desligada.
+**Situação:** implementada, homologada e no commit local `c946b4f`. **Nenhum evento importado foi publicado**: a publicação automática está pronta, mas desligada.
 
 **Precisa de você:** seção 10.
 
 ## 1. Consolidação editorial
 
-- **Commits locais:** os anteriores foram preservados (`12bd0c8` e `2591b9d` da DESG-21.1).
+- **Commits locais:** os anteriores foram preservados (`f03481e` e `dc46bc8` da DESG-21.1).
 - **Sabores da Terra:** as nove categorias foram mantidas.
 - **Rascunhos:** os 53 conteúdos novos continuam como rascunho.
 - **Coleções:** ganharam um acesso discreto no fim da Cultura Regional, com uma linha de links "Coleções da redação". A home não mudou.
@@ -851,7 +852,7 @@ php artisan agenda:importar --devidas                           # o que o agenda
 
 ## 11. Estado do Git
 
-- **Commit local `0f63867` (DESG-22)**, mais o deste relatório, sem push.
+- **Commit local `c946b4f` (DESG-22)**, mais o deste relatório, sem push.
 - Fora dos commits: `correio.md`, `README.md`, `compose.yaml`, `compose.lan.yaml`, `Dockerfile.dev` e `setup-docker.sh`.
 - **Banco local:** acervo e rascunhos como antes, 2 fontes do MTG inativas, 5 eventos reais em revisão e o histórico das importações.
 
@@ -863,7 +864,7 @@ Aguardo aprovação antes de iniciar a DESG-23.
 
 Data: 16/12/2026. Origem: novo `correio.md`, com a **DESG-21.1** e a **DESG-22**. O correio manda executar a DESG-21.1 antes e **aguardar aprovação antes da DESG-22**. Por isso, **só a DESG-21.1 foi feita**; a agenda inteligente e o motor de importação de eventos não foram iniciados. Trabalho só local: sem push, deploy ou VPS. A publicidade continua desligada.
 
-**Situação:** implementada, homologada e no commit local `12bd0c8`.
+**Situação:** implementada, homologada e no commit local `f03481e`.
 
 **Precisa de você:** aprovar esta etapa para eu começar a DESG-22 (seção 6).
 
@@ -962,7 +963,7 @@ Com o banco local real (sem receitas nem eventos publicados), a 390 px a home ca
 
 ## 7. Estado do Git
 
-- Commit local `12bd0c8` (DESG-21.1), mais o deste relatório, sem push.
+- Commit local `f03481e` (DESG-21.1), mais o deste relatório, sem push.
 - Fora dos commits: `correio.md`, `README.md`, `compose.yaml`, `compose.lan.yaml`, `Dockerfile.dev` e `setup-docker.sh`.
 
 ## Histórico preservado
@@ -971,13 +972,13 @@ Com o banco local real (sem receitas nem eventos publicados), a 390 px a home ca
 
 Data: 16/12/2026. Origem: o `correio.md` mudou às 15:07, **depois** da entrega da DESG-21 (relatório logo abaixo). A versão nova é mais curta, mas tem o mesmo título. Comparei item por item com o que já estava pronto e fiz só o que faltava. Trabalho só local: sem push, deploy ou VPS. Canastra e a agenda de eventos não foram iniciadas, e a publicidade continua desligada.
 
-**Situação:** homologada e no commit local `cb04f11`.
+**Situação:** homologada e no commit local `9388592`.
 
 ## 1. O que já estava atendido
 
 | Pedido do correio revisado | Onde está |
 |---|---|
-| Consolidar DESG-19 e DESG-20 | Commits `f9e0061`, `b84db26`, `1da38f4` e `7f9d93d` |
+| Consolidar DESG-19 e DESG-20 | Commits `9d1d89b`, `ac0f394`, `ac13759` e `b2c6da0` |
 | Importar o acervo no banco local | Feito e auditado (seção 1 do relatório anterior) |
 | 21 textos como rascunho | Continuam rascunho |
 | Estrutura das receitas | Ingredientes e quantidades, preparo, tempos, rendimento, dificuldade, dicas, contexto e fontes; dados estruturados Recipe |
@@ -1065,7 +1066,7 @@ No banco local, entraram 5 rascunhos. Reimportar não duplicou nada: 183 publica
 
 ## 6. Estado do Git
 
-- Commits locais desta rodada: `cb04f11` e o deste relatório, sem push.
+- Commits locais desta rodada: `9388592` e o deste relatório, sem push.
 - Fora dos commits: `correio.md`, `README.md`, `compose.yaml`, `compose.lan.yaml`, `Dockerfile.dev` e `setup-docker.sh`.
 
 Aguardo aprovação antes de iniciar a agenda de eventos.
@@ -1076,7 +1077,7 @@ Aguardo aprovação antes de iniciar a agenda de eventos.
 
 Data: 16/12/2026. Origem: novo `correio.md` (DESG-21), diferente do anterior (DESG-20). Trabalho só local: sem push, deploy, VPS ou infraestrutura compartilhada. DESG-22 a DESG-24 não foram iniciadas. A publicidade continua desligada.
 
-**Situação:** implementada, homologada e no commit local `3160c21`, como o correio pede. Os commits anteriores foram preservados.
+**Situação:** implementada, homologada e no commit local `bf96db7`, como o correio pede. Os commits anteriores foram preservados.
 
 **Precisa de você:** seção 12.
 
@@ -1284,7 +1285,7 @@ Só o que é próprio da receita ficou em tabelas novas, ligadas à publicação
 
 ## 13. Estado do Git
 
-- Commit local `3160c21` (DESG-21), mais o deste relatório, sem push.
+- Commit local `bf96db7` (DESG-21), mais o deste relatório, sem push.
 - Fora dos commits: `correio.md`, `README.md`, `compose.yaml`, `compose.lan.yaml`, `Dockerfile.dev` e `setup-docker.sh`.
 - Banco local: acervo importado e auditado, 27 receitas e 21 textos culturais como rascunho.
 
@@ -1296,7 +1297,7 @@ Aguardo aprovação antes da DESG-22 (motor de importação automática de event
 
 Data: 16/12/2026. Origem: novo `correio.md` (DESG-20), diferente do anterior (DESG-19). Trabalho só local: sem push, deploy ou VPS. DESG-21 a DESG-24 não foram iniciadas.
 
-**Situação:** implementada, homologada e no commit local `1da38f4`, como o correio pede. Antes de começar, a DESG-19, que estava sem commit, foi gravada em commits próprios (`f9e0061` e `b84db26`), para as etapas não se misturarem. Se você não aprovar a DESG-19, esses dois commits podem ser desfeitos.
+**Situação:** implementada, homologada e no commit local `ac13759`, como o correio pede. Antes de começar, a DESG-19, que estava sem commit, foi gravada em commits próprios (`9d1d89b` e `ac0f394`), para as etapas não se misturarem. Se você não aprovar a DESG-19, esses dois commits podem ser desfeitos.
 
 **Precisa de você:** seção 10.
 
@@ -1306,13 +1307,13 @@ Data: 16/12/2026. Origem: novo `correio.md` (DESG-20), diferente do anterior (DE
 
 | Pergunta | Resposta |
 |---|---|
-| Menu ocultado ou removido? | **Ocultado.** Desde a DESG-18 (`fbc3177`), o menu "Cultura Gaúcha" e os cadernos só aparecem quando há texto publicado. Com o banco vazio, somem |
+| Menu ocultado ou removido? | **Ocultado.** Desde a DESG-18 (`1d06e83`), o menu "Cultura Gaúcha" e os cadernos só aparecem quando há texto publicado. Com o banco vazio, somem |
 | Por que vazio? | **O banco local nunca recebeu o acervo.** Os 130 textos pesquisados existem só nos arquivos `database/data/editorial/*.json` e entram com `desgarrados:editorial-import`, que nunca rodou aqui. Hoje há 0 publicações, 0 assuntos e 0 mídias |
 | Rotas e páginas? | Todas existem: `/cadernos/*`, `/publicacao/*`, `/colecoes/*`, `/ditados`. Caderno vazio responde 404 de propósito (DESG-18) |
 | Conteúdo excluído ou desativado? | Nenhum excluído. Só saiu do ar o que a revisão de direitos retirou na DESG-18: duas galerias (respondem 410) e quatro imagens de topo. **Nada disso foi restaurado** |
 | Estruturas reaproveitáveis | Publicações, assuntos, coleções, séries, direitos autorais, importador idempotente, revisões, busca, breadcrumbs, SEO e o cabeçalho "Cultura, memória e pertencimento" da home |
 
-No histórico do Git, os commits que mexeram na área foram os da DESG-17 (novo visual) e da DESG-18 (`fbc3177`, regra de área vazia e revisão de direitos). Nenhum deles remove rotas ou dados da área.
+No histórico do Git, os commits que mexeram na área foram os da DESG-17 (novo visual) e da DESG-18 (`1d06e83`, regra de área vazia e revisão de direitos). Nenhum deles remove rotas ou dados da área.
 
 ## 2. O que foi recuperado e implementado
 
@@ -1425,7 +1426,7 @@ Nas capturas de página inteira, as fotos de teste abaixo da dobra aparecem em b
 | `/cultura-regional` (nova) | **95** (LCP 2,7 s, 373 KB) | 100 | 100 | 0 |
 | Seção (nova) | **95** | 100 | 100 | 0 |
 
-"Antes" é o commit anterior (`b84db26`), no mesmo banco. Nada piorou. As páginas novas ficam em 95 no celular por terem 12 cartões e o cabeçalho com foto.
+"Antes" é o commit anterior (`ac0f394`), no mesmo banco. Nada piorou. As páginas novas ficam em 95 no celular por terem 12 cartões e o cabeçalho com foto.
 
 ## 9. SEO
 
@@ -1441,7 +1442,7 @@ Nas capturas de página inteira, as fotos de teste abaixo da dobra aparecem em b
 
 1. **Ler e aprovar os 21 textos.** Estão como rascunho. Publique pelo painel os que aprovar (a autoria já está registrada como produção própria).
 2. **Banco local vazio:** quer que eu importe o acervo (`desgarrados:editorial-import`) no banco local, para ver a Cultura Regional preenchida aqui? Os rascunhos novos continuariam como rascunho.
-3. **Aprovar a DESG-19** (commits `f9e0061` e `b84db26`).
+3. **Aprovar a DESG-19** (commits `9d1d89b` e `ac0f394`).
 
 **Riscos e limites:**
 
@@ -1454,9 +1455,9 @@ Nas capturas de página inteira, as fotos de teste abaixo da dobra aparecem em b
 ## 11. Estado do Git
 
 - **Commits locais desta rodada, sem push:**
-  - `f9e0061`: DESG-19, código;
-  - `b84db26`: DESG-19, relatório;
-  - `1da38f4`: DESG-20;
+  - `9d1d89b`: DESG-19, código;
+  - `ac0f394`: DESG-19, relatório;
+  - `ac13759`: DESG-20;
   - mais o commit deste relatório.
 - **Fora dos commits:** `correio.md`, `README.md`, `compose.yaml`, `compose.lan.yaml`, `Dockerfile.dev` e `setup-docker.sh`.
 - **Banco local:** só a migração; nenhum conteúdo.
@@ -1469,9 +1470,9 @@ Aguardo a sua aprovação antes de iniciar a DESG-21 (Sabores da Terra).
 
 Data: 16/12/2026. Origem: novo `correio.md` (DESG-19), diferente do anterior (DESG-18). Trabalho só local: sem push, deploy, VPS ou mudança na infraestrutura compartilhada. Canastra não foi implementada, a publicidade continua **desativada** e nenhuma regra de jogo mudou.
 
-**Situação:** auditoria concluída, com correções aplicadas e testadas, no commit local `f9e0061` (feito ao receber a DESG-20, para não misturar as etapas). Sem push.
+**Situação:** auditoria concluída, com correções aplicadas e testadas, no commit local `9d1d89b` (feito ao receber a DESG-20, para não misturar as etapas). Sem push.
 
-**Como foi provado:** montei um ambiente isolado parecido com produção: MySQL 8.4, PHP-FPM com `APP_ENV=production`, Nginx com gzip, um proxy HTTPS na frente, SSR, worker, scheduler, Redis e servidor de jogos por `wss`. Ele foi construído duas vezes, com a versão anterior (`b1217ea`) e com a nova, para ensaiar atualização e retorno. O ambiente já foi desmontado. O banco local principal não recebeu conteúdo fictício.
+**Como foi provado:** montei um ambiente isolado parecido com produção: MySQL 8.4, PHP-FPM com `APP_ENV=production`, Nginx com gzip, um proxy HTTPS na frente, SSR, worker, scheduler, Redis e servidor de jogos por `wss`. Ele foi construído duas vezes, com a versão anterior (`775333e`) e com a nova, para ensaiar atualização e retorno. O ambiente já foi desmontado. O banco local principal não recebeu conteúdo fictício.
 
 **Precisa de você:** seção 9.
 
@@ -1624,7 +1625,7 @@ Os nomes de serviços e volumes são os do ensaio. **Confira-os com os da VPS**,
 
 **Precisa de você:**
 
-1. **Aprovar esta etapa.** O commit local `f9e0061` foi feito ao chegar a DESG-20; se não aprovar, ele pode ser desfeito.
+1. **Aprovar esta etapa.** O commit local `9d1d89b` foi feito ao chegar a DESG-20; se não aprovar, ele pode ser desfeito.
 2. **Dados do controlador em produção:** se CPF ou endereço já foram salvos no painel de produção, eles estiveram visíveis no código das páginas. Considere-os expostos.
 3. **Imagens de topo:** a prova de origem das quatro continua pendente (DESG-18).
 4. **Rede local:** apague `storage/inertia-devtools` (61 MB, com e-mails e links de convite gravados antes da correção).
@@ -1634,7 +1635,7 @@ Os nomes de serviços e volumes são os do ensaio. **Confira-os com os da VPS**,
 
 ## 10. Estado final do Git
 
-- Commit local `f9e0061`, branch `main`, sem push. Antes dele, `HEAD` estava em `c265af5`.
+- Commit local `9d1d89b`, branch `main`, sem push. Antes dele, `HEAD` estava em `21a19b3`.
 - Modificados por esta etapa: código (`app/`, `bootstrap/`, `config/`, `routes/`, `resources/js/`, `lang/`), acervo (`database/data/editorial/`), `Dockerfile`, `.dockerignore`, `.env.example`, `compose.games.yaml`, `docs/auditoria-autoral.md` e este `executed.md`.
 - Novos: `app/Http/Middleware/AddSecurityHeaders.php`, `app/Http/Responses/PasswordResetFailedResponse.php`, `app/Support/PhotoMetadata.php`, `config/trustedproxy.php`, `docs/producao.md`, `tests/Feature/ProductionReadinessTest.php`.
 - Fora de qualquer commit: `correio.md`, `README.md`, `compose.yaml`, `compose.lan.yaml`, `Dockerfile.dev`, `setup-docker.sh`.
@@ -1651,7 +1652,7 @@ Os nomes de serviços e volumes são os do ensaio. **Confira-os com os da VPS**,
 
 Data: 16/12/2026. Origem: novo `correio.md` (DESG-18, com o adendo de direitos autorais), diferente do anterior (DESG-17). Trabalho só local: sem push, deploy, VPS ou mudança nos arquivos particulares de infraestrutura.
 
-**Situação:** implementada e homologada no ambiente local, no commit `fbc3177`. A publicidade continua **desativada**. Canastra, regras do Truco, classificação, campeonatos e jogos não foram alterados.
+**Situação:** implementada e homologada no ambiente local, no commit `1d06e83`. A publicidade continua **desativada**. Canastra, regras do Truco, classificação, campeonatos e jogos não foram alterados.
 
 **Precisa de você:** as decisões em aberto da seção 9.
 
@@ -1680,7 +1681,7 @@ Busca, escolha de município, ampliação de foto e avisos agora são baixados s
 
 ## 3. Desempenho em ambiente equivalente à produção
 
-Ambiente temporário e isolado, com o `Dockerfile` de produção, PHP-FPM, OPcache, Nginx com gzip, cache longo dos arquivos versionados, SSR e banco próprio. "Antes" é o commit `b1217ea`, com o mesmo acervo. Mediana de três medições. Tudo foi desmontado.
+Ambiente temporário e isolado, com o `Dockerfile` de produção, PHP-FPM, OPcache, Nginx com gzip, cache longo dos arquivos versionados, SSR e banco próprio. "Antes" é o commit `775333e`, com o mesmo acervo. Mediana de três medições. Tudo foi desmontado.
 
 | Página | Nota no celular | LCP simulado | LCP com rede limitada no navegador | Nota no computador |
 |---|---|---|---|---|
@@ -1792,7 +1793,7 @@ A publicidade continua **desativada**. Verificação: 358 testes PHP e 136 JavaS
 
 Data: 16/12/2026. Origem: novo `correio.md` (DESG-17, com o adendo de publicidade), diferente do anterior (DESG-16). Trabalho só local: sem push, deploy, VPS ou mudança na infraestrutura compartilhada.
 
-**Situação:** implementada e homologada no ambiente local, no commit `68cad6f`. A publicidade está **desativada** e nenhum script do Google é carregado. A Canastra não foi iniciada, e as regras, o multiplayer, a classificação e os campeonatos não mudaram.
+**Situação:** implementada e homologada no ambiente local, no commit `e2fd738`. A publicidade está **desativada** e nenhum script do Google é carregado. A Canastra não foi iniciada, e as regras, o multiplayer, a classificação e os campeonatos não mudaram.
 
 **Precisa de você:** seu aval sobre o visual e as decisões da seção 8.
 
@@ -1891,7 +1892,7 @@ Imagens de antes, depois e da prévia de publicidade: `docs/imagens/desg-17/`.
 
 Data: 15/12/2026. Origem: novo `correio.md` (DESG-16), diferente do anterior (DESG-15). Trabalho só local: sem push, deploy, VPS ou mudança na infraestrutura compartilhada.
 
-**Situação:** homologada no ambiente local, no commit `c82183d`. A homologação encontrou **uma falha de segurança real**, já corrigida (seção 3). Salão, classificação e mesas online continuam ligados localmente. Nenhum campeonato foi publicado, e os dados de teste foram apagados.
+**Situação:** homologada no ambiente local, no commit `ead2b47`. A homologação encontrou **uma falha de segurança real**, já corrigida (seção 3). Salão, classificação e mesas online continuam ligados localmente. Nenhum campeonato foi publicado, e os dados de teste foram apagados.
 
 **Antes de publicar:** esta etapa tem uma migração nova (`2026_12_15_800000`). Ela apaga os tíquetes de conexão em aberto, que duram 60 s. Laravel e migração precisam subir juntos.
 
@@ -2011,7 +2012,7 @@ Imagens: `docs/imagens/desg-16/`.
 
 Data: 15/12/2026. Origem: novo `correio.md` (DESG-15), diferente do anterior (DESG-14). Trabalho só local: sem push, deploy ou VPS.
 
-**Situação:** implementada e homologada no ambiente local, no commit `0fe4956`. Não há campeonato criado: a página pública está vazia até você publicar um em `/admin/campeonatos`. Salão e classificação continuam ligados localmente. O texto de privacidade sobre campeonatos foi **aprovado por você em 15/12/2026** e já aparece na política, no ambiente local.
+**Situação:** implementada e homologada no ambiente local, no commit `f7cb384`. Não há campeonato criado: a página pública está vazia até você publicar um em `/admin/campeonatos`. Salão e classificação continuam ligados localmente. O texto de privacidade sobre campeonatos foi **aprovado por você em 15/12/2026** e já aparece na política, no ambiente local.
 
 ## 1. Preparação
 
@@ -2118,7 +2119,7 @@ A Canastra não foi iniciada.
 
 Data: 15/12/2026. Origem: novo `correio.md` (DESG-14), diferente do anterior (DESG-13). Trabalho só local: sem push, deploy ou VPS.
 
-**Situação:** implementada e homologada, no commit local `b61f857`. O salão e a classificação foram **ligados no ambiente local** em 15/12/2026, com a sua autorização; nada foi publicado. O texto de privacidade foi **aprovado por você em 15/12/2026** e já aparece na política.
+**Situação:** implementada e homologada, no commit local `383e517`. O salão e a classificação foram **ligados no ambiente local** em 15/12/2026, com a sua autorização; nada foi publicado. O texto de privacidade foi **aprovado por você em 15/12/2026** e já aparece na política.
 
 ## 1. O que foi feito
 
@@ -2242,7 +2243,7 @@ Serviços no ar com a versão nova e mesas online ligadas, como antes. Contas, p
 
 Data: 15/12/2026. Origem: novo `correio.md` (DESG-13), diferente do anterior (DESG-12). Trabalho só local: sem push, deploy, VPS ou infraestrutura compartilhada.
 
-**Situação:** implementada e testada com quatro navegadores simulados, no commit local `feacd20`. **Falta a carga de 50, 100 e 200 mesas em duplas:** só o nível de 10 mesas foi medido, porque a série foi encerrada a seu pedido. O salão está desligado.
+**Situação:** implementada e testada com quatro navegadores simulados, no commit local `39ed011`. **Falta a carga de 50, 100 e 200 mesas em duplas:** só o nível de 10 mesas foi medido, porque a série foi encerrada a seu pedido. O salão está desligado.
 
 ## 1. Implementações
 
@@ -2398,7 +2399,7 @@ Serviços no ar com a versão nova; mesas online ligadas, como antes; salão des
 
 Data: 15/12/2026. Origem: novo `correio.md` (DESG-12), diferente do anterior (DESG-11). Trabalho só local: sem push, deploy, VPS ou infraestrutura compartilhada.
 
-**Situação:** implementada, homologada em navegadores simulados e consolidada no commit local `7b6a043`. **O salão está desligado** e só abre por decisão sua, em **Administração > Mesas de jogos**.
+**Situação:** implementada, homologada em navegadores simulados e consolidada no commit local `2bfbba6`. **O salão está desligado** e só abre por decisão sua, em **Administração > Mesas de jogos**.
 
 O `correio.md` mudou durante a etapa. A primeira versão da DESG-12 já estava quase toda implementada quando o texto atual chegou. O trabalho foi conferido contra o texto atual e completado.
 
@@ -2722,8 +2723,8 @@ Para experimentar: as mesas online estão ligadas e os serviços estão no ar. C
 
 ## 1. Preparação
 
-- DESG-09 identificada em `593cf2e`.
-- Travas de segurança em commits separados: `e70845e` (PHP, já existia) e `a13578a` (JavaScript). O segundo levou junto uma linha pendente do `executed.md`. Nenhum commit foi reescrito.
+- DESG-09 identificada em `03d8d89`.
+- Travas de segurança em commits separados: `441f535` (PHP, já existia) e `d9f413b` (JavaScript). O segundo levou junto uma linha pendente do `executed.md`. Nenhum commit foi reescrito.
 - Antes das mudanças: PHP com 242 aprovados e 2 pulados; auditorias sem alertas.
 
 ## 2. Arquitetura
@@ -2870,7 +2871,7 @@ Data: 15/12/2026. Origem: novo `correio.md` (DESG-09), diferente do anterior (DE
 
 **Situação:** DESG-08.1 consolidada em commit. **DESG-09 aprovada e consolidada em commit local em 15/12/2026.**
 
-## 1. DESG-08.1 consolidada (`c03e16d`)
+## 1. DESG-08.1 consolidada (`1e2afa1`)
 
 - O portal agora **gera o QR Code a partir do código copia e cola**. O envio de imagem saiu do painel, e os dois não podem mais divergir.
 - Foi usada a `bacon/bacon-qr-code`, que o Fortify já instalava. Ela passou a constar no `composer.json`; nenhum pacote foi instalado ou atualizado.
@@ -2878,7 +2879,7 @@ Data: 15/12/2026. Origem: novo `correio.md` (DESG-09), diferente do anterior (DE
 - O convite ao fim das partidas aparece no Truco, no jogo da velha e nos desafios matemáticos, não aparece durante o jogo e some com o apoio desativado. Forca, memória, caça-palavras e quizzes usam o mesmo componente e não foram jogados até o fim.
 - Não há integração financeira antiga no código, nas rotas, nas tabelas nem no `.env`.
 - O apoio ficou desativado e sem código.
-- Já existia um commit local com o mesmo título (`6fa5bc3`). Criei um segundo em vez de reescrever o histórico.
+- Já existia um commit local com o mesmo título (`32d7961`). Criei um segundo em vez de reescrever o histórico.
 
 ## 2. Motor compartilhado: `packages/games-core/`
 
@@ -3027,7 +3028,7 @@ Data: 14/12/2026. Origem: novo `correio.md` (DESG-08.1), diferente do anterior (
 ## 1. Consolidação da DESG-08
 
 - Suíte PHP revisada antes do commit: 225 testes passaram e 2 foram ignorados.
-- Commit local `78db407` ("DESG-08: cadastro de jogadores e fundação do Clube de Jogos"), com o relatório da DESG-08 no `executed.md`. Ficaram de fora o `correio.md`, o `README.md` (seção Docker), o `Dockerfile.dev`, os `compose*.yaml` e o `setup-docker.sh`.
+- Commit local `400cc33` ("DESG-08: cadastro de jogadores e fundação do Clube de Jogos"), com o relatório da DESG-08 no `executed.md`. Ficaram de fora o `correio.md`, o `README.md` (seção Docker), o `Dockerfile.dev`, os `compose*.yaml` e o `setup-docker.sh`.
 - **A DESG-08.1 não foi commitada**: aguarda a aprovação deste relatório.
 
 ## 2. Decisões
@@ -3256,7 +3257,7 @@ Data: 14/12/2026. Origem: o novo `correio.md` (DESG-08), diferente do anterior. 
 
 ## 1. Consolidação
 
-- A DESG-07.1 já estava commitada localmente (`03408ab`, "DESG-07.1: regras do MTG no motor do Truco Gaúcho"), sem o `correio.md`, o `README.md` e os arquivos Docker. Não houve commit novo nesta etapa.
+- A DESG-07.1 já estava commitada localmente (`2227f6a`, "DESG-07.1: regras do MTG no motor do Truco Gaúcho"), sem o `correio.md`, o `README.md` e os arquivos Docker. Não houve commit novo nesta etapa.
 - **A DESG-08 ainda não foi commitada**: aguarda a aprovação deste relatório. O commit vai deixar de fora o `correio.md`, o `README.md`, o `Dockerfile.dev`, os `compose*.yaml` e o `setup-docker.sh`.
 - Antes de começar, a suíte PHP passava com 197 testes e 2 ignorados.
 
@@ -3435,7 +3436,7 @@ O Playwright pegou um problema real: em 768 px, com a barra lateral do painel, a
   - Fase 1: pacote `games-core` e `Seat` generalizado para 2×2 e 3×3.
   - Fase 2: mesa online privada com convidados.
 
-DESG-08 aprovada e commitada em `78db407` (14/12/2026).
+DESG-08 aprovada e commitada em `400cc33` (14/12/2026).
 
 ## Histórico preservado
 
@@ -3447,7 +3448,7 @@ Não houve push, deploy, acesso à VPS nem alteração no Docker.
 
 ## 1. Consolidação da DESG-07
 
-Commit local `0b7d951` ("DESG-07: homologação do Truco Gaúcho e proposta da plataforma de jogos"). Ficaram de fora o `correio.md`, o `README.md` e os arquivos Docker.
+Commit local `50c44a4` ("DESG-07: homologação do Truco Gaúcho e proposta da plataforma de jogos"). Ficaram de fora o `correio.md`, o `README.md` e os arquivos Docker.
 
 ## 2. Divergências
 
@@ -3518,7 +3519,7 @@ Não houve push, deploy, acesso à VPS nem alteração na infraestrutura externa
 
 ## 1. Consolidação da DESG-06
 
-- **Já estava consolidada.** A DESG-06 já estava no commit local `bbee4d5` ("DESG-06: Truco Gaúcho individual contra o computador"): 20 arquivos, com o `executed.md` e sem o `correio.md`.
+- **Já estava consolidada.** A DESG-06 já estava no commit local `49131d0` ("DESG-06: Truco Gaúcho individual contra o computador"): 20 arquivos, com o `executed.md` e sem o `correio.md`.
 - **Revisão do diff.** O diff e os arquivos do commit foram revisados. Ele contém apenas o motor, o bot, o transporte, a persistência, a mesa, a integração ao catálogo, o SEO e os testes, sem nada do ambiente Docker. Não havia nada pendente da DESG-06 para commitar.
 - **Arquivos não tocados.** Continuam fora de qualquer commit, sem alteração nesta etapa:
   - O `README.md` (seção Docker).
