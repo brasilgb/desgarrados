@@ -34,7 +34,7 @@ export default function HangmanGame() {
         <GameBar stats={[{ label: 'Tema', value: game.category }, { label: 'Erros', value: `${wrong}/${MAX_ERRORS}` }, { label: 'Vitórias', value: wins }]} onRestart={() => restart()} restartLabel="Nova palavra" />
         <div className="grid items-center gap-5 sm:grid-cols-[140px_1fr]">
             <Gallows errors={wrong} />
-            <p aria-label={`Palavra: ${masked.map(char => char ?? 'lacuna').join(' ')}`} className="flex flex-wrap justify-center gap-1.5 sm:justify-start">
+            <p role="img" aria-label={`Palavra: ${masked.map(char => char ?? 'lacuna').join(' ')}`} className="flex flex-wrap justify-center gap-1.5 sm:justify-start">
                 {masked.map((char, index) => <span key={index} aria-hidden="true" className={`flex h-11 w-8 items-end justify-center font-mono text-2xl font-bold ${/\p{L}/u.test(game.word[index]) ? 'border-b-2 border-mate' : ''} ${status === 'lost' && char === null ? 'text-terracota' : 'text-mate'}`}>{char ?? (status === 'lost' ? game.word[index] : '')}</span>)}
             </p>
         </div>
