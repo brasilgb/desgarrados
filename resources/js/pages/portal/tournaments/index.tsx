@@ -19,7 +19,7 @@ export default function Tournaments() {
         { id: 'scheduled', title: 'Próximos', items: current.filter(item => item.phase === 'scheduled' || item.phase === 'closed') },
     ].filter(group => group.items.length > 0);
 
-    return <TableShell title="Campeonatos de Truco" eyebrow="Truco Gaúcho" crumb="Campeonatos" path={PATH} indexable description="Campeonatos gratuitos de Truco Gaúcho do Clube Desgarrados: inscrições, chaves e resultados." intro="Eliminatórias gratuitas, individuais e em duplas, valendo só a glória.">
+    return <TableShell title="Campeonatos de Truco" eyebrow="Truco Gaúcho" crumb="Campeonatos" path={PATH} indexable={current.length + past.length > 0} description="Campeonatos gratuitos de Truco Gaúcho do Clube Desgarrados: inscrições, chaves e resultados." intro="Eliminatórias gratuitas, individuais e em duplas, valendo só a glória.">
         <div className="space-y-8">
             {groups.map(group => <section key={group.id} aria-labelledby={`${group.id}-title`}>
                 <h2 id={`${group.id}-title`} className="font-serif text-2xl font-bold text-mate">{group.title}</h2>

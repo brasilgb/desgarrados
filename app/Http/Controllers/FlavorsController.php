@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Media;
 use App\Models\Publication;
 use App\Support\Ads\AdSettings;
+use App\Support\ContextualLinks;
 use App\Support\ImageVariants;
 use App\Support\Recipes\Flavors;
 use App\Support\Rights\RightsPolicy;
@@ -62,7 +63,7 @@ class FlavorsController extends Controller
             'category' => $current,
             'categories' => $categories,
             'featured' => $featured->map(fn (Publication $publication) => self::card($publication))->values(),
-            'recipes' => $recipes->through(fn (Publication $publication) => self::card($publication)),
+            'recipes' => self::existingPage($recipes)->through(fn (Publication $publication) => self::card($publication)),
             'difficulties' => collect(Flavors::DIFFICULTIES)->map(fn (string $label, string $value) => ['value' => $value, 'label' => $label])->values(),
             'times' => collect(Flavors::TIMES)->map(fn (array $item, string $value) => ['value' => $value, 'label' => $item['label']])->values(),
             'filters' => array_filter(['q' => $term, 'dificuldade' => $difficulty, 'tempo' => $time], 'is_string'),
@@ -104,6 +105,7 @@ class FlavorsController extends Controller
                 'steps' => $recipe->steps->pluck('text')->values(),
             ],
             'related' => $related->map(fn (Publication $item) => self::card($item))->values(),
+            'seeAlso' => ContextualLinks::forPublication($publication),
         ]);
     }
 

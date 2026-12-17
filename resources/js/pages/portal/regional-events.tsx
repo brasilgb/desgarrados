@@ -1,4 +1,4 @@
-import { Link, router } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { CalendarDays, CalendarPlus, MapPin, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import AdminPagination from '@/components/admin-pagination';
@@ -30,7 +30,8 @@ export default function RegionalEvents({ events, holidays, filters, place, range
     const nearName = near && municipalities.find(item => item.code === near.code);
     const go = (changes: Record<string, string | undefined>) => router.get(PATH, Object.fromEntries(Object.entries({ ...filters, ...changes }).filter(([, value]) => value)), { preserveScroll: true });
     const submitHref = `/divulgue-seu-evento${Object.keys(filters).some(key => key !== 'periodo' || filters.periodo !== 'proximos') ? `?${new URLSearchParams(filters as Record<string, string>).toString()}` : ''}`;
-    const submitLink = <Link href={submitHref} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-mate px-4 text-sm font-semibold text-mate hover:bg-areia"><CalendarPlus aria-hidden="true" className="size-4" />Divulgue seu evento</Link>;
+    const { eventFormOpen } = usePage<{ eventFormOpen?: boolean }>().props;
+    const submitLink = eventFormOpen && <Link href={submitHref} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-mate px-4 text-sm font-semibold text-mate hover:bg-areia"><CalendarPlus aria-hidden="true" className="size-4" />Divulgue seu evento</Link>;
     const adActive = useAdActive('agenda-inline');
     const split = adActive && events.data.length > 6 ? 6 : undefined;
     const activeFilters = [filters.municipio && place && { key: 'municipio', label: `${place.name}, ${place.state}` }, filters.categoria && { key: 'categoria', label: filters.categoria }, filters.q && { key: 'q', label: `“${filters.q}”` }].filter(Boolean) as { key: string; label: string }[];
@@ -45,7 +46,7 @@ export default function RegionalEvents({ events, holidays, filters, place, range
     const chip = (active: boolean) => cn('inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-sm font-semibold', active ? 'border-mate bg-mate text-creme' : 'border-linha-forte text-mate hover:bg-areia');
 
     return <>
-        <PortalSeo title={place ? `Agenda de ${place.name} · Agenda Regional` : 'Agenda Regional: rodeios, festas e eventos do Sul'} description="Rodeios crioulos, festivais, festas municipais, feiras e encontros tradicionalistas, com data, local e fonte oficial conferidos." />
+        <PortalSeo title={place ? `Agenda de ${place.name} · Agenda Regional` : 'Agenda Regional: rodeios, festas e eventos do Sul'} description="Rodeios crioulos, festivais, festas municipais, feiras e encontros tradicionalistas, com data, local e fonte oficial conferidos." noindex={events.total === 0} />
         <PortalPageHero image="nossa-terra" eyebrow="Agenda Regional" title={place ? `Eventos em ${place.name}` : 'Agenda Regional'} intro="Rodeios, festivais, feiras e festas do Sul, sempre com o link da fonte oficial." icon={CalendarDays} />
         <PortalBreadcrumb items={[{ label: 'Portal', href: '/' }, { label: 'Agenda Regional', href: place ? PATH : undefined }, ...(place ? [{ label: place.name }] : [])]} />
 

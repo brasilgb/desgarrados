@@ -13,6 +13,7 @@ use App\Support\CulturalRegion;
 use App\Support\FreeFeatures;
 use App\Support\Games\Multiplayer;
 use App\Support\InstitutionalPages;
+use App\Support\PublicNavigation;
 use App\Support\Recipes\Flavors;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
@@ -21,7 +22,7 @@ use Illuminate\Http\Response;
 class SeoController extends Controller
 {
     /** Public sections that are indexable without query parameters. */
-    private const SECTIONS = ['/', '/nossa-terra', '/minha-regiao', '/calendario-rural', '/agenda-regional', '/nossa-terra/producao', '/contribua', '/termos-de-uso', '/politica-de-privacidade'];
+    private const SECTIONS = ['/', '/nossa-terra', '/minha-regiao', '/calendario-rural', '/nossa-terra/producao', '/contribua', '/termos-de-uso', '/politica-de-privacidade'];
 
     /** Canonical, published and indexable public pages only; unpublished content drops out automatically. */
     public function sitemap(Multiplayer $multiplayer): Response
@@ -31,6 +32,8 @@ class SeoController extends Controller
         if (CulturalRegion::hasContent()) {
             $urls = $urls->push(['loc' => CulturalRegion::PATH])->merge(array_map(fn (array $section) => ['loc' => $section['href']], CulturalRegion::sections(onlyWithContent: true)));
         }
+        // An agenda without events and a closed form are pages without anything to find yet.
+        $urls = $urls->merge(PublicNavigation::agendaHasEvents() ? [['loc' => '/agenda-regional']] : [])->merge(config('agenda.submissions.form_open') ? [['loc' => '/divulgue-seu-evento']] : []);
         $urls = $urls->merge($this->institutionalPages());
         $urls = $urls->merge(array_map(fn (string $id) => ['loc' => RegionalHubController::toolPath($id)], RegionalHubController::publicTools()['enabled']));
         $urls = $urls->merge(array_map(fn (string $path) => ['loc' => $path], FreeFeatures::paths()));

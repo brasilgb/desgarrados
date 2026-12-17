@@ -6,6 +6,7 @@ use App\Models\RegionalEvent;
 use App\Models\RegionalHoliday;
 use App\Models\TerritorialUnit;
 use App\Support\Agenda\EventCalendarFile;
+use App\Support\ContextualLinks;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -66,7 +67,7 @@ class RegionalEventController extends Controller
             ->orderBy('date')->limit($holidayScope ? 40 : 4)->get(['id', 'name', 'date', 'scope']);
 
         return Inertia::render('portal/regional-events', [
-            'events' => $events,
+            'events' => self::existingPage($events),
             'holidays' => $term || ($category && ! $holidayScope) ? [] : $holidays,
             'filters' => array_filter(['periodo' => $period, 'mes' => $period === 'mes' ? $month : null, 'municipio' => $unit ? (string) $unit->ibge_code : null, 'categoria' => $category, 'q' => $term], fn ($value) => $value !== null),
             'place' => $unit ? ['code' => (string) $unit->ibge_code, 'name' => $unit->name, 'state' => $unit->state_code] : null,
@@ -87,6 +88,7 @@ class RegionalEventController extends Controller
             'event' => $event->only(['name', 'slug', 'description', 'category', 'municipality', 'state', 'venue', 'address', 'starts_on', 'starts_at_time', 'ends_on', 'ends_at_time', 'organizer', 'source_name', 'source_url', 'verified_at', 'additional_url', 'event_status', 'admission', 'updated_at']),
             'image' => $event->image_path !== null ? ['url' => '/storage/'.$event->image_path, 'width' => $event->getAttribute('image_width'), 'height' => $event->getAttribute('image_height')] : null,
             'related' => $related,
+            'seeAlso' => ContextualLinks::forEvent(),
         ]);
     }
 

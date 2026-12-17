@@ -11,6 +11,7 @@ import PublicToaster from '@/components/public-toaster';
 import { useCultureLinks } from '@/hooks/use-culture-links';
 import { useNavigation } from '@/hooks/use-navigation';
 import { chooseAds } from '@/lib/ads/consent';
+import { DEFAULT_DESCRIPTION } from '@/lib/seo';
 import { cn } from '@/lib/utils';
 import type { AdsProps } from '@/lib/ads/placements';
 import { CULTURAL_REGION, landLinks, sectionIcons } from '@/lib/public-navigation';
@@ -111,7 +112,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
         <PublicToaster />
         <Head>
             <meta name="theme-color" content="#204c3c" />
-            <meta head-key="description" name="description" content={settings.portal_description ?? 'Memórias, causos e cultura de quem leva sua terra natal consigo.'} />
+            <meta head-key="description" name="description" content={settings.portal_description ?? DEFAULT_DESCRIPTION} />
         </Head>
         <header ref={headerRef} onKeyDown={closeMenusFromKeyboard} className="print:hidden sticky top-0 z-30 border-b border-linha bg-creme/95 backdrop-blur landscape-short:static">
             <div className="mx-auto flex max-w-screen-2xl flex-wrap items-center gap-3 px-4 py-2 sm:px-5">

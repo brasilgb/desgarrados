@@ -22,7 +22,7 @@ class ProductionGuideController extends Controller
         }
 
         return Inertia::render('portal/production-guides', [
-            'guides' => $query->orderBy('category')->orderBy('title')->paginate(18)->withQueryString(),
+            'guides' => self::existingPage($query->orderBy('category')->orderBy('title')->paginate(18)->withQueryString()),
             'filters' => $filters,
             'categories' => ProductionGuide::query()->where('status', 'published')->distinct()->orderBy('category')->pluck('category'),
             'states' => $states,

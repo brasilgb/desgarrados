@@ -9,6 +9,7 @@ import PortalBreadcrumb from '@/components/portal-breadcrumb';
 import PortalSeo from '@/components/portal-seo';
 import { duration, FLAVORS } from '@/lib/flavors';
 import { formatQuantity, ingredientText, type Ingredient } from '@/lib/recipe-quantity';
+import SeeAlso, { type SeeAlsoLink } from '@/components/portal/see-also';
 import { absoluteUrl } from '@/lib/seo';
 
 type Recipe = {
@@ -26,7 +27,7 @@ type Recipe = {
 
 const iso = (minutes: number | null) => (minutes === null ? undefined : `PT${minutes}M`);
 
-export default function RecipePage({ recipe: r, related }: { recipe: Recipe; related: RecipeCardData[] }) {
+export default function RecipePage({ recipe: r, related, seeAlso = [] }: { recipe: Recipe; related: RecipeCardData[]; seeAlso?: SeeAlsoLink[] }) {
     const { props } = usePage<{ appUrl?: string }>();
     const base = r.yield_quantity ?? null;
     const [portions, setPortions] = useState<number | null>(base);
@@ -174,6 +175,7 @@ export default function RecipePage({ recipe: r, related }: { recipe: Recipe; rel
             {r.body && <section aria-labelledby="context-title" className="mt-12 border-t border-linha pt-8"><h2 id="context-title" className="font-serif text-2xl font-bold text-mate">À mesa, no Sul</h2><div className="editorial-body mt-4" dangerouslySetInnerHTML={{ __html: r.body }} /></section>}
             {r.source_references && r.source_references.length > 0 && <section aria-labelledby="sources-title" className="mt-8 rounded-2xl bg-areia p-5"><h2 id="sources-title" className="font-serif text-xl font-bold text-mate">Fontes</h2><ul className="mt-2 space-y-1">{r.source_references.map(source => <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-semibold text-mate underline">{source.name}</a>{source.note && <p className="text-sm text-stone-600">{source.note}</p>}</li>)}</ul></section>}
             <p className="mt-8 text-sm text-stone-600">{r.credit ? `Crédito: ${r.credit}` : 'Receita da redação'}{r.author ? ` · publicada por ${r.author}` : ''}.{r.rights_type === 'public_domain' && r.rights_author ? ` Texto em domínio público · ${r.rights_author}.` : ''}</p>
+            <SeeAlso links={seeAlso} />
         </article>
         {related.length > 0 && <section aria-labelledby="related-title" className="bg-areia px-4 py-12 sm:px-5 print:hidden"><div className="mx-auto max-w-5xl"><p className="text-xs font-bold uppercase tracking-[.2em] text-terracota-escura">Mais da cozinha</p><h2 id="related-title" className="mt-2 font-serif text-2xl font-bold text-mate">Outras receitas para a mesma mesa</h2><ul className="mt-5 grid gap-4 sm:grid-cols-3">{related.map(item => <li key={item.id}><RecipeCard item={item} /></li>)}</ul><Link href={FLAVORS} className="mt-6 inline-flex min-h-11 items-center font-semibold text-mate underline">Todas as receitas</Link></div></section>}
     </>;

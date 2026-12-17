@@ -51,7 +51,7 @@ class CulturalRegionController extends Controller
             'section' => $section !== null ? ['slug' => $section, ...CulturalRegion::SECTIONS[$section]] : null,
             'sections' => CulturalRegion::sections(),
             'featured' => $featured->map(fn (Publication $publication) => $this->card($publication))->values(),
-            'publications' => $publications->through(fn (Publication $publication) => $this->card($publication)),
+            'publications' => self::existingPage($publications)->through(fn (Publication $publication) => $this->card($publication)),
             'narratives' => collect(CulturalRegion::NARRATIVES)->map(fn (array $item, string $value) => ['value' => $value, 'label' => $item['label']])->values(),
             'filters' => array_filter(['q' => $term, 'natureza' => $narrative], 'is_string'),
             'hasContent' => CulturalRegion::hasContent(),

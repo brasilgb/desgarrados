@@ -54,7 +54,7 @@ class SitePageController extends Controller
         abort_unless($collection->publications()->publiclyVisible()->exists(), 404);
         $publications = $collection->publications()->with(['author:id,name', 'category:id,name'])->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now())->latest('published_at')->paginate(12);
 
-        return Inertia::render('portal/collection', ['collection' => $collection, 'publications' => $publications]);
+        return Inertia::render('portal/collection', ['collection' => $collection, 'publications' => self::existingPage($publications)]);
     }
 
     public function sayings(): Response

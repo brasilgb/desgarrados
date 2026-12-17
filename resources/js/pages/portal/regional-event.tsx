@@ -4,6 +4,7 @@ import AdSlot from '@/components/features/ad-slot';
 import JsonLd from '@/components/json-ld';
 import PortalBreadcrumb from '@/components/portal-breadcrumb';
 import PortalSeo from '@/components/portal-seo';
+import SeeAlso, { type SeeAlsoLink } from '@/components/portal/see-also';
 import { absoluteUrl } from '@/lib/seo';
 import { EventCard, statusLabel, type AgendaEvent } from '@/components/portal/event-card';
 
@@ -17,8 +18,8 @@ const schemaStatus: Record<string, string> = { scheduled: 'EventScheduled', canc
 /** Brazil has no daylight saving time since 2019: São Paulo is always -03:00. */
 const iso = (day: string, time: string | null) => (time ? `${day}T${time.slice(0, 5)}:00-03:00` : day);
 
-export default function RegionalEvent({ event, image = null, related = [] }: { event: Event; image?: { url: string; width: number | null; height: number | null } | null; related?: AgendaEvent[] }) {
-    const { appUrl } = usePage<{ appUrl?: string }>().props;
+export default function RegionalEvent({ event, image = null, related = [], seeAlso = [] }: { event: Event; seeAlso?: SeeAlsoLink[]; image?: { url: string; width: number | null; height: number | null } | null; related?: AgendaEvent[] }) {
+    const { appUrl, eventFormOpen } = usePage<{ appUrl?: string; eventFormOpen?: boolean }>().props;
     const url = absoluteUrl(appUrl, `/agenda-regional/${event.slug}`);
     const whatsapp = `https://wa.me/?text=${encodeURIComponent(`${event.name} — ${new Date(`${event.starts_on}T12:00:00`).toLocaleDateString('pt-BR')} em ${event.municipality}/${event.state}: ${url}`)}`;
     const notice = statusLabel[event.event_status];
@@ -56,7 +57,8 @@ export default function RegionalEvent({ event, image = null, related = [] }: { e
                 {event.additional_url && <a href={event.additional_url} target="_blank" rel="noopener noreferrer" className="portal-button inline-flex items-center gap-2 rounded-full">Site oficial<ExternalLink aria-hidden="true" className="size-4" /><span className="sr-only"> (abre em nova janela)</span></a>}
             </div>
             <p className="mt-6 text-sm text-[#5c5a50]">Fonte: {event.source_url ? <a href={event.source_url} target="_blank" rel="noopener noreferrer" className="font-semibold text-mate underline">{event.source_name}</a> : event.source_name} · conferido em {new Date(`${event.verified_at}T12:00:00`).toLocaleDateString('pt-BR')}. Datas e locais podem mudar: confirme com a organização antes de sair de casa.</p>
-            <p className="mt-2"><Link href={`/agenda-regional/${event.slug}/corrigir`} className="inline-flex min-h-11 items-center text-sm font-semibold text-mate underline">Informar correção ou cancelamento</Link></p>
+            {eventFormOpen && <p className="mt-2"><Link href={`/agenda-regional/${event.slug}/corrigir`} className="inline-flex min-h-11 items-center text-sm font-semibold text-mate underline">Informar correção ou cancelamento</Link></p>}
+            <SeeAlso links={seeAlso} />
             <AdSlot placement="event-after-content" />
         </article>
         {related.length > 0 && <section aria-labelledby="related-events" className="bg-areia px-4 py-10 sm:px-5"><div className="mx-auto max-w-3xl"><h2 id="related-events" className="font-serif text-2xl font-bold text-mate">Outros eventos</h2><ul className="mt-4 grid gap-3">{related.map(item => <li key={item.id}><EventCard event={item} /></li>)}</ul><Link href="/agenda-regional" className="mt-4 inline-flex min-h-11 items-center font-semibold text-mate underline">Ver agenda completa</Link></div></section>}

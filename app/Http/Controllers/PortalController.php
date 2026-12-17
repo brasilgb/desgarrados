@@ -8,6 +8,7 @@ use App\Models\Publication;
 use App\Models\RegionalEvent;
 use App\Models\Saying;
 use App\Support\Ads\AdSettings;
+use App\Support\ContextualLinks;
 use App\Support\CulturalRegion;
 use App\Support\Games\TrucoAccess;
 use App\Support\Recipes\Flavors;
@@ -75,7 +76,7 @@ class PortalController extends Controller
 
         return Inertia::render('portal/notebook', [
             'notebook' => [...$notebook, 'slug' => $slug],
-            'publications' => $query->latest('published_at')->paginate(12)->withQueryString(),
+            'publications' => self::existingPage($query->latest('published_at')->paginate(12)->withQueryString()),
             'categories' => Category::where(fn ($query) => $query->whereHas('publications', fn ($publication) => $publication->where('type', $notebook['type'])->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now()))->orWhereHas('categorizedPublications', fn ($publication) => $publication->where('type', $notebook['type'])->whereIn('status', ['published', 'scheduled'])->where('published_at', '<=', now())))->orderBy('name')->get(['name', 'slug']),
             'filters' => array_filter(['q' => self::text($request, 'q'), 'assunto' => self::text($request, 'assunto')], 'is_string'),
         ]);
@@ -117,7 +118,7 @@ class PortalController extends Controller
             $related = $sameSection->latest('published_at')->limit(3)->get(self::LISTING_COLUMNS);
         }
         if ($related->count() < 3) {
-            $related = $related->concat(Publication::with(['author:id,name', 'category:id,name,slug'])->whereNotIn('id', [$publication->id, ...$related->pluck('id')])->publiclyVisible()
+            $related = $related->concat(Publication::with(['author:id,name', 'category:id,name,slug'])->whereNotIn('id', [$publication->id, ...$related->pluck('id')])->publiclyVisible()->where('type', '!=', Flavors::TYPE)
                 ->where(fn ($query) => $query->where('type', $publication->type)->when($publication->category_id, fn ($query) => $query->orWhere('category_id', $publication->category_id)))
                 ->latest('published_at')->limit(3 - $related->count())->get(self::LISTING_COLUMNS));
         }
@@ -127,7 +128,7 @@ class PortalController extends Controller
         // An article filed under Sabores da Terra (Costumes à mesa) is found through that area.
         $flavorsCategory = $publication->category && in_array((int) $publication->category->id, Flavors::categoryIds(), true) ? $publication->category->only(['name', 'slug']) : null;
 
-        return Inertia::render('portal/show', ['publication' => $publication, 'related' => $related->values(), 'chapters' => $chapters, 'flavors' => $flavorsCategory, 'culture' => [
+        return Inertia::render('portal/show', ['publication' => $publication, 'related' => $related->values(), 'chapters' => $chapters, 'seeAlso' => ContextualLinks::forPublication($publication), 'flavors' => $flavorsCategory, 'culture' => [
             'section' => $section !== null ? ['slug' => $section, 'title' => CulturalRegion::SECTIONS[$section]['title'], 'href' => CulturalRegion::PATH.'/'.$section] : null,
             'narrative' => $publication->narrative !== null ? (CulturalRegion::NARRATIVES[$publication->narrative] ?? null) : null,
         ]]);

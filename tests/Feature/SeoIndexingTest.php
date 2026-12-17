@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\UserRole;
+use App\Models\Category;
 use App\Models\Collection;
 use App\Models\ProductionGuide;
 use App\Models\Publication;
@@ -154,6 +155,9 @@ class SeoIndexingTest extends TestCase
             $this->get($path)->assertHeader('X-Robots-Tag', 'noindex, follow');
         }
 
+        foreach (range(1, 13) as $number) {
+            $this->publication("historia-{$number}", ['type' => 'historia']);
+        }
         foreach (['/', '/sobre', '/nossa-terra', '/cadernos/historias', '/cadernos/historias?page=2'] as $path) {
             $this->get($path)->assertOk()->assertHeaderMissing('X-Robots-Tag');
         }
@@ -184,7 +188,7 @@ class SeoIndexingTest extends TestCase
     {
         $article = File::get(resource_path('js/pages/portal/show.tsx'));
         $this->assertStringContainsString("'@type': 'Article'", $article);
-        $this->assertStringContainsString("author: { '@type': 'Person', name: p.author.name }", $article);
+        $this->assertStringContainsString("p.rights_type === 'public_domain' && p.rights_author", $article);
         $this->assertStringNotContainsString('aggregateRating', $article);
 
         $event = File::get(resource_path('js/pages/portal/regional-event.tsx'));
@@ -223,5 +227,57 @@ class SeoIndexingTest extends TestCase
             ->where('publication.seo_description', 'Descrição SEO')
             ->has('publication.updated_at')
             ->has('publication.published_at'));
+    }
+
+    public function test_pages_past_the_end_of_a_list_do_not_exist(): void
+    {
+        $text = $this->publication('causo-unico');
+        Collection::create(['name' => 'Coleção viva', 'slug' => 'colecao-viva'])->publications()->attach($text);
+
+        foreach (['/cadernos/causos', '/colecoes/colecao-viva', '/cultura-regional', '/agenda-regional', '/nossa-terra/producao', '/sabores-da-terra'] as $path) {
+            $this->get($path)->assertOk();
+            $this->get("{$path}?page=2")->assertNotFound();
+        }
+    }
+
+    public function test_agenda_and_event_form_enter_the_sitemap_only_when_useful(): void
+    {
+        config(['agenda.submissions.form_open' => false]);
+        $paths = $this->sitemapPaths();
+        $this->assertNotContains('/agenda-regional', $paths);
+        $this->assertNotContains('/divulgue-seu-evento', $paths);
+        $this->get('/agenda-regional')->assertOk();
+
+        $this->event('festa');
+        cache()->flush();
+        config(['agenda.submissions.form_open' => true]);
+        $paths = $this->sitemapPaths();
+        $this->assertContains('/agenda-regional', $paths);
+        $this->assertContains('/divulgue-seu-evento', $paths);
+    }
+
+    public function test_closed_event_form_answers_not_found_and_links_already_sent_still_work(): void
+    {
+        config(['agenda.submissions.form_open' => false]);
+        $this->event('festa');
+
+        $this->get('/divulgue-seu-evento')->assertNotFound();
+        $this->post('/divulgue-seu-evento', [])->assertNotFound();
+        $this->get('/agenda-regional/festa/corrigir')->assertNotFound();
+        $this->get('/divulgue-seu-evento/confirmar')->assertOk();
+        $this->get('/agenda-regional')->assertInertia(fn (Assert $page) => $page->where('eventFormOpen', false));
+    }
+
+    public function test_see_also_offers_only_open_addresses_and_never_the_page_itself(): void
+    {
+        $category = Category::firstOrCreate(['slug' => 'costumes-gauchos'], ['name' => 'Costumes gaúchos']);
+        $text = $this->publication('chimarrao-a-roda-de-mate', ['type' => 'tradição', 'category_id' => $category->id]);
+        $other = $this->publication('outro-costume', ['type' => 'tradição', 'category_id' => $category->id]);
+
+        // The guide about erva-mate is not published here, so it is left out.
+        $this->get("/publicacao/{$text->slug}")->assertInertia(fn (Assert $page) => $page->where('seeAlso', [['href' => '/jogos/quiz-cultura-gaucha', 'title' => 'Quiz de cultura gaúcha']]));
+        $this->get("/publicacao/{$other->slug}")->assertInertia(fn (Assert $page) => $page->has('seeAlso', 2)->where('seeAlso.0.href', '/publicacao/chimarrao-a-roda-de-mate'));
+        $text->update(['status' => 'draft']);
+        $this->get("/publicacao/{$other->slug}")->assertInertia(fn (Assert $page) => $page->has('seeAlso', 1));
     }
 }
