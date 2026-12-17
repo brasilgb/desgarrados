@@ -206,7 +206,7 @@ Faça na ordem. Nenhuma credencial real fica no repositório.
 
 **Prazos da agenda:**
 - Os cinco rodeios importados começam em **18/12/2026** e continuam em revisão. Publicar ou não é decisão da redação.
-- **Falta a autorização do MTG** para reusar os calendários. As fontes ficam inativas até lá.
+- **Falta a autorização do MTG** para reusar os calendários (pedido pronto para envio: `docs/minuta-autorizacao-mtg.md`). As fontes ficam inativas até lá.
 - A cobertura das duas fontes termina em **31/12/2026**. Depois, é preciso cadastrar os calendários de 2027, quando saírem.
 
 ### Ensaio de ponta a ponta
