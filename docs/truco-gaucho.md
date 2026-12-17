@@ -159,3 +159,17 @@ Acessadas em 15/12/2026. O Pagat e a cópia arquivada do MTG/RS não responderam
 8. MTG/SC, *Regulamento Esportivo: Jogos Tradicionalistas* (cita partidas de quatro): `https://www.mtgsc.com.br/wp-content/uploads/2022/08/Regulamento-Esportivo-Jogos-Tradicionalistas-MTG-SC.pdf`.
 9. MTG/PC, Anexo 05, art. 10: `https://www.mtgpc.com.br/documentos/11/20180926212658_7151.pdf`.
 10. CBTG (só trios): `https://www.cbtg.com.br/documentos/10/20190326033213_6119.pdf`.
+
+## Quando um arquivo do jogo não chega (DESG-25)
+
+O jogo é baixado depois da página. Se um dos arquivos falhar:
+
+1. O esqueleto continua na tela, com a altura já reservada.
+2. O portal espera o site responder, baixa os arquivos de novo e recarrega a página **uma vez**.
+3. Se falhar de novo, aparece "Tentar novamente". Sem resposta do site, a página não é recarregada.
+
+A partida e as preferências ficam no `localStorage` e não se perdem. O código está em `resources/js/lib/chunk-recovery.ts` e vale para todos os jogos e ferramentas.
+
+- **Por que recarregar:** nos três motores testados, repetir o `import()` não gera um novo pedido. No WebKit (Safari), nem a recarga gera, e por isso os arquivos são baixados antes com `cache: 'reload'`.
+- **Para conferir:** `tests/e2e/publico/truco.mjs` faz 20 cargas no celular e derruba conexões de verdade em Chromium, Firefox e WebKit.
+- **Ao medir com Lighthouse em container**, use `--shm-size=1g`. Com os 64 MB padrão, o Chromium perde pedidos (`ERR_INSUFFICIENT_RESOURCES`).

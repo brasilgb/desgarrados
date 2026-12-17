@@ -1,5 +1,6 @@
 import type { ComponentType, ReactNode } from 'react';
 import PublicLayout from '@/layouts/public-layout';
+import { recoverOnce } from '@/lib/chunk-recovery';
 import { pageTitle } from '@/lib/page-title';
 
 /** Options shared by the browser entry (app.tsx) and the server entry (ssr.tsx). */
@@ -52,9 +53,18 @@ export async function resolve(name: string) {
         throw new Error(`Page not found: ${name}`);
     }
 
-    const [module] = await Promise.all([page(), loadLayout(name)]);
+    try {
+        const [module] = await Promise.all([page(), loadLayout(name)]);
 
-    return module.default;
+        return module.default;
+    } catch (error) {
+        // In the browser, without its file the server-rendered page would stay on screen but dead.
+        if (typeof window !== 'undefined') {
+            await recoverOnce();
+        }
+
+        throw error;
+    }
 }
 
 export function layout(name: string) {
