@@ -25,7 +25,7 @@ final class EditorialQueue
         'inadequado' => 'Conteúdo duplicado ou inadequado',
     ];
 
-    public const BATCHES = [1 => 'Lendas do Sul', 2 => 'Assombrações e mistérios', 3 => 'Causos e contos de galpão', 4 => 'Costumes à mesa', 5 => 'Memórias de quem partiu'];
+    public const BATCHES = [1 => 'Lendas do Sul', 2 => 'Assombrações e mistérios', 3 => 'Causos e contos de galpão', 4 => 'Costumes à mesa', 5 => 'Memórias de quem partiu', 6 => 'História do Rio Grande do Sul', 7 => 'Literatura', 8 => 'Música', 9 => 'Poesia e vocabulário'];
 
     /** @return array{audited_on: string, items: list<Entry>} */
     public static function audit(): array

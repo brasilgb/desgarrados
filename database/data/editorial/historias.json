@@ -479,7 +479,7 @@
    "slug": "os-muckers-do-ferrabras",
    "title": "Os Mucker do Morro Ferrabraz",
    "excerpt": "Em 1874, na antiga colônia de São Leopoldo, um movimento religioso de colonos alemães terminou em repressão sangrenta.",
-   "body": "<p>Nas encostas do Morro Ferrabraz, no atual município de Sapiranga, colonos de origem alemã viviam em comunidades pobres, quase sem médicos, padres ou pastores. Nesse vazio, ganhou prestígio Jacobina Mentz Maurer, que interpretava a Bíblia e reunia seguidores, ao lado do marido, João Jorge Maurer, curandeiro.</p>\n<p>Os vizinhos passaram a chamá-los de \"Mucker\", palavra alemã para falsos devotos. As tensões entre o grupo e o restante da colônia cresceram, com acusações, ataques e mortes dos dois lados.</p>\n<h2>A repressão</h2>\n<p>Em 1874, tropas do Exército e milícias de colonos atacaram o reduto no Ferrabraz. Jacobina e boa parte dos seguidores morreram. O episódio ainda é lembrado na região e foi tema de livros e de filme. Historiadores o leem como resultado do abandono das colônias e da inabilidade das autoridades.</p>",
+   "body": "<p>Nas encostas do Morro Ferrabraz, no atual município de Sapiranga, colonos de origem alemã viviam com poucos médicos e pouca assistência religiosa. Nesse vazio, ganhou prestígio Jacobina Mentz Maurer, que interpretava a Bíblia e reunia seguidores, ao lado do marido, João Jorge Maurer, curandeiro.</p>\n<p>Os adversários passaram a chamá-los de \"Mucker\", palavra alemã usada de forma pejorativa, com o sentido de santarrão ou fanático religioso. As tensões entre o grupo e o restante da colônia cresceram, com acusações, ataques e mortes dos dois lados.</p>\n<h2>A repressão</h2>\n<p>Entre junho e agosto de 1874, tropas do Exército e da Guarda Nacional, com apoio de civis, atacaram o reduto no Ferrabraz. Jacobina e muitos seguidores morreram. O comandante das tropas, coronel Genuíno Sampaio, também morreu no confronto. O episódio ainda é lembrado na região e foi tema de livros e de filme. Estudos destacam a carência de assistência nas colônias e a oposição de igrejas, imprensa e autoridades ao grupo.</p>",
    "sources": [
     {
      "name": "Wikipédia — Revolta dos Muckers",
@@ -494,6 +494,18 @@
      "accessed_at": "2026-10-14",
      "note": "Reduções a partir de 1626; açorianos a partir de 1752; imigração alemã (1824) e italiana (1875); ciclo do charque.",
      "author": "Secretaria de Planejamento, Governança e Gestão do RS"
+    },
+    {
+     "name": "Revista História, histórias (UnB) — Um jesuíta alemão no Brasil meridional conta a história dos Mucker",
+     "url": "https://periodicos.unb.br/index.php/hh/article/download/10810/9495/19399",
+     "note": "Local, liderança de Jacobina e João Jorge Maurer, sentido de “Mucker”, morte de Jacobina em 2 de agosto de 1874 e do coronel Genuíno Sampaio.",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "Revista Brasileira de História & Ciências Sociais — O movimento Mucker e suas relações com a igreja católica e a protestante (Kunz e Weber, 2012)",
+     "url": "https://periodicos.furg.br/rbhcs/article/download/10506/6848",
+     "note": "Carência de médicos e pastores, ataques dos dois lados, combates de junho a agosto de 1874, participação da Guarda Nacional, romance e filme.",
+     "accessed_at": "2026-12-16"
     }
    ],
    "credit": "Texto editorial · Acervo Desgarrados",
@@ -517,7 +529,8 @@
     "rights_status": "approved",
     "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
     "rights_checked_at": "2026-12-16"
-   }
+   },
+   "narrative": "historical"
   },
   {
    "slug": "sete-povos-das-missoes-e-a-guerra-guaranitica",
@@ -642,7 +655,7 @@
    "slug": "1874-o-primeiro-trem-do-rio-grande-do-sul",
    "title": "1874: o primeiro trem do Rio Grande do Sul",
    "excerpt": "Em abril de 1874, a ferrovia entre Porto Alegre e São Leopoldo inaugurou a era dos trilhos no estado.",
-   "body": "<p>A primeira estrada de ferro gaúcha ligou Porto Alegre a São Leopoldo, no Vale do Sinos, região de colonização alemã. Construída por uma companhia inglesa, foi inaugurada em abril de 1874, com 33 quilômetros e oito estações. Em 1876 os trilhos chegaram a Novo Hamburgo.</p>\n<p>Depois vieram outras linhas, como a que ligou Porto Alegre a Uruguaiana, concluída em 1907, e o ramal que subiu a Serra até Caxias do Sul, onde o trem chegou em 1910. Santa Maria virou o grande entroncamento ferroviário do centro do estado.</p>\n<h2>O que restou</h2>\n<p>O patrimônio ferroviário gaúcho inclui estações, armazéns, pontes e viadutos protegidos pelo Iphan em municípios como Caxias do Sul, Pelotas, Rio Pardo e Santa Maria. O traçado da primeira linha é hoje percorrido em parte pelos trens urbanos da Trensurb.</p>",
+   "body": "<p>A primeira estrada de ferro gaúcha ligou Porto Alegre a São Leopoldo, no Vale do Sinos, região de colonização alemã. Construída por uma companhia inglesa, foi inaugurada em abril de 1874, com pouco menos de 34 quilômetros. Em 1º de janeiro de 1876 foi inaugurada a estação de Novo Hamburgo.</p>\n<p>Depois vieram outras linhas, como a de Porto Alegre a Uruguaiana, cujo percurso completo só ficou pronto em 1910, e o ramal que subiu a Serra até Caxias do Sul, inaugurado em 1º de junho do mesmo ano. Santa Maria virou um dos principais entroncamentos ferroviários do Sul do país.</p>\n<h2>O que restou</h2>\n<p>O patrimônio ferroviário gaúcho inclui estações, armazéns, pontes e viadutos protegidos pelo Iphan em municípios como Caxias do Sul, Pelotas, Rio Pardo e Santa Maria. O traçado da primeira linha é hoje percorrido em parte pelos trens urbanos da Trensurb.</p>",
    "sources": [
     {
      "name": "Atlas Socioeconômico do RS — Ferrovias",
@@ -664,6 +677,36 @@
      "accessed_at": "2026-10-14",
      "note": "Inauguração da linha em 1874 com 33 km e prolongamento até Novo Hamburgo em 1876.",
      "license": "CC BY-SA 4.0"
+    },
+    {
+     "name": "Jornal do Comércio — Os 150 anos da primeira ferrovia inaugurada no RS",
+     "url": "https://www.jornaldocomercio.com/jornal-cidades/2024/04/1151256-os-150-anos-da-primeira-ferrovia-inaugurada-no-rio-grande-do-sul.html",
+     "note": "Inauguração em 14 de abril de 1874, extensão de 33,7 km e companhia inglesa.",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "Jornal NH — caderno dos 200 anos da imigração alemã",
+     "url": "https://pdf.gruposinos.com.br/jornalnh/2024/04/24/0906f1/pdf/08TR-24-DIG.pdf",
+     "note": "Abril de 1874, Novo Hamburgo em 1º de janeiro de 1876 e traçado aproveitado pela Trensurb.",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "Gunter Axt — artigo sobre a política ferroviária gaúcha (Redalyc)",
+     "url": "https://www.redalyc.org/journal/5798/579865459003/579865459003.pdf",
+     "note": "Linha Porto Alegre–Novo Hamburgo entre 1874 e 1876; percurso até Uruguaiana completo só em 1910.",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "Revista Turismo em Análise (USP) — O papel da ferrovia na definição do território turístico",
+     "url": "https://revistas.usp.br/rta/article/download/169244/162206/422909",
+     "note": "Linha Montenegro–Caxias do Sul inaugurada em 1º de junho de 1910.",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "Jornal do Comércio — Vila Belga",
+     "url": "https://www.jornaldocomercio.com/jornal-cidades/2026/06/1251065-vila-belga-mantem-viva-a-memoria-ferroviaria-em-santa-maria.html",
+     "note": "Santa Maria como um dos principais entroncamentos do Sul do Brasil.",
+     "accessed_at": "2026-12-16"
     }
    ],
    "credit": "Texto editorial · Acervo Desgarrados",
@@ -687,7 +730,8 @@
     "rights_status": "approved",
     "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
     "rights_checked_at": "2026-12-16"
-   }
+   },
+   "narrative": "historical"
   },
   {
    "slug": "o-trem-chega-a-caxias-do-sul-1910",
@@ -752,7 +796,7 @@
    "slug": "enchente-de-1941-porto-alegre-debaixo-dagua",
    "title": "A enchente de 1941: Porto Alegre debaixo d’água",
    "excerpt": "Em abril e maio de 1941, o Guaíba chegou a 4,76 metros e deixou cerca de 70 mil pessoas desabrigadas na capital.",
-   "body": "<p>Durante 22 dias de abril e maio de 1941, as águas do Guaíba invadiram o centro de Porto Alegre. A cota máxima chegou a 4,76 metros, segundo os registros da época. Barcos circularam pela Rua da Praia e pelo Mercado Público. Cerca de 70 mil pessoas ficaram desabrigadas, quase um quarto da população.</p>\n<p>A cheia foi causada por chuvas intensas em toda a bacia do Guaíba, que reúne rios de boa parte do estado, agravadas pelo vento que represava as águas da Lagoa dos Patos.</p>\n<h2>Depois da água</h2>\n<p>A enchente de 1941 levou à construção do sistema de proteção contra cheias de Porto Alegre, com diques e o Muro da Mauá, concluído nos anos 1970. Por mais de oito décadas, 1941 foi a referência de \"a maior enchente\". A marca só foi superada em maio de 2024.</p>",
+   "body": "<p>Durante 22 dias de abril e maio de 1941, as águas do Guaíba invadiram o centro de Porto Alegre. A cota máxima chegou a 4,76 metros, segundo os registros da época. A água tomou a Rua da Praia e o Mercado Público, e barcos transportavam passageiros pelas ruas centrais. Cerca de 70 mil pessoas ficaram desabrigadas, pouco mais de um quarto da população.</p>\n<p>A cheia foi causada por chuvas intensas em toda a bacia do Guaíba, que reúne rios de boa parte do estado, agravadas pelo vento sul, que segurava as águas junto à cidade.</p>\n<h2>Depois da água</h2>\n<p>A enchente de 1941 levou à construção do sistema de proteção contra cheias de Porto Alegre, com diques e o Muro da Mauá, concluído nos anos 1970. Por mais de oito décadas, 1941 foi a referência de \"a maior enchente\". A marca só foi superada em maio de 2024, quando o nível chegou a 5,37 metros.</p>",
    "sources": [
     {
      "name": "Atlas Socioeconômico do RS — Inundações",
@@ -767,6 +811,42 @@
      "accessed_at": "2026-10-14",
      "note": "Cota de 4,76 m, duração e número de desabrigados.",
      "license": "CC BY-SA 4.0"
+    },
+    {
+     "name": "UFRGS — Chuvas e vazões da grande enchente de 1941 (André da Silveira)",
+     "url": "https://lume.ufrgs.br/handle/10183/217187",
+     "note": "Pico de 4,76 m em 8 de maio, 70 mil de 272 mil habitantes (26%), sistema de diques terminado em 1974 e Muro da Mauá.",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "Jornal do Comércio — Guaíba tem cheia histórica",
+     "url": "https://www.jornaldocomercio.com/geral/2023/09/1124838-guaiba-tem-cheia-historica-a-maior-desde-a-enchente-de-1941.html",
+     "note": "22 dias de inundação, vento sul, Rua da Praia e Mercado Público alagados.",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "Jornal do Comércio — Como a enchente de 1941 gerou o Muro da Mauá",
+     "url": "https://www.jornaldocomercio.com/geral/2021/05/792430-como-a-enchente-de-1941-gerou-o-muro-da-maua.html",
+     "note": "Sistema de proteção concluído nos anos 1970.",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "Extra Classe — Rafael Guimaraens revisita a enchente de 1941",
+     "url": "https://www.extraclasse.org.br/?p=105898",
+     "note": "Barcos com passageiros nas ruas centrais.",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "Migalhas — Há 83 anos, 70 mil pessoas ficaram desalojadas",
+     "url": "https://www.migalhas.com.br/quentes/407478/ha-83-anos-70-mil-pessoas-ficaram-desalojadas-apos-chuvas-no-rs",
+     "note": "Cerca de 70 mil pessoas tiveram de abandonar suas casas.",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "Prefeitura de Porto Alegre — Sistema de Proteção Contra Cheias",
+     "url": "https://prefeitura.poa.br/dmae/sistema-de-protecao-contra-cheias",
+     "note": "Sistema criado em resposta a 1941 e nível de 5,37 m em 2024.",
+     "accessed_at": "2026-12-16"
     }
    ],
    "credit": "Texto editorial · Acervo Desgarrados",
@@ -790,7 +870,8 @@
     "rights_status": "approved",
     "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
     "rights_checked_at": "2026-12-16"
-   }
+   },
+   "narrative": "historical"
   },
   {
    "slug": "colonia-africana-territorio-negro-de-porto-alegre",
@@ -1052,8 +1133,8 @@
   {
    "slug": "fotografos-da-porto-alegre-antiga-calegari-e-lunara",
    "title": "Calegari e Lunara: os fotógrafos da Porto Alegre antiga",
-   "excerpt": "Um profissional de estúdio e um amador apaixonado deixaram o retrato mais completo da capital gaúcha na virada do século XX.",
-   "body": "<p>Virgílio Calegari nasceu em Bérgamo, na Itália, em 1868, e chegou a Porto Alegre com a família em 1881. Abriu ateliê em 1893 e por quase quatro décadas fotografou a cidade: praças, igrejas, festas, a Exposição Estadual de 1901, os primeiros bondes elétricos de 1908. Morreu em 1937.</p>\n<p>Luiz do Nascimento Ramos, o Lunara (1864–1937), era comerciante e fotografava por gosto. Participou do Photo Club Helios, fundado em 1907. Conhecem-se cerca de 75 imagens suas, com atenção aos arrabaldes, à vida popular e às paisagens dos arredores.</p>\n<h2>Domínio público</h2>\n<p>Por terem sido feitas há mais de um século, as fotografias de Calegari e Lunara estão em domínio público e circulam em acervos digitais. Este portal reúne algumas delas na coleção <em>Porto Alegre antiga</em>, sempre com autoria e data.</p>",
+   "excerpt": "Um profissional de estúdio e um amador apaixonado deixaram um retrato valioso da capital gaúcha na virada do século XX.",
+   "body": "<p>Virgílio Calegari nasceu em Bérgamo, na Itália, em 1868, e chegou ao Brasil com a família em 1881. Depois de um período em Caxias do Sul, mudou-se para Porto Alegre, onde abriu ateliê em 1893 e por quase quatro décadas fotografou a cidade: paisagens urbanas, retratos, eventos populares e políticos. Morreu em 1937.</p>\n<p>Luiz do Nascimento Ramos, o Lunara (1864–1937), era comerciante e fotografava por gosto. Participou do Photo Club Helios, fundado em 1907. Suas imagens dão atenção à vida popular e às mudanças da cidade.</p>\n<h2>Domínio público</h2>\n<p>Calegari e Lunara morreram em 1937, há mais de 70 anos. Por isso, as fotografias de autoria comprovada que eles divulgaram em vida estão em domínio público. A idade da imagem, sozinha, não basta para essa conclusão. Este portal reúne algumas delas na coleção <em>Porto Alegre antiga</em>, sempre com autoria e data.</p>",
    "sources": [
     {
      "name": "Wikipédia — Virgílio Calegari",
@@ -1068,6 +1149,36 @@
      "accessed_at": "2026-10-14",
      "note": "Biografia (1864–1937), Photo Club Helios e obra conhecida.",
      "license": "CC BY-SA 4.0"
+    },
+    {
+     "name": "Câmara Municipal de Porto Alegre — exposição Virgílio Calegari, 80 Anos",
+     "url": "https://www.camarapoa.rs.gov.br/noticias/prorrogada-a-exposicao-de-fotos-de-virgilio-calegari",
+     "note": "Bérgamo, 1868; Brasil em 1881; ateliê em 1893; morte em 1937, em Porto Alegre.",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "Anais do Museu Paulista — Zita Possamai, O circuito social da fotografia em Porto Alegre",
+     "url": "https://www.redalyc.org/pdf/273/27314109.pdf",
+     "note": "Primeiro ateliê em 1893 e atividade registrada até 1932.",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "Iluminuras (UFRGS) — Denise Stumvoll, Narrativas visuais de Lunara",
+     "url": "https://seer.ufrgs.br/index.php/iluminuras/article/download/124103/84771/523876",
+     "note": "Lunara viveu entre 1864 e 1937.",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "ANPAP 2014 — Denise Stumvoll, A poética fotográfica de Lunara",
+     "url": "https://anpap.org.br/anais/2014/simposios/simp%C3%B3sio01/Denise%20Stumvoll.pdf",
+     "note": "Datas 1864–1937 e o Photo Club Helios, de 1907.",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "UFRGS Ciência — Fotografia e arte: Porto Alegre sob a ótica de Lunara",
+     "url": "https://www.ufrgs.br/ciencia/fotografia-e-arte-porto-alegre-sob-a-otica-de-lunara/",
+     "note": "Comerciante e amador, Photo Club Helios de 1907, temas das fotos e morte em 1937.",
+     "accessed_at": "2026-12-16"
     }
    ],
    "credit": "Texto editorial · fotografias em domínio público",
@@ -1084,7 +1195,7 @@
     "municipality": "Porto Alegre"
    },
    "status": "draft",
-   "seo_description": "Um profissional de estúdio e um amador apaixonado deixaram o retrato mais completo da capital gaúcha na virada do século XX.",
+   "seo_description": "Um profissional de estúdio e um amador apaixonado deixaram um retrato valioso da capital gaúcha na virada do século XX.",
    "image": {
     "commons": "File:Luiz do Nascimento Ramos 3.jpg",
     "alt": "Retrato antigo de Luiz do Nascimento Ramos, o Lunara, de bigode e terno",
@@ -1105,7 +1216,8 @@
     "rights_status": "approved",
     "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
     "rights_checked_at": "2026-12-16"
-   }
+   },
+   "narrative": "historical"
   },
   {
    "slug": "santa-maria-a-cidade-dos-trilhos",
@@ -1261,7 +1373,7 @@
    "slug": "caxias-do-sul-colonia-e-cidade-em-fotografias",
    "title": "Caxias do Sul, de colônia a cidade, em fotografias",
    "excerpt": "De 1876 a 1934: famílias de colonos, a banda, a cooperativa, a ferrovia e a Festa da Uva.",
-   "body": "<p>As fotografias abaixo acompanham as primeiras décadas de Caxias do Sul, da antiga colônia Campo dos Bugres à cidade industrial. Estão em domínio público e fazem parte de acervos de famílias e instituições digitalizados.</p>",
+   "body": "<p>As fotografias abaixo acompanham as primeiras décadas de Caxias do Sul, da antiga colônia Campo dos Bugres à cidade industrial.</p>",
    "sources": [
     {
      "name": "Wikipédia — Caxias do Sul",
@@ -1328,7 +1440,7 @@
    "slug": "colonia-africana-em-fotografias",
    "title": "A Colônia Africana em fotografias (1890–1935)",
    "excerpt": "Vista do bairro, a igreja da Piedade, o Salão Modelo e os blocos de carnaval: imagens de uma comunidade negra de Porto Alegre.",
-   "body": "<p>Estas fotografias mostram a Colônia Africana, território negro de Porto Alegre formado a partir de 1884, entre o fim do século XIX e os anos 1930. Elas registram a vida social e festiva de uma comunidade que a cidade empurrou para longe e cuja memória vem sendo recuperada.</p>",
+   "body": "<p>Estas fotografias mostram a Colônia Africana, território negro de Porto Alegre formado no fim do século XIX. As imagens vão desse período aos anos 1930. Elas registram a vida social e festiva de uma comunidade que a cidade empurrou para longe e cuja memória vem sendo recuperada.</p>",
    "sources": [
     {
      "name": "UFRGS Sextante — Uma Colônia Africana em Porto Alegre",
@@ -1342,6 +1454,12 @@
      "accessed_at": "2026-10-14",
      "note": "Acervo digital das fotografias, com licença de cada arquivo.",
      "license": "Domínio público (fotografias publicadas há mais de 70 anos)"
+    },
+    {
+     "name": "Revista Momento (FURG) — Imagens do carnaval na Colônia Africana",
+     "url": "https://periodicos.furg.br/momento/article/download/4407/2764/12506",
+     "note": "Emancipação de 1884, igreja da Piedade, Salão Modelo e carnaval; cita o acervo da família de Jayme Moreira da Silva e obra de Irene Santos, pistas para pedir autorização.",
+     "accessed_at": "2026-12-16"
     }
    ],
    "credit": "Seleção editorial · fotografias em domínio público",

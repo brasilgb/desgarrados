@@ -809,8 +809,8 @@
   {
    "slug": "dyonelio-machado-os-ratos",
    "title": "Dyonélio Machado e Os Ratos",
-   "excerpt": "Um dia na vida de um funcionário pobre de Porto Alegre que precisa conseguir dinheiro para pagar o leiteiro: o romance de 1935.",
-   "body": "<p>Dyonélio Tubino Machado nasceu em Quaraí em 1895 e morreu em Porto Alegre em 1985. Médico psiquiatra, jornalista e militante comunista, foi preso durante o governo Vargas.</p>\n<p>Seu romance mais conhecido, <em>Os Ratos</em> (1935), acompanha Naziazeno Barbosa durante um único dia em busca de dinheiro para pagar uma dívida com o leiteiro. É um livro urbano, angustiante e minucioso, considerado um dos grandes romances da segunda geração modernista e da literatura sobre a pobreza no Brasil.</p>\n<p><em>Obra protegida por direitos autorais: este texto apresenta o autor e a obra, sem reproduzi-la.</em></p>",
+   "excerpt": "Um dia na vida de um funcionário público de Porto Alegre que precisa conseguir dinheiro para pagar o leiteiro: o romance de 1935.",
+   "body": "<p>Dyonélio Machado nasceu em Quaraí em 1895 e morreu em Porto Alegre em 1985. Médico psiquiatra, jornalista e militante comunista, foi preso durante o governo Vargas.</p>\n<p>Seu romance mais conhecido, <em>Os Ratos</em> (1935), acompanha Naziazeno Barbosa durante um único dia em busca de dinheiro para pagar uma dívida com o leiteiro. É um livro urbano, angustiante e minucioso, considerado uma das obras mais importantes da segunda geração modernista no Brasil.</p>\n<p><em>Obra protegida por direitos autorais: este texto apresenta o autor e a obra, sem reproduzi-la.</em></p>",
    "sources": [
     {
      "name": "Wikipédia — Dyonélio Machado",
@@ -818,6 +818,24 @@
      "accessed_at": "2026-10-14",
      "note": "Datas, biografia e obra.",
      "license": "CC BY-SA 4.0"
+    },
+    {
+     "name": "Delfos/PUCRS — Dyonélio Machado",
+     "url": "https://www.pucrs.br/delfos/acervos/escritores-e-jornalistas/dyonelio-machado/",
+     "note": "Quaraí, 1895; Porto Alegre, 1985; jornalista, médico psiquiatra e escritor; preso em 1935, no governo Vargas; Os Ratos, 1935",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "Brasil de Fato — Os Ratos completa 90 anos",
+     "url": "https://www.brasildefato.com.br/2025/04/15/os-ratos-de-dyonelio-machado-completa-90-anos-em-2025/",
+     "note": "Naziazeno Barbosa, dívida com o leiteiro, militância comunista, segunda geração do modernismo",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "Revista do IHGRGS — Geografia e literatura em Os Ratos",
+     "url": "https://seer.ufrgs.br/index.php/revistaihgrgs/article/download/107583/63819/482268",
+     "note": "ação concentrada em 24 horas, em Porto Alegre",
+     "accessed_at": "2026-12-16"
     }
    ],
    "credit": "Texto editorial · Acervo Desgarrados",
@@ -831,7 +849,7 @@
     "municipality": "Porto Alegre"
    },
    "status": "draft",
-   "seo_description": "Um dia na vida de um funcionário pobre de Porto Alegre que precisa conseguir dinheiro para pagar o leiteiro: o romance de 1935.",
+   "seo_description": "Um dia na vida de um funcionário público de Porto Alegre que precisa conseguir dinheiro para pagar o leiteiro: o romance de 1935.",
    "image": {
     "commons": "File:Dyonélio Machado (1945).jpg",
     "alt": "Retrato de Dyonélio Machado em 1945",
@@ -857,7 +875,7 @@
    "slug": "cyro-martins-a-trilogia-do-gaucho-a-pe",
    "title": "Cyro Martins e o gaúcho a pé",
    "excerpt": "Sem rumo, Porteira fechada e Estrada nova: a trilogia sobre o peão expulso do campo pela modernização.",
-   "body": "<p>Cyro dos Santos Martins nasceu em Quaraí em 1908 e morreu em Porto Alegre em 1995. Médico e psicanalista, integrou a chamada Geração de 30.</p>\n<p>Em <em>Sem rumo</em> (1937), <em>Porteira fechada</em> (1944) e <em>Estrada nova</em> (1954), conhecidos como a trilogia do \"gaúcho a pé\", Cyro Martins desmonta a imagem heroica do centauro dos pampas. Seus personagens são peões que perderam o cavalo, o trabalho e o lugar na estância e acabam nas periferias das cidades.</p>\n<p><em>Obra protegida por direitos autorais: este texto apresenta o autor e a obra, sem reproduzi-la.</em></p>",
+   "body": "<p>Cyro Martins nasceu em Quaraí em 1908 e morreu em Porto Alegre em 1995. Médico e psicanalista, integrou a chamada Geração de 30.</p>\n<p>Em <em>Sem rumo</em> (1937), <em>Porteira fechada</em> (1944) e <em>Estrada nova</em> (1954), conhecidos como a trilogia do \"gaúcho a pé\", Cyro Martins desmonta a imagem heroica do centauro dos pampas. Seus personagens são peões que perderam o cavalo, o trabalho e o lugar na estância e acabam nas periferias das cidades.</p>\n<p><em>Obra protegida por direitos autorais: este texto apresenta o autor e a obra, sem reproduzi-la.</em></p>",
    "sources": [
     {
      "name": "Wikipédia — Cyro Martins",
@@ -865,6 +883,24 @@
      "accessed_at": "2026-10-14",
      "note": "Datas e a trilogia do gaúcho a pé.",
      "license": "CC BY-SA 4.0"
+    },
+    {
+     "name": "Delfos/PUCRS — Cyro Martins",
+     "url": "https://www.pucrs.br/delfos/acervos/escritores-e-jornalistas/cyro-martins/",
+     "note": "Quaraí, 1908; Porto Alegre, 1995; psicanalista; Sem rumo (1937), Porteira fechada (1944), Estrada nova (1954)",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "Jornal do Comércio — Cyro Martins",
+     "url": "https://www.jornaldocomercio.com/_conteudo/cultura/2018/12/amp/662610-autor-da-trilogia-do-gaucho-a-pe-cyro-martins-contribuiu-para-psicanalise.html",
+     "note": "geração de 1930; gaúcho que deixa a estância e vai para a periferia das cidades",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "Cadernos do IL/UFRGS — Viagens pelo Sul em três tempos",
+     "url": "https://seer.ufrgs.br/index.php/cadernosdoil/article/download/91879/54368/397704",
+     "note": "contraste com a imagem do centauro dos pampas; êxodo para as periferias",
+     "accessed_at": "2026-12-16"
     }
    ],
    "credit": "Texto editorial · Acervo Desgarrados",
@@ -894,7 +930,7 @@
    "slug": "josue-guimaraes-a-ferro-e-fogo",
    "title": "Josué Guimarães e a saga dos imigrantes alemães",
    "excerpt": "Jornalista e romancista, Josué Guimarães contou em A ferro e fogo a chegada dos colonos alemães ao Rio Grande do Sul.",
-   "body": "<p>Josué Marques Guimarães nasceu em São Jerônimo em 1921 e morreu em Porto Alegre em 1986. Foi jornalista, vereador e cronista político antes de se dedicar ao romance.</p>\n<p>Em <em>A ferro e fogo</em>, publicado em dois volumes nos anos 1970, narra a vida de uma família de imigrantes alemães desde a chegada a São Leopoldo, em meio às guerras e às dificuldades da colonização. Também é autor de <em>Camilo Mortágua</em> e de livros infantis.</p>\n<p><em>Obra protegida por direitos autorais: este texto apresenta o autor e a obra, sem reproduzi-la.</em></p>",
+   "body": "<p>Josué Guimarães nasceu em São Jerônimo em 1921 e morreu em 1986. Foi jornalista, vereador e cronista político antes de se dedicar ao romance.</p>\n<p>Em <em>A ferro e fogo</em>, publicado em dois volumes nos anos 1970, narra a vida de uma família de imigrantes alemães desde a chegada a São Leopoldo, em meio às guerras e às dificuldades da colonização. Também é autor de <em>Camilo Mortágua</em> e de livros infantis.</p>\n<p><em>Obra protegida por direitos autorais: este texto apresenta o autor e a obra, sem reproduzi-la.</em></p>",
    "sources": [
     {
      "name": "Wikipédia — Josué Guimarães",
@@ -902,6 +938,24 @@
      "accessed_at": "2026-10-14",
      "note": "Datas e obras.",
      "license": "CC BY-SA 4.0"
+    },
+    {
+     "name": "Jornal do Comércio — Josué Guimarães",
+     "url": "https://www.jornaldocomercio.com/_conteudo/cultura/2018/10/654677-a-morte-antes-do-patronato-da-feira-do-livro.html",
+     "note": "São Jerônimo, 1921; morte em 1986; vereador de Porto Alegre; jornalista e cronista; A ferro e fogo I e II nos anos 1970; Camilo Mortágua; lista de livros infantis",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "Manuscrítica/USP — A jornada de Josué",
+     "url": "https://www.revistas.usp.br/manuscritica/article/download/177741/164761",
+     "note": "nascimento em 1921 em São Jerônimo; vereador; cronista político; Camilo Mortágua",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "Contingentia/UFRGS — A imigração alemã em A ferro e fogo",
+     "url": "https://seer.ufrgs.br/index.php/contingentia/article/download/112464/61152/465471",
+     "note": "família Schneider, de imigrantes alemães, em São Leopoldo",
+     "accessed_at": "2026-12-16"
     }
    ],
    "credit": "Texto editorial · Acervo Desgarrados",
@@ -972,7 +1026,7 @@
    "slug": "qorpo-santo-o-dramaturgo-adiantado-no-tempo",
    "title": "Qorpo-Santo, o dramaturgo adiantado no tempo",
    "excerpt": "Escritas em Porto Alegre em 1866 e esquecidas por um século, as peças de José Joaquim de Campos Leão foram redescobertas nos anos 1960.",
-   "body": "<p>José Joaquim de Campos Leão, o Qorpo-Santo, nasceu em Triunfo em 1829 e morreu em Porto Alegre em 1883. Foi comerciante, professor, vereador e jornalista. A partir de 1864 sofreu crises que o levaram a ser internado e examinado por médicos, e foi tido como louco por seus contemporâneos.</p>\n<p>A maior parte das peças foi escrita entre janeiro e maio de 1866: textos curtos, desconcertantes, com diálogos absurdos e personagens que mudam de identidade. Em 1877 ele as publicou na própria tipografia, na <em>Ensiqlopédia ou Seis mezes de huma enfermidade</em>, com a grafia reformada que defendia.</p>\n<p>Esquecidas por cerca de um século, as peças foram redescobertas e encenadas nos anos 1960. Desde então, a crítica vê em Qorpo-Santo um precursor do teatro do absurdo.</p>\n<p>Como o autor morreu no século XIX, a obra está em domínio público.</p>",
+   "body": "<p>José Joaquim de Campos Leão, o Qorpo-Santo, nasceu em Triunfo em 1829 e morreu em Porto Alegre em 1883. Foi comerciante, professor e vereador, e escreveu para jornais. Em 1862 foi afastado do magistério sob a alegação de alienação mental, e começou o processo movido pela esposa para interditá-lo. Vários médicos o examinaram, e a maioria o considerou são, mas a Justiça decretou a interdição em 1868.</p>\n<p>As 17 peças conhecidas, uma delas incompleta, são do primeiro semestre de 1866: textos curtos, desconcertantes, com diálogos absurdos e personagens sem identidade fixa. Em 1877 ele as publicou na própria tipografia, na <em>Ensiqlopédia ou Seis mezes de huma enfermidade</em>, com a grafia reformada que defendia.</p>\n<p>Esquecidas por cerca de um século, as peças foram redescobertas e encenadas nos anos 1960. Desde então, parte da crítica vê em Qorpo-Santo um precursor do teatro do absurdo, leitura que outros estudiosos contestam.</p>\n<p>Como o autor morreu no século XIX, a obra está em domínio público.</p>",
    "sources": [
     {
      "name": "Wikipédia — Qorpo Santo",
@@ -980,6 +1034,18 @@
      "accessed_at": "2026-10-14",
      "note": "Datas, peças de 1866 e Ensiqlopédia de 1877.",
      "license": "CC BY-SA 4.0"
+    },
+    {
+     "name": "UFES — dissertação de Emanuele Luiz Proença",
+     "url": "https://sappg.ufes.br/tese_drupal//tese_5380_.pdf",
+     "note": "Triunfo, 1829; comércio, magistério, vereança em Alegrete, jornais; afastamento em 1862; interdição em 1868; pareceres médicos; 17 peças no primeiro semestre de 1866; tipografia própria em 1877; reforma ortográfica; encenação em 1966; debate sobre o teatro do absurdo",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "Portal São Francisco — Qorpo Santo",
+     "url": "https://www.portalsaofrancisco.com.br/biografias/qorpo-santo",
+     "note": "datas e locais de nascimento e morte; comerciante, professor, vereador; personagens sem identidade coerente; peça incompleta",
+     "accessed_at": "2026-12-16"
     }
    ],
    "credit": "Texto editorial · Acervo Desgarrados",
@@ -1005,8 +1071,8 @@
   {
    "slug": "luiz-antonio-de-assis-brasil-romance-historico",
    "title": "Luiz Antonio de Assis Brasil e o romance histórico gaúcho",
-   "excerpt": "Autor de romances sobre açorianos, charqueadores e músicos do século XIX, Assis Brasil criou em 1985 a oficina literária da PUCRS.",
-   "body": "<p>Luiz Antonio de Assis Brasil nasceu em Porto Alegre em 1945. Professor e violoncelista, é autor de mais de 20 livros, a maioria romances históricos ambientados no Rio Grande do Sul.</p>\n<p>Em <em>Um quarto de légua em quadro</em> (1976), seu livro de estreia, narra a chegada dos casais açorianos ao Sul. Desde 1985 coordena a Oficina de Criação Literária da PUCRS, que formou escritores como Cíntia Moscovich, Michel Laub, Daniel Galera e Letícia Wierzchowski.</p>\n<p><em>Obra protegida por direitos autorais: este texto apresenta o autor e a obra, sem reproduzi-la.</em></p>",
+   "excerpt": "Autor de romances ambientados no passado do Rio Grande do Sul, Assis Brasil criou em 1985 a oficina literária da PUCRS.",
+   "body": "<p>Luiz Antonio de Assis Brasil nasceu em Porto Alegre em 1945. Professor, foi violoncelista da Orquestra Sinfônica de Porto Alegre e é autor de mais de 20 livros, entre eles romances ambientados no passado do Rio Grande do Sul. Costumam ser chamados de históricos, rótulo que o autor recusa.</p>\n<p>Em <em>Um quarto de légua em quadro</em> (1976), seu livro de estreia, trata do povoamento açoriano do Rio Grande do Sul. Em 1985 criou a Oficina de Criação Literária da PUCRS, por onde passaram escritores como Cíntia Moscovich, Michel Laub, Daniel Galera e Letícia Wierzchowski.</p>\n<p><em>Obra protegida por direitos autorais: este texto apresenta o autor e a obra, sem reproduzi-la.</em></p>",
    "sources": [
     {
      "name": "Wikipédia — Luiz Antonio de Assis Brasil",
@@ -1014,6 +1080,30 @@
      "accessed_at": "2026-10-14",
      "note": "Dados biográficos e oficina literária criada em 1985.",
      "license": "CC BY-SA 4.0"
+    },
+    {
+     "name": "Delfos/PUCRS — Luiz Antonio de Assis Brasil",
+     "url": "https://www.pucrs.br/delfos/acervos/escritores-e-jornalistas/luiz-antonio-de-assis-brasil/",
+     "note": "Porto Alegre, 1945; violoncelista da OSPA; oficina criada em 1985; estreia em 1976; mais de 20 obras",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "PUCRS — Assis Brasil relança primeiro livro",
+     "url": "https://portal.pucrs.br/blog/assis-brasil-relanca-primeiro-livro/",
+     "note": "Um quarto de légua em quadro: estreia em 1976, povoamento açoriano",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "PUCRS — Oficina de Criação Literária",
+     "url": "https://portal.pucrs.br/ensino/escola-de-humanidades/oficina-de-criacao-literaria/",
+     "note": "Moscovich, Laub, Galera e Wierzchowski entre os escritores da oficina",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "Jornal do Comércio — Assis Brasil revê 42 anos de carreira",
+     "url": "https://www.jornaldocomercio.com/2018/05/cultura/629843-luiz-antonio-de-assis-brasil-reve-42-anos-de-carreira-em-obra-que-resume-seu-legado.html",
+     "note": "15 anos na OSPA; o autor recusa o rótulo de romance histórico",
+     "accessed_at": "2026-12-16"
     }
    ],
    "credit": "Texto editorial · Acervo Desgarrados",
@@ -1030,7 +1120,7 @@
     "municipality": "Porto Alegre"
    },
    "status": "draft",
-   "seo_description": "Autor de romances sobre açorianos, charqueadores e músicos do século XIX, Assis Brasil criou em 1985 a oficina literária da PUCRS.",
+   "seo_description": "Autor de romances ambientados no passado do Rio Grande do Sul, Assis Brasil criou em 1985 a oficina literária da PUCRS.",
    "review_note": "Rascunho: incluir fonte institucional (PUCRS) antes de publicar.",
    "rights": {
     "rights_type": "own",
@@ -1043,7 +1133,7 @@
    "slug": "sergio-faraco-contos-da-fronteira",
    "title": "Sergio Faraco e os contos da fronteira",
    "excerpt": "O contista de Alegrete escreve sobre a vida dura dos dois lados da linha entre o Brasil e o Uruguai.",
-   "body": "<p>Sergio Faraco nasceu em Alegrete em 1940. Estudou em Moscou nos anos 1960, formou-se em Direito e trabalhou como servidor público. Seus primeiros contos saíram no <em>Correio do Povo</em>.</p>\n<p>Faraco é considerado um dos grandes contistas brasileiros. Seus contos se passam muitas vezes na fronteira oeste: peões, contrabandistas, mulheres e meninos num mundo seco e violento. É também tradutor de autores uruguaios e argentinos.</p>\n<p><em>Obra protegida por direitos autorais: este texto apresenta o autor e a obra, sem reproduzi-la.</em></p>",
+   "body": "<p>Sergio Faraco nasceu em Alegrete em 1940. Estudou em Moscou nos anos 1960, formou-se em Direito e trabalhou na Justiça do Trabalho, pela qual se aposentou. Seus primeiros contos saíram no <em>Correio do Povo</em>.</p>\n<p>Faraco é apontado pela crítica como um dos contistas mais notáveis da literatura gaúcha. Seus contos se passam muitas vezes na fronteira oeste: peões, contrabandistas e matadores num mundo seco e violento. É também tradutor de autores uruguaios, como Mario Arregui e Juan José Morosoli.</p>\n<p><em>Obra protegida por direitos autorais: este texto apresenta o autor e a obra, sem reproduzi-la.</em></p>",
    "sources": [
     {
      "name": "Wikipédia — Sergio Faraco",
@@ -1051,6 +1141,30 @@
      "accessed_at": "2026-10-14",
      "note": "Dados biográficos e obra.",
      "license": "CC BY-SA 4.0"
+    },
+    {
+     "name": "Extra Classe — Sergio Faraco",
+     "url": "https://www.extraclasse.org.br/?p=109909",
+     "note": "Alegrete, 1940; Moscou, 1963 a 1965; formado em Direito; primeiros contos no Correio do Povo; cenário de fronteira",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "Jornal do Comércio — Sergio Faraco",
+     "url": "https://www.jornaldocomercio.com/cultura/2018/08/642453-sergio-faraco-anuncia-que-nao-ira-mais-escrever-ficcao.html",
+     "note": "aposentado da Justiça do Trabalho; peões, contrabandistas e matadores como personagens",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "Conexão Letras/UFRGS — Morosoli traduzido por Faraco",
+     "url": "https://seer.ufrgs.br/conexaoletras/article/download/75617/43038",
+     "note": "tradução de Morosoli; entre os contistas mais notáveis da literatura gaúcha",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "Sul21 — Arregui e Faraco: correspondência",
+     "url": "https://sul21.com.br/?p=119467",
+     "note": "tradução de contos do uruguaio Mario Arregui",
+     "accessed_at": "2026-12-16"
     }
    ],
    "credit": "Texto editorial · Acervo Desgarrados",
@@ -1079,8 +1193,8 @@
   {
    "slug": "caio-fernando-abreu-a-cidade-e-a-solidao",
    "title": "Caio Fernando Abreu: a cidade e a solidão",
-   "excerpt": "De Santiago para o mundo, o escritor gaúcho fez da vida urbana, do medo e do afeto os temas de uma geração.",
-   "body": "<p>Caio Fernando Loureiro de Abreu nasceu em Santiago em 1948 e morreu em Porto Alegre em 1996. Jornalista, contista, cronista e dramaturgo, venceu três vezes o Prêmio Jabuti.</p>\n<p>Sua obra, com livros como <em>Morangos mofados</em> (1982) e <em>Os dragões não conhecem o paraíso</em>, fala de sexo, medo, morte e solidão nas grandes cidades. É uma das vozes mais lidas da literatura urbana brasileira e mostra um Rio Grande do Sul muito distante do campo.</p>\n<p><em>Obra protegida por direitos autorais: este texto apresenta o autor e a obra, sem reproduzi-la.</em></p>",
+   "excerpt": "De Santiago para o mundo, o escritor gaúcho fez da vida urbana, da solidão e do afeto os temas de uma geração.",
+   "body": "<p>Caio Fernando Loureiro de Abreu nasceu em Santiago em 1948 e morreu em Porto Alegre em 1996. Jornalista, contista, cronista e dramaturgo, venceu três vezes o Prêmio Jabuti.</p>\n<p>Sua obra, com livros como <em>Morangos mofados</em> (1982) e <em>Os dragões não conhecem o paraíso</em>, fala de sexo, solidão e morte nas grandes cidades. É uma literatura urbana, distante dos temas do campo.</p>\n<p><em>Obra protegida por direitos autorais: este texto apresenta o autor e a obra, sem reproduzi-la.</em></p>",
    "sources": [
     {
      "name": "Wikipédia — Caio Fernando Abreu",
@@ -1088,6 +1202,24 @@
      "accessed_at": "2026-10-14",
      "note": "Datas e obra.",
      "license": "CC BY-SA 4.0"
+    },
+    {
+     "name": "Delfos/PUCRS — Caio Fernando Abreu",
+     "url": "https://www.pucrs.br/delfos/acervos/escritores-e-jornalistas/caio-fernando-abreu/",
+     "note": "Santiago, 1948; Porto Alegre, 1996; escritor, dramaturgo e jornalista; Morangos mofados, 1982",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "eBiografia — Caio Fernando Abreu",
+     "url": "https://www.ebiografia.com/caio_fernando_abreu/",
+     "note": "nome completo; três prêmios Jabuti e as obras premiadas; temas de Morangos mofados",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "InfoEscola — Caio Fernando Abreu",
+     "url": "https://www.infoescola.com/biografias/caio-fernando-abreu/",
+     "note": "as três obras premiadas com o Jabuti",
+     "accessed_at": "2026-12-16"
     }
    ],
    "credit": "Texto editorial · Acervo Desgarrados",
@@ -1101,7 +1233,7 @@
     "municipality": "Santiago"
    },
    "status": "draft",
-   "seo_description": "De Santiago para o mundo, o escritor gaúcho fez da vida urbana, do medo e do afeto os temas de uma geração.",
+   "seo_description": "De Santiago para o mundo, o escritor gaúcho fez da vida urbana, da solidão e do afeto os temas de uma geração.",
    "review_note": "Rascunho: incluir fonte crítica antes de publicar.",
    "rights": {
     "rights_type": "own",
@@ -1122,6 +1254,36 @@
      "accessed_at": "2026-10-14",
      "note": "Autoria atribuída a Ramiro Barcellos, publicação em 1915 e origem do apelido.",
      "license": "CC BY-SA 4.0"
+    },
+    {
+     "name": "Senado Federal — Ramiro Barcellos",
+     "url": "https://www25.senado.leg.br/web/senadores/senador/-/perfil/2209",
+     "note": "autoria sob o pseudônimo Amaro Juvenal, 1915; morte em 28/01/1916",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "FURG — Sobre Antônio Chimango",
+     "url": "https://literaturarsfurg.wordpress.com/wp-content/uploads/2019/09/sobre-antonio-chimango.pdf",
+     "note": "ave de rapina; apelido pejorativo dado aos borgistas",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "Mafuá/UFSC — Recepção de Martín Fierro",
+     "url": "https://mafua.ufsc.br/2013/apontamentos-sobre-a-recepcao-de-martin-fierro-em-tres-obras-literarias-brasileiras/",
+     "note": "ligação com Martín Fierro; chimango como nome do lado governista em 1923",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "CELPCYRO — Relendo o poema Antônio Chimango, Léa Masina",
+     "url": "http://www.celpcyro.org.br/joomla/index.php?option=com_content&view=article&Itemid=0&id=410",
+     "note": "forma tomada de Martín Fierro; inimizade entre Barcellos e Borges",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "Sul21 — O Chimango da Serra, Tau Golin",
+     "url": "https://sul21.com.br/?p=48536",
+     "note": "personagem feito capataz pela obediência; apelido da facção borgista",
+     "accessed_at": "2026-12-16"
     }
    ],
    "credit": "Texto editorial · Acervo Desgarrados",

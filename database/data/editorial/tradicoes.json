@@ -473,8 +473,8 @@
   {
    "slug": "cavalo-crioulo",
    "title": "O cavalo crioulo",
-   "excerpt": "Resistente ao frio, à seca e à falta de pasto, o crioulo é o cavalo do Pampa.",
-   "body": "<p>O cavalo crioulo descende dos cavalos de sangue andaluz e berbere trazidos pelos espanhóis ao Prata no século XVI. Muitos escaparam e se multiplicaram soltos nos campos durante séculos. As condições duras do Pampa selecionaram animais pequenos, fortes e muito resistentes.</p>\n<p>No Rio Grande do Sul, o crioulo é o cavalo da lida campeira e das provas de rodeio. A raça tem associação de criadores e provas próprias, como o Freio de Ouro.</p>",
+   "excerpt": "Resistente às temperaturas extremas e à falta de pasto, o crioulo é o cavalo do Pampa.",
+   "body": "<p>O cavalo crioulo descende de cavalos espanhóis, entre eles os andaluzes, trazidos da península Ibérica no século XVI. Muitos passaram a viver soltos e formaram manadas selvagens durante cerca de quatro séculos. As condições duras do ambiente selecionaram animais rústicos e muito resistentes.</p>\n<p>No Rio Grande do Sul, o crioulo é criado para o serviço nas propriedades e para competições. A raça tem associação de criadores, fundada em 1932, e provas próprias, como o Freio de Ouro.</p>",
    "sources": [
     {
      "name": "Wikipédia — Cavalo Crioulo",
@@ -482,6 +482,18 @@
      "accessed_at": "2026-10-14",
      "note": "Origem e características.",
      "license": "CC BY-SA 4.0"
+    },
+    {
+     "name": "ABCCC — História do cavalo Crioulo",
+     "url": "https://www.cavalocrioulo.org.br/studbook/historia",
+     "note": "Origem ibérica no século XVI, vida em manadas, resistência, associação de 1932 e Freio de Ouro.",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "Unipampa — trabalho sobre a criação de cavalos crioulos em Dom Pedrito",
+     "url": "https://repositorio.unipampa.edu.br/bitstream/riu/3113/1/THAIZE%20TEXEIRA%20FERREIRA.pdf",
+     "note": "Animais criados para serviço, competições e venda.",
+     "accessed_at": "2026-12-16"
     }
    ],
    "credit": "Texto editorial · Acervo Desgarrados",
@@ -496,7 +508,7 @@
     "scope": "regional"
    },
    "status": "draft",
-   "seo_description": "Resistente ao frio, à seca e à falta de pasto, o crioulo é o cavalo do Pampa.",
+   "seo_description": "Resistente às temperaturas extremas e à falta de pasto, o crioulo é o cavalo do Pampa.",
    "image": {
     "commons": "File:Cavalo crioulo em monte alegre dos campos.JPG",
     "alt": "Cavalo crioulo de pelagem escura num campo dos Campos de Cima da Serra",
@@ -510,7 +522,8 @@
     "rights_status": "approved",
     "rights_evidence": "Redação própria a partir das fontes listadas. Comparação automática com as fontes em 16/12/2026: nenhuma cópia integral.",
     "rights_checked_at": "2026-12-16"
-   }
+   },
+   "narrative": "historical"
   }
  ]
 }

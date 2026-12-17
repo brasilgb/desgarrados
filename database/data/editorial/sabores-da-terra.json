@@ -17,7 +17,26 @@
                 "scope": "state",
                 "state": "RS"
             },
-            "sources": [],
+            "sources": [
+                {
+                    "name": "University of Maine Cooperative Extension – Safe Minimum Internal Temperatures",
+                    "url": "https://extension.umaine.edu/food-health/2024/03/01/internal-temperatures/",
+                    "note": "Temperaturas internas mínimas: aves e miúdos 74 °C; carne moída e linguiça 71 °C; sobras reaquecidas 74 °C.",
+                    "accessed_at": "2026-12-16"
+                },
+                {
+                    "name": "Corpo de Bombeiros Militar de Minas Gerais – Orientações para uso de churrasqueiras",
+                    "url": "https://www.bombeiros.mg.gov.br/storage/files/13/Cartilha%20de%20Dicas%20Preventivas%20-%20Churrasqueiras%20-%20MOBILE.pdf",
+                    "note": "Não usar churrasqueira em área fechada, não jogar álcool ou gasolina para acender o fogo, manter crianças afastadas e não deixá-la sem vigilância.",
+                    "accessed_at": "2026-12-16"
+                },
+                {
+                    "name": "Anvisa – RDC 216/2004 (BVS/Ministério da Saúde)",
+                    "url": "https://bvsms.saude.gov.br/bvs/saudelegis/anvisa/2004/res0216_15_09_2004.html",
+                    "note": "Norma para serviços de alimentação, usada como referência: resfriar o alimento pronto de 60 °C a 10 °C em até 2 horas, guardar abaixo de 5 °C e consumir em até 5 dias a 4 °C; óleo de fritura até 180 °C.",
+                    "accessed_at": "2026-12-16"
+                }
+            ],
             "rights": {
                 "rights_type": "own",
                 "rights_status": "approved",
@@ -82,16 +101,18 @@
                     "Cubra as carnes bovinas com sal grosso por todos os lados logo antes de levar ao fogo; não salgue a linguiça.",
                     "Coloque primeiro a linguiça e a maminha, em altura média sobre as brasas, e gire os espetos de tempos em tempos.",
                     "Leve a picanha com a gordura voltada para o lado do fogo nos primeiros minutos, depois vire para dourar a carne.",
-                    "Sirva a linguiça somente quando estiver bem cozida por dentro, sem nenhuma parte rosada.",
+                    "Sirva a linguiça somente quando estiver bem cozida por dentro, sem nenhuma parte rosada; com termômetro, o centro deve chegar a 71 °C.",
                     "Antes de fatiar cada peça bovina, bata o espeto na tábua para tirar o excesso de sal e corte em fatias finas, servindo aos poucos."
                 ],
                 "tips": [
                     "Conte de 350 a 400 g de carne por pessoa quando o churrasco for o prato principal.",
                     "Se o fogo estiver forte demais, suba o espeto ou afaste a brasa em vez de jogar água, que levanta cinza na carne.",
-                    "Linguiça e outras carnes de porco devem sair do fogo completamente cozidas, com o caldo claro."
+                    "Linguiça e outras carnes de porco devem sair do fogo completamente cozidas, com o caldo claro.",
+                    "Use a churrasqueira em local aberto ou bem ventilado, não jogue álcool nem gasolina para acender ou avivar o fogo e mantenha as crianças afastadas.",
+                    "Guarde as sobras na geladeira em até 2 horas (1 hora em dias acima de 32 °C), consuma em até 3 dias e reaqueça bem."
                 ],
                 "variations": [
-                    "Inclua coração de galinha temperado só com sal grosso, servido como entrada.",
+                    "Inclua coração de galinha temperado só com sal grosso, servido como entrada, sempre bem cozido por dentro.",
                     "Troque a maminha por fraldinha, que fica pronta em menos tempo."
                 ]
             }
@@ -112,7 +133,20 @@
                 "scope": "state",
                 "state": "RS"
             },
-            "sources": [],
+            "sources": [
+                {
+                    "name": "Corpo de Bombeiros Militar de Minas Gerais – Orientações para uso de churrasqueiras",
+                    "url": "https://www.bombeiros.mg.gov.br/storage/files/13/Cartilha%20de%20Dicas%20Preventivas%20-%20Churrasqueiras%20-%20MOBILE.pdf",
+                    "note": "Não usar churrasqueira em área fechada, não jogar álcool ou gasolina para acender o fogo, manter crianças afastadas e não deixá-la sem vigilância.",
+                    "accessed_at": "2026-12-16"
+                },
+                {
+                    "name": "Anvisa – RDC 216/2004 (BVS/Ministério da Saúde)",
+                    "url": "https://bvsms.saude.gov.br/bvs/saudelegis/anvisa/2004/res0216_15_09_2004.html",
+                    "note": "Norma para serviços de alimentação, usada como referência: resfriar o alimento pronto de 60 °C a 10 °C em até 2 horas, guardar abaixo de 5 °C e consumir em até 5 dias a 4 °C; óleo de fritura até 180 °C.",
+                    "accessed_at": "2026-12-16"
+                }
+            ],
             "rights": {
                 "rights_type": "own",
                 "rights_status": "approved",
@@ -122,7 +156,7 @@
             "recipe": {
                 "prep_minutes": 20,
                 "cook_minutes": 300,
-                "total_minutes": 330,
+                "total_minutes": 360,
                 "yield_quantity": 10,
                 "yield_unit": "porções",
                 "difficulty": "dificil",
@@ -165,8 +199,11 @@
                 ],
                 "tips": [
                     "O tempo varia muito com a espessura da peça e a força do fogo; use o ponto da carne, e não o relógio, como guia final.",
-                    "Se a parte de cima ressecar, embrulhe a peça em papel pardo próprio para alimentos durante parte do assado.",
-                    "Uma peça grande dessas pede ao menos duas pessoas para movimentar o espeto com segurança."
+                    "Se a parte de cima ressecar, embrulhe a peça em papel pardo próprio para alimentos durante parte do assado, longe das labaredas e sem encostar nas brasas.",
+                    "Uma peça grande dessas pede ao menos duas pessoas para movimentar o espeto com segurança.",
+                    "O tempo total inclui cerca de 40 minutos para acender o fogo e formar o braseiro.",
+                    "Use a churrasqueira em local aberto ou bem ventilado, não jogue álcool nem gasolina para acender ou avivar o fogo e mantenha as crianças afastadas.",
+                    "Guarde as sobras na geladeira em até 2 horas (1 hora em dias acima de 32 °C), consuma em até 3 dias e reaqueça bem."
                 ],
                 "variations": [
                     "Costela no bafo: embrulhe a peça salgada em papel-alumínio e asse em forno a 160 °C por cerca de 4 horas, abrindo no final para dourar.",
@@ -190,7 +227,20 @@
                 "scope": "state",
                 "state": "RS"
             },
-            "sources": [],
+            "sources": [
+                {
+                    "name": "University of Maine Cooperative Extension – Safe Minimum Internal Temperatures",
+                    "url": "https://extension.umaine.edu/food-health/2024/03/01/internal-temperatures/",
+                    "note": "Temperaturas internas mínimas: aves e miúdos 74 °C; carne moída e linguiça 71 °C; sobras reaquecidas 74 °C.",
+                    "accessed_at": "2026-12-16"
+                },
+                {
+                    "name": "Corpo de Bombeiros Militar de Minas Gerais – Orientações para uso de churrasqueiras",
+                    "url": "https://www.bombeiros.mg.gov.br/storage/files/13/Cartilha%20de%20Dicas%20Preventivas%20-%20Churrasqueiras%20-%20MOBILE.pdf",
+                    "note": "Não usar churrasqueira em área fechada, não jogar álcool ou gasolina para acender o fogo, manter crianças afastadas e não deixá-la sem vigilância.",
+                    "accessed_at": "2026-12-16"
+                }
+            ],
             "rights": {
                 "rights_type": "own",
                 "rights_status": "approved",
@@ -210,7 +260,7 @@
                         "group": null,
                         "quantity": 1,
                         "unit": "kg",
-                        "name": "alcatra ou coxão duro",
+                        "name": "alcatra ou coxão mole",
                         "note": "em cubos de cerca de 3 cm",
                         "scalable": true
                     },
@@ -276,7 +326,7 @@
                         "unit": null,
                         "name": "espetos de bambu ou metal",
                         "note": "os de bambu molhados por 30 minutos",
-                        "scalable": false
+                        "scalable": true
                     }
                 ],
                 "steps": [
@@ -290,10 +340,12 @@
                 ],
                 "tips": [
                     "Cubos do mesmo tamanho garantem cozimento por igual.",
-                    "Confirme o ponto da linguiça abrindo um pedaço: ela não pode estar rosada no centro."
+                    "Confirme o ponto da linguiça abrindo um pedaço: ela não pode estar rosada no centro; com termômetro, deve chegar a 71 °C.",
+                    "Use a churrasqueira em local aberto ou bem ventilado, não jogue álcool nem gasolina para acender ou avivar o fogo e mantenha as crianças afastadas.",
+                    "Não devolva os espetinhos prontos ao prato que recebeu a carne crua."
                 ],
                 "variations": [
-                    "Troque a linguiça por coxa de frango sem osso em cubos, sempre assada até ficar bem cozida.",
+                    "Troque a linguiça por coxa de frango sem osso em cubos, sempre assada até ficar bem cozida, com 74 °C no centro.",
                     "Inclua tomatinhos-cereja na montagem, perto da ponta do espeto."
                 ]
             }
@@ -314,7 +366,32 @@
                 "scope": "state",
                 "state": "RS"
             },
-            "sources": [],
+            "sources": [
+                {
+                    "name": "University of Maine Cooperative Extension – Safe Minimum Internal Temperatures",
+                    "url": "https://extension.umaine.edu/food-health/2024/03/01/internal-temperatures/",
+                    "note": "Temperaturas internas mínimas: aves e miúdos 74 °C; carne moída e linguiça 71 °C; sobras reaquecidas 74 °C.",
+                    "accessed_at": "2026-12-16"
+                },
+                {
+                    "name": "University of Illinois Extension – Marinating",
+                    "url": "https://extension.illinois.edu/meat-safety/marinating",
+                    "note": "Marinar carne crua sempre na geladeira; ferver a marinada que tocou carne crua antes de reutilizá-la.",
+                    "accessed_at": "2026-12-16"
+                },
+                {
+                    "name": "Corpo de Bombeiros Militar de Minas Gerais – Orientações para uso de churrasqueiras",
+                    "url": "https://www.bombeiros.mg.gov.br/storage/files/13/Cartilha%20de%20Dicas%20Preventivas%20-%20Churrasqueiras%20-%20MOBILE.pdf",
+                    "note": "Não usar churrasqueira em área fechada, não jogar álcool ou gasolina para acender o fogo, manter crianças afastadas e não deixá-la sem vigilância.",
+                    "accessed_at": "2026-12-16"
+                },
+                {
+                    "name": "Anvisa – RDC 216/2004 (BVS/Ministério da Saúde)",
+                    "url": "https://bvsms.saude.gov.br/bvs/saudelegis/anvisa/2004/res0216_15_09_2004.html",
+                    "note": "Norma para serviços de alimentação, usada como referência: resfriar o alimento pronto de 60 °C a 10 °C em até 2 horas, guardar abaixo de 5 °C e consumir em até 5 dias a 4 °C; óleo de fritura até 180 °C.",
+                    "accessed_at": "2026-12-16"
+                }
+            ],
             "rights": {
                 "rights_type": "own",
                 "rights_status": "approved",
@@ -408,14 +485,16 @@
                     "Faça alguns cortes rasos nas partes mais grossas dos galetos e cubra-os com a marinada, esfregando bem.",
                     "Tampe e leve à geladeira por pelo menos 4 horas, virando as peças na metade do tempo.",
                     "Prepare um braseiro médio e coloque os galetos abertos na grelha, com o lado dos ossos para baixo.",
-                    "Asse por cerca de 30 minutos a uma altura de 25 a 30 cm, pincelando com a marinada que sobrou apenas nessa primeira etapa.",
+                    "Asse por cerca de 30 minutos a uma altura de 25 a 30 cm, pincelando apenas nessa primeira etapa com a marinada que sobrou, fervida antes por alguns minutos.",
                     "Vire os galetos e deixe a pele dourar por mais 20 a 30 minutos, cuidando para não queimar.",
-                    "Teste o ponto furando a junta da coxa: o caldo deve sair claro, sem sinal de sangue; com termômetro, o centro deve passar de 74 °C.",
+                    "Teste o ponto furando a junta da coxa: o caldo deve sair claro, sem sinal de sangue; com termômetro, a parte mais grossa da coxa e do peito, sem encostar no osso, deve chegar a pelo menos 74 °C.",
                     "Corte em pedaços e sirva quente."
                 ],
                 "tips": [
-                    "Descarte a marinada que sobrar depois de usada no início do assado, porque ela teve contato com carne crua.",
-                    "Mantenha o galeto sempre refrigerado durante a marinada."
+                    "Só pincele com a marinada depois de fervê-la, porque ela teve contato com carne crua; descarte o que sobrar.",
+                    "Mantenha o galeto sempre refrigerado durante a marinada.",
+                    "Use a churrasqueira em local aberto ou bem ventilado, não jogue álcool nem gasolina para acender ou avivar o fogo e mantenha as crianças afastadas.",
+                    "Guarde as sobras na geladeira em até 2 horas (1 hora em dias acima de 32 °C), consuma em até 3 dias e reaqueça bem."
                 ],
                 "variations": [
                     "Faça no forno a 200 °C por cerca de 50 minutos, virando na metade.",
@@ -439,7 +518,20 @@
                 "scope": "state",
                 "state": "RS"
             },
-            "sources": [],
+            "sources": [
+                {
+                    "name": "University of Maine Cooperative Extension – Safe Minimum Internal Temperatures",
+                    "url": "https://extension.umaine.edu/food-health/2024/03/01/internal-temperatures/",
+                    "note": "Temperaturas internas mínimas: aves e miúdos 74 °C; carne moída e linguiça 71 °C; sobras reaquecidas 74 °C.",
+                    "accessed_at": "2026-12-16"
+                },
+                {
+                    "name": "Anvisa – RDC 216/2004 (BVS/Ministério da Saúde)",
+                    "url": "https://bvsms.saude.gov.br/bvs/saudelegis/anvisa/2004/res0216_15_09_2004.html",
+                    "note": "Norma para serviços de alimentação, usada como referência: resfriar o alimento pronto de 60 °C a 10 °C em até 2 horas, guardar abaixo de 5 °C e consumir em até 5 dias a 4 °C; óleo de fritura até 180 °C.",
+                    "accessed_at": "2026-12-16"
+                }
+            ],
             "rights": {
                 "rights_type": "own",
                 "rights_status": "approved",
@@ -449,7 +541,7 @@
             "recipe": {
                 "prep_minutes": 40,
                 "cook_minutes": 120,
-                "total_minutes": 160,
+                "total_minutes": 175,
                 "yield_quantity": 8,
                 "yield_unit": "porções",
                 "difficulty": "dificil",
@@ -543,12 +635,14 @@
                     "Enrole a manta de forma bem apertada, no sentido em que as fibras ficarão atravessadas no corte.",
                     "Amarre o rolo com barbante culinário a cada 3 cm para que não abra no forno.",
                     "Coloque em uma assadeira com a água no fundo, cubra com papel-alumínio e asse a 180 °C por cerca de 1 hora e meia.",
-                    "Retire o papel, vire o rolo e asse mais 30 minutos para dourar, regando com o caldo da assadeira.",
+                    "Retire o papel, vire o rolo e asse mais 30 minutos para dourar, regando com o caldo da assadeira; com termômetro, o centro do rolo deve chegar a 74 °C.",
                     "Deixe descansar 15 minutos antes de tirar o barbante e cortar em fatias de 1,5 cm."
                 ],
                 "tips": [
                     "O matambre fica mais firme e fácil de cortar se for servido morno ou frio.",
-                    "Se o caldo secar durante o forno, acrescente mais um pouco de água quente."
+                    "Se o caldo secar durante o forno, acrescente mais um pouco de água quente.",
+                    "O tempo total inclui 15 minutos de descanso; cozinhe os ovos do recheio antes de começar.",
+                    "Para servir frio, leve o rolo à geladeira em até 2 horas depois de assado, mantenha refrigerado e consuma em até 3 dias."
                 ],
                 "variations": [
                     "Cozinhe o rolo na panela de pressão com água e temperos por cerca de 50 minutos antes de levar ao forno só para dourar.",
@@ -560,7 +654,7 @@
             "slug": "arroz-carreteiro",
             "title": "Arroz carreteiro",
             "excerpt": "Arroz refogado com charque bem dessalgado, cebola e alho, cozido em panela única até ficar soltinho e cheio de sabor.",
-            "body": "<p>Poucos pratos são tão ligados à vida campeira quanto o carreteiro. Feito em uma só panela, com ingredientes que aguentam viagem e não estragam fácil, ele continua aparecendo em acampamentos, rodeios, galpões e também na cozinha de casa, em dia de semana.</p><p>A base é o <strong>charque</strong>, carne salgada e seca, que precisa ser dessalgada com antecedência. Depois de picada, ela é frita na própria gordura com cebola e alho, e o arroz entra para refogar antes de receber a água fervente. O resultado é um arroz úmido, mas soltinho, perfumado pela carne.</p><p>Há quem faça o carreteiro com sobras de churrasco no lugar do charque, aproveitando a carne assada do dia anterior. As duas versões têm seus defensores, e a discussão sobre qual é a mais certa costuma durar mais do que a própria refeição.</p>",
+            "body": "<p>Poucos pratos são tão ligados à vida campeira quanto o carreteiro. Feito em uma só panela, com ingredientes que aguentam viagem e não estragam fácil, ele continua aparecendo em acampamentos, rodeios, galpões e também na cozinha de casa, em dia de semana.</p><p>A base é o <strong>charque</strong>, carne salgada e seca, que precisa ser dessalgada com antecedência. Depois de picada, ela é frita em um pouco de óleo, com cebola e alho, e o arroz entra para refogar antes de receber a água fervente. O resultado é um arroz úmido, mas soltinho, perfumado pela carne.</p><p>Há quem faça o carreteiro com sobras de churrasco no lugar do charque, aproveitando a carne assada do dia anterior. As duas versões têm seus defensores, e a discussão sobre qual é a mais certa costuma durar mais do que a própria refeição.</p>",
             "categories": [
                 "cozinha-campeira"
             ],
@@ -572,7 +666,26 @@
                 "scope": "state",
                 "state": "RS"
             },
-            "sources": [],
+            "sources": [
+                {
+                    "name": "Portaria CVS 5/2013 (SP), arts. 38 e 43",
+                    "url": "https://www.normasbrasil.com.br/norma/portaria-5-2013-sp_253536.html",
+                    "note": "Dessalgar carnes em água potável sob refrigeração até 5 °C ou em água sob fervura; em maioneses e preparações sem cocção, usar ovos pasteurizados, desidratados ou cozidos.",
+                    "accessed_at": "2026-12-16"
+                },
+                {
+                    "name": "UFMG – trabalho acadêmico sobre método de dessalga de jerked beef",
+                    "url": "https://repositorio.ufmg.br/bitstream/1843/BUBD-9EBPHR/1/m_todo_de_dessalga_de_jerked_beef.pdf",
+                    "note": "Reúne as normas paulistas que recomendam a dessalga sob refrigeração ou por fervura; registra também que não achou estudos que justifiquem vetar a temperatura ambiente.",
+                    "accessed_at": "2026-12-16"
+                },
+                {
+                    "name": "Utah State University Extension – How long can cooked rice sit out",
+                    "url": "https://extension.usu.edu/answers/articles/how-long-can-cooked-rice-sit-out",
+                    "note": "Arroz cozido: no máximo 2 horas fora da geladeira (1 hora acima de 32 °C), 3 a 4 dias refrigerado; esporos sobrevivem ao cozimento; reaquecer a 74 °C.",
+                    "accessed_at": "2026-12-16"
+                }
+            ],
             "rights": {
                 "rights_type": "own",
                 "rights_status": "approved",
@@ -581,8 +694,8 @@
             },
             "recipe": {
                 "prep_minutes": 20,
-                "cook_minutes": 40,
-                "total_minutes": 780,
+                "cook_minutes": 50,
+                "total_minutes": 790,
                 "yield_quantity": 6,
                 "yield_unit": "porções",
                 "difficulty": "media",
@@ -666,31 +779,45 @@
                 ],
                 "tips": [
                     "O tempo total inclui as cerca de 12 horas de dessalga do charque.",
-                    "Prove um pedacinho do charque depois de dessalgar: ele deve ter sal agradável, nunca forte."
+                    "Prove um pedacinho do charque depois da dessalga e da fervura: ele deve ter sal agradável, nunca forte.",
+                    "Guarde as sobras na geladeira em até 2 horas (1 hora em dias acima de 32 °C), consuma em até 3 dias e reaqueça bem."
                 ],
                 "variations": [
-                    "Use sobras de churrasco picadas no lugar do charque, dispensando a dessalga.",
+                    "Use sobras de churrasco picadas no lugar do charque, dispensando a dessalga; use só carne que foi para a geladeira em até 2 horas e aqueça bem.",
                     "Junte um tomate picado no refogado para um arroz mais úmido."
                 ]
             }
         },
         {
             "slug": "arroz-de-china-pobre",
-            "title": "Arroz de china pobre",
-            "excerpt": "Arroz refogado com linguiça, cebola e tomate, feito em uma panela só: comida simples, rápida e de mesa farta.",
-            "body": "<p>O arroz de china pobre é aquele prato que nasce do que tem na despensa: arroz, uma linguiça, cebola, um tomate e pronto. Rende bem, sai rápido e alimenta a família em dia de semana, sem precisar de carne cara nem de muita panela para lavar.</p><p>Este é um nome tradicional de um prato simples do dia a dia; a palavra “china” tem um uso regional antigo que hoje pode ser lido como pejorativo.</p><p>Na prática, ele lembra um primo do carreteiro, mas com linguiça no lugar do charque. Cada casa tem sua versão: umas acrescentam pimentão, outras um pouco de couve no final, outras preferem a linguiça mais tostada. O ponto comum é o arroz bem temperado, úmido e cheio de pedacinhos, servido direto da panela, com salada verde ao lado e um ovo frito por cima para quem quiser.</p>",
+            "title": "Arroz campeiro com linguiça",
+            "excerpt": "Arroz campeiro refogado com linguiça, cebola e tomate, feito em uma panela só: comida simples, rápida e de mesa farta.",
+            "body": "<p>O arroz campeiro com linguiça é aquele prato que nasce do que tem na despensa: arroz, uma linguiça, cebola, um tomate e pronto. Rende bem, sai rápido e alimenta a família em dia de semana, sem precisar de carne cara nem de muita panela para lavar.</p><p>Este prato simples do dia a dia também é conhecido pelo nome popular antigo de “arroz de china pobre”; a palavra “china” tem um uso regional antigo que hoje pode ser lido como pejorativo.</p><p>Na prática, ele lembra um primo do carreteiro, mas com linguiça no lugar do charque. Cada casa tem sua versão: umas acrescentam pimentão, outras um pouco de couve no final, outras preferem a linguiça mais tostada. O ponto comum é o arroz bem temperado, úmido e cheio de pedacinhos, servido direto da panela, com salada verde ao lado e um ovo frito por cima para quem quiser.</p>",
             "categories": [
                 "cozinha-campeira"
             ],
             "status": "draft",
             "featured": false,
             "credit": "Redação Desgarrados",
-            "seo_description": "Arroz de china pobre com linguiça, cebola e tomate, feito em uma panela só. Receita simples de cozinha campeira.",
+            "seo_description": "Arroz campeiro com linguiça, cebola e tomate, feito em uma panela só. Receita simples para o dia a dia.",
             "location": {
                 "scope": "state",
                 "state": "RS"
             },
-            "sources": [],
+            "sources": [
+                {
+                    "name": "University of Maine Cooperative Extension – Safe Minimum Internal Temperatures",
+                    "url": "https://extension.umaine.edu/food-health/2024/03/01/internal-temperatures/",
+                    "note": "Temperaturas internas mínimas: aves e miúdos 74 °C; carne moída e linguiça 71 °C; sobras reaquecidas 74 °C.",
+                    "accessed_at": "2026-12-16"
+                },
+                {
+                    "name": "Utah State University Extension – How long can cooked rice sit out",
+                    "url": "https://extension.usu.edu/answers/articles/how-long-can-cooked-rice-sit-out",
+                    "note": "Arroz cozido: no máximo 2 horas fora da geladeira (1 hora acima de 32 °C), 3 a 4 dias refrigerado; esporos sobrevivem ao cozimento; reaquecer a 74 °C.",
+                    "accessed_at": "2026-12-16"
+                }
+            ],
             "rights": {
                 "rights_type": "own",
                 "rights_status": "approved",
@@ -790,7 +917,8 @@
                 ],
                 "tips": [
                     "Linguiças defumadas costumam ser mais salgadas; prove antes de salgar o arroz.",
-                    "A linguiça fresca precisa ficar bem cozida antes de o arroz entrar."
+                    "A linguiça fresca precisa ficar bem cozida antes de o arroz entrar; com termômetro, deve chegar a 71 °C.",
+                    "Guarde as sobras na geladeira em até 2 horas (1 hora em dias acima de 32 °C), consuma em até 3 dias e reaqueça bem."
                 ],
                 "variations": [
                     "Acrescente pimentão picado no refogado.",
@@ -814,7 +942,32 @@
                 "scope": "state",
                 "state": "RS"
             },
-            "sources": [],
+            "sources": [
+                {
+                    "name": "Portaria CVS 5/2013 (SP), arts. 38 e 43",
+                    "url": "https://www.normasbrasil.com.br/norma/portaria-5-2013-sp_253536.html",
+                    "note": "Dessalgar carnes em água potável sob refrigeração até 5 °C ou em água sob fervura; em maioneses e preparações sem cocção, usar ovos pasteurizados, desidratados ou cozidos.",
+                    "accessed_at": "2026-12-16"
+                },
+                {
+                    "name": "UFMG – trabalho acadêmico sobre método de dessalga de jerked beef",
+                    "url": "https://repositorio.ufmg.br/bitstream/1843/BUBD-9EBPHR/1/m_todo_de_dessalga_de_jerked_beef.pdf",
+                    "note": "Reúne as normas paulistas que recomendam a dessalga sob refrigeração ou por fervura; registra também que não achou estudos que justifiquem vetar a temperatura ambiente.",
+                    "accessed_at": "2026-12-16"
+                },
+                {
+                    "name": "Agência Gov – orientações do Inmetro sobre panela de pressão",
+                    "url": "https://agenciagov.ebc.com.br/noticias/202601/seguranca-na-cozinha-inmetro-orienta-como-usar-corretamente-a-panela-de-pressao",
+                    "note": "Respeitar o limite máximo de enchimento, em geral dois terços da capacidade, e abrir só depois de a pressão sair por completo.",
+                    "accessed_at": "2026-12-16"
+                },
+                {
+                    "name": "Anvisa – RDC 216/2004 (BVS/Ministério da Saúde)",
+                    "url": "https://bvsms.saude.gov.br/bvs/saudelegis/anvisa/2004/res0216_15_09_2004.html",
+                    "note": "Norma para serviços de alimentação, usada como referência: resfriar o alimento pronto de 60 °C a 10 °C em até 2 horas, guardar abaixo de 5 °C e consumir em até 5 dias a 4 °C; óleo de fritura até 180 °C.",
+                    "accessed_at": "2026-12-16"
+                }
+            ],
             "rights": {
                 "rights_type": "own",
                 "rights_status": "approved",
@@ -843,7 +996,7 @@
                         "quantity": 300,
                         "unit": "g",
                         "name": "charque",
-                        "note": "dessalgado e em cubos",
+                        "note": "em cubos, para dessalgar",
                         "scalable": true
                     },
                     {
@@ -912,8 +1065,8 @@
                     }
                 ],
                 "steps": [
-                    "Deixe o feijão de molho em água fria por cerca de 8 horas; dessalgue o charque no mesmo período, trocando a água algumas vezes.",
-                    "Escorra o feijão, coloque na panela de pressão com o louro, o charque e a água, e cozinhe por 30 minutos depois que a panela pegar pressão.",
+                    "Na véspera, deixe o feijão de molho em água fria, na geladeira, por cerca de 8 horas. Em outra vasilha, cubra o charque em cubos com água fria e dessalgue-o na geladeira pelo mesmo período, trocando a água pelo menos três vezes.",
+                    "Escorra o feijão e o charque, descarte as águas, coloque o feijão na panela de pressão com o louro, o charque e a água, e cozinhe por 30 minutos depois que a panela pegar pressão.",
                     "Enquanto isso, em uma frigideira, frite o bacon até dourar, junte a linguiça e cozinhe até ela ficar bem passada.",
                     "Acrescente a cebola e o alho à frigideira e refogue até ficarem macios.",
                     "Espere a pressão sair, abra a panela e confira se o feijão está macio.",
@@ -922,8 +1075,11 @@
                     "Prove, acerte o sal, retire o louro e finalize com cheiro-verde."
                 ],
                 "tips": [
-                    "O tempo total inclui as 8 horas de molho do feijão e do charque.",
-                    "Só salgue no final, porque o charque, a linguiça e o bacon já liberam bastante sal."
+                    "O tempo total inclui as 8 horas de molho do feijão e de dessalga do charque, ambos na geladeira.",
+                    "Só salgue no final, porque o charque, a linguiça e o bacon já liberam bastante sal.",
+                    "Se o charque ainda estiver muito salgado depois da dessalga, ferva-o por 10 minutos em água limpa e descarte a água.",
+                    "Não encha a panela de pressão além do limite marcado, em geral dois terços da capacidade, e só abra depois que toda a pressão sair.",
+                    "Guarde as sobras na geladeira em até 2 horas (1 hora em dias acima de 32 °C), consuma em até 3 dias e reaqueça bem."
                 ],
                 "variations": [
                     "Acrescente pedaços de costelinha de porco defumada junto com o feijão na pressão."
@@ -946,7 +1102,20 @@
                 "scope": "state",
                 "state": "RS"
             },
-            "sources": [],
+            "sources": [
+                {
+                    "name": "University of Maine Cooperative Extension – Safe Minimum Internal Temperatures",
+                    "url": "https://extension.umaine.edu/food-health/2024/03/01/internal-temperatures/",
+                    "note": "Temperaturas internas mínimas: aves e miúdos 74 °C; carne moída e linguiça 71 °C; sobras reaquecidas 74 °C.",
+                    "accessed_at": "2026-12-16"
+                },
+                {
+                    "name": "Anvisa – RDC 216/2004 (BVS/Ministério da Saúde)",
+                    "url": "https://bvsms.saude.gov.br/bvs/saudelegis/anvisa/2004/res0216_15_09_2004.html",
+                    "note": "Norma para serviços de alimentação, usada como referência: resfriar o alimento pronto de 60 °C a 10 °C em até 2 horas, guardar abaixo de 5 °C e consumir em até 5 dias a 4 °C; óleo de fritura até 180 °C.",
+                    "accessed_at": "2026-12-16"
+                }
+            ],
             "rights": {
                 "rights_type": "own",
                 "rights_status": "approved",
@@ -1070,21 +1239,23 @@
                 "steps": [
                     "Tempere separadamente as carnes bovina, suína e de frango com sal e pimenta.",
                     "Em uma panela larga ou disco, frite o bacon até soltar a gordura e dourar.",
-                    "Junte a linguiça e frite até ficar bem cozida; retire e reserve.",
+                    "Junte a linguiça e frite até ficar bem cozida; retire com o bacon e reserve.",
                     "Na mesma gordura, doure o lombo de porco e deixe cozinhar até não restar parte rosada; reserve com a linguiça.",
-                    "Doure o frango até ficar bem cozido por dentro e reserve.",
+                    "Doure o frango até ficar bem cozido por dentro, com 74 °C no centro, e reserve.",
                     "Em fogo alto, sele a carne bovina rapidamente, por 3 a 4 minutos.",
                     "Acrescente a cebola e os pimentões e salteie por 5 minutos.",
                     "Volte todas as carnes à panela, junte o pinhão e o tomate e misture por mais 5 minutos, só até o tomate amolecer.",
                     "Acerte o sal, espalhe o cheiro-verde e sirva na própria panela."
                 ],
                 "tips": [
-                    "Para cozinhar o pinhão, ferva na panela de pressão com água e sal por cerca de 40 minutos; deixe esfriar e descasque.",
-                    "Não encha demais a panela de uma vez: carnes amontoadas soltam água e cozinham em vez de dourar."
+                    "Para cozinhar o pinhão, ferva na panela de pressão com água e sal por cerca de 40 minutos; deixe esfriar e descasque. Esse tempo não está incluído no tempo total.",
+                    "Não encha demais a panela de uma vez: carnes amontoadas soltam água e cozinham em vez de dourar.",
+                    "Use tábua e utensílios separados, ou bem lavados, para as carnes cruas e para os legumes.",
+                    "Guarde as sobras na geladeira em até 2 horas (1 hora em dias acima de 32 °C), consuma em até 3 dias e reaqueça bem."
                 ],
                 "variations": [
                     "Sem pinhão, acrescente batata cozida em cubos no final.",
-                    "Inclua coração de galinha, que fica pronto junto com a carne bovina."
+                    "Inclua coração de galinha, dourado antes da carne bovina até ficar bem cozido por dentro."
                 ]
             }
         },
@@ -1099,12 +1270,25 @@
             "status": "draft",
             "featured": false,
             "credit": "Redação Desgarrados",
-            "seo_description": "Feijão mexido com farinha de mandioca, bacon e ovos: aproveite o feijão do dia anterior em 20 minutos.",
+            "seo_description": "Feijão mexido com farinha de mandioca, bacon e ovos: aproveite o feijão do dia anterior em cerca de 35 minutos.",
             "location": {
                 "scope": "state",
                 "state": "RS"
             },
-            "sources": [],
+            "sources": [
+                {
+                    "name": "University of Maine Cooperative Extension – Safe Minimum Internal Temperatures",
+                    "url": "https://extension.umaine.edu/food-health/2024/03/01/internal-temperatures/",
+                    "note": "Temperaturas internas mínimas: aves e miúdos 74 °C; carne moída e linguiça 71 °C; sobras reaquecidas 74 °C.",
+                    "accessed_at": "2026-12-16"
+                },
+                {
+                    "name": "Anvisa – RDC 216/2004 (BVS/Ministério da Saúde)",
+                    "url": "https://bvsms.saude.gov.br/bvs/saudelegis/anvisa/2004/res0216_15_09_2004.html",
+                    "note": "Norma para serviços de alimentação, usada como referência: resfriar o alimento pronto de 60 °C a 10 °C em até 2 horas, guardar abaixo de 5 °C e consumir em até 5 dias a 4 °C; óleo de fritura até 180 °C.",
+                    "accessed_at": "2026-12-16"
+                }
+            ],
             "rights": {
                 "rights_type": "own",
                 "rights_status": "approved",
@@ -1189,13 +1373,13 @@
                     "Em uma frigideira grande, frite o bacon em fogo médio até dourar.",
                     "Junte a cebola e o alho e refogue até ficarem macios.",
                     "Quebre os ovos na frigideira e mexa até ficarem bem cozidos, em pedaços.",
-                    "Acrescente o feijão com um pouco do caldo e aqueça, mexendo, por 3 a 4 minutos.",
+                    "Acrescente o feijão com um pouco do caldo e aqueça, mexendo, por 3 a 4 minutos, até ferver.",
                     "Adicione a farinha de mandioca aos poucos, mexendo sempre, até obter a textura desejada.",
                     "Acerte o sal, misture o cheiro-verde e sirva quente."
                 ],
                 "tips": [
                     "Feijão com mais caldo pede um pouco mais de farinha.",
-                    "Use feijão guardado na geladeira por no máximo três dias."
+                    "Use feijão que foi para a geladeira em até 2 horas depois de pronto e está guardado há no máximo três dias."
                 ],
                 "variations": [
                     "Troque o bacon por linguiça picada.",
@@ -1219,7 +1403,26 @@
                 "scope": "state",
                 "state": "RS"
             },
-            "sources": [],
+            "sources": [
+                {
+                    "name": "Embrapa Amazônia Oriental – Boletim de Pesquisa 125",
+                    "url": "https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1094732/1/BOLETIMPESQUISA125OnLine.pdf",
+                    "note": "Distingue a mandioca mansa (aipim, de mesa, menos de 100 mg de HCN/kg) da brava ou venenosa, acima desse limite.",
+                    "accessed_at": "2026-12-16"
+                },
+                {
+                    "name": "Agência Gov – orientações do Inmetro sobre panela de pressão",
+                    "url": "https://agenciagov.ebc.com.br/noticias/202601/seguranca-na-cozinha-inmetro-orienta-como-usar-corretamente-a-panela-de-pressao",
+                    "note": "Respeitar o limite máximo de enchimento, em geral dois terços da capacidade, e abrir só depois de a pressão sair por completo.",
+                    "accessed_at": "2026-12-16"
+                },
+                {
+                    "name": "Anvisa – RDC 216/2004 (BVS/Ministério da Saúde)",
+                    "url": "https://bvsms.saude.gov.br/bvs/saudelegis/anvisa/2004/res0216_15_09_2004.html",
+                    "note": "Norma para serviços de alimentação, usada como referência: resfriar o alimento pronto de 60 °C a 10 °C em até 2 horas, guardar abaixo de 5 °C e consumir em até 5 dias a 4 °C; óleo de fritura até 180 °C.",
+                    "accessed_at": "2026-12-16"
+                }
+            ],
             "rights": {
                 "rights_type": "own",
                 "rights_status": "approved",
@@ -1228,8 +1431,8 @@
             },
             "recipe": {
                 "prep_minutes": 30,
-                "cook_minutes": 80,
-                "total_minutes": 110,
+                "cook_minutes": 90,
+                "total_minutes": 120,
                 "yield_quantity": 6,
                 "yield_unit": "porções",
                 "difficulty": "media",
@@ -1247,7 +1450,7 @@
                         "group": null,
                         "quantity": 1,
                         "unit": "kg",
-                        "name": "mandioca",
+                        "name": "mandioca de mesa (aipim)",
                         "note": "descascada, em pedaços, sem o fio central",
                         "scalable": true
                     },
@@ -1340,11 +1543,14 @@
                     "Cubra com água quente, feche a panela e cozinhe por 45 minutos depois que pegar pressão.",
                     "Desligue, espere a pressão sair por completo e abra a panela.",
                     "Junte a mandioca e, se preciso, mais água para cobrir; feche e cozinhe por mais 12 a 15 minutos sob pressão.",
-                    "Abra, mexa para que parte da mandioca desmanche e engrosse o caldo, prove o sal e finalize com cheiro-verde."
+                    "Abra, mexa para que parte da mandioca desmanche e engrosse o caldo, retire o louro, prove o sal e finalize com cheiro-verde."
                 ],
                 "tips": [
                     "Mandioca muito fibrosa ou que demora a amolecer pode ser velha; prefira raízes frescas e de casca fácil de soltar.",
-                    "Se o caldo ficar grosso demais, acrescente um pouco de água quente."
+                    "Se o caldo ficar grosso demais, acrescente um pouco de água quente.",
+                    "Compre mandioca de mesa, também chamada de aipim ou mandioca-mansa, de procedência conhecida, e nunca a consuma crua; a mandioca-brava é tóxica.",
+                    "Não encha a panela de pressão além do limite marcado, em geral dois terços da capacidade; se preciso, cozinhe em duas levas.",
+                    "Guarde as sobras na geladeira em até 2 horas (1 hora em dias acima de 32 °C), consuma em até 3 dias e reaqueça bem."
                 ],
                 "variations": [
                     "Faça em panela comum: a costela leva cerca de 2 horas e meia em fogo baixo antes de a mandioca entrar."
@@ -1367,7 +1573,20 @@
                 "scope": "state",
                 "state": "RS"
             },
-            "sources": [],
+            "sources": [
+                {
+                    "name": "Anvisa – RDC 216/2004 (BVS/Ministério da Saúde)",
+                    "url": "https://bvsms.saude.gov.br/bvs/saudelegis/anvisa/2004/res0216_15_09_2004.html",
+                    "note": "Norma para serviços de alimentação, usada como referência: resfriar o alimento pronto de 60 °C a 10 °C em até 2 horas, guardar abaixo de 5 °C e consumir em até 5 dias a 4 °C; óleo de fritura até 180 °C.",
+                    "accessed_at": "2026-12-16"
+                },
+                {
+                    "name": "University of Maine Cooperative Extension – Safe Minimum Internal Temperatures",
+                    "url": "https://extension.umaine.edu/food-health/2024/03/01/internal-temperatures/",
+                    "note": "Temperaturas internas mínimas: aves e miúdos 74 °C; carne moída e linguiça 71 °C; sobras reaquecidas 74 °C.",
+                    "accessed_at": "2026-12-16"
+                }
+            ],
             "rights": {
                 "rights_type": "own",
                 "rights_status": "approved",
@@ -1376,8 +1595,8 @@
             },
             "recipe": {
                 "prep_minutes": 30,
-                "cook_minutes": 90,
-                "total_minutes": 150,
+                "cook_minutes": 100,
+                "total_minutes": 160,
                 "yield_quantity": 8,
                 "yield_unit": "porções",
                 "difficulty": "media",
@@ -1493,7 +1712,9 @@
                 ],
                 "tips": [
                     "A quirera continua engrossando depois de pronta; deixe um pouco mais mole do que o ponto desejado.",
-                    "Ao reaquecer as sobras, junte um pouco de água quente e mexa bem."
+                    "Ao reaquecer as sobras, junte um pouco de água quente e mexa bem.",
+                    "O tempo total inclui os 30 minutos de molho da quirera.",
+                    "Guarde as sobras na geladeira em até 2 horas (1 hora em dias acima de 32 °C), consuma em até 3 dias e reaqueça bem."
                 ],
                 "variations": [
                     "Substitua parte da costelinha por linguiça de porco em rodelas.",
@@ -1517,7 +1738,14 @@
                 "scope": "state",
                 "state": "RS"
             },
-            "sources": [],
+            "sources": [
+                {
+                    "name": "Anvisa – RDC 216/2004 (BVS/Ministério da Saúde)",
+                    "url": "https://bvsms.saude.gov.br/bvs/saudelegis/anvisa/2004/res0216_15_09_2004.html",
+                    "note": "Norma para serviços de alimentação, usada como referência: resfriar o alimento pronto de 60 °C a 10 °C em até 2 horas, guardar abaixo de 5 °C e consumir em até 5 dias a 4 °C; óleo de fritura até 180 °C.",
+                    "accessed_at": "2026-12-16"
+                }
+            ],
             "rights": {
                 "rights_type": "own",
                 "rights_status": "approved",
@@ -1527,7 +1755,7 @@
             "recipe": {
                 "prep_minutes": 20,
                 "cook_minutes": 60,
-                "total_minutes": 200,
+                "total_minutes": 230,
                 "yield_quantity": 6,
                 "yield_unit": "porções",
                 "difficulty": "media",
@@ -1570,7 +1798,7 @@
                         "quantity": null,
                         "unit": null,
                         "name": "óleo",
-                        "note": "para fritar",
+                        "note": "para untar e fritar",
                         "scalable": false
                     },
                     {
@@ -1589,12 +1817,14 @@
                     "Misture a manteiga e espalhe a polenta em uma assadeira untada, formando uma camada de 2 cm.",
                     "Deixe esfriar e leve à geladeira por pelo menos 2 horas, até ficar bem firme.",
                     "Desenforme e corte em palitos de cerca de 1,5 cm de espessura.",
-                    "Frite em óleo quente, em pequenas porções, até dourar, cerca de 5 minutos.",
+                    "Frite em óleo quente, entre 170 e 180 °C, em pequenas porções, até dourar, cerca de 5 minutos.",
                     "Escorra em papel absorvente, polvilhe sal e sirva logo."
                 ],
                 "tips": [
                     "Cuidado com os respingos: a polenta quente borbulha e pode queimar; use colher de cabo longo e mexa com o braço protegido.",
-                    "Seque bem os palitos antes de fritar para reduzir os estouros no óleo."
+                    "Seque bem os palitos antes de fritar para reduzir os estouros no óleo.",
+                    "O tempo total inclui cerca de 30 minutos para amornar e 2 horas de geladeira.",
+                    "Não deixe o óleo sozinho no fogo; se começar a soltar fumaça, desligue."
                 ],
                 "variations": [
                     "Polenta mole: use 2 litros de água para a mesma quantidade de fubá e sirva logo após o cozimento, com molho de carne.",
@@ -2020,7 +2250,20 @@
                 "scope": "state",
                 "state": "RS"
             },
-            "sources": [],
+            "sources": [
+                {
+                    "name": "FDA – What You Need to Know About Egg Safety",
+                    "url": "https://www.fda.gov/food/buy-store-serve-safe-food/what-you-need-know-about-egg-safety",
+                    "note": "Pratos com ovos cozidos: até 2 horas fora da geladeira (1 hora acima de 32 °C) e consumo em 3 a 4 dias; ovos pasteurizados em receitas com ovo cru; pratos com ovos devem atingir 71 °C.",
+                    "accessed_at": "2026-12-16"
+                },
+                {
+                    "name": "Portaria CVS 5/2013 (SP), arts. 38 e 43",
+                    "url": "https://www.normasbrasil.com.br/norma/portaria-5-2013-sp_253536.html",
+                    "note": "Dessalgar carnes em água potável sob refrigeração até 5 °C ou em água sob fervura; em maioneses e preparações sem cocção, usar ovos pasteurizados, desidratados ou cozidos.",
+                    "accessed_at": "2026-12-16"
+                }
+            ],
             "rights": {
                 "rights_type": "own",
                 "rights_status": "approved",
@@ -2030,7 +2273,7 @@
             "recipe": {
                 "prep_minutes": 25,
                 "cook_minutes": 25,
-                "total_minutes": 110,
+                "total_minutes": 140,
                 "yield_quantity": 8,
                 "yield_unit": "porções",
                 "difficulty": "facil",
@@ -2096,14 +2339,16 @@
                 "steps": [
                     "Cozinhe as batatas e as cenouras em água com sal até ficarem macias, mas sem desmanchar, cerca de 15 minutos.",
                     "Ao mesmo tempo, cozinhe os ovos por 10 minutos em água fervente, passe para água fria e descasque.",
-                    "Escorra os legumes e deixe esfriar completamente.",
+                    "Escorra os legumes e deixe esfriar completamente, sem passar de 2 horas fora da geladeira.",
                     "Pique os ovos e misture aos legumes em uma tigela grande.",
                     "Junte a maionese, o limão, o sal e o cheiro-verde e misture com cuidado, deixando parte das batatas se desmanchar.",
                     "Cubra e leve à geladeira por pelo menos 1 hora antes de servir."
                 ],
                 "tips": [
                     "Use maionese industrializada ou caseira feita com ovos pasteurizados; maionese com ovo cru não é recomendada.",
-                    "Não deixe a salada fora da geladeira por mais de 2 horas, e menos ainda em dias quentes."
+                    "Não deixe a salada fora da geladeira por mais de 2 horas, ou por mais de 1 hora em dias acima de 32 °C.",
+                    "O tempo total inclui cerca de 30 minutos para esfriar os legumes e 1 hora de geladeira.",
+                    "Guarde as sobras na geladeira e consuma em até 3 dias; descarte o que passou do tempo fora dela."
                 ],
                 "variations": [
                     "Acrescente maçã verde em cubos para um toque ácido.",
@@ -2127,7 +2372,20 @@
                 "scope": "state",
                 "state": "RS"
             },
-            "sources": [],
+            "sources": [
+                {
+                    "name": "Utah State University Extension – How long can cooked rice sit out",
+                    "url": "https://extension.usu.edu/answers/articles/how-long-can-cooked-rice-sit-out",
+                    "note": "Arroz cozido: no máximo 2 horas fora da geladeira (1 hora acima de 32 °C), 3 a 4 dias refrigerado; esporos sobrevivem ao cozimento; reaquecer a 74 °C.",
+                    "accessed_at": "2026-12-16"
+                },
+                {
+                    "name": "Anvisa – RDC 216/2004 (BVS/Ministério da Saúde)",
+                    "url": "https://bvsms.saude.gov.br/bvs/saudelegis/anvisa/2004/res0216_15_09_2004.html",
+                    "note": "Norma para serviços de alimentação, usada como referência: resfriar o alimento pronto de 60 °C a 10 °C em até 2 horas, guardar abaixo de 5 °C e consumir em até 5 dias a 4 °C; óleo de fritura até 180 °C.",
+                    "accessed_at": "2026-12-16"
+                }
+            ],
             "rights": {
                 "rights_type": "own",
                 "rights_status": "approved",
@@ -2148,7 +2406,7 @@
                         "quantity": 2,
                         "unit": "xícara",
                         "name": "arroz cozido",
-                        "note": "frio, de preferência do dia anterior",
+                        "note": "frio, guardado na geladeira, de preferência do dia anterior",
                         "scalable": true
                     },
                     {
@@ -2227,7 +2485,8 @@
                 ],
                 "tips": [
                     "Teste a temperatura do óleo com uma colherada pequena: se dourar rápido demais, abaixe o fogo para o miolo cozinhar.",
-                    "Use arroz guardado na geladeira por no máximo um dia."
+                    "Use arroz que foi para a geladeira em até 2 horas depois de pronto e está guardado há no máximo um dia; não use arroz que passou a tarde ou a noite fora dela.",
+                    "Não deixe o óleo passar de 180 °C nem o abandone no fogo."
                 ],
                 "variations": [
                     "Asse em forminhas untadas a 200 °C por cerca de 25 minutos.",
@@ -2246,12 +2505,25 @@
             "status": "draft",
             "featured": false,
             "credit": "Redação Desgarrados",
-            "seo_description": "Molho campeiro para churrasco: vinagrete fresco de tomate, cebola e pimentão, pronto em 15 minutos.",
+            "seo_description": "Molho campeiro para churrasco: vinagrete fresco de tomate, cebola e pimentão, com 15 minutos de preparo e 30 de descanso.",
             "location": {
                 "scope": "state",
                 "state": "RS"
             },
-            "sources": [],
+            "sources": [
+                {
+                    "name": "HUAB-UFRN/Ebserh – POP de higienização de hortifrútis e frutas",
+                    "url": "https://www.gov.br/hubrasil/pt-br/hospitais-universitarios/regiao-nordeste/huab-ufrn/documentos-institucionais/arquivos-documentos-institucionais-geral/pop-sthh-027-higienizacao-e-desinfeccao-de-hortifrutis-e-frutas.pdf",
+                    "note": "Imersão por 15 minutos em solução de hipoclorito (10 mL do produto a 2–2,5% por litro de água) e enxágue em água corrente.",
+                    "accessed_at": "2026-12-16"
+                },
+                {
+                    "name": "Anvisa – RDC 216/2004 (BVS/Ministério da Saúde)",
+                    "url": "https://bvsms.saude.gov.br/bvs/saudelegis/anvisa/2004/res0216_15_09_2004.html",
+                    "note": "Norma para serviços de alimentação, usada como referência: resfriar o alimento pronto de 60 °C a 10 °C em até 2 horas, guardar abaixo de 5 °C e consumir em até 5 dias a 4 °C; óleo de fritura até 180 °C.",
+                    "accessed_at": "2026-12-16"
+                }
+            ],
             "rights": {
                 "rights_type": "own",
                 "rights_status": "approved",
@@ -2333,15 +2605,16 @@
                     }
                 ],
                 "steps": [
-                    "Pique o tomate, a cebola e o pimentão em cubos pequenos e do mesmo tamanho.",
+                    "Lave e higienize os vegetais. Pique o tomate, a cebola e o pimentão em cubos pequenos e do mesmo tamanho.",
                     "Coloque tudo em uma tigela e junte o cheiro-verde.",
                     "À parte, misture o vinagre, o óleo, a água e o sal.",
                     "Despeje o tempero sobre os legumes e misture.",
-                    "Deixe descansar por cerca de 30 minutos antes de servir, mexendo uma vez."
+                    "Deixe descansar na geladeira por cerca de 30 minutos antes de servir, mexendo uma vez."
                 ],
                 "tips": [
                     "Se a cebola estiver muito ardida, deixe-a 5 minutos de molho em água gelada e escorra antes de misturar.",
-                    "Guarde na geladeira e consuma no mesmo dia."
+                    "Guarde na geladeira e consuma no mesmo dia.",
+                    "Para higienizar, deixe os vegetais lavados por 15 minutos em água com hipoclorito próprio para alimentos, na diluição do rótulo, e enxágue em água corrente. Esse tempo não está incluído no total."
                 ],
                 "variations": [
                     "Junte uma pimenta dedo-de-moça sem sementes, bem picada.",
@@ -2365,7 +2638,14 @@
                 "scope": "state",
                 "state": "RS"
             },
-            "sources": [],
+            "sources": [
+                {
+                    "name": "FDA – What You Need to Know About Egg Safety",
+                    "url": "https://www.fda.gov/food/buy-store-serve-safe-food/what-you-need-know-about-egg-safety",
+                    "note": "Pratos com ovos cozidos: até 2 horas fora da geladeira (1 hora acima de 32 °C) e consumo em 3 a 4 dias; ovos pasteurizados em receitas com ovo cru; pratos com ovos devem atingir 71 °C.",
+                    "accessed_at": "2026-12-16"
+                }
+            ],
             "rights": {
                 "rights_type": "own",
                 "rights_status": "approved",
@@ -2375,7 +2655,7 @@
             "recipe": {
                 "prep_minutes": 15,
                 "cook_minutes": 75,
-                "total_minutes": 210,
+                "total_minutes": 240,
                 "yield_quantity": 8,
                 "yield_unit": "porções",
                 "difficulty": "media",
@@ -2441,7 +2721,9 @@
                 ],
                 "tips": [
                     "Os ovos ficam completamente cozidos no processo; não desligue antes de a calda engrossar.",
-                    "Uma panela de fundo grosso evita que a calda queime no fundo."
+                    "Uma panela de fundo grosso evita que a calda queime no fundo.",
+                    "O tempo total inclui cerca de 30 minutos para amornar e 2 horas de geladeira.",
+                    "Leve à geladeira em até 2 horas depois de pronta e consuma em até 3 dias."
                 ],
                 "variations": [
                     "Acrescente casca de limão em tiras junto com a canela para um perfume mais cítrico."
@@ -2464,7 +2746,20 @@
                 "scope": "state",
                 "state": "RS"
             },
-            "sources": [],
+            "sources": [
+                {
+                    "name": "Idaho State University – alcohol burns off during cooking?",
+                    "url": "https://isu.edu/news/2019-fall/no-worries-the-alcohol-burns-off-during-cookingbut-does-it-really.html",
+                    "note": "Com dados do USDA: restam cerca de 40% do álcool após 15 minutos de cozimento e 35% após 30 minutos.",
+                    "accessed_at": "2026-12-16"
+                },
+                {
+                    "name": "FDA – What You Need to Know About Egg Safety",
+                    "url": "https://www.fda.gov/food/buy-store-serve-safe-food/what-you-need-know-about-egg-safety",
+                    "note": "Pratos com ovos cozidos: até 2 horas fora da geladeira (1 hora acima de 32 °C) e consumo em 3 a 4 dias; ovos pasteurizados em receitas com ovo cru; pratos com ovos devem atingir 71 °C.",
+                    "accessed_at": "2026-12-16"
+                }
+            ],
             "rights": {
                 "rights_type": "own",
                 "rights_status": "approved",
@@ -2474,7 +2769,7 @@
             "recipe": {
                 "prep_minutes": 20,
                 "cook_minutes": 45,
-                "total_minutes": 185,
+                "total_minutes": 225,
                 "yield_quantity": 8,
                 "yield_unit": "porções",
                 "difficulty": "media",
@@ -2579,8 +2874,10 @@
                     "Quando ambos estiverem frios, cubra o sagu com o creme e leve à geladeira por pelo menos 2 horas."
                 ],
                 "tips": [
-                    "O cozimento reduz, mas não elimina todo o álcool do vinho; para crianças e para quem não consome álcool, prefira a versão com suco de uva.",
-                    "O creme é cozido até ferver, o que garante que as gemas fiquem seguras para consumo."
+                    "O cozimento reduz, mas não elimina todo o álcool do vinho; para crianças, gestantes e quem não consome álcool, prefira a versão com suco de uva.",
+                    "O creme é cozido até ferver, o que garante que as gemas fiquem seguras para consumo.",
+                    "O tempo total inclui cerca de 40 minutos para esfriar e 2 horas de geladeira.",
+                    "Não deixe o sagu e o creme mais de 2 horas fora da geladeira; consuma em até 3 dias."
                 ],
                 "variations": [
                     "Sagu de suco de uva: troque o vinho por suco de uva integral e reduza o açúcar a gosto.",
@@ -2604,7 +2901,20 @@
                 "scope": "state",
                 "state": "RS"
             },
-            "sources": [],
+            "sources": [
+                {
+                    "name": "National Center for Home Food Preservation – Beware: Pumpkin Butter",
+                    "url": "https://nchfp.uga.edu/blog/beware-pumpkin-butter",
+                    "note": "Conserva caseira de purê ou doce cremoso de abóbora não é recomendada, porque não há como comprovar a segurança do produto.",
+                    "accessed_at": "2026-12-16"
+                },
+                {
+                    "name": "Anvisa – RDC 216/2004 (BVS/Ministério da Saúde)",
+                    "url": "https://bvsms.saude.gov.br/bvs/saudelegis/anvisa/2004/res0216_15_09_2004.html",
+                    "note": "Norma para serviços de alimentação, usada como referência: resfriar o alimento pronto de 60 °C a 10 °C em até 2 horas, guardar abaixo de 5 °C e consumir em até 5 dias a 4 °C; óleo de fritura até 180 °C.",
+                    "accessed_at": "2026-12-16"
+                }
+            ],
             "rights": {
                 "rights_type": "own",
                 "rights_status": "approved",
@@ -2671,7 +2981,8 @@
                 ],
                 "tips": [
                     "Mexa com colher de cabo longo e mantenha o rosto afastado: o doce quente espirra e pode queimar.",
-                    "Na geladeira, em pote bem fechado, dura cerca de uma semana."
+                    "Guarde na geladeira, em pote bem fechado, em até 2 horas depois de pronto, e consuma em até 5 dias; para durar mais, congele.",
+                    "Não guarde este doce em vidro fechado fora da geladeira: a abóbora é pouco ácida, e a conserva caseira de purê de abóbora não é recomendada, pelo risco de botulismo."
                 ],
                 "variations": [
                     "Junte 1 xícara de coco ralado nos últimos 10 minutos.",
@@ -2695,7 +3006,14 @@
                 "scope": "state",
                 "state": "RS"
             },
-            "sources": [],
+            "sources": [
+                {
+                    "name": "OPAS/OMS – IARC avalia café, mate e bebidas muito quentes",
+                    "url": "https://www.paho.org/en/news/15-6-2016-iarc-monographs-evaluate-drinking-coffee-mate-and-very-hot-beverages",
+                    "note": "Bebidas consumidas acima de 65 °C foram classificadas como provavelmente cancerígenas (grupo 2A); o mate que não é muito quente não teve essa classificação.",
+                    "accessed_at": "2026-12-16"
+                }
+            ],
             "rights": {
                 "rights_type": "own",
                 "rights_status": "approved",
@@ -2749,7 +3067,8 @@
                 "tips": [
                     "Água fervendo deixa o mate mais amargo e faz a erva perder o sabor mais rápido.",
                     "Quando a erva perder o gosto (o mate “lavado”), descarte e prepare uma nova cuia.",
-                    "Depois do uso, lave a cuia e a bomba com água e deixe secar bem, com a boca para baixo, para evitar mofo."
+                    "Depois do uso, lave a cuia e a bomba com água e deixe secar bem, com a boca para baixo, para evitar mofo.",
+                    "Prefira a água mais perto dos 70 °C e espere o mate amornar antes de tomar: a Organização Mundial da Saúde associa o consumo de bebidas acima de 65 °C a um provável aumento do risco de câncer de esôfago."
                 ],
                 "variations": [
                     "Tereré: com erva-mate própria e água gelada, é a versão fria muito apreciada nos dias de calor."
@@ -2759,7 +3078,7 @@
         {
             "slug": "cafe-de-chaleira",
             "title": "Café de chaleira",
-            "excerpt": "Café feito à moda antiga, com o pó fervido brevemente na chaleira e assentado antes de servir — forte e perfumado.",
+            "excerpt": "Café feito à moda antiga, com o pó aquecido brevemente na chaleira e assentado antes de servir — forte e perfumado.",
             "body": "<p>Antes da cafeteira elétrica e do filtro de papel, em muitas casas de campo o café era feito direto na chaleira, em cima do fogão a lenha. O pó ia na água quente, descansava alguns minutos e era servido com cuidado para que a borra ficasse no fundo.</p><p>Esse jeito de preparar ainda é lembrado com carinho por quem cresceu no interior e continua vivo em acampamentos, galpões e casas onde o fogão a lenha segue aceso. O café sai encorpado, com cheiro forte que se espalha pela casa logo cedo.</p><p>O ponto mais importante é não deixar o café ferver por muito tempo depois que o pó entra, porque ele fica amargo. Depois de desligar, um breve descanso ajuda a borra a assentar. Quem preferir pode passar no coador de pano, o que deixa a bebida mais limpa sem perder o caráter caseiro.</p>",
             "categories": [
                 "chimarrao-e-cafe"
@@ -2854,7 +3173,14 @@
                 "scope": "state",
                 "state": "RS"
             },
-            "sources": [],
+            "sources": [
+                {
+                    "name": "Idaho State University – alcohol burns off during cooking?",
+                    "url": "https://isu.edu/news/2019-fall/no-worries-the-alcohol-burns-off-during-cookingbut-does-it-really.html",
+                    "note": "Com dados do USDA: restam cerca de 40% do álcool após 15 minutos de cozimento e 35% após 30 minutos.",
+                    "accessed_at": "2026-12-16"
+                }
+            ],
             "rights": {
                 "rights_type": "own",
                 "rights_status": "approved",
@@ -2863,8 +3189,8 @@
             },
             "recipe": {
                 "prep_minutes": 15,
-                "cook_minutes": 25,
-                "total_minutes": 40,
+                "cook_minutes": 30,
+                "total_minutes": 45,
                 "yield_quantity": 10,
                 "yield_unit": "copos",
                 "difficulty": "facil",
@@ -2923,7 +3249,7 @@
                         "quantity": 1,
                         "unit": null,
                         "name": "laranja",
-                        "note": "casca em tiras, sem a parte branca",
+                        "note": "bem lavada; casca em tiras, sem a parte branca",
                         "scalable": true
                     },
                     {
@@ -2931,7 +3257,7 @@
                         "quantity": 1,
                         "unit": null,
                         "name": "limão",
-                        "note": "casca em tiras",
+                        "note": "bem lavado; casca em tiras",
                         "scalable": true
                     }
                 ],
@@ -2939,13 +3265,14 @@
                     "Em uma panela grande, derreta o açúcar em fogo médio, sem mexer, até virar um caramelo dourado claro.",
                     "Afaste o rosto e junte a água com cuidado, porque vai borbulhar; mexa até o caramelo dissolver.",
                     "Acrescente o gengibre, a canela, o cravo e as cascas de laranja e de limão e ferva por 15 minutos.",
-                    "Abaixe o fogo, junte a cachaça e aqueça por mais 5 a 8 minutos, sem deixar ferver.",
+                    "Desligue o fogo, junte a cachaça longe da chama, volte ao fogo baixo e aqueça por mais 5 a 8 minutos, sem deixar ferver.",
                     "Coe e sirva quente em canecas."
                 ],
                 "tips": [
-                    "Bebida alcoólica: não sirva a menores de 18 anos e consuma com moderação.",
+                    "Bebida alcoólica: não sirva a menores de 18 anos nem a gestantes e consuma com moderação.",
                     "Quem bebeu não deve dirigir; ofereça sempre a versão sem álcool.",
-                    "Cuidado com o caramelo quente, que causa queimaduras sérias."
+                    "Cuidado com o caramelo quente, que causa queimaduras sérias.",
+                    "Não despeje a cachaça da garrafa sobre a chama ou a brasa e mantenha as crianças longe da panela."
                 ],
                 "variations": [
                     "Sem álcool: substitua a cachaça por 500 ml de suco de maçã ou de laranja, aquecido junto com o chá de especiarias."
@@ -2956,7 +3283,7 @@
             "slug": "vinho-quente",
             "title": "Vinho quente",
             "excerpt": "Vinho tinto aquecido com frutas, canela e cravo, servido em caneca nas noites frias de inverno.",
-            "body": "<p>Nas noites frias, é comum encontrar uma panela de vinho quente em festas de inverno, quermesses e encontros de família. A bebida aquece as mãos pela caneca e perfuma o ambiente com canela, cravo e laranja.</p><p>A receita costuma usar vinho tinto de mesa, frutas picadas e açúcar, aquecidos devagar. O cuidado principal é não deixar ferver, porque a fervura amarga as especiarias e muda o sabor do vinho.</p><p>É uma bebida alcoólica e, por isso, destinada a adultos. Para que ninguém fique de fora da roda, a mesma combinação de frutas e especiarias funciona muito bem com suco de uva integral, que tem cor e aroma parecidos e agrada também às crianças. Vale preparar as duas panelas lado a lado, bem identificadas, para evitar confusão na hora de servir.</p>",
+            "body": "<p>Nas noites frias, é comum encontrar uma panela de vinho quente em festas de inverno, quermesses e encontros de família. A bebida aquece as mãos pela caneca e perfuma o ambiente com canela, cravo e laranja.</p><p>A receita costuma usar vinho tinto de mesa, frutas picadas e açúcar, aquecidos devagar. O cuidado principal é não deixar ferver, porque a fervura muda o sabor e o aroma do vinho.</p><p>É uma bebida alcoólica e, por isso, destinada a adultos. Para que ninguém fique de fora da roda, a mesma combinação de frutas e especiarias funciona muito bem com suco de uva integral, que tem cor e aroma parecidos e agrada também às crianças. Vale preparar as duas panelas lado a lado, bem identificadas, para evitar confusão na hora de servir.</p>",
             "categories": [
                 "bebidas-tradicionais"
             ],
@@ -2968,7 +3295,14 @@
                 "scope": "state",
                 "state": "RS"
             },
-            "sources": [],
+            "sources": [
+                {
+                    "name": "Idaho State University – alcohol burns off during cooking?",
+                    "url": "https://isu.edu/news/2019-fall/no-worries-the-alcohol-burns-off-during-cookingbut-does-it-really.html",
+                    "note": "Com dados do USDA: restam cerca de 40% do álcool após 15 minutos de cozimento e 35% após 30 minutos.",
+                    "accessed_at": "2026-12-16"
+                }
+            ],
             "rights": {
                 "rights_type": "own",
                 "rights_status": "approved",
@@ -3013,7 +3347,7 @@
                         "quantity": 1,
                         "unit": null,
                         "name": "laranja",
-                        "note": "em rodelas finas",
+                        "note": "bem lavada, em rodelas finas",
                         "scalable": true
                     },
                     {
@@ -3052,11 +3386,11 @@
                 "steps": [
                     "Em uma panela grande, ferva a água com o açúcar, a canela, o cravo e o gengibre por 10 minutos.",
                     "Junte a laranja e a maçã e cozinhe por mais 3 minutos.",
-                    "Abaixe o fogo, despeje o vinho e aqueça por cerca de 7 minutos, sem deixar ferver.",
+                    "Desligue o fogo, junte o vinho, volte ao fogo baixo e aqueça por cerca de 7 minutos, sem deixar ferver.",
                     "Prove, acerte o açúcar e sirva quente em canecas, com alguns pedaços de fruta."
                 ],
                 "tips": [
-                    "Bebida alcoólica: não sirva a menores de 18 anos e consuma com moderação.",
+                    "Bebida alcoólica: não sirva a menores de 18 anos nem a gestantes e consuma com moderação.",
                     "Quem bebeu não deve dirigir; deixe sempre uma opção sem álcool à disposição."
                 ],
                 "variations": [
@@ -3080,7 +3414,14 @@
                 "scope": "state",
                 "state": "RS"
             },
-            "sources": [],
+            "sources": [
+                {
+                    "name": "Embrapa – Butiá para todos os gostos",
+                    "url": "https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1139773/1/BUTIA-PARA-TODOS-OS-GOSTOS-DIGITAL.pdf",
+                    "note": "Para soltar os coquinhos, orienta cozinhar 500 g de butiás em meio litro de água, deixar esfriar e retirar os coquinhos antes de bater.",
+                    "accessed_at": "2026-12-16"
+                }
+            ],
             "rights": {
                 "rights_type": "own",
                 "rights_status": "approved",
@@ -3131,15 +3472,16 @@
                 ],
                 "steps": [
                     "Coloque os butiás em uma panela com 500 ml da água e aqueça até ferver; cozinhe por 5 minutos.",
-                    "Desligue e, com um socador ou o fundo de um copo resistente, amasse bem os frutos para soltar a polpa do caroço.",
-                    "Deixe esfriar por cerca de 30 minutos para os sabores se concentrarem.",
+                    "Desligue, espere amornar um pouco e, com um socador ou o fundo de um copo resistente, amasse bem os frutos para soltar a polpa do caroço.",
+                    "Deixe esfriar por cerca de 30 minutos para a polpa soltar mais sabor.",
                     "Coe em peneira, pressionando a polpa com uma colher para extrair o máximo de sumo; descarte os caroços e as fibras.",
                     "Junte o restante da água e o açúcar e mexa até dissolver.",
                     "Leve à geladeira por pelo menos 30 minutos e sirva com gelo."
                 ],
                 "tips": [
                     "Nunca bata os butiás inteiros no liquidificador: o caroço é muito duro e pode danificar o aparelho.",
-                    "Use frutos bem maduros, de cor laranja intensa e perfume forte."
+                    "Use frutos bem maduros, de cor laranja intensa e perfume forte.",
+                    "Guarde o suco na geladeira, em recipiente fechado, e consuma em até 2 dias."
                 ],
                 "variations": [
                     "Misture partes iguais de suco de butiá e suco de laranja.",

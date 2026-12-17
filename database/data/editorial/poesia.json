@@ -557,8 +557,8 @@
   {
    "slug": "alceu-wamosy-duas-almas",
    "title": "Alceu Wamosy e o soneto \"Duas almas\"",
-   "excerpt": "O poeta simbolista de Uruguaiana morreu aos 28 anos, ferido na Revolução de 1923, no ano em que publicou seu soneto mais famoso.",
-   "body": "<p>Alceu de Freitas Wamosy nasceu em Uruguaiana em 1895 e morreu em Santana do Livramento em 13 de setembro de 1923. Jornalista e poeta simbolista, publicou <em>Flâmulas</em> (1913), <em>Terra virgem</em> (1914) e <em>Coroa de sonhos</em> (1923).</p>\n<p>Em <em>Coroa de sonhos</em> está \"Duas almas\", soneto sobre a chegada de alguém que traz consolo e afeto, um dos mais declamados da língua portuguesa no Sul. Wamosy lutou ao lado dos revolucionários em 1923, foi ferido e morreu num hospital de sangue. Casou-se com a noiva no leito de morte.</p>\n<p>O poeta morreu há mais de 70 anos e sua obra está em domínio público, mas ainda não localizamos uma edição digitalizada confiável para transcrever o soneto. Ele será incluído aqui assim que houver fonte segura.</p>",
+   "excerpt": "O poeta simbolista de Uruguaiana morreu aos 28 anos, ferido na Revolução de 1923. \"Duas almas\" é seu soneto mais conhecido.",
+   "body": "<p>Alceu de Freitas Wamosy nasceu em Uruguaiana em 1895 e morreu em Santana do Livramento em 13 de setembro de 1923. Jornalista e poeta simbolista, publicou <em>Flâmulas</em> (1913) e <em>Na terra virgem</em> (1914). Também é autor de <em>Coroa de sonhos</em>.</p>\n<p>Em <em>Coroa de sonhos</em> está \"Duas almas\", soneto sobre a chegada de alguém que traz consolo e afeto, seu poema mais conhecido. Na Revolução de 1923, Wamosy lutou ao lado das forças do governo de Borges de Medeiros. Ferido em 3 de setembro no combate de Ponche Verde, em Dom Pedrito, morreu dez dias depois no hospital da Cruz Vermelha de Santana do Livramento, onde se casara com Maria Bellaguarda poucos dias antes.</p>\n<p>O poeta morreu há mais de 70 anos e sua obra está em domínio público. Este texto apresenta o autor e a obra, sem transcrever o soneto.</p>",
    "sources": [
     {
      "name": "Wikipédia — Alceu Wamosy",
@@ -566,6 +566,30 @@
      "accessed_at": "2026-10-14",
      "note": "Datas, livros e circunstâncias da morte.",
      "license": "CC BY-SA 4.0"
+    },
+    {
+     "name": "Repitec — Alceu Wamosy: o resgate do poeta esquecido",
+     "url": "https://repitec.emnuvens.com.br/repitec/article/download/3/7",
+     "note": "datas; livros; lado governista; ferimento, hospital e morte; casamento com Maria Bellaguarda; soneto musicado em 1918",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "Sacrário das Plangências — estudo de Cícero Galeno Lopes",
+     "url": "https://sacrariodasplangencias.blogspot.com/2013/04/alceu-wamosy-poeta-do-seu-e-de-nosso.html",
+     "note": "Duas almas em Coroa de sonho; casamento in extremis com Maria Bellaguarda",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "PoçosCom — Alceu Wamosy",
+     "url": "https://pocoscom.com/alceu-wamosy-1895-1923/",
+     "note": "datas e locais; Flâmulas (1913) e Na terra virgem (1914); ferimento em Ponche Verde",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "Revista Philologus — Um célebre soneto à luz da estilística",
+     "url": "http://www.filologia.org.br/revista/34/13.pdf",
+     "note": "poeta simbolista; três coletâneas; notoriedade de Duas almas",
+     "accessed_at": "2026-12-16"
     }
    ],
    "credit": "Texto editorial · Acervo Desgarrados",
@@ -580,7 +604,7 @@
     "municipality": "Uruguaiana"
    },
    "status": "draft",
-   "seo_description": "O poeta simbolista de Uruguaiana morreu aos 28 anos, ferido na Revolução de 1923, no ano em que publicou seu soneto mais famoso.",
+   "seo_description": "O poeta simbolista de Uruguaiana morreu aos 28 anos, ferido na Revolução de 1923. \"Duas almas\" é seu soneto mais conhecido.",
    "review_note": "Rascunho: localizar edição de Coroa de Sonhos (1923) ou Poesias (1925) digitalizada para transcrever \"Duas almas\" (domínio público) e incluir fonte além da Wikipédia.",
    "rights": {
     "rights_type": "own",
@@ -635,7 +659,7 @@
    "slug": "eduardo-guimaraens-o-simbolista-de-porto-alegre",
    "title": "Eduardo Guimaraens, o simbolista de Porto Alegre",
    "excerpt": "Poeta e tradutor de Baudelaire, Eduardo Guimaraens é apontado como um dos maiores simbolistas brasileiros.",
-   "body": "<p>Eduardo Guimarães, que assinava Eduardo Guimaraens, nasceu em Porto Alegre em 1892 e morreu no Rio de Janeiro em 1928. Colaborou em jornais da capital gaúcha desde 1911 e publicou <em>A divina quimera</em> (1916).</p>\n<p>É considerado um dos principais representantes do simbolismo no Brasil, ao lado de nomes como Cruz e Sousa e Alphonsus de Guimaraens.</p>\n<p>O autor morreu há mais de 70 anos e sua obra está em domínio público.</p>",
+   "body": "<p>Eduardo Guimaraens nasceu em Porto Alegre em 1892 e morreu no Rio de Janeiro em 1928. Colaborou em jornais da capital gaúcha desde 1911 e publicou <em>A divina quimera</em> (1916). Traduziu poemas de Baudelaire.</p>\n<p>É considerado um dos principais representantes do simbolismo no Brasil, ao lado de nomes como Cruz e Sousa e Alphonsus de Guimaraens.</p>\n<p>O autor morreu há mais de 70 anos e sua obra está em domínio público.</p>",
    "sources": [
     {
      "name": "Wikipédia — Eduardo Guimaraens",
@@ -643,6 +667,24 @@
      "accessed_at": "2026-10-14",
      "note": "Datas e atuação.",
      "license": "CC BY-SA 4.0"
+    },
+    {
+     "name": "Extra Classe — A poesia inédita de Eduardo Guimaraens",
+     "url": "https://www.extraclasse.org.br/?p=37937",
+     "note": "Porto Alegre, 1892; morte em 13/12/1928, no Rio de Janeiro; simbolismo ao lado de Cruz e Sousa e Alphonsus; 83 poemas de Baudelaire traduzidos",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "O Eixo e a Roda/UFMG — Guimaraens e Baudelaire",
+     "url": "https://periodicos.ufmg.br/index.php/o_eixo_ea_roda/article/view/56608/46552",
+     "note": "colaboração em jornais de Porto Alegre desde 1911; A divina quimera, 1916",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "Revista do IHGRGS — A divina quimera",
+     "url": "https://seer.ufrgs.br/index.php/revistaihgrgs/article/download/104045/57859/435119",
+     "note": "datas e A divina quimera (1916)",
+     "accessed_at": "2026-12-16"
     }
    ],
    "credit": "Texto editorial · Acervo Desgarrados",
@@ -669,7 +711,7 @@
    "slug": "lila-ripoll-poesia-e-militancia",
    "title": "Lila Ripoll: poesia e militância",
    "excerpt": "A poeta de Quaraí, pianista e professora, estreou em 1938 e uniu lirismo e engajamento político.",
-   "body": "<p>Lila Ripoll nasceu em Quaraí em 1905 e morreu em Porto Alegre em 1967. Mudou-se para a capital para estudar piano e tornou-se professora de canto orfeônico. Conviveu com escritores da chamada Geração de 30, como Dyonélio Machado e Cyro Martins.</p>\n<p>Estreou em 1938 com <em>De mãos postas</em>. Depois do assassinato de um primo, em 1934, engajou-se na militância comunista, e sua poesia passou a combinar lirismo e denúncia social. A Assembleia Legislativa do RS mantém um prêmio de poesia com seu nome.</p>\n<p><em>Obra protegida por direitos autorais: este texto apresenta o autor e a obra, sem reproduzi-la.</em></p>",
+   "body": "<p>Lila Ripoll nasceu em Quaraí em 1905 e morreu em Porto Alegre em 1967. Mudou-se para a capital para estudar piano e tornou-se professora de canto orfeônico. Conviveu com escritores da chamada Geração de 30, como Dyonélio Machado e Cyro Martins.</p>\n<p>Estreou em 1938 com <em>De mãos postas</em>. Em 1934, seu primo e irmão de criação Waldemar Ripoll havia sido assassinado, e para alguns biógrafos isso a aproximou da militância comunista. Sua poesia passou a combinar lirismo e denúncia social. A Assembleia Legislativa do RS criou em 2004 um prêmio de poesia com seu nome.</p>\n<p><em>Obra protegida por direitos autorais: este texto apresenta o autor e a obra, sem reproduzi-la.</em></p>",
    "sources": [
     {
      "name": "Wikipédia — Lila Ripoll",
@@ -677,6 +719,24 @@
      "accessed_at": "2026-10-14",
      "note": "Datas, formação e estreia.",
      "license": "CC BY-SA 4.0"
+    },
+    {
+     "name": "Delfos/PUCRS — Lila Ripoll",
+     "url": "https://www.pucrs.br/delfos/acervos/escritores-e-jornalistas/lila-ripoll/",
+     "note": "Quaraí, 1905; Porto Alegre, 1967; piano, magistério e canto; De mãos postas, 1938; Frente Intelectual do Partido Comunista",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "Brasil de Fato — Lila Ripoll, uma poeta comunista invisibilizada",
+     "url": "https://www.brasildefato.com.br/2021/02/04/lila-ripoll-uma-poeta-comunista-invisibilizada/",
+     "note": "canto orfeônico; Geração de 30 com Dyonélio e Cyro; morte do primo em 1934; temas da poesia",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "Instituto de Letras/UFRGS — Prêmio Lila Ripoll",
+     "url": "https://www.ufrgs.br/letras/2513/",
+     "note": "prêmio instituído pela Assembleia em 2004",
+     "accessed_at": "2026-12-16"
     }
    ],
    "credit": "Texto editorial · Acervo Desgarrados",
@@ -703,7 +763,7 @@
    "slug": "aureliano-de-figueiredo-pinto-romances-de-estancia",
    "title": "Aureliano de Figueiredo Pinto e os romances de estância",
    "excerpt": "Médico em Santiago, o poeta de Tupanciretã escreveu versos campeiros reunidos em livro no ano de sua morte, 1959.",
-   "body": "<p>Aureliano de Figueiredo Pinto nasceu em Tupanciretã em 1898, numa antiga estância jesuítica, e morreu em Santiago em 1959. Formou-se em medicina em Porto Alegre e viveu o resto da vida como médico em Santiago.</p>\n<p>Seu livro <em>Romances de estância e querência</em> (1959) reúne poemas de temática campeira que o tornaram referência para a poesia gauchesca posterior.</p>\n<p><em>Obra protegida por direitos autorais: este texto apresenta o autor e a obra, sem reproduzi-la.</em></p>",
+   "body": "<p>Aureliano de Figueiredo Pinto nasceu em Tupanciretã em 1898 e morreu em Santiago em 1959. Formou-se em medicina em 1931 e, no ano seguinte, começou a clinicar em Santiago.</p>\n<p>Seu livro <em>Romances de estância e querência</em> (1959) reúne poemas de temática campeira.</p>\n<p><em>Obra protegida por direitos autorais: este texto apresenta o autor e a obra, sem reproduzi-la.</em></p>",
    "sources": [
     {
      "name": "Wikipédia — Aureliano de Figueiredo Pinto",
@@ -711,6 +771,18 @@
      "accessed_at": "2026-10-14",
      "note": "Datas e obra.",
      "license": "CC BY-SA 4.0"
+    },
+    {
+     "name": "Revista do IHGRGS — Coronelismo em Memórias do Coronel Falcão",
+     "url": "https://seer.ufrgs.br/index.php/revistaihgrgs/article/download/110130/63814/482262",
+     "note": "Tupanciretã, 1898; formado em medicina em 1931; clínica em Santiago no ano seguinte; morte em 1959",
+     "accessed_at": "2026-12-16"
+    },
+    {
+     "name": "Prosa Galponeira — pesquisa de Hilton Araldi (blog)",
+     "url": "https://www.prosagalponeira.com.br/2014/08/poeta-aureliano-de-figueiredo-pinto.html",
+     "note": "Romances de estância e querência como primeiro livro, perto da morte, em 22/02/1959; período em Porto Alegre em 1941",
+     "accessed_at": "2026-12-16"
     }
    ],
    "credit": "Texto editorial · Acervo Desgarrados",
