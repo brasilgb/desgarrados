@@ -76,6 +76,17 @@ São candidatos os eventos não rejeitados do mesmo município, com datas que se
 O painel mostra os motivos e as diferenças. Aprovar exige marcar "Comparei…" ou vincular. Nada é rejeitado ou fundido sozinho.
 Grafias realmente diferentes do local ("Pq. da Harmonia" e "Parque da Harmonia") não são reconhecidas como iguais.
 
+## Calendários de 2027 (DESG-24)
+
+Em 16/12/2026 nenhum calendário oficial de 2027 foi encontrado. Nada foi cadastrado. Quando o MTG publicar:
+
+1. Abra https://www.mtg.org.br/calendarios-de-rodeio/ e copie o endereço de cada planilha, trocando o final por `/export?format=csv`.
+2. Confira se os títulos das colunas são os mesmos de 2026. Se mudaram, ajuste `columns`.
+3. Em `database/data/agenda/fontes.json`, copie o bloco de 2026 e mude só: `name` e `slug` (2027), `url`, `year` (2027) e `coverage_ends_on` (`2027-12-31`). As palavras excluídas e a regra dos seminários continuam iguais.
+4. `php artisan agenda:fontes` cadastra **inativa** e sem publicação automática, sem mexer nas de 2026.
+5. `php artisan agenda:importar {slug} --dry-run`: leia as linhas inválidas e os itens "Para análise".
+6. Com a autorização do MTG, importe. Tudo entra em **Aguardando revisão**.
+
 ## Comandos
 
 ```bash
@@ -177,6 +188,8 @@ php artisan agenda:avisos --incertos   # reenvia os interrompidos; a pessoa pode
 | `AGENDA_MENSAGENS_POR_EMAIL` | 6 por dia | Teto de mensagens a uma mesma caixa |
 | `AGENDA_LINK_HORAS` | 24 | Validade do link |
 | `AGENDA_ABANDONADOS_DIAS` / `AGENDA_CONTATO_DIAS` | 7 / 90 | Limpeza |
+| `AGENDA_FORMULARIO` | fechado em produção, aberto nos outros ambientes | Abre "Divulgue seu evento" e as correções. Fechado, respondem 404; os links já enviados por e-mail continuam valendo |
+| `AGENDA_RETENCAO` | `false` | Prazo dos pedidos sem decisão e anonimização dos decididos: `docs/retencao-agenda.md` |
 
 ### Antes de abrir ao público
 
@@ -185,10 +198,11 @@ Faça na ordem. Nenhuma credencial real fica no repositório.
 1. **Política de Privacidade:** aprovar e publicar a minuta de `docs/proposta-privacidade-agenda.md`.
 2. **SMTP:** preencha `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` e `MAIL_FROM_ADDRESS` no servidor, recrie `app` e `worker`, e confira SPF, DKIM e DMARC do domínio. Envie um evento de teste com um e-mail seu: o link precisa chegar, com o endereço público do portal, e fora do spam.
 3. **Worker:** `docker compose ps worker` e `php artisan queue:monitor database:default`. Um envio de teste deve sair em segundos. Depois de cada publicação, rode `php artisan queue:restart`.
-4. **Agendador:** um só por ambiente. `php artisan schedule:list | grep agenda` deve mostrar `agenda:importar`, `agenda:avisos`, `agenda:limpar-leituras` e `agenda:limpar-envios`.
+4. **Agendador:** um só por ambiente. `php artisan schedule:list | grep agenda` deve mostrar `agenda:importar`, `agenda:avisos`, `agenda:limpar-leituras`, `agenda:limpar-envios` e `agenda:retencao`.
 5. **Expurgo:** rode `php artisan agenda:limpar-envios` à mão e leia a contagem. No dia seguinte, confirme que a execução das 03:50 aconteceu.
 6. **Falhas:** rejeite um envio de teste com a senha do SMTP errada. O painel mostra "na fila"; o log traz só o número do aviso e o tipo do erro. Corrija a senha, e o aviso sai na tentativa seguinte. Acompanhe `php artisan agenda:avisos` e `php artisan queue:failed`.
 7. **Imagem:** envie um arquivo de 3 a 5 MB e outro de 9 MB, e confira as mensagens.
+8. **Abrir:** só então `AGENDA_FORMULARIO=true`.
 
 **Prazos da agenda:**
 - Os cinco rodeios importados começam em **18/12/2026** e continuam em revisão. Publicar ou não é decisão da redação.

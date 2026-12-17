@@ -24,6 +24,14 @@
 
 > Enquanto você preenche o formulário de eventos, os dados públicos ficam guardados na aba do navegador, para não se perderem se a página recarregar. O e-mail e a imagem não ficam. O rascunho é apagado no envio ou quando você fecha a aba.
 
+### Se a retenção proposta for aprovada (DESG-24)
+
+Troque o parágrafo "Envios da agenda" por este:
+
+> **Envios da agenda.** Um envio não confirmado é apagado, com a imagem, depois de 7 dias. Um envio confirmado que a redação não decidir em 30 dias também é apagado; avisamos por e-mail pelo menos 7 dias antes. Depois de uma decisão, o e-mail de contato, a explicação e os textos do pedido são apagados em 90 dias. Guardamos só dados que não identificam ninguém, como município, categoria e datas. Os dados públicos de um evento aprovado ficam na agenda. As cópias de segurança vencem em 30 dias.
+
+O código está pronto, testado e **desligado** (`docs/retencao-agenda.md`). O prazo das cópias depende de quem cuida do servidor.
+
 ## O que o código faz hoje
 
 | Promessa | Onde | Conferido |
@@ -41,12 +49,12 @@ Os dois prazos dependem do agendador no ar. Sem ele, nada é apagado.
 
 Nenhum prazo ou contato foi inventado. O que falta:
 
-1. **Pedidos confirmados que ninguém decide:** definir um prazo máximo, ou assumir na política que não há. Hoje ficam sem limite.
-2. **O resto do pedido depois da decisão:** dados propostos, explicação, link, motivo interno e histórico ficam sem prazo, inclusive em pedidos rejeitados. Podem conter dados de pessoas, se alguém os escreveu ali.
+1. **Pedidos confirmados que ninguém decide:** hoje ficam sem limite. Há uma proposta pronta de 30 dias, com aviso, para aprovar.
+2. **O resto do pedido depois da decisão:** dados propostos, explicação, link, motivo interno e histórico ficam sem prazo, inclusive em pedidos rejeitados. A proposta apaga tudo isso em 90 dias. Podem conter dados de pessoas, se alguém os escreveu ali.
 3. **Canal e responsável:** a política ainda não traz o controlador nem o canal para pedidos dos titulares. Sem isso, a pessoa não sabe a quem pedir a exclusão.
 4. **Base legal** do contato e do aviso de decisão: a minuta não afirma nenhuma.
 5. **Serviço de e-mail:** o provedor escolhido recebe o endereço e o texto das mensagens. Falta dizer qual é, onde trata os dados e por quanto tempo guarda registros.
-6. **Cópias de segurança e registros do servidor:** um contato apagado continua nas cópias antigas até elas vencerem, e não há prazo definido.
+6. **Cópias de segurança e registros do servidor:** um contato apagado continua nas cópias antigas até elas vencerem, e não há prazo definido. Proposta: 30 dias.
 7. **Endereço IP:** os limites contra abuso usam o IP por uma hora. No cache em banco, a linha vencida pode continuar gravada até ser substituída ou limpa. As sessões do portal também guardam o IP.
 8. **Crianças e adolescentes em cartazes e fotos:** não há pergunta nem orientação própria no formulário.
 
