@@ -1,3 +1,135 @@
+# DESG-24 — Consolidação editorial, crescimento orgânico e preparação para lançamento
+
+Data: 16/12/2026. Feito só no ambiente de desenvolvimento, em commits locais. Nada foi publicado: nem texto, nem evento, nem política. Sem push, deploy, VPS ou e-mail externo.
+
+**Correio executado:** SHA-256 `40466b032f31efecab01174c4500da4cac70b7d727fb228319329e5e931876fd`.
+
+**Não foi feito:** o ensaio da imagem de produção. Comecei um, isolado e local. Parei e removi tudo quando você avisou que este servidor é de desenvolvimento e não precisa de deploy. As imagens do portal e dos jogos chegaram a ser construídas sem erro, mas **nunca foram executadas**.
+
+| Commit | Assunto |
+|---|---|
+| `3e20b86` | Retenção dos envios da agenda (desligada) e chave do formulário |
+| `1b9b654` | Fila editorial e aprovação em lote |
+| `d7f9964` | Jornadas públicas no navegador e acessibilidade da Forca |
+| `38a4492` | SEO e links "Veja também" |
+| `1ee3486` | Minuta de privacidade, calendários de 2027 e lista de lançamento |
+
+## Decisões que dependem de você
+
+1. **Cinco rodeios começam em 18/12**, daqui a dois dias. Publicar ou deixar passar?
+2. **Fila editorial:** ler e aprovar os lotes em `/admin/fila-editorial`.
+3. **Casos do Romualdo XV e XVII:** têm crueldade contra animais e estereótipos. Publicar com nota de contexto ou deixar de fora?
+4. **"Arroz de china pobre":** o nome é pejorativo. Manter com a nota ou trocar o título?
+5. **Privacidade:** aprovar a minuta, os prazos de 30 e 90 dias e o de 30 dias para as cópias de segurança.
+6. **MTG:** pedir a autorização para reusar os calendários.
+
+## 1. Auditoria editorial
+
+| Classificação | Rascunhos |
+|---|---|
+| Pronto para publicação | **25** |
+| Necessita revisão factual | **24** |
+| Necessita imagem | **26** |
+| Necessita comprovação de direitos autorais | **2** |
+| Conteúdo duplicado ou inadequado | **3** |
+| **Total** | **80** |
+
+- **Os 25 prontos** estão em cinco lotes: lendas (6), assombrações (5), causos e contos (6), costumes à mesa (6) e memórias (2). "Pronto" quer dizer pronto para a **sua** leitura.
+- **Revisão factual:** quase todos são textos curtos apoiados em uma só fonte. Não confirmei os fatos na internet; isso ficou para a revisão.
+- **Imagem:** 26 das 27 receitas. O portal não tem nenhuma foto, e ninguém testou as quantidades e os tempos na cozinha.
+- **Feijão campeiro** está em revisão factual: manda dessalgar o charque por 8 horas sem dizer que é na geladeira.
+- **A tela** só publica o que está pronto, sem alteração desde a auditoria, com direitos aprovados e com a confirmação de leitura. Se um do lote falhar, nenhum sai.
+- A lista completa, com o motivo de cada um, está em `docs/fila-editorial.md`.
+
+**Correção do relatório da DESG-23.1:** eu disse que os "53 rascunhos" eram todos os que não são receitas. Errado. São 21 textos culturais, 27 receitas e 5 artigos de Costumes à mesa. Os outros 27 são textos mais antigos do acervo.
+
+## 2. Agenda
+
+| Evento | Município | Data | Na planilha guardada do MTG |
+|---|---|---|---|
+| CTG Rodeio de Encruzilhada | Encruzilhada do Sul | 18 a 20/12 | Confere |
+| CTG Tapera Velha | Tupanciretã | 18 a 20/12 | Confere |
+| 37º Rodeio CTG Vaqueanos da Tradição | Capela de Santana | 18 a 20/12 | Confere |
+| PQT Cavaleiros da Estrada | Venâncio Aires | 18 a 20/12 | Confere |
+| CTG Fronteira do Rio Grande | Vicente Dutra | 18 a 20/12 | Confere |
+
+- **Falta nos cinco:** local, horário, organização e contato. Quatro trazem só o nome da entidade, não o do evento.
+- **Só há uma fonte.** Busquei na internet e não achei confirmação independente de nenhum. Antes de publicar, vale ligar para a entidade.
+- **2027:** não encontrei calendário oficial. O passo a passo do cadastro está em `docs/agenda-regional.md`. Nada foi inventado nem cadastrado.
+- `AGENDA_AUTO_PUBLISH` continua `false`, e as duas fontes, inativas.
+
+## 3. Privacidade e retenção
+
+**Proposta pronta, testada e desligada** (`AGENDA_RETENCAO=false`):
+
+- Não confirmados: 7 dias (já valia).
+- Confirmados sem decisão: aviso no dia 23 e exclusão no dia 30.
+- Decididos: contato, textos e notas apagados em 90 dias. Resta um registro sem dados de pessoas.
+- Eventos publicados nunca são tocados. Imagens sem dono são apagadas em um dia (já valia).
+
+**Novo:** em produção, "Divulgue seu evento" nasce **fechado** (`AGENDA_FORMULARIO`). Só abre quando alguém ligar.
+
+A minuta foi completada, e o ciclo das cópias está em `docs/retencao-agenda.md`. A política publicada não mudou.
+
+## 4. SEO
+
+Rastreio de todas as páginas públicas: 239 lidas, 222 indexáveis, 198 no sitemap. **Nenhum problema restante.**
+
+| Encontrado | Corrigido |
+|---|---|
+| 25 links para `?page=1` repetiam a primeira página | Apontam para o endereço limpo |
+| Páginas 2 em diante com o mesmo título | Dizem "página N" |
+| Página além da última respondia 200, vazia | 404 |
+| Agenda e campeonatos vazios indexáveis | Ocultos até terem conteúdo |
+| Home sem descrição no compartilhamento | Preenchida |
+| Imagem social sem medidas, para o WhatsApp | 1200×630 informados |
+| Clássicos com a conta do portal como autora | Autor verdadeiro nos dados estruturados |
+
+**"Veja também":** uma linha de até três links no fim de textos, receitas e eventos, por assunto. Só mostra o que está no ar.
+
+O compartilhamento foi conferido pelos metadados, não no aplicativo do WhatsApp.
+
+## 5. Navegação e publicidade
+
+- **Layout preservado:** Truco é o primeiro destaque; a home tem no máximo três eventos e nenhuma paginação; Sabores da Terra está no menu. Conferido em 360 e 1366 px.
+- **Publicidade desligada:** nenhum anúncio nem pedido a outro site nas 17 páginas testadas. Nos jogos e formulários não existe espaço de anúncio. Não medi os espaços com anúncios ligados.
+- **Apoio voluntário:** preservado e desligado, como estava.
+- **Corrigido:** a palavra do Jogo da Forca não era lida direito por leitores de tela.
+
+## 6. Testes
+
+| Verificação | Resultado |
+|---|---|
+| PHP | 484 passaram (14 novos) |
+| JavaScript e servidor de jogos | 137 e 63 passaram |
+| TypeScript, PHPStan, Pint, build e SSR | Sem erros |
+| Jornadas públicas no navegador, com acessibilidade | 128 de 128 |
+| Ensaio da agenda, em banco descartável | 92 de 92 |
+| Composer e npm | Nenhuma vulnerabilidade conhecida |
+| Banco | Tabelas íntegras; conteúdo igual ao de antes, com uma migração a mais |
+
+**Lighthouse**, neste servidor: acessibilidade 100 em tudo. Desempenho de 93 a 98 no computador e de 65 a 70 no celular.
+
+- O celular sai baixo porque o servidor de desenvolvimento não comprime os arquivos. A nota que vale é a da imagem de produção, **ainda não medida**.
+- SEO fica em 61 a 69 porque o desenvolvimento bloqueia os buscadores de propósito.
+- **Truco no celular** deu 44 em duas de cinco medições, com um salto na página. O elemento que saltou parece ser o aviso de "não foi possível carregar". A provável causa é este servidor sob carga, mas não comprovei. Nas outras três, salto zero.
+
+**Não verificado:** a tela da fila editorial passou nos testes automáticos, mas não foi aberta em um navegador, porque exigiria criar uma conta no seu banco.
+
+## 7. O que falta para o lançamento
+
+A lista completa está em `docs/lancamento.md`: variáveis, SMTP, worker, agendador, migrações, cópia, permissões, SSR, HTTPS, cache, monitoramento, abertura aos poucos e volta atrás.
+
+- [ ] Suas decisões, acima
+- [ ] Ensaiar a imagem de produção em um ambiente de testes separado
+- [ ] SMTP real, testado com um endereço seu
+- [ ] Fotos próprias ou com licença comprovada
+- [ ] Controlador, contato e vigência da política no painel
+
+Aguardo a sua aprovação. A próxima etapa não foi iniciada.
+
+## Histórico preservado
+
 # DESG-23.1 — Fechamento da agenda comunitária
 
 Data: 16/12/2026. Os seis itens foram implementados, testados e gravados em commits locais por assunto. Nenhum item ficou bloqueado. Sem push, deploy, VPS ou e-mail externo. A DESG-24 não foi iniciada.
