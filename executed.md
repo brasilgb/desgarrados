@@ -1,3 +1,160 @@
+# DESG-25 e DESG-25A — Homologação, fechamento editorial e consolidação
+
+Data: 16/12/2026. A DESG-25 está concluída e gravada em commits locais. Da DESG-25A, tudo foi feito **menos o push**: este servidor não tem credencial do GitHub. Sem deploy, VPS, imagem de produção ou e-mail externo. Nenhum texto, evento ou política foi publicado.
+
+**Correio executado:** SHA-256 `f279df9eeaf147172499f8d0c091d2612e9eea7f2ba3bded3162d22f9cad7f43`.
+
+| Commit | Assunto |
+|---|---|
+| `79389a7` | Jogos e ferramentas se recuperam de arquivo que não chegou |
+| `46b3c7b` | Revisão dos 80 rascunhos e fila reclassificada |
+| `e145bee` | Ensaio da fila editorial no navegador |
+| `2aaea13` | Inventário de imagens e minuta ao MTG |
+| `ed35b92` | Guzzle 8.8.1, por segurança |
+
+## Precisa de você
+
+1. **Push:** entrar no GitHub neste servidor, ou enviar de outra máquina (seção 8).
+2. **E-mail nos commits:** o repositório é **público**, e os commits desde a DESG-06 levam o seu e-mail do trabalho. Os anteriores usam o Gmail. Depois do push, ele fica visível para todos.
+3. **Rodeios:** os cinco começam em 18/12, daqui a dois dias. Publicar ou deixar passar?
+4. **Fila editorial:** ler e aprovar os lotes. Agora são 45 textos prontos.
+5. **"Arroz campeiro com linguiça":** troquei o título **no rascunho**, porque corresponde à receita. O nome antigo fica explicado no texto, e o endereço ainda é `arroz-de-china-pobre`. Trocar também?
+6. **Romualdo XV e XVII:** continuam privados, como recomendação. Confirma?
+7. **Privacidade:** aprovar os prazos de 7, 30, 90 e 30 dias.
+
+## 1. Truco: causa raiz
+
+**Na DESG-24 eu disse que a causa provável era a carga do servidor. Estava errado.** São duas causas, uma do teste e outra do portal:
+
+| | O que acontecia | Prova |
+|---|---|---|
+| **Gatilho, no teste** | O container do Lighthouse tinha 64 MB de memória compartilhada, e o Chromium perdia arquivos com `ERR_INSUFFICIENT_RESOURCES` | Com 64 MB, 4 de 14 medições perderam arquivos. Com 2 GB, nenhuma de 12 |
+| **Defeito, no portal** | Uma falha de rede passageira derrubava o jogo de vez. O aviso de erro era mais baixo que o espaço reservado, e a página saltava (CLS 0,888) | Reproduzido derrubando conexões de verdade |
+
+O mesmo defeito atingiria um visitante com sinal ruim. **No Safari era pior:** o navegador guarda a falha, e nem recarregar a página resolvia.
+
+**Agora:** o esqueleto continua na tela, o portal baixa os arquivos de novo e recarrega uma vez. Se não der, aparece "Tentar novamente", sem salto. Vale para todos os jogos e ferramentas. As regras não mudaram.
+
+| Verificação | Resultado |
+|---|---|
+| 20 cargas seguidas, celular de 360 px, sem cache | **20 de 20**, CLS 0, nenhum pedido perdido, cerca de 0,2 s cada |
+| Falha passageira em 3 arquivos diferentes, em Chromium, Firefox e WebKit | Recupera com **uma** recarga |
+| Falha contínua | Para no botão, sem repetir recargas |
+| Site sem resposta | Avisa e não perde a página |
+| Partida e preferências salvas | Iguais antes e depois |
+| Lighthouse com 64 MB, depois da correção | As 4 de 14 com falha se recuperaram, com CLS 0 |
+
+- **Descartados:** SSR e hidratação, motor do Truco e versão dos arquivos. As falhas eram de rede, e o resto carregou igual em todas as medições.
+- **Nota do Lighthouse no celular:** 67 ou 68, igual à DESG-24. O servidor de desenvolvimento não comprime arquivos.
+- **Para repetir:** `tests/e2e/publico/truco.mjs`.
+
+## 2. Fila editorial no navegador
+
+**39 verificações, nenhuma falha**, em banco descartável e com contas fictícias, já removidos.
+
+- **Passaram:** os cinco filtros, a prévia, a aprovação individual e em lote, a confirmação de leitura, as permissões (visitante, conta comum, conta de jogos), a fila vazia, o envio em andamento e a conexão perdida.
+- **Tudo ou nada:** um texto alterado na última hora, ou sem direito aprovado, barra o lote inteiro. Duas pessoas aprovando juntas publicam uma vez só.
+- **Telas:** 320, 390, 768 e 1280 px, sem rolagem lateral e sem falha de acessibilidade.
+- **Limitação:** a prévia abre pelo editor, e a de receita não mostra ingredientes nem passos.
+- **Capturas:** `docs/imagens/desg-25/`. **Para repetir:** `tests/e2e/fila/run.sh`.
+
+## 3. Os 80 rascunhos
+
+| Classificação | DESG-24 | Agora |
+|---|---|---|
+| Pronto para publicação | 25 | **45** |
+| Necessita revisão factual | 24 | **3** |
+| Necessita imagem | 26 | **27** |
+| Necessita comprovação de direitos | 2 | **2** |
+| Duplicado ou inadequado | 3 | **3** |
+
+"Pronto" quer dizer pronto para a **sua** leitura. A lista está em `docs/fila-editorial.md`, e todos seguem como rascunho.
+
+**Erros de fato corrigidos:**
+- **Alceu Wamosy:** o texto o punha do lado errado em 1923. Ele lutou pelo governo de Borges de Medeiros.
+- **Hino Rio-Grandense:** pela Lei 5.213/1966, Corte Real revisou a música, não adaptou a letra.
+- **Qorpo-Santo:** o afastamento e a interdição começaram em 1862, não em 1864.
+- **Enchente de 1941:** os desabrigados eram pouco mais de um quarto da população, não "quase um quarto".
+- **Primeiro trem:** a linha até Uruguaiana ficou completa em 1910, não em 1907.
+- **Calegari e Lunara:** o domínio público agora se apoia na morte dos dois, em 1937, e não na idade das fotos.
+- **Salamanca do Jarau:** o motivo da recusa de Blau contrariava a versão clássica.
+- **Bugio:** traz as versões da origem, cada uma com fonte.
+
+**Receitas:**
+- **Feijão campeiro:** dessalga e molho na geladeira, com pelo menos três trocas de água.
+- **Galeto:** a marinada que tocou a ave crua é fervida antes de pincelar.
+- **Entrevero:** a variação deixava o coração de galinha malcozido.
+- **Vaca atolada:** pede mandioca de mesa, porque a brava é tóxica.
+- **Doce de abóbora:** prazo menor e alerta de botulismo.
+- **Tempos:** acertados em dez receitas que não fechavam com os passos.
+- **Ninguém cozinhou nada.** Quantidades, sal e rendimento só se confirmam na cozinha.
+
+**Ainda em revisão factual:** Wamosy (casamento só em blog e site de notícias), cavalo crioulo (origem só na associação da raça) e Aureliano de Figueiredo Pinto (ano do livro e local da morte).
+
+**Fontes:** cerca de 130 endereços consultados, citados em cada texto. Entre eles: UFRGS, PUCRS, USP, UFMG, Embrapa, Ministério da Saúde, FDA, MTG, Priberam, Michaelis e Jornal do Comércio. O que não se confirmou saiu do texto ou está anotado na fila. As páginas do USDA não abriram e não são citadas.
+
+**Seu banco:** 78 rascunhos foram atualizados, com a versão anterior no histórico. Os dois do Romualdo não mudaram. As 103 publicações no ar continuam idênticas. Cópia de antes: `/home/teste/desg25-rascunhos-antes.sql.gz`.
+
+## 4. Imagens
+
+`docs/inventario-imagens.md` lista o que falta, a cena, a origem aceita e o formato. **Nenhuma imagem foi criada.** Para receitas, indico foto própria: cozinhar para fotografar também confere as quantidades. Para lendas, ilustração identificada.
+
+## 5. Agenda e privacidade
+
+- **Iguais:** cinco rodeios em revisão, fontes do MTG inativas, publicação automática desligada.
+- **Pedido ao MTG:** pronto em `docs/minuta-autorizacao-mtg.md`. **Não foi enviado.**
+- **Prazos de 7, 30 e 90 dias:** expurgo, anonimização e preservação dos eventos públicos passaram nos testes automáticos. Os 30 dias das cópias dependem do servidor, não do código.
+- **Retenção e política:** retenção desligada, política publicada sem mudança. O formulário fica fechado em produção; neste ambiente continua aberto, para testes.
+
+## 6. Testes
+
+| Verificação | DESG-24 | Agora |
+|---|---|---|
+| PHP | 484 | **484** |
+| JavaScript | 137 | **142** (5 novos) |
+| Servidor de jogos | 63 | **63** |
+| TypeScript, PHPStan, Pint, build, SSR, `git diff --check` | Sem erros | Sem erros |
+| Jornadas públicas no navegador | 128 | **128** |
+| Composer e npm | 0 falhas | 0, depois de atualizar o Guzzle |
+| Banco | Íntegro | Íntegro |
+
+**Guzzle:** saiu nesta semana um aviso de gravidade alta. Atualizei só ele e o `psr7`, do qual depende, e repeti os testes PHP e o PHPStan.
+
+## 7. Segurança do que será enviado
+
+- **Nenhum segredo** nos commits: procurei chaves, tokens e os valores do seu `.env`. As duas chaves encontradas são fictícias, de ambientes de teste.
+- **Nenhum** dump, backup, log ou certificado.
+- **Fora dos commits:** `correio.md`, `README.md`, `compose.yaml`, `compose.lan.yaml`, `Dockerfile.dev` e `setup-docker.sh`. Os dois primeiros já existem no GitHub em versão antiga; as suas mudanças ficaram só aqui.
+- **Fica visível:** o e-mail dos commits e, neste relatório, o IP interno `172.16.1.147`.
+
+## 8. Git e push
+
+| Item | Situação |
+|---|---|
+| Commit inicial | `1ad4158a8086b6dfcc830cee8cda827e2f8fc9a2` |
+| `origin/main` | `53a448adece13f7c944852e41b898a54e50e3b03` (DESG-05) |
+| Divergência | 61 commits locais no início; **nenhum** remoto a incorporar |
+| Conflitos | Nenhum |
+| Push | **Não feito.** O Git pede usuário e senha, e não há nenhum configurado |
+| SHA publicado | Nenhum ainda. HEAD e `origin/main` **não** são iguais |
+
+Não é preciso forçar nada: o envio é direto. Com acesso, basta `git push origin main`.
+
+**O GitHub Actions vai falhar depois do push**, por motivos anteriores a esta etapa: usa PHP 8.3, e as dependências pedem 8.4; e chama `lint:check` e `format:check`, que não existem no `package.json`. Não mexi, porque alterar esse arquivo exige uma permissão a mais no token.
+
+## 9. Pendências para produção
+
+- [ ] Push e conferência do SHA
+- [ ] Corrigir o GitHub Actions
+- [ ] Suas decisões, no início
+- [ ] Fotos e teste das receitas na cozinha
+- [ ] Ensaiar a imagem de produção em outro ambiente
+- [ ] SMTP real, controlador e contato na política
+
+Aguardo a sua aprovação. Nenhum módulo novo foi iniciado.
+
+## Histórico preservado
+
 # DESG-24 — Consolidação editorial, crescimento orgânico e preparação para lançamento
 
 Data: 16/12/2026. Feito só no ambiente de desenvolvimento, em commits locais. Nada foi publicado: nem texto, nem evento, nem política. Sem push, deploy, VPS ou e-mail externo.
