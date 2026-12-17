@@ -24,6 +24,7 @@ use App\Http\Controllers\StoryContributionController;
 use App\Http\Controllers\SupportController;
 use App\Http\Controllers\Tournaments\EntryController as TournamentEntryController;
 use App\Http\Controllers\Tournaments\TournamentController;
+use App\Http\Middleware\EnsureEventFormIsOpen;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -80,12 +81,12 @@ Route::post('/calendario-rural/localizacao', [RuralCalendarController::class, 'r
 Route::get('/agenda-regional', [RegionalEventController::class, 'index'])->name('regional-events.index');
 Route::get('/agenda-regional/{event:slug}/calendario.ics', [RegionalEventController::class, 'calendar'])->middleware('throttle:60,1,agenda-ics')->name('regional-events.calendar');
 Route::get('/agenda-regional/{event:slug}', [RegionalEventController::class, 'show'])->name('regional-events.show');
-Route::get('/agenda-regional/{event:slug}/corrigir', [EventSubmissionController::class, 'correct'])->name('regional-events.correct');
-Route::post('/agenda-regional/{event:slug}/corrigir', [EventSubmissionController::class, 'storeCorrection'])->middleware('throttle:20,1,agenda-envios')->name('regional-events.correct.store');
+Route::get('/agenda-regional/{event:slug}/corrigir', [EventSubmissionController::class, 'correct'])->middleware(EnsureEventFormIsOpen::class)->name('regional-events.correct');
+Route::post('/agenda-regional/{event:slug}/corrigir', [EventSubmissionController::class, 'storeCorrection'])->middleware([EnsureEventFormIsOpen::class, 'throttle:20,1,agenda-envios'])->name('regional-events.correct.store');
 // "Divulgue seu evento" (DESG-23). The finer limits, per IP and per e-mail, are in SubmitEvent.
 Route::prefix('divulgue-seu-evento')->name('event-submissions.')->group(function () {
-    Route::get('/', [EventSubmissionController::class, 'create'])->name('create');
-    Route::post('/', [EventSubmissionController::class, 'store'])->middleware('throttle:20,1,agenda-envios')->name('store');
+    Route::get('/', [EventSubmissionController::class, 'create'])->middleware(EnsureEventFormIsOpen::class)->name('create');
+    Route::post('/', [EventSubmissionController::class, 'store'])->middleware([EnsureEventFormIsOpen::class, 'throttle:20,1,agenda-envios'])->name('store');
     Route::get('verifique-seu-email', [EventSubmissionController::class, 'pending'])->name('pending');
     Route::post('reenviar', [EventSubmissionController::class, 'resend'])->middleware('throttle:20,1,agenda-envios')->name('resend');
     Route::get('confirmar', [EventSubmissionController::class, 'confirm'])->name('confirm');

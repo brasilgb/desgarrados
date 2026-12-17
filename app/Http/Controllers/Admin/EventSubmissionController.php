@@ -38,6 +38,7 @@ class EventSubmissionController extends Controller
                 'image_rights_at' => $submission->image_rights_at?->toIso8601String(), 'confirmed_at' => $submission->confirmed_at?->toIso8601String(),
                 'event' => $submission->event?->only(['id', 'name', 'slug', 'status']),
             ],
+            'deadline' => $submission->state === 'review' && config('agenda.submissions.retention_enabled') ? $submission->confirmed_at?->addDays((int) config('agenda.submissions.undecided_days'))->toIso8601String() : null,
             'current' => $event !== null ? SubmitEvent::snapshot($event) : null,
             'locked' => $event !== null ? ($event->locked_fields ?? []) : [],
             'version' => $event !== null ? DecideSubmission::version($event) : null,

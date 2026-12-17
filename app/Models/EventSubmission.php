@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property CarbonImmutable|null $token_expires_at
  * @property CarbonImmutable|null $confirmed_at
  * @property CarbonImmutable|null $image_rights_at
+ * @property CarbonImmutable|null $anonymized_at
  * @property string|null $image_path
  * @property RegionalEvent|null $event
  */
@@ -25,7 +26,9 @@ class EventSubmission extends Model
 {
     public const TYPES = ['event' => 'Novo evento', 'correction' => 'Correção', 'cancellation' => 'Cancelamento'];
 
-    public const STATES = ['awaiting_email' => 'Aguardando confirmação do e-mail', 'review' => 'Aguardando revisão', 'approved' => 'Aprovado', 'linked' => 'Vinculado a evento existente', 'rejected' => 'Rejeitado'];
+    public const STATES = ['awaiting_email' => 'Aguardando confirmação do e-mail', 'review' => 'Aguardando revisão', 'approved' => 'Aprovado', 'linked' => 'Vinculado a evento existente', 'rejected' => 'Rejeitado', 'expired' => 'Expirado sem decisão'];
+
+    public const ERASED_NAME = 'Envio anonimizado';
 
     /** What a person may propose about an event; everything else is decided by the editorial team. */
     public const PUBLIC_FIELDS = ['name', 'municipality_code', 'municipality', 'state', 'category', 'starts_on', 'starts_at_time', 'ends_on', 'ends_at_time', 'venue', 'address', 'organizer', 'description', 'admission', 'additional_url'];
@@ -36,7 +39,7 @@ class EventSubmission extends Model
 
     protected function casts(): array
     {
-        return ['proposed' => 'array', 'original' => 'array', 'contact_email' => 'encrypted', 'image_rights_at' => 'datetime', 'token_expires_at' => 'datetime', 'confirmed_at' => 'datetime', 'decided_at' => 'datetime'];
+        return ['proposed' => 'array', 'original' => 'array', 'contact_email' => 'encrypted', 'image_rights_at' => 'datetime', 'token_expires_at' => 'datetime', 'confirmed_at' => 'datetime', 'decided_at' => 'datetime', 'anonymized_at' => 'datetime'];
     }
 
     /** A keyed hash, so that a copy of the table does not reveal addresses to who tries a list of them. */
@@ -66,7 +69,13 @@ class EventSubmission extends Model
     /** @return HasOne<EventSubmissionNotice, $this> the message about the decision */
     public function notice(): HasOne
     {
-        return $this->hasOne(EventSubmissionNotice::class)->latestOfMany();
+        return $this->hasOne(EventSubmissionNotice::class)->ofMany(['id' => 'max'], fn ($query) => $query->where('decision', '!=', EventSubmissionNotice::EXPIRING));
+    }
+
+    /** @return HasMany<EventSubmissionNotice, $this> */
+    public function notices(): HasMany
+    {
+        return $this->hasMany(EventSubmissionNotice::class);
     }
 
     /** @return HasMany<EventSubmissionLog, $this> */

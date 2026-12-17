@@ -47,6 +47,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('agenda:limpar-leituras')->dailyAt('03:40')->withoutOverlapping();
         $schedule->command('agenda:avisos')->hourlyAt(20)->withoutOverlapping();
         $schedule->command('agenda:limpar-envios')->dailyAt('03:50')->withoutOverlapping();
+        // Does nothing while AGENDA_RETENCAO is false. By day: it writes to people.
+        $schedule->command('agenda:retencao')->timezone('America/Sao_Paulo')->dailyAt('10:10')->withoutOverlapping();
     })
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state', AdSettings::CONSENT_COOKIE]);

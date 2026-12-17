@@ -23,6 +23,9 @@ class EventSubmissionNotice extends Model
     /** "uncertain": the sending was cut in the middle, and the message may or may not have left. It is not repeated by itself. */
     public const STATES = ['pending' => 'na fila', 'sending' => 'enviando', 'sent' => 'entregue ao servidor de e-mail', 'failed' => 'falhou', 'uncertain' => 'sem confirmação do envio', 'skipped' => 'não enviado: o contato já foi apagado'];
 
+    /** In the column of the decision: the warning before a request without one is erased (DESG-24). */
+    public const EXPIRING = 'expiring';
+
     protected $guarded = ['id'];
 
     protected function casts(): array

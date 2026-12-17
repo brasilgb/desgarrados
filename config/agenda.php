@@ -19,6 +19,8 @@ return [
 
     // "Divulgue seu evento" (DESG-23): limites por IP e por e-mail, validade do link e prazos de limpeza.
     'submissions' => [
+        // Em produção, o formulário só abre quando alguém liga: antes, é preciso aprovar a política e ter SMTP.
+        'form_open' => (bool) env('AGENDA_FORMULARIO', env('APP_ENV', 'production') !== 'production'),
         'per_ip_hour' => (int) env('AGENDA_ENVIOS_POR_IP', 5),
         'per_email_day' => (int) env('AGENDA_ENVIOS_POR_EMAIL', 3),
         'resend_per_ip_hour' => (int) env('AGENDA_REENVIOS_POR_IP', 10),
@@ -28,6 +30,11 @@ return [
         'token_hours' => (int) env('AGENDA_LINK_HORAS', 24),
         'abandoned_days' => (int) env('AGENDA_ABANDONADOS_DIAS', 7),
         'contact_days' => (int) env('AGENDA_CONTATO_DIAS', 90),
+        // Proposta da DESG-24, desligada até a política de privacidade ser aprovada: aviso, expiração de
+        // envios confirmados sem decisão e anonimização dos decididos (docs/retencao-agenda.md).
+        'retention_enabled' => (bool) env('AGENDA_RETENCAO', false),
+        'undecided_days' => (int) env('AGENDA_SEM_DECISAO_DIAS', 30),
+        'undecided_warning_days' => (int) env('AGENDA_AVISO_PREVIO_DIAS', 7),
     ],
 
     'timezone' => 'America/Sao_Paulo',

@@ -8,13 +8,13 @@ type Candidate = { id: number; name: string; municipality: string; state: string
 type Props = {
     submission: { id: number; type: 'event' | 'correction' | 'cancellation'; state: string; proposed: Values; original: Values | null; justification: string | null; evidence_url: string | null; decision_note: string | null; contact_email: string | null; has_image: boolean; image_rights_at: string | null; confirmed_at: string | null; event: { id: number; name: string; slug: string; status: string } | null };
     current: Values | null; locked: string[]; version: string | null; duplicates: Candidate[]; similarRequests: ({ id: number; name: string; starts_on: string } & DuplicateReasons)[];
-    notice: { text: string; sent_at: string | null } | null;
+    notice: { text: string; sent_at: string | null } | null; deadline: string | null;
     logs: { id: number; action: string; created_at: string; user: { name: string } | null }[];
     labels: { types: Record<string, string>; states: Record<string, string>; eventStatuses: Record<string, string> }; categories: string[]; states: StateOption[];
 };
 
 const fields = { inputClass: 'mt-1 w-full rounded-lg border-input font-normal', labelClass: 'block text-sm font-semibold', errorClass: 'block font-normal text-destructive', hintClass: 'block font-normal text-muted-foreground' };
-const actions: Record<string, string> = { received: 'Recebido', resent: 'Novo link pedido', confirmed: 'E-mail confirmado', approved: 'Aprovado', linked: 'Vinculado a evento existente', rejected: 'Rejeitado' };
+const actions: Record<string, string> = { received: 'Recebido', resent: 'Novo link pedido', confirmed: 'E-mail confirmado', approved: 'Aprovado', linked: 'Vinculado a evento existente', rejected: 'Rejeitado', expired: 'Expirado sem decisão', anonymized: 'Dados pessoais e textos apagados' };
 const when = (value: string | null) => (value ? new Date(value).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—');
 const card = 'rounded-xl border bg-card p-5';
 
@@ -29,6 +29,7 @@ export default function AgendaSubmission(props: Props) {
             <header><Link href="/admin/regional-events?fila=comunidade" className="text-sm underline">← Enviados pelo público</Link><h1 className="mt-4 font-serif text-3xl font-bold">{labels.types[submission.type]}: {submission.type === 'event' ? String(submission.proposed.name) : submission.event?.name ?? 'evento removido'}</h1><p className="mt-2 text-sm text-muted-foreground">{labels.states[submission.state]} · e-mail confirmado em {when(submission.confirmed_at)}</p></header>
             {flash?.success && <p role="status" className="rounded-lg border bg-muted p-3 text-sm">{flash.success}</p>}
             {flash?.error && <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">{flash.error}</p>}
+            {props.deadline && <p className="text-sm">Sem decisão, este envio expira a partir de {when(props.deadline)}. A pessoa é avisada antes.</p>}
             {(errors.version || errors.fields || errors.event_id) && <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">{errors.version ?? errors.fields ?? errors.event_id}</p>}
 
             <section className={card}><h2 className="font-serif text-xl font-bold">Privado: só para a redação</h2><dl className="mt-2 grid gap-2 text-sm"><div><dt className="font-semibold">Contato</dt><dd className="break-words">{submission.contact_email ?? 'Apagado depois do prazo de guarda'}</dd></div>{submission.justification && <div><dt className="font-semibold">Explicação</dt><dd className="break-words">{submission.justification}</dd></div>}{submission.evidence_url && <div><dt className="font-semibold">Link informado (confira antes de confiar)</dt><dd><a href={submission.evidence_url} target="_blank" rel="noopener noreferrer nofollow" className="break-all underline">{submission.evidence_url}</a></dd></div>}{submission.decision_note && <div><dt className="font-semibold">Motivo interno</dt><dd className="break-words">{submission.decision_note}</dd></div>}</dl><p className="mt-3 text-xs text-muted-foreground">A confirmação do e-mail não prova que a pessoa responde pelo evento.</p></section>

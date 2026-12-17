@@ -58,6 +58,7 @@ class HandleInertiaRequests extends Middleware
             ],
             // Discreet "Apoie" links (footer, mobile menu, end of matches) only while the Pix is configured and on.
             'support' => fn () => ['available' => app(SupportPix::class)->available()],
+            'eventFormOpen' => (bool) config('agenda.submissions.form_open'),
             // Null (the default) means that the pages have no ad, no reserved space and no Google script.
             'ads' => fn () => app(AdSettings::class)->forVisitor($request),
             // Culture pages with something to read; the menus hide the others.

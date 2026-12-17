@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Mail\EventSubmissionDecided;
+use App\Mail\EventSubmissionExpiring;
 use App\Models\EventSubmission;
 use App\Models\EventSubmissionNotice;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
@@ -38,7 +39,7 @@ class SendSubmissionDecision implements ShouldQueueAfterCommit
             return;
         }
         try {
-            Mail::to((string) $submission->contact_email)->send(new EventSubmissionDecided($submission));
+            Mail::to((string) $submission->contact_email)->send($submission->state === 'review' ? new EventSubmissionExpiring($submission) : new EventSubmissionDecided($submission));
         } catch (Throwable $exception) {
             $last = $this->attempts() >= $this->tries;
             $this->notice()->where('state', 'sending')->update(['state' => $last ? 'failed' : 'pending', 'last_error' => mb_substr($exception::class, 0, 120), 'updated_at' => now()]);
@@ -71,7 +72,7 @@ class SendSubmissionDecision implements ShouldQueueAfterCommit
             return null;
         }
         $submission = EventSubmission::query()->with('event')->find($notice->event_submission_id);
-        if ($submission?->contact_email === null || $submission->confirmed_at === null || $submission->state !== $notice->decision) {
+        if ($submission?->contact_email === null || $submission->confirmed_at === null || $submission->state !== ($notice->decision === EventSubmissionNotice::EXPIRING ? 'review' : $notice->decision)) {
             $notice->forceFill(['state' => 'skipped'])->save();
 
             return null;
