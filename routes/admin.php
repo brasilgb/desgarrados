@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CollectionController;
 use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\EditorialQueueController;
 use App\Http\Controllers\Admin\EventSourceController;
 use App\Http\Controllers\Admin\EventSubmissionController;
 use App\Http\Controllers\Admin\GameRoomController;
@@ -40,6 +41,8 @@ Route::middleware(['auth', 'active', 'players-out-of-admin', 'verified', 'can:ac
     Route::post('submissions/{submission}/approve', [StorySubmissionController::class, 'approve'])->name('submissions.approve');
     Route::post('submissions/{submission}/reject', [StorySubmissionController::class, 'reject'])->name('submissions.reject');
     Route::post('submissions/{submission}/convert', [StorySubmissionController::class, 'convert'])->name('submissions.convert');
+    Route::get('fila-editorial', [EditorialQueueController::class, 'index'])->name('publications.queue');
+    Route::post('fila-editorial', [EditorialQueueController::class, 'approve'])->name('publications.queue.approve');
     Route::post('publications/preview', [PublicationController::class, 'preview'])->name('publications.preview');
     Route::post('publications/bulk', [PublicationController::class, 'bulkUpdate'])->name('publications.bulk');
     Route::get('publications/municipalities', [PublicationController::class, 'municipalities'])->name('publications.municipalities');

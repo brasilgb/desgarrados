@@ -1,5 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { Archive, BookOpen, CalendarDays, CalendarRange, Calculator, ChevronDown, ExternalLink, FileText, FolderOpen, Gamepad2, HandCoins, Home, Images, Library, LogOut, Mail, Megaphone, MessageSquareText, Moon, Palette, Radio, Settings, Spade, Swords, Trophy, Sprout, Sun, Tags, Users, Rss } from 'lucide-react';
+import { Archive, BookOpen, CalendarDays, CalendarRange, Calculator, ChevronDown, ExternalLink, FileText, FolderOpen, Gamepad2, HandCoins, Home, Images, Library, ListChecks, LogOut, Mail, Megaphone, MessageSquareText, Moon, Palette, Radio, Settings, Spade, Swords, Trophy, Sprout, Sun, Tags, Users, Rss } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { PropsWithChildren } from 'react';
 import { useEffect } from 'react';
@@ -38,6 +38,7 @@ type Group = { label: string; items: Item[] };
 
 const contentItems: Item[] = [
     { href: '/admin/publications', label: 'Publicações', icon: BookOpen },
+    { href: '/admin/fila-editorial', label: 'Fila editorial', icon: ListChecks },
     { href: '/admin/categories', label: 'Assuntos', icon: Tags },
     { href: '/admin/collections', label: 'Coleções', icon: Archive },
     { href: '/admin/series', label: 'Séries', icon: Library },
